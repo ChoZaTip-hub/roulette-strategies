@@ -22,7 +22,7 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, CircleDot, X } from "lucide-react";
+import { Loader2, CircleDot, ArrowLeft, X } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
 
 function LoginForm() {
@@ -429,7 +429,7 @@ export default function AuthPage() {
   };
 
   return (
-    <div className="min-h-[calc(100vh-3.5rem)] sm:min-h-screen flex items-start sm:items-center justify-center px-4 py-6 sm:py-12">
+    <div className="relative min-h-[calc(100vh-3.5rem)] sm:min-h-screen flex items-start sm:items-center justify-center px-4 py-6 sm:py-12">
       <div className="absolute inset-0 casino-gradient pointer-events-none" />
       <div className="w-full max-w-md relative z-10">
         <div className="text-center mb-6 sm:mb-8">
@@ -440,16 +440,20 @@ export default function AuthPage() {
           <p className="text-sm text-muted-foreground mt-1">{t.auth.signInToAccess}</p>
         </div>
 
-        <Card className="relative">
+        <div className="mb-2 flex justify-end">
           <button
             type="button"
             onClick={handleClose}
-            className="absolute right-3 top-3 z-10 inline-flex h-8 w-8 items-center justify-center rounded-md border border-border/60 text-muted-foreground hover:text-foreground hover:bg-muted/60"
-            aria-label="Close auth form"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-border/60 bg-card/80 text-muted-foreground hover:text-foreground hover:bg-muted/80"
+            aria-label="Back"
             data-testid="button-auth-close"
           >
-            <X className="h-4 w-4" />
+            <ArrowLeft className="h-4 w-4 md:hidden" />
+            <X className="hidden h-4 w-4 md:block" />
           </button>
+        </div>
+
+        <Card>
           <Tabs defaultValue="login" className="w-full">
             <CardHeader className="pb-0 px-4 sm:px-6">
               <TabsList className="w-full">
