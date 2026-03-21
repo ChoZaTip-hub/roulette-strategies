@@ -48,8 +48,11 @@ export function SiteFooter() {
             </div>
           </div>
           <p className="text-xs tracking-wide text-center sm:text-right max-w-xl text-muted-foreground">
-            <span className="inline-flex items-center gap-1.5">
-              <span className="inline-flex h-4 w-4 items-center justify-center rounded-full border border-amber-500/60 text-[9px] font-semibold text-amber-400 flex-shrink-0">
+            <span className="inline-flex items-start gap-1.5 text-left sm:text-right">
+              <span
+                className="mt-0.5 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full border border-amber-500/60 text-[9px] font-semibold text-amber-400"
+                aria-hidden
+              >
                 !
               </span>
               <span>{text}</span>

@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -8,7 +9,7 @@ import {
   Crown, Gem, Lock, BarChart3, Star, Sparkles, Trophy, Layers, CircleDot,
 } from "lucide-react";
 
-function RouletteWheelSVG({ className = "", style }: { className?: string; style?: React.CSSProperties }) {
+function RouletteWheelSVG({ className = "", style }: { className?: string; style?: CSSProperties }) {
   const numbers = [
     0, 32, 15, 19, 4, 21, 2, 25, 17, 34, 6, 27, 13, 36, 11, 30, 8, 23, 10,
     5, 24, 16, 33, 1, 20, 14, 31, 9, 22, 18, 29, 7, 28, 12, 35, 3, 26,
@@ -138,8 +139,9 @@ export default function Home() {
 
   return (
     <div className="min-h-screen">
-      <section className="relative overflow-hidden py-16 sm:py-24 md:py-36 lg:py-44">
-        <div className="absolute inset-0 casino-hero-gradient" />
+      <section className="relative overflow-hidden pt-20 sm:pt-28 md:pt-36 lg:pt-44 pb-12 sm:pb-14 md:pb-16 lg:pb-20 min-h-[22rem] sm:min-h-[30rem] md:min-h-[38rem] lg:min-h-[min(52rem,92vh)]">
+        {/* Слегка прозрачный градиент — те же fixed-фишки из App просвечивают, без отдельного слоя в hero */}
+        <div className="absolute inset-0 z-0 casino-hero-gradient opacity-[0.88]" />
 
         <div className="absolute inset-0 overflow-hidden pointer-events-none">
           <div className="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-amber-500/20 to-transparent" />
@@ -206,7 +208,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="py-4">
+      <section className="pt-1 pb-2 sm:pt-2 sm:pb-3">
         <div className="max-w-4xl mx-auto px-3 sm:px-4">
           <Card className="casino-border-glow overflow-visible">
             <CardContent className="p-4 sm:p-8">
@@ -220,11 +222,11 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="py-12 sm:py-20 md:py-28 px-3 sm:px-6">
+      <section className="py-6 sm:py-10 md:py-14 px-3 sm:px-6">
         <div className="max-w-5xl mx-auto">
-          <div className="text-center mb-10 sm:mb-16">
+          <div className="text-center mb-6 sm:mb-10">
             <div className="inline-flex items-center gap-2 text-amber-500/80 text-lg sm:text-xl md:text-2xl tracking-widest uppercase font-medium mb-3 sm:mb-4">
-              <Gem className="h-4 w-4 sm:h-5 sm:w-5" />
+              <Gem className="h-4 w-4 sm:h-5 sm:w-5 shrink-0" />
               <span>{t.home.howItWorks}</span>
             </div>
             <h2 className="text-2xl sm:text-3xl md:text-4xl font-display font-bold tracking-tight mb-3 sm:mb-4" data-testid="heading-how-it-works">
@@ -260,11 +262,11 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="py-12 sm:py-16 md:py-24 px-3 sm:px-6">
+      <section className="py-6 sm:py-10 md:py-12 px-3 sm:px-6">
         <div className="max-w-5xl mx-auto">
-          <div className="text-center mb-10 sm:mb-16">
+          <div className="text-center mb-6 sm:mb-10">
             <div className="inline-flex items-center gap-2 text-amber-500/80 text-lg sm:text-xl md:text-2xl tracking-widest uppercase font-medium mb-3 sm:mb-4">
-              <Star className="h-4 w-4 sm:h-5 sm:w-5" />
+              <Star className="h-4 w-4 sm:h-5 sm:w-5 shrink-0" />
               <span>{t.home.whyChooseUs}</span>
             </div>
             <h2 className="text-2xl sm:text-3xl md:text-4xl font-display font-bold tracking-tight mb-3 sm:mb-4" data-testid="heading-why-choose">
@@ -281,7 +283,7 @@ export default function Home() {
                   <Shield className="h-4 w-4 sm:h-5 sm:w-5 text-red-500" />
                 </div>
                 <div className="min-w-0">
-                  <h3 className="font-display text-xs sm:text-sm font-semibold mb-1 sm:mb-1.5 tracking-wide">{t.home.versionedStrategies}</h3>
+                  <h3 className="font-display text-base sm:text-lg font-semibold mb-2 sm:mb-3 tracking-wide">{t.home.versionedStrategies}</h3>
                   <p className="text-xs sm:text-sm font-description text-muted-foreground leading-relaxed">{t.home.versionedStrategiesDesc}</p>
                 </div>
               </CardContent>
@@ -293,7 +295,7 @@ export default function Home() {
                   <TrendingUp className="h-4 w-4 sm:h-5 sm:w-5 text-amber-500" />
                 </div>
                 <div className="min-w-0">
-                  <h3 className="font-display text-xs sm:text-sm font-semibold mb-1 sm:mb-1.5 tracking-wide">{t.home.smartProgression}</h3>
+                  <h3 className="font-display text-base sm:text-lg font-semibold mb-2 sm:mb-3 tracking-wide">{t.home.smartProgression}</h3>
                   <p className="text-xs sm:text-sm font-description text-muted-foreground leading-relaxed">{t.home.smartProgressionDesc}</p>
                 </div>
               </CardContent>
@@ -305,7 +307,7 @@ export default function Home() {
                   <Lock className="h-4 w-4 sm:h-5 sm:w-5 text-green-500" />
                 </div>
                 <div className="min-w-0">
-                  <h3 className="font-display text-xs sm:text-sm font-semibold mb-1 sm:mb-1.5 tracking-wide">{t.home.cooldownProtection}</h3>
+                  <h3 className="font-display text-base sm:text-lg font-semibold mb-2 sm:mb-3 tracking-wide">{t.home.cooldownProtection}</h3>
                   <p className="text-xs sm:text-sm font-description text-muted-foreground leading-relaxed">{t.home.cooldownProtectionDesc}</p>
                 </div>
               </CardContent>
@@ -317,7 +319,7 @@ export default function Home() {
                   <Gem className="h-4 w-4 sm:h-5 sm:w-5 text-purple-500" />
                 </div>
                 <div className="min-w-0">
-                  <h3 className="font-display text-xs sm:text-sm font-semibold mb-1 sm:mb-1.5 tracking-wide">{t.home.unitBasedEconomy}</h3>
+                  <h3 className="font-display text-base sm:text-lg font-semibold mb-2 sm:mb-3 tracking-wide">{t.home.unitBasedEconomy}</h3>
                   <p className="text-xs sm:text-sm font-description text-muted-foreground leading-relaxed">{t.home.unitBasedEconomyDesc}</p>
                 </div>
               </CardContent>
@@ -326,7 +328,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="py-12 sm:py-16 md:py-20 px-3 sm:px-6">
+      <section className="py-6 sm:py-10 md:py-12 px-3 sm:px-6">
         <div className="max-w-3xl mx-auto">
           <Card className="casino-border-glow overflow-visible relative">
             <div className="absolute inset-0 rounded-md casino-hero-gradient opacity-50" />

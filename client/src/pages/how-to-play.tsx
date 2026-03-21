@@ -372,15 +372,15 @@ const HOW_TO_PLAY: Record<string, HowToPlayLang> = {
 
 function HowToSectionBlock({ section }: { section: HowToSection }) {
   return (
-    <section className="space-y-1.5">
-      <h2 className="text-base sm:text-lg font-display font-semibold tracking-tight text-foreground">
+    <section className="space-y-2">
+      <h2 className="text-lg sm:text-xl font-display font-semibold tracking-tight text-foreground">
         {section.title}
       </h2>
-      <p className="text-sm font-description text-muted-foreground leading-relaxed">
+      <p className="text-base font-description text-muted-foreground leading-relaxed">
         {section.body}
       </p>
       {section.bullets && section.bullets.length > 0 && (
-        <ul className="list-disc list-inside text-sm font-description text-muted-foreground leading-relaxed space-y-1 pl-1">
+        <ul className="list-disc list-inside text-base font-description text-muted-foreground leading-relaxed space-y-1.5 pl-1">
           {section.bullets.map((item, idx) => (
             <li key={idx}>{item}</li>
           ))}
@@ -400,7 +400,7 @@ export default function HowToPlayPage() {
         <h1 className="text-2xl sm:text-3xl font-display font-semibold tracking-tight">
           {t.title}
         </h1>
-        <p className="text-sm font-description text-muted-foreground leading-relaxed">
+        <p className="text-base font-description text-muted-foreground leading-relaxed">
           {t.intro}
         </p>
       </div>
@@ -416,7 +416,7 @@ export default function HowToPlayPage() {
             alt="Экран запуска сессии с выбором стратегии и лимитов"
             className="w-full max-w-md mx-auto rounded-xl border border-border/40 shadow-sm"
           />
-          <p className="text-[11px] text-muted-foreground text-center font-description">
+          <p className="text-xs text-muted-foreground text-center font-description">
             Иллюстрация: выбор стратегии, лимита выигрыша и лимита остановки перед стартом сессии.
           </p>
         </div>
@@ -433,7 +433,7 @@ export default function HowToPlayPage() {
             alt="Рулеточный стол с подсвеченными рекомендуемыми номерами"
             className="w-full max-w-md mx-auto rounded-xl border border-border/40 shadow-sm"
           />
-          <p className="text-[11px] text-muted-foreground text-center font-description">
+          <p className="text-xs text-muted-foreground text-center font-description">
             Иллюстрация: зелёный стол, где вы вводите выигрышные номера и видите подсвеченные рекомендации.
           </p>
         </div>

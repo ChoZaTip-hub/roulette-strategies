@@ -311,6 +311,81 @@ html {
       linear-gradient(180deg, hsl(220 25% 6%) 0%, hsl(0 30% 10%) 40%, hsl(220 25% 6%) 100%);
   }
 
+  /* Фон: летающие фишки (компонент FloatingPokerChips) */
+  .floating-poker-chips__chip {
+    position: absolute;
+    border-radius: 50%;
+    will-change: transform;
+  }
+
+  .floating-poker-chips__blur-sm {
+    filter: blur(4px);
+  }
+
+  .floating-poker-chips__blur-md {
+    filter: blur(6px);
+  }
+
+  .floating-poker-chips__blur-lg {
+    filter: blur(8px);
+  }
+
+  .floating-poker-chips__anim-a {
+    animation: poker-chip-drift-a ease-in-out infinite;
+  }
+
+  .floating-poker-chips__anim-b {
+    animation: poker-chip-drift-b ease-in-out infinite;
+  }
+
+  .floating-poker-chips__anim-c {
+    animation: poker-chip-drift-c ease-in-out infinite;
+  }
+
+  @keyframes poker-chip-drift-a {
+    0%,
+    100% {
+      transform: translate(0, 0) rotate(0deg);
+    }
+    33% {
+      transform: translate(2.5vw, -3.5vh) rotate(5deg);
+    }
+    66% {
+      transform: translate(-1.5vw, 2vh) rotate(-4deg);
+    }
+  }
+
+  @keyframes poker-chip-drift-b {
+    0%,
+    100% {
+      transform: translate(0, 0) rotate(0deg);
+    }
+    50% {
+      transform: translate(-2.8vw, 3.2vh) rotate(-6deg);
+    }
+  }
+
+  @keyframes poker-chip-drift-c {
+    0%,
+    100% {
+      transform: translate(0, 0) rotate(0deg);
+    }
+    25% {
+      transform: translate(3vw, 2vh) rotate(4deg);
+    }
+    75% {
+      transform: translate(-2vw, -2.5vh) rotate(-3deg);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .floating-poker-chips__anim-a,
+    .floating-poker-chips__anim-b,
+    .floating-poker-chips__anim-c {
+      animation: none;
+    }
+  }
+
   .animate-spin-slow {
     animation: spin-slow 20s linear infinite;
   }

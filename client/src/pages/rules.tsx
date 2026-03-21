@@ -98,38 +98,38 @@ export default function RulesPage() {
           {t.title}
         </h1>
       </div>
-      <p className="font-description text-sm text-muted-foreground leading-relaxed">
+      <p className="font-description text-base text-muted-foreground leading-relaxed">
         {t.intro}
       </p>
       <section>
-        <h2 className="font-display text-sm font-semibold text-amber-500/90 uppercase tracking-wider mb-2">
+        <h2 className="font-display text-base font-semibold text-amber-500/90 uppercase tracking-wider mb-2">
           {t.strategiesTitle}
         </h2>
-        <p className="font-description text-sm text-muted-foreground leading-relaxed">
+        <p className="font-description text-base text-muted-foreground leading-relaxed">
           {t.strategies}
         </p>
       </section>
       <section>
-        <h2 className="font-display text-sm font-semibold text-amber-500/90 uppercase tracking-wider mb-2">
+        <h2 className="font-display text-base font-semibold text-amber-500/90 uppercase tracking-wider mb-2">
           {t.unitsTitle}
         </h2>
-        <p className="font-description text-sm text-muted-foreground leading-relaxed">
+        <p className="font-description text-base text-muted-foreground leading-relaxed">
           {t.units}
         </p>
       </section>
       <section>
-        <h2 className="font-display text-sm font-semibold text-amber-500/90 uppercase tracking-wider mb-2">
+        <h2 className="font-display text-base font-semibold text-amber-500/90 uppercase tracking-wider mb-2">
           {t.sessionsTitle}
         </h2>
-        <p className="font-description text-sm text-muted-foreground leading-relaxed">
+        <p className="font-description text-base text-muted-foreground leading-relaxed">
           {t.sessions}
         </p>
       </section>
       <section>
-        <h2 className="font-display text-sm font-semibold text-amber-500/90 uppercase tracking-wider mb-2">
+        <h2 className="font-display text-base font-semibold text-amber-500/90 uppercase tracking-wider mb-2">
           18+
         </h2>
-        <p className="font-description text-sm text-muted-foreground leading-relaxed">
+        <p className="font-description text-base text-muted-foreground leading-relaxed">
           {t.age}
         </p>
       </section>
