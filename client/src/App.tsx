@@ -10,7 +10,6 @@ import { SiteFooter } from "@/components/site-footer";
 import { CookieConsent } from "@/components/cookie-consent";
 import { MobileHamburgerMenu } from "@/components/mobile-nav";
 import { SupportFab } from "@/components/support-fab";
-import { FloatingPokerChips } from "@/components/floating-poker-chips";
 import { AuthProvider, useAuth } from "@/lib/auth";
 import { ThemeProvider } from "@/components/theme-provider";
 import { I18nProvider } from "@/lib/i18n";
@@ -184,7 +183,6 @@ function AppLayout() {
           <MobileHeader />
           <DesktopHeader />
           <main className="app-scroll relative z-[1] flex-1 overflow-y-auto">
-            <FloatingPokerChips />
             <Router />
             <SiteFooter />
           </main>

@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 import { Link } from "wouter";
+import { FloatingPokerChips } from "@/components/floating-poker-chips";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { useAuth } from "@/lib/auth";
@@ -138,9 +139,11 @@ export default function Home() {
   const { t } = useI18n();
 
   return (
-    <div className="min-h-screen">
+    <>
+      <FloatingPokerChips />
+      <div className="relative z-[1] min-h-screen">
       <section className="relative overflow-hidden pt-20 sm:pt-28 md:pt-36 lg:pt-44 pb-12 sm:pb-14 md:pb-16 lg:pb-20 min-h-[22rem] sm:min-h-[30rem] md:min-h-[38rem] lg:min-h-[min(52rem,92vh)]">
-        {/* Слегка прозрачный градиент — те же fixed-фишки из App просвечивают, без отдельного слоя в hero */}
+        {/* Слегка прозрачный градиент — fixed-фишки только на главной просвечивают сквозь hero */}
         <div className="absolute inset-0 z-0 casino-hero-gradient opacity-[0.88]" />
 
         <div className="absolute inset-0 overflow-hidden pointer-events-none">
@@ -365,5 +368,6 @@ export default function Home() {
 
       {/* Global footer is rendered from App layout */}
     </div>
+    </>
   );
 }

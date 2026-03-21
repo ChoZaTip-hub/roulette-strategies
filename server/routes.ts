@@ -621,6 +621,18 @@ export async function registerRoutes(
     } catch (err) { next(err); }
   });
 
+  app.post("/api/sessions/clear-history", requireAuth, async (req, res, next) => {
+    try {
+      await storage.clearActiveSessionRoundHistory(req.user!.id);
+      res.json({ ok: true });
+    } catch (err: any) {
+      if (err?.message === "No active session") {
+        return res.status(400).json({ message: "No active session" });
+      }
+      next(err);
+    }
+  });
+
   app.post("/api/sessions/input", requireAuth, async (req, res, next) => {
     try {
       const { inputNumber } = req.body;

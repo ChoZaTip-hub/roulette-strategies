@@ -1,6 +1,6 @@
 /**
- * Единый фон: размытые летающие фишки (public/poker-chip-bg.png).
- * Ренерится один раз в <main> (fixed) — одно «полотно» на всех страницах и при скролле.
+ * Полупрозрачные чёткие летающие фишки (public/poker-chip-bg.png).
+ * Рендерится только на главной (fixed) — при уходе со страницы слой исчезает.
  */
 /** durationSec — секунды цикла (на мобильных в CSS умножается на коэффициент ~0.52 = быстрее ~2×) */
 const CHIPS: Array<{
@@ -13,13 +13,13 @@ const CHIPS: Array<{
   opacityClass: string;
   anim: string;
 }> = [
-  { top: "6%", left: "72%", size: 112, durationSec: 34, delay: "0s", blurClass: "floating-poker-chips__blur-md", opacityClass: "opacity-[0.44]", anim: "floating-poker-chips__anim-a" },
-  { top: "38%", left: "82%", size: 148, durationSec: 42, delay: "-6s", blurClass: "floating-poker-chips__blur-lg", opacityClass: "opacity-[0.38]", anim: "floating-poker-chips__anim-b" },
-  { top: "68%", left: "58%", size: 98, durationSec: 30, delay: "-3s", blurClass: "floating-poker-chips__blur-sm", opacityClass: "opacity-[0.46]", anim: "floating-poker-chips__anim-c" },
-  { top: "12%", left: "18%", size: 82, durationSec: 38, delay: "-14s", blurClass: "floating-poker-chips__blur-md", opacityClass: "opacity-[0.40]", anim: "floating-poker-chips__anim-b" },
-  { top: "52%", left: "6%", size: 126, durationSec: 46, delay: "-9s", blurClass: "floating-poker-chips__blur-lg", opacityClass: "opacity-[0.36]", anim: "floating-poker-chips__anim-a" },
-  { top: "28%", left: "42%", size: 70, durationSec: 28, delay: "-20s", blurClass: "floating-poker-chips__blur-sm", opacityClass: "opacity-[0.48]", anim: "floating-poker-chips__anim-c" },
-  { top: "78%", left: "88%", size: 92, durationSec: 36, delay: "-11s", blurClass: "floating-poker-chips__blur-md", opacityClass: "opacity-[0.39]", anim: "floating-poker-chips__anim-a" },
+  { top: "6%", left: "72%", size: 112, durationSec: 34, delay: "0s", blurClass: "floating-poker-chips__blur-md", opacityClass: "opacity-[0.28]", anim: "floating-poker-chips__anim-a" },
+  { top: "38%", left: "82%", size: 148, durationSec: 42, delay: "-6s", blurClass: "floating-poker-chips__blur-lg", opacityClass: "opacity-[0.24]", anim: "floating-poker-chips__anim-b" },
+  { top: "68%", left: "58%", size: 98, durationSec: 30, delay: "-3s", blurClass: "floating-poker-chips__blur-sm", opacityClass: "opacity-[0.30]", anim: "floating-poker-chips__anim-c" },
+  { top: "12%", left: "18%", size: 82, durationSec: 38, delay: "-14s", blurClass: "floating-poker-chips__blur-md", opacityClass: "opacity-[0.26]", anim: "floating-poker-chips__anim-b" },
+  { top: "52%", left: "6%", size: 126, durationSec: 46, delay: "-9s", blurClass: "floating-poker-chips__blur-lg", opacityClass: "opacity-[0.22]", anim: "floating-poker-chips__anim-a" },
+  { top: "28%", left: "42%", size: 70, durationSec: 28, delay: "-20s", blurClass: "floating-poker-chips__blur-sm", opacityClass: "opacity-[0.32]", anim: "floating-poker-chips__anim-c" },
+  { top: "78%", left: "88%", size: 92, durationSec: 36, delay: "-11s", blurClass: "floating-poker-chips__blur-md", opacityClass: "opacity-[0.25]", anim: "floating-poker-chips__anim-a" },
 ];
 
 export function FloatingPokerChips() {

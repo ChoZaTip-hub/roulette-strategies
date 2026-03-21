@@ -82,7 +82,7 @@ function WinFirework({ active }: { active: boolean }) {
   );
 }
 
-function RouletteNumber({ num, size = "md", showBall = false }: { num: number; size?: "sm" | "md" | "lg"; showBall?: boolean }) {
+function RouletteNumber({ num, size = "md" }: { num: number; size?: "sm" | "md" | "lg" }) {
   const color = getNumberColor(num);
   const sizeClasses = {
     sm: "h-6 w-6 text-xs",
@@ -98,7 +98,6 @@ function RouletteNumber({ num, size = "md", showBall = false }: { num: number; s
       data-testid={`roulette-number-${num}`}
     >
       {num}
-      {showBall && <div className="roulette-ball" />}
     </div>
   );
 }
@@ -321,6 +320,21 @@ export default function PlayPage() {
     },
   });
 
+  const clearHistoryMutation = useMutation({
+    mutationFn: async () => {
+      const res = await apiRequest("POST", "/api/sessions/clear-history", {});
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/sessions/active"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/sessions"] });
+      toast({ title: t.play.roundHistoryCleared });
+    },
+    onError: (error: Error) => {
+      toast({ title: t.play.error, description: error.message, variant: "destructive" });
+    },
+  });
+
   if (purchasedLoading || sessionLoading) {
     return (
       <div className="max-w-5xl mx-auto px-3 sm:px-4 py-4 sm:py-8">
@@ -466,10 +480,26 @@ export default function PlayPage() {
         {session.steps.length > 0 && (
           <Card>
             <CardHeader className="px-3 sm:px-6 pb-2 sm:pb-3">
-              <CardTitle className="text-sm sm:text-base font-display tracking-wide flex items-center gap-2" data-testid="text-history-title">
-                <RotateCcw className="h-4 w-4 text-muted-foreground" />
-                {t.play.roundHistory}
-                <Badge variant="secondary" className="ml-1">{session.steps.length}</Badge>
+              <CardTitle className="text-sm sm:text-base font-display tracking-wide flex items-center gap-2 flex-wrap" data-testid="text-history-title">
+                <button
+                  type="button"
+                  className="inline-flex items-center justify-center rounded-md p-1 -m-1 text-muted-foreground hover:text-amber-500 hover:bg-amber-500/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-40"
+                  onClick={() => clearHistoryMutation.mutate()}
+                  disabled={clearHistoryMutation.isPending}
+                  aria-label={t.play.clearRoundHistory}
+                  title={t.play.clearRoundHistory}
+                  data-testid="button-clear-round-history"
+                >
+                  {clearHistoryMutation.isPending ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : (
+                    <RotateCcw className="h-4 w-4" />
+                  )}
+                </button>
+                <span className="flex items-center gap-2 min-w-0">
+                  {t.play.roundHistory}
+                  <Badge variant="secondary" className="ml-0">{session.steps.length}</Badge>
+                </span>
               </CardTitle>
             </CardHeader>
             <CardContent className="px-3 sm:px-6 pb-3 sm:pb-6">
@@ -482,7 +512,7 @@ export default function PlayPage() {
                   >
                     <div className="flex items-center gap-2 sm:gap-3 min-w-0">
                       <span className="text-[10px] sm:text-xs text-muted-foreground w-4 text-right flex-shrink-0">#{session.steps.length - idx}</span>
-                      <RouletteNumber num={step.inputNumber} size="sm" showBall={idx === 0} />
+                      <RouletteNumber num={step.inputNumber} size="sm" />
                       <span className="text-xs sm:text-sm text-muted-foreground truncate">
                         {step.betSize}x{(step.recommendedNumbers as number[]).length}
                       </span>

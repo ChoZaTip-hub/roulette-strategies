@@ -320,16 +320,17 @@ html {
     height: var(--chip-size);
   }
 
+  /* Минимальный blur — фишки читаются чётко, слои слегка различаются глубиной */
   .floating-poker-chips__blur-sm {
-    filter: blur(1.5px);
+    filter: blur(0);
   }
 
   .floating-poker-chips__blur-md {
-    filter: blur(2.5px);
+    filter: blur(0.35px);
   }
 
   .floating-poker-chips__blur-lg {
-    filter: blur(3.5px);
+    filter: blur(0.65px);
   }
 
   .floating-poker-chips__anim-a {
