@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
+import { useLocation } from "wouter";
 import { useI18n } from "@/lib/i18n";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -14,6 +15,7 @@ import { History, Plus, Loader2, Coins } from "lucide-react";
 import type { Wallet as WalletType, UnitTopup } from "@shared/schema";
 
 export default function TopupPage() {
+  const [, navigate] = useLocation();
   const { toast } = useToast();
   const { t } = useI18n();
   const [amount, setAmount] = useState("100");
@@ -64,9 +66,15 @@ export default function TopupPage() {
       queryClient.invalidateQueries({ queryKey: ["/api/topups"] });
       toast({ title: t.topup.unitsAdded });
       setAmount("100");
+      if (paymentMethod === "CRYPTO") {
+        navigate("/payment/crypto/result?status=success");
+      }
     },
     onError: (error: Error) => {
       toast({ title: t.topup.topupFailed, description: error.message, variant: "destructive" });
+      if (paymentMethod === "CRYPTO") {
+        navigate("/payment/crypto/result?status=failed");
+      }
     },
   });
 
