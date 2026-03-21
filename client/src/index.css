@@ -13,6 +13,14 @@ html {
   -webkit-overflow-scrolling: touch;
 }
 
+/* Mobile: avoid sticky feeling near top/bottom edges in nested scroll container */
+@media (pointer: coarse) {
+  .app-scroll {
+    scroll-behavior: auto;
+    overscroll-behavior-y: auto;
+  }
+}
+
 /* LIGHT MODE - Casino Light */
 :root {
   --button-outline: rgba(0,0,0, .10);

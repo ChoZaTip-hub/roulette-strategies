@@ -171,7 +171,7 @@ function AppLayout() {
 
   return (
     <SidebarProvider style={sidebarStyle as React.CSSProperties}>
-      <div className="flex h-screen w-full">
+      <div className="flex h-[100dvh] min-h-[100dvh] w-full">
         <div className="hidden lg:block">
           <AppSidebar />
         </div>
