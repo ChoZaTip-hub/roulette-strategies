@@ -1,0 +1,72 @@
+# Roulette Strategy Platform
+
+## Overview
+A fullstack web application for roulette strategy management. Users can purchase strategies using internal units, then use those strategies while playing roulette to receive number recommendations based on the last winning number.
+
+## Architecture
+- **Frontend**: React + TypeScript + Tailwind CSS + Shadcn UI + Wouter routing
+- **Backend**: Express.js with session-based auth (passport-local)
+- **Database**: PostgreSQL with Drizzle ORM
+- **Auth**: Email/password with bcrypt, sessions stored in PostgreSQL
+- **Fonts**: Cinzel (font-display, luxury headings), Playfair Display (font-serif, secondary headings), Outfit (font-sans, body text)
+- **Theme**: Premium casino/roulette theme with deep reds, gold/amber accents, dark backgrounds
+- **i18n**: Custom translation system with 7 languages (EN, RU, ES, FR, DE, PT, ZH), localStorage persistence
+- **Theme**: Dark mode only (no light/dark toggle)
+
+## Key Features (MVP)
+1. User registration/login with ADMIN and CLIENT roles
+2. Admin panel: strategy CRUD with versioning, site settings, user management
+3. Wallet system with unit balance and top-ups
+4. Strategy marketplace: browse and purchase strategies with units
+5. Strategy game engine: enter winning number → get recommendations → track balance/win/loss
+6. 24h cooldown after using a strategy
+7. Bet size progression table (28 steps)
+8. Win/loss limits per strategy
+
+## Database Schema
+- `users` - email/password auth with roles
+- `strategies` - base strategy definitions
+- `strategy_versions` - versioned snapshots (edits create new versions)
+- `strategy_rules` - number recommendations per version (0-36)
+- `site_settings` - global config (ETH rate, limits, etc.)
+- `wallets` - user unit balances
+- `unit_topups` - top-up history
+- `strategy_purchases` - purchased strategy versions
+- `game_sessions` - active/completed game sessions
+- `game_steps` - individual number inputs with results
+
+## Default Accounts
+- Admin: admin@roulette.com / Admin123
+- Demo: demo@roulette.com / Demo123 (500 units)
+
+## Project Structure
+- `client/src/pages/` - all page components
+- `client/src/pages/admin/` - admin pages (settings, strategies, users)
+- `client/src/components/` - shared components
+- `client/src/lib/auth.tsx` - auth context
+- `client/src/lib/i18n.tsx` - i18n translations and context (7 languages)
+- `client/src/components/language-switcher.tsx` - language dropdown component
+- `server/routes.ts` - all API endpoints
+- `server/storage.ts` - database storage layer
+- `server/auth.ts` - passport auth setup
+- `server/seed.ts` - database seeding
+- `shared/schema.ts` - Drizzle schema + shared types
+
+## API Routes
+- `POST /api/auth/register` - register new user
+- `POST /api/auth/login` - login
+- `POST /api/auth/logout` - logout
+- `GET /api/auth/me` - current user
+- `GET /api/wallet` - user wallet
+- `POST /api/topups` - add units
+- `GET /api/topups` - top-up history
+- `GET /api/strategies/available` - active strategies with purchase status
+- `POST /api/strategies/purchase` - batch purchase strategies
+- `GET /api/purchases` - user purchases
+- `GET /api/purchases/playable` - playable strategies with cooldown info
+- `POST /api/sessions/start` - start game session
+- `GET /api/sessions/active` - active session with steps
+- `POST /api/sessions/input` - enter roulette number
+- `POST /api/sessions/stop` - stop session
+- `GET /api/sessions` - session history
+- Admin routes: `/api/admin/settings`, `/api/admin/strategies`, `/api/admin/users`

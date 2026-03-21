@@ -1,0 +1,110 @@
+import { useI18n } from "@/lib/i18n";
+
+const TERMS_TEXT: Record<
+  string,
+  { title: string; intro: string; nature: string; noGuarantee: string; responsibility: string }
+> = {
+  en: {
+    title: "Public Offer & Terms of Use",
+    intro:
+      "This page describes the basic public offer and conditions for using the RouletteStrat Premium platform.",
+    nature:
+      "The platform provides analytical tools and strategy recommendations for roulette in an informational and educational format only. It is not a gambling operator, casino, broker, or financial advisor and does not accept or process bets or payments on game outcomes.",
+    noGuarantee:
+      "All strategies, recommendations and results are provided without any guarantee of winnings or profit. Past outcomes do not guarantee future results. You are solely responsible for how you use any information from the platform.",
+    responsibility:
+      "By using the platform you confirm that you are at least 18 years old (or older if required in your jurisdiction), understand the risks of gambling and agree to play responsibly. The service team is not liable for any losses or consequences arising from the use of strategies or recommendations.",
+  },
+  ru: {
+    title: "Публичная оферта и условия использования",
+    intro:
+      "На этой странице описаны основные условия публичной оферты и использования платформы RouletteStrat Premium.",
+    nature:
+      "Платформа предоставляет аналитические инструменты и рекомендации по стратегиям для рулетки исключительно в информационном и обучающем формате. Это не оператор азартных игр, не казино, не брокер и не финансовый консультант, и она не принимает и не обрабатывает ставки или платежи по игровым исходам.",
+    noGuarantee:
+      "Все стратегии, рекомендации и результаты предоставляются без каких‑либо гарантий выигрыша или прибыли. Прошлые результаты не гарантируют будущих. Вы самостоятельно принимаете решения о том, как использовать любую информацию с платформы.",
+    responsibility:
+      "Используя платформу, вы подтверждаете, что вам не менее 18 лет (либо больше, если того требует законодательство вашей страны), осознаёте риски азартных игр и согласны играть ответственно. Команда сервиса не несёт ответственности за какие‑либо потери или последствия, связанные с использованием стратегий или рекомендаций.",
+  },
+  es: {
+    title: "Oferta pública y condiciones de uso",
+    intro:
+      "Esta página describe la oferta pública básica y las condiciones de uso de la plataforma RouletteStrat Premium.",
+    nature:
+      "La plataforma proporciona herramientas analíticas y recomendaciones de estrategia para la ruleta únicamente con fines informativos y educativos. No es un operador de juego, casino, bróker ni asesor financiero y no acepta ni procesa apuestas ni pagos sobre resultados de juego.",
+    noGuarantee:
+      "Todas las estrategias, recomendaciones y resultados se ofrecen sin ninguna garantía de ganancias o beneficios. Los resultados pasados no garantizan resultados futuros. Eres el único responsable de cómo utilizas cualquier información de la plataforma.",
+    responsibility:
+      "Al utilizar la plataforma, confirmas que tienes al menos 18 años (o más si así lo exige tu jurisdicción), comprendes los riesgos del juego y aceptas jugar de forma responsable. El equipo del servicio no se hace responsable de pérdidas ni consecuencias derivadas del uso de las estrategias o recomendaciones.",
+  },
+  fr: {
+    title: "Offre publique et conditions d’utilisation",
+    intro:
+      "Cette page décrit l’offre publique de base et les conditions d’utilisation de la plateforme RouletteStrat Premium.",
+    nature:
+      "La plateforme fournit des outils d’analyse et des recommandations de stratégies pour la roulette uniquement à des fins informatives et pédagogiques. Elle n’est ni un opérateur de jeux d’argent, ni un casino, ni un courtier, ni un conseiller financier et n’accepte ni ne traite de mises ou de paiements liés aux résultats de jeu.",
+    noGuarantee:
+      "Toutes les stratégies, recommandations et résultats sont fournis sans aucune garantie de gain ou de profit. Les performances passées ne garantissent pas les résultats futurs. Vous êtes seul responsable de l’usage que vous faites des informations fournies par la plateforme.",
+    responsibility:
+      "En utilisant la plateforme, vous confirmez avoir au moins 18 ans (ou plus si la législation de votre pays l’exige), comprendre les risques liés aux jeux d’argent et accepter de jouer de manière responsable. L’équipe du service n’est pas responsable des pertes ou conséquences liées à l’utilisation des stratégies ou recommandations.",
+  },
+  de: {
+    title: "Öffentliches Angebot & Nutzungsbedingungen",
+    intro:
+      "Auf dieser Seite werden das grundlegende öffentliche Angebot und die Nutzungsbedingungen der RouletteStrat Premium‑Plattform beschrieben.",
+    nature:
+      "Die Plattform stellt Analyse‑Tools und Strategievorschläge für Roulette ausschließlich in einem informativen und schulenden Rahmen bereit. Sie ist kein Glücksspielanbieter, kein Casino, kein Broker und kein Finanzberater und nimmt keine Einsätze oder Zahlungen auf Spielergebnisse entgegen.",
+    noGuarantee:
+      "Alle Strategien, Empfehlungen und Ergebnisse werden ohne Garantie auf Gewinne oder Profit bereitgestellt. Vergangene Ergebnisse sind keine Garantie für zukünftige. Sie tragen die alleinige Verantwortung dafür, wie Sie die bereitgestellten Informationen nutzen.",
+    responsibility:
+      "Mit der Nutzung der Plattform bestätigen Sie, dass Sie mindestens 18 Jahre alt sind (oder älter, falls dies in Ihrem Land erforderlich ist), die Risiken von Glücksspielen verstehen und verantwortungsvoll spielen. Das Serviceteam haftet nicht für Verluste oder Konsequenzen, die aus der Nutzung von Strategien oder Empfehlungen entstehen.",
+  },
+  pt: {
+    title: "Oferta pública e termos de uso",
+    intro:
+      "Esta página descreve a oferta pública básica e as condições de utilização da plataforma RouletteStrat Premium.",
+    nature:
+      "A plataforma fornece ferramentas de análise e recomendações de estratégias para roleta apenas em formato informativo e educativo. Não é um operador de jogo, casino, corretora nem consultor financeiro e não aceita nem processa apostas ou pagamentos sobre resultados de jogo.",
+    noGuarantee:
+      "Todas as estratégias, recomendações e resultados são fornecidos sem qualquer garantia de ganhos ou lucros. Resultados passados não garantem resultados futuros. Você é o único responsável pela forma como utiliza as informações da plataforma.",
+    responsibility:
+      "Ao utilizar a plataforma, confirma que tem pelo menos 18 anos (ou mais, se exigido na sua jurisdição), compreende os riscos dos jogos de azar e concorda em jogar de forma responsável. A equipa do serviço não é responsável por perdas ou consequências decorrentes da utilização de estratégias ou recomendações.",
+  },
+  zh: {
+    title: "公开要约与使用条款",
+    intro:
+      "本页面说明使用 RouletteStrat Premium 平台的基本公开要约和使用条件。",
+    nature:
+      "本平台仅以信息和教育形式提供轮盘策略分析工具和建议。平台不是赌博运营商、赌场、经纪商或金融顾问，也不接受或处理与游戏结果相关的投注或付款。",
+    noGuarantee:
+      "所有策略、建议和结果均不对盈利或收益作出任何保证。过去的结果不能保证未来表现。您对如何使用平台上的任何信息负全部责任。",
+    responsibility:
+      "使用本平台即表示您确认已年满 18 岁（或在您所在司法辖区法律要求的更高年龄），理解赌博风险并同意理性参与。服务团队不对因使用策略或建议而产生的任何损失或后果承担责任。",
+  },
+};
+
+export default function TermsPage() {
+  const { language } = useI18n();
+  const t = TERMS_TEXT[language] ?? TERMS_TEXT.en;
+
+  return (
+    <div className="max-w-3xl mx-auto px-4 py-8 space-y-4">
+      <h1 className="text-2xl sm:text-3xl font-display font-semibold tracking-tight">
+        {t.title}
+      </h1>
+      <p className="text-sm font-description text-muted-foreground leading-relaxed">
+        {t.intro}
+      </p>
+      <p className="text-sm font-description text-muted-foreground leading-relaxed">
+        {t.nature}
+      </p>
+      <p className="text-sm font-description text-muted-foreground leading-relaxed">
+        {t.noGuarantee}
+      </p>
+      <p className="text-sm font-description text-muted-foreground leading-relaxed">
+        {t.responsibility}
+      </p>
+    </div>
+  );
+}
+

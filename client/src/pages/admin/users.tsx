@@ -1,0 +1,361 @@
+import { useState } from "react";
+import { useQuery, useMutation } from "@tanstack/react-query";
+import { apiRequest, queryClient } from "@/lib/queryClient";
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
+import { Skeleton } from "@/components/ui/skeleton";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
+import { useToast } from "@/hooks/use-toast";
+import { useI18n } from "@/lib/i18n";
+import { Users, Search, Plus, Loader2, Wallet, Trash2, Ban, ShieldOff } from "lucide-react";
+import type { User, Wallet as WalletType } from "@shared/schema";
+
+type AdminUser = Omit<User, "passwordHash"> & { wallet: WalletType | null };
+
+const BLOCK_KEYS = ["1d", "3d", "1w", "1m", "forever"] as const;
+
+function isBlocked(u: AdminUser): boolean {
+  return !!(u.blockedUntil && new Date(u.blockedUntil) > new Date());
+}
+
+export default function AdminUsers() {
+  const { toast } = useToast();
+  const { t } = useI18n();
+  const [search, setSearch] = useState("");
+  const [topupDialog, setTopupDialog] = useState<AdminUser | null>(null);
+  const [topupAmount, setTopupAmount] = useState("100");
+  const [blockDialog, setBlockDialog] = useState<AdminUser | null>(null);
+  const [blockDuration, setBlockDuration] = useState("1d");
+  const [deleteConfirm, setDeleteConfirm] = useState<AdminUser | null>(null);
+
+  const { data: users, isLoading } = useQuery<AdminUser[]>({
+    queryKey: ["/api/admin/users", search],
+    queryFn: async () => {
+      const url = search ? `/api/admin/users?search=${encodeURIComponent(search)}` : "/api/admin/users";
+      const res = await fetch(url, { credentials: "include" });
+      if (!res.ok) throw new Error("Failed to fetch users");
+      return res.json();
+    },
+  });
+
+  const { data: online } = useQuery<{ count: number; windowSeconds: number }>({
+    queryKey: ["/api/admin/online-count"],
+    queryFn: async () => {
+      const res = await fetch("/api/admin/online-count", { credentials: "include" });
+      if (!res.ok) throw new Error("Failed to fetch online count");
+      return res.json();
+    },
+    refetchInterval: 3000,
+  });
+
+  const topupMutation = useMutation({
+    mutationFn: async ({ userId, amount }: { userId: number; amount: number }) => {
+      const res = await apiRequest("POST", `/api/admin/users/${userId}/topup`, { amount });
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/users"] });
+      setTopupDialog(null);
+      toast({ title: t.adminUsers.unitsAdded });
+    },
+    onError: (error: Error) => {
+      toast({ title: t.adminUsers.error, description: error.message, variant: "destructive" });
+    },
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: async (userId: number) => {
+      await apiRequest("DELETE", `/api/admin/users/${userId}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/users"] });
+      setDeleteConfirm(null);
+      toast({ title: t.adminUsers.userDeleted });
+    },
+    onError: (error: Error) => {
+      toast({ title: t.adminUsers.error, description: error.message, variant: "destructive" });
+    },
+  });
+
+  const blockMutation = useMutation({
+    mutationFn: async ({ userId, duration }: { userId: number; duration: string }) => {
+      const res = await apiRequest("POST", `/api/admin/users/${userId}/block`, { duration });
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/users"] });
+      setBlockDialog(null);
+      toast({ title: t.adminUsers.userBlocked });
+    },
+    onError: (error: Error) => {
+      toast({ title: t.adminUsers.error, description: error.message, variant: "destructive" });
+    },
+  });
+
+  const unblockMutation = useMutation({
+    mutationFn: async (userId: number) => {
+      await apiRequest("POST", `/api/admin/users/${userId}/unblock`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/users"] });
+      toast({ title: t.adminUsers.userUnblocked });
+    },
+    onError: (error: Error) => {
+      toast({ title: t.adminUsers.error, description: error.message, variant: "destructive" });
+    },
+  });
+
+  return (
+    <div className="max-w-5xl mx-auto px-4 py-8">
+      <div className="flex items-center justify-between gap-3 mb-8">
+        <div className="flex items-center gap-3">
+          <Users className="h-6 w-6 text-primary" />
+          <h1 className="text-2xl font-bold" data-testid="text-admin-users-title">{t.nav.users}</h1>
+        </div>
+        <div className="flex items-center gap-2" data-testid="text-online-count">
+          <span className="h-2.5 w-2.5 rounded-full bg-emerald-500 shadow-[0_0_0_3px_rgba(16,185,129,0.12)]" />
+          <div className="leading-tight">
+            <div className="text-sm text-muted-foreground">
+              {t.adminUsers.onlineNow}: <span className="font-semibold text-foreground">{online?.count ?? 0}</span>
+            </div>
+            <div className="text-[11px] text-muted-foreground/80">
+              {t.adminUsers.onlineWindow(online?.windowSeconds ?? 60)}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="flex gap-2 mb-6">
+        <div className="relative flex-1 max-w-md">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+          <Input
+            placeholder={t.adminUsers.searchPlaceholder}
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            className="pl-9"
+            data-testid="input-search-users"
+          />
+        </div>
+      </div>
+
+      {isLoading ? (
+        <div className="space-y-3">
+          {[1, 2, 3].map((i) => <Skeleton key={i} className="h-16 w-full" />)}
+        </div>
+      ) : users && users.length > 0 ? (
+        <div className="space-y-2">
+          {users.map((u) => (
+            <Card key={u.id} data-testid={`card-user-${u.id}`}>
+              <CardContent className="p-4">
+                <div className="flex flex-wrap items-center justify-between gap-4">
+                  <div>
+                    <div className="flex items-center gap-2 mb-1 flex-wrap">
+                      <span className="font-medium" data-testid={`text-user-email-${u.id}`}>{u.email ?? u.phone ?? ""}</span>
+                      <Badge variant={u.role === "ADMIN" ? "default" : "secondary"}>
+                        {u.role}
+                      </Badge>
+                      {isBlocked(u) && (
+                        <Badge variant="destructive">{t.adminUsers.blockedUntil} {new Date(u.blockedUntil!).toLocaleDateString()}</Badge>
+                      )}
+                    </div>
+                    <div className="flex flex-wrap gap-4 text-sm text-muted-foreground">
+                      <span>{t.adminUsers.balanceLabel}: {u.wallet?.balanceUnits ?? 0} {t.topup.units}</span>
+                      <span>{t.adminUsers.joinedLabel}: {new Date(u.createdAt).toLocaleDateString()}</span>
+                    </div>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => {
+                        setTopupDialog(u);
+                        setTopupAmount("100");
+                      }}
+                      data-testid={`button-topup-user-${u.id}`}
+                    >
+                      <Plus className="mr-1 h-3 w-3" /> {t.adminUsers.addUnits}
+                    </Button>
+                    {u.role !== "ADMIN" && (
+                      <>
+                        {isBlocked(u) ? (
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => unblockMutation.mutate(u.id)}
+                            disabled={unblockMutation.isPending}
+                          >
+                            <ShieldOff className="mr-1 h-3 w-3" /> {t.adminUsers.unblock}
+                          </Button>
+                        ) : (
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => {
+                              setBlockDialog(u);
+                              setBlockDuration("1d");
+                            }}
+                          >
+                            <Ban className="mr-1 h-3 w-3" /> {t.adminUsers.block}
+                          </Button>
+                        )}
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          className="text-destructive hover:text-destructive"
+                          onClick={() => setDeleteConfirm(u)}
+                        >
+                          <Trash2 className="mr-1 h-3 w-3" /> {t.adminUsers.delete}
+                        </Button>
+                      </>
+                    )}
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      ) : (
+        <Card>
+          <CardContent className="py-12 text-center">
+            <Users className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+            <h3 className="font-semibold text-lg mb-1">{t.adminUsers.noUsersTitle}</h3>
+            <p className="text-sm text-muted-foreground">
+              {search ? t.adminUsers.noUsersMatch : t.adminUsers.noUsersYet}
+            </p>
+          </CardContent>
+        </Card>
+      )}
+
+      <Dialog open={!!topupDialog} onOpenChange={() => setTopupDialog(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>
+              {t.adminUsers.addUnitsTo} {topupDialog?.email ?? topupDialog?.phone ?? ""}
+            </DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div className="flex items-center gap-2 text-sm text-muted-foreground">
+              <Wallet className="h-4 w-4" />
+              {t.adminUsers.currentBalance}: {topupDialog?.wallet?.balanceUnits ?? 0} {t.topup.units}
+            </div>
+            <div className="space-y-2">
+              <Label>{t.adminUsers.amountLabel}</Label>
+              <Input
+                type="number"
+                min="1"
+                value={topupAmount}
+                onChange={(e) => setTopupAmount(e.target.value)}
+                data-testid="input-admin-topup-amount"
+              />
+            </div>
+            <Button
+              className="w-full"
+              onClick={() =>
+                topupDialog &&
+                topupMutation.mutate({
+                  userId: topupDialog.id,
+                  amount: parseInt(topupAmount) || 0,
+                })
+              }
+              disabled={topupMutation.isPending}
+              data-testid="button-admin-topup-submit"
+            >
+              {topupMutation.isPending ? (
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              ) : (
+                <Plus className="mr-2 h-4 w-4" />
+              )}
+              {t.adminUsers.add} {topupAmount} {t.topup.units}
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={!!blockDialog} onOpenChange={() => setBlockDialog(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{t.adminUsers.blockDialogTitle}</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            {blockDialog && (
+              <p className="text-sm text-muted-foreground">
+                {blockDialog.email ?? blockDialog.phone ?? ""} — {t.adminUsers.blockDialogHint}
+              </p>
+            )}
+            <div className="space-y-2">
+              <Label>{t.adminUsers.durationLabel}</Label>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                {BLOCK_KEYS.map((key) => (
+                  <Button
+                    key={key}
+                    variant={blockDuration === key ? "default" : "outline"}
+                    size="sm"
+                    className="justify-start"
+                    onClick={() => setBlockDuration(key)}
+                  >
+                    {key === "1d" ? t.adminUsers.duration1d : key === "3d" ? t.adminUsers.duration3d : key === "1w" ? t.adminUsers.duration1w : key === "1m" ? t.adminUsers.duration1m : t.adminUsers.durationForever}
+                  </Button>
+                ))}
+              </div>
+            </div>
+            <Button
+              className="w-full"
+              onClick={() =>
+                blockDialog &&
+                blockMutation.mutate({ userId: blockDialog.id, duration: blockDuration })
+              }
+              disabled={blockMutation.isPending}
+            >
+              {blockMutation.isPending ? (
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              ) : (
+                <Ban className="mr-2 h-4 w-4" />
+              )}
+              {t.adminUsers.blockSubmit}
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={!!deleteConfirm} onOpenChange={() => setDeleteConfirm(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{t.adminUsers.deleteConfirmTitle}</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            {deleteConfirm && (
+              <p className="text-sm text-muted-foreground">
+                {t.adminUsers.deleteConfirmMessage}
+              </p>
+            )}
+            <div className="flex gap-2 justify-end">
+              <Button variant="outline" onClick={() => setDeleteConfirm(null)}>
+                {t.adminUsers.cancel}
+              </Button>
+              <Button
+                variant="destructive"
+                onClick={() => deleteConfirm && deleteMutation.mutate(deleteConfirm.id)}
+                disabled={deleteMutation.isPending}
+              >
+                {deleteMutation.isPending ? (
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                ) : (
+                  <Trash2 className="mr-2 h-4 w-4" />
+                )}
+                {t.adminUsers.delete}
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}

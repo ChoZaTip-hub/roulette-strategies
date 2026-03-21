@@ -1,0 +1,281 @@
+import { useEffect, useState } from "react";
+import { useQuery, useMutation } from "@tanstack/react-query";
+import { apiRequest, queryClient } from "@/lib/queryClient";
+import { useAuth } from "@/lib/auth";
+import { useI18n } from "@/lib/i18n";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Skeleton } from "@/components/ui/skeleton";
+import StrategyDescriptionHint from "@/components/strategy-description-hint";
+import { useToast } from "@/hooks/use-toast";
+import { ShoppingCart, Target, TrendingUp, Loader2, Coins } from "lucide-react";
+import type { Strategy, StrategyVersion, Wallet as WalletType } from "@shared/schema";
+
+type AvailableStrategy = Strategy & {
+  latestVersion: StrategyVersion;
+  isPurchased: boolean;
+  isPlayedOut: boolean;
+  canBuyNow: boolean;
+  purchaseExpiresAt: string | null;
+  chipsResult: number | null;
+};
+
+function formatRemainingTime(expiryIso: string | null, nowTs: number) {
+  if (!expiryIso) return "";
+  const expiryTs = new Date(expiryIso).getTime();
+  const diffMs = expiryTs - nowTs;
+  if (diffMs <= 0) return "00:00:00";
+  const totalSeconds = Math.floor(diffMs / 1000);
+  const h = Math.floor(totalSeconds / 3600);
+  const m = Math.floor((totalSeconds % 3600) / 60);
+  const s = totalSeconds % 60;
+  return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+}
+
+export default function StrategiesPage() {
+  const { toast } = useToast();
+  const { t } = useI18n();
+  const [selected, setSelected] = useState<Set<number>>(new Set());
+  const [nowTs, setNowTs] = useState(() => Date.now());
+
+  useEffect(() => {
+    const id = window.setInterval(() => setNowTs(Date.now()), 1000);
+    return () => window.clearInterval(id);
+  }, []);
+
+  const { data: strategies, isLoading } = useQuery<AvailableStrategy[]>({
+    queryKey: ["/api/strategies/available"],
+  });
+
+  const { data: wallet } = useQuery<WalletType>({
+    queryKey: ["/api/wallet"],
+  });
+
+  const purchaseMutation = useMutation({
+    mutationFn: async (strategyIds: number[]) => {
+      const res = await apiRequest("POST", "/api/strategies/purchase", { strategyIds });
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/strategies/available"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/wallet"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/purchases"] });
+      setSelected(new Set());
+      toast({ title: t.strategies.purchasedSuccessfully });
+    },
+    onError: (error: Error) => {
+      toast({ title: t.strategies.purchaseFailed, description: error.message, variant: "destructive" });
+    },
+  });
+
+  const toggleSelect = (id: number) => {
+    setSelected((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
+
+  const totalCost = strategies
+    ?.filter((s) => selected.has(s.id))
+    .reduce((sum, s) => sum + s.latestVersion.priceUnitsSnapshot, 0) ?? 0;
+
+  const handlePurchase = () => {
+    if (selected.size === 0) return;
+    purchaseMutation.mutate(Array.from(selected));
+  };
+
+  return (
+    <div className="max-w-5xl mx-auto px-3 sm:px-4 py-4 sm:py-8">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 mb-6 sm:mb-8">
+        <div>
+          <h1 className="text-xl sm:text-2xl font-display font-bold tracking-wide" data-testid="text-strategies-title">{t.strategies.title}</h1>
+          <p className="text-sm text-muted-foreground">{t.strategies.subtitle}</p>
+        </div>
+        <div className="flex items-center gap-2 sm:gap-3">
+          <Badge variant="secondary" className="text-xs sm:text-sm px-2 sm:px-3 py-1">
+            <Coins className="h-3 w-3 mr-1 text-amber-500" />
+            {wallet?.balanceUnits ?? 0} {t.topup.units}
+          </Badge>
+          {selected.size > 0 && (
+            <Button
+              onClick={handlePurchase}
+              disabled={purchaseMutation.isPending}
+              size="sm"
+              data-testid="button-purchase"
+            >
+              {purchaseMutation.isPending ? (
+                <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />
+              ) : (
+                <ShoppingCart className="mr-1.5 h-3.5 w-3.5" />
+              )}
+              <span className="hidden sm:inline">{t.strategies.buy} {selected.size} {t.strategies.forUnits} {totalCost} {t.dashboard.units}</span>
+              <span className="sm:hidden">{t.strategies.buy} ({totalCost})</span>
+            </Button>
+          )}
+        </div>
+      </div>
+
+      {isLoading ? (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
+          {[1, 2, 3, 4, 5, 6].map((i) => (
+            <Skeleton key={i} className="h-48" />
+          ))}
+        </div>
+      ) : strategies && strategies.length > 0 ? (
+        <>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
+            {strategies.filter((s) => !s.isPlayedOut || (s.isPlayedOut && s.canBuyNow)).map((s) => {
+            const v = s.latestVersion;
+            return (
+              <Card
+                key={s.id}
+                className={`hover-elevate cursor-pointer transition-colors casino-shimmer ${
+                  selected.has(s.id) ? "ring-2 ring-primary" : ""
+                } ${!s.canBuyNow ? "cursor-not-allowed opacity-90" : ""}`}
+                onClick={() => s.canBuyNow && toggleSelect(s.id)}
+                data-testid={`card-strategy-${s.id}`}
+              >
+                <CardContent className="p-4 sm:p-5">
+                  <div className="flex items-start justify-between gap-2 mb-3 sm:mb-4">
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-1.5">
+                        <h3 className="font-serif font-semibold text-base sm:text-lg truncate">{v.nameSnapshot}</h3>
+                        <StrategyDescriptionHint text={v.descriptionSnapshot || t.strategies.infoDescription} />
+                      </div>
+                      <p className="text-xs sm:text-sm text-muted-foreground">v{v.versionNumber}</p>
+                    </div>
+                    <div className="flex flex-col items-end gap-1 flex-shrink-0">
+                      {s.canBuyNow ? (
+                        <Badge className="bg-green-600 text-white">Активно</Badge>
+                      ) : s.isPurchased ? (
+                        <Badge className="bg-amber-600 text-white">{t.strategies.owned}</Badge>
+                      ) : s.purchaseExpiresAt ? (
+                        <Badge variant="secondary" className="bg-muted text-foreground">
+                          {t.strategies.inactive}
+                        </Badge>
+                      ) : null}
+                      {s.purchaseExpiresAt && !s.canBuyNow && (
+                        <span className="text-[10px] sm:text-xs text-amber-300/90">
+                          До покупки: {formatRemainingTime(s.purchaseExpiresAt, nowTs)}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2 sm:gap-3">
+                    <div className="flex items-center gap-1.5 sm:gap-2">
+                      <Coins className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-amber-500 flex-shrink-0" />
+                      <div className="min-w-0">
+                        <p className="text-[10px] sm:text-xs text-muted-foreground">{t.strategies.price}</p>
+                        <p className="text-xs sm:text-sm font-medium">{v.priceUnitsSnapshot} {t.topup.units}</p>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-1.5 sm:gap-2">
+                      <Target className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-muted-foreground flex-shrink-0" />
+                      <div className="min-w-0">
+                        <p className="text-[10px] sm:text-xs text-muted-foreground">{t.strategies.recNumbersCount}</p>
+                        <p className="text-xs sm:text-sm font-medium">{v.recommendedCount}</p>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-1.5 sm:gap-2">
+                      <TrendingUp className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-green-500 flex-shrink-0" />
+                      <div className="min-w-0">
+                        <p className="text-[10px] sm:text-xs text-muted-foreground">Максимум побед</p>
+                        <p className="text-xs sm:text-sm font-medium">{v.maxWins ?? 1}</p>
+                      </div>
+                    </div>
+                  </div>
+                  <p className="mt-2 text-[10px] sm:text-xs text-muted-foreground">
+                    Рекомендуемый резерв фишек: 700
+                  </p>
+                </CardContent>
+              </Card>
+            );
+            })}
+          </div>
+
+          {strategies.some((s) => s.isPlayedOut) && (
+            <div className="mt-8 sm:mt-10">
+              <h2 className="text-lg sm:text-xl font-display font-semibold mb-3 sm:mb-4">Отыгранные стратегии</h2>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
+                {strategies.filter((s) => s.isPlayedOut).map((s) => {
+                  const v = s.latestVersion;
+                  return (
+                    <Card
+                      key={`played-${s.id}`}
+                      className="transition-colors casino-shimmer opacity-90"
+                      data-testid={`card-played-strategy-${s.id}`}
+                    >
+                      <CardContent className="p-4 sm:p-5">
+                        <div className="flex items-start justify-between gap-2 mb-3 sm:mb-4">
+                          <div className="min-w-0">
+                            <div className="flex items-center gap-1.5">
+                              <h3 className="font-serif font-semibold text-base sm:text-lg truncate">{v.nameSnapshot}</h3>
+                              <StrategyDescriptionHint text={v.descriptionSnapshot || t.strategies.infoDescription} />
+                            </div>
+                            <p className="text-xs sm:text-sm text-muted-foreground">v{v.versionNumber}</p>
+                          </div>
+                          <div className="flex flex-col items-end gap-1 flex-shrink-0">
+                            <Badge variant="secondary" className="bg-muted text-foreground">
+                              {t.strategies.inactive}
+                            </Badge>
+                            {s.purchaseExpiresAt && (
+                              new Date(s.purchaseExpiresAt).getTime() > nowTs && (
+                                <span className="text-[10px] sm:text-xs text-amber-300/90">
+                                  До покупки: {formatRemainingTime(s.purchaseExpiresAt, nowTs)}
+                                </span>
+                              )
+                            )}
+                          </div>
+                        </div>
+                        <div className="grid grid-cols-2 gap-2 sm:gap-3">
+                          <div className="flex items-center gap-1.5 sm:gap-2">
+                            <Coins className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-amber-500 flex-shrink-0" />
+                            <div className="min-w-0">
+                              <p className="text-[10px] sm:text-xs text-muted-foreground">{t.strategies.price}</p>
+                              <p className="text-xs sm:text-sm font-medium">{v.priceUnitsSnapshot} {t.topup.units}</p>
+                            </div>
+                          </div>
+                          <div className="flex items-center gap-1.5 sm:gap-2">
+                            <Target className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-muted-foreground flex-shrink-0" />
+                            <div className="min-w-0">
+                              <p className="text-[10px] sm:text-xs text-muted-foreground">{t.strategies.recNumbersCount}</p>
+                              <p className="text-xs sm:text-sm font-medium">{v.recommendedCount}</p>
+                            </div>
+                          </div>
+                          <div className="flex items-center gap-1.5 sm:gap-2">
+                            <TrendingUp className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-green-500 flex-shrink-0" />
+                            <div className="min-w-0">
+                              <p className="text-[10px] sm:text-xs text-muted-foreground">Максимум побед</p>
+                              <p className="text-xs sm:text-sm font-medium">{v.maxWins ?? 1}</p>
+                            </div>
+                          </div>
+                        </div>
+                        <p className="mt-2 text-[10px] sm:text-xs text-muted-foreground">
+                          Выиграно фишек:{" "}
+                          <span className={(s.chipsResult ?? 0) >= 0 ? "text-green-500 font-medium" : "text-red-500 font-medium"}>
+                            {(s.chipsResult ?? 0) >= 0 ? "+" : ""}{s.chipsResult ?? 0}
+                          </span>
+                        </p>
+                      </CardContent>
+                    </Card>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+        </>
+      ) : (
+        <Card>
+          <CardContent className="py-10 sm:py-12 text-center">
+            <Target className="h-10 w-10 sm:h-12 sm:w-12 text-muted-foreground mx-auto mb-4" />
+            <h3 className="font-serif font-semibold text-base sm:text-lg mb-1">{t.strategies.noStrategiesAvailable}</h3>
+            <p className="text-xs sm:text-sm text-muted-foreground">{t.strategies.checkBackLater}</p>
+          </CardContent>
+        </Card>
+      )}
+    </div>
+  );
+}

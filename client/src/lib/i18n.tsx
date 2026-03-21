@@ -1,0 +1,1490 @@
+import { createContext, useContext, useState, useCallback, useEffect } from "react";
+
+export type Language = "en" | "ru" | "es" | "fr" | "de" | "pt" | "zh";
+
+export const LANGUAGES: { code: Language; name: string; nativeName: string }[] = [
+  { code: "en", name: "English", nativeName: "English" },
+  { code: "ru", name: "Russian", nativeName: "Русский" },
+  { code: "es", name: "Spanish", nativeName: "Español" },
+  { code: "fr", name: "French", nativeName: "Français" },
+  { code: "de", name: "German", nativeName: "Deutsch" },
+  { code: "pt", name: "Portuguese", nativeName: "Português" },
+  { code: "zh", name: "Chinese", nativeName: "中文" },
+];
+
+export type TranslationKeys = {
+  nav: {
+    home: string;
+    dashboard: string;
+    strategies: string;
+    play: string;
+    topUp: string;
+    settings: string;
+    finances: string;
+    users: string;
+    admin: string;
+    account: string;
+    logOut: string;
+    premium: string;
+  };
+  auth: {
+    signIn: string;
+    register: string;
+    email: string;
+    password: string;
+    emailPlaceholder: string;
+    passwordPlaceholder: string;
+    passwordRegisterPlaceholder: string;
+    createAccount: string;
+    loginFailed: string;
+    registrationFailed: string;
+    signInToAccess: string;
+    acceptLegalPrefix: string;
+    privacyPolicy: string;
+    publicOffer: string;
+    disclaimerDoc: string;
+    andWord: string;
+    disclaimer: string;
+    forgotPassword: string;
+    sendResetCode: string;
+    testResetCode: string;
+    resetCodeLabel: string;
+    nextStep: string;
+    confirmPasswordLabel: string;
+    changePasswordSubmit: string;
+    resetCodeSentStubTitle: string;
+    resetCodeSentStubDesc: string;
+    resetSendFailedTitle: string;
+    passwordChangedTitle: string;
+    passwordChangedReturnSignIn: string;
+    passwordResetConfirmFailed: string;
+    passwordTooShort: string;
+    passwordsMismatch: string;
+    phone: string;
+    phonePlaceholder: string;
+  };
+  home: {
+    premiumPlatform: string;
+    heroTitle1: string;
+    heroTitle2: string;
+    heroDescription: string;
+    viewStrategies: string;
+    getStarted: string;
+    signIn: string;
+    numbersCovered: string;
+    progressionSteps: string;
+    straightUpPayout: string;
+    howItWorks: string;
+    threeStepsTitle1: string;
+    threeStepsTitle2: string;
+    howItWorksDescription: string;
+    chooseStrategy: string;
+    chooseStrategyDesc: string;
+    enterNumbers: string;
+    enterNumbersDesc: string;
+    trackResults: string;
+    trackResultsDesc: string;
+    whyChooseUs: string;
+    builtForTitle1: string;
+    builtForTitle2: string;
+    versionedStrategies: string;
+    versionedStrategiesDesc: string;
+    smartProgression: string;
+    smartProgressionDesc: string;
+    cooldownProtection: string;
+    cooldownProtectionDesc: string;
+    unitBasedEconomy: string;
+    unitBasedEconomyDesc: string;
+    readyToElevate: string;
+    ctaDescription: string;
+    startPlaying: string;
+    createFreeAccount: string;
+    footerDisclaimer: string;
+  };
+  dashboard: {
+    title: string;
+    welcomeBack: string;
+    unitBalance: string;
+    purchasedStrategies: string;
+    activeSessions: string;
+    topUp: string;
+    browse: string;
+    play: string;
+    recentPurchases: string;
+    gameSessions: string;
+    viewAll: string;
+    noPurchasesYet: string;
+    noSessionsYet: string;
+    units: string;
+  };
+  strategies: {
+    title: string;
+    subtitle: string;
+    price: string;
+    recCount: string;
+    /** Label for count of recommended numbers (locale-correct abbreviations, e.g. рек. = рекомендованных) */
+    recNumbersCount: string;
+    winLimit: string;
+    owned: string;
+    availableIn: string;
+    remainingTime: string;
+    inactive: string;
+    buy: string;
+    forUnits: string;
+    noStrategiesAvailable: string;
+    checkBackLater: string;
+    purchasedSuccessfully: string;
+    purchaseFailed: string;
+    infoDescription: string;
+  };
+  topup: {
+    title: string;
+    subtitle: string;
+    currentBalance: string;
+    paymentMethod: string;
+    methodCard: string;
+    methodCrypto: string;
+    methodAdmin: string;
+    amountToAdd: string;
+    minimum: string;
+    history: string;
+    noTopupsYet: string;
+    unitsAdded: string;
+    topupFailed: string;
+    units: string;
+    cardBindingStub: string;
+    cardBrandLabel: string;
+    cardLast4Label: string;
+  };
+  play: {
+    title: string;
+    subtitle: string;
+    step: string;
+    betSize: string;
+    chipsPerNumber: string;
+    stopSession: string;
+    balance: string;
+    winLimit: string;
+    recommendedNumbers: string;
+    betEach: string;
+    total: string;
+    chips: string;
+    enterWinningNumber: string;
+    highlightedRecommended: string;
+    roundHistory: string;
+    nums: string;
+    win: string;
+    miss: string;
+    startSession: string;
+    resumeSession: string;
+    cooldownActive: string;
+    noStrategiesAvailable: string;
+    purchaseFirst: string;
+    cannotStartSession: string;
+    sessionStopped: string;
+    youWon: string;
+    sessionEnded: string;
+    congratsWinLimit: string;
+    lossLimitReached: string;
+    error: string;
+    winsProgressLabel: string;
+    ofWord: string;
+    recommendedChipReserve: string;
+    rouletteFirst12: string;
+    rouletteSecond12: string;
+    rouletteThird12: string;
+    rouletteLow: string;
+    rouletteEven: string;
+    rouletteOdd: string;
+    rouletteHigh: string;
+  };
+  accountPage: {
+    subtitle: string;
+    passwordSection: string;
+    currentPassword: string;
+    newPassword: string;
+    confirmPassword: string;
+    save: string;
+    emailSaved: string;
+    paymentUpdated: string;
+    emailSet: string;
+    emailNotSet: string;
+    emailFieldLabel: string;
+    saveEmail: string;
+    phoneFieldLabel: string;
+    paymentSection: string;
+    preferredMethod: string;
+    methodCardShort: string;
+    methodCryptoShort: string;
+    cardBindingStub: string;
+    cardBrandLabel: string;
+    cardLast4Label: string;
+    currentValue: string;
+    fillAllFields: string;
+    passwordsMismatch: string;
+    passwordUpdated: string;
+    phoneSet: string;
+    phoneNotSet: string;
+    savePhone: string;
+    phoneSaved: string;
+    contactVerifyTitle: string;
+    contactVerifyHint: string;
+    verificationCodePlaceholder: string;
+    confirmWithCode: string;
+    codeSentToast: string;
+  };
+  support: {
+    contactSupport: string;
+    comingSoon: string;
+  };
+  adminFinances: {
+    title: string;
+    subtitle: string;
+    search: string;
+    searchPlaceholder: string;
+    method: string;
+    methodAll: string;
+    dateFrom: string;
+    dateTo: string;
+    topups: string;
+    empty: string;
+  };
+  adminUsers: {
+    delete: string;
+    block: string;
+    unblock: string;
+    addUnits: string;
+    addUnitsTo: string;
+    currentBalance: string;
+    amountLabel: string;
+    add: string;
+    searchPlaceholder: string;
+    balanceLabel: string;
+    joinedLabel: string;
+    noUsersTitle: string;
+    noUsersMatch: string;
+    noUsersYet: string;
+    onlineNow: string;
+    onlineWindow: (seconds: number) => string;
+    blockDialogTitle: string;
+    blockDialogHint: string;
+    durationLabel: string;
+    duration1d: string;
+    duration3d: string;
+    duration1w: string;
+    duration1m: string;
+    durationForever: string;
+    blockSubmit: string;
+    deleteConfirmTitle: string;
+    deleteConfirmMessage: string;
+    cancel: string;
+    blockedUntil: string;
+    userDeleted: string;
+    userBlocked: string;
+    userUnblocked: string;
+    unitsAdded: string;
+    error: string;
+  };
+  adminSettings: {
+    title: string;
+    ethPerUnit: string;
+    ethPerUnitDesc: string;
+    minUnitsPurchase: string;
+    availableStrategiesPercent: string;
+    availableStrategiesPercentDesc: string;
+    dailyResetTimeUtc: string;
+    freeStrategyWinLimit: string;
+    maxWinsPerStrategy: string;
+    maxWinsPerStrategyDesc: string;
+    treasuryEthAddress: string;
+    save: string;
+    saved: string;
+    error: string;
+  };
+  adminStrategies: {
+    title: string;
+    create: string;
+    edit: string;
+    createTitle: string;
+    editTitle: string;
+    strategyName: string;
+    strategyNamePlaceholder: string;
+    description: string;
+    descriptionPlaceholder: string;
+    priceUnits: string;
+    recommendedCount: string;
+    winLimit: string;
+    maxWins: string;
+    lossLimit: string;
+    rulesHelp: string;
+    rulePlaceholder: string;
+    saveNewVersion: string;
+    createSubmit: string;
+    updated: string;
+    created: string;
+    deleted: string;
+    delete: string;
+    active: string;
+    inactive: string;
+    pause: string;
+    resume: string;
+    paused: string;
+    resumed: string;
+    noStrategiesTitle: string;
+    noStrategiesDesc: string;
+    error: string;
+    addTable: string;
+    tableNameDefault: string;
+    selectTable: string;
+    removeTable: string;
+    tableName: string;
+    resetTimerDialogTitle: string;
+    resetTimerAction: string;
+    resetTimerMenuLabel: string;
+    resetTimerNoUsers: string;
+    resetTimerSuccess: string;
+  };
+  common: {
+    loading: string;
+    error: string;
+    notFound: string;
+    pageNotFound: string;
+  };
+};
+
+const en: TranslationKeys = {
+  nav: {
+    home: "Home",
+    dashboard: "Dashboard",
+    strategies: "Strategies",
+    play: "Play",
+    topUp: "Top Up",
+    settings: "Settings",
+    finances: "Finances",
+    users: "Users",
+    admin: "Admin",
+    account: "Account",
+    logOut: "Log Out",
+    premium: "Premium",
+  },
+  auth: {
+    signIn: "Sign In",
+    register: "Register",
+    email: "Email",
+    password: "Password",
+    emailPlaceholder: "you@example.com",
+    passwordPlaceholder: "Enter password",
+    passwordRegisterPlaceholder: "Min 6 chars, letter + number",
+    createAccount: "Create Account",
+    loginFailed: "Login failed",
+    registrationFailed: "Registration failed",
+    signInToAccess: "Sign in to access premium strategies",
+    acceptLegalPrefix: "I confirm that I accept the",
+    privacyPolicy: "Privacy Policy",
+    publicOffer: "Public Offer",
+    disclaimerDoc: "Disclaimer",
+    andWord: "and",
+    disclaimer: "For informational and entertainment purposes only.",
+    forgotPassword: "Forgot password?",
+    sendResetCode: "Send code",
+    testResetCode: "Test code",
+    resetCodeLabel: "Code",
+    nextStep: "Next",
+    confirmPasswordLabel: "Confirm password",
+    changePasswordSubmit: "Change password",
+    resetCodeSentStubTitle: "Code sent (stub)",
+    resetCodeSentStubDesc: "Enter the code from the message.",
+    resetSendFailedTitle: "Failed to send code",
+    passwordChangedTitle: "Password updated",
+    passwordChangedReturnSignIn: "Password updated. Returning to sign in...",
+    passwordResetConfirmFailed: "Password reset failed",
+    passwordTooShort: "Password is too short",
+    passwordsMismatch: "Passwords do not match",
+    phone: "Phone",
+    phonePlaceholder: "+1…",
+  },
+  home: {
+    premiumPlatform: "Premium Roulette Platform",
+    heroTitle1: "Master the",
+    heroTitle2: "Roulette Wheel",
+    heroDescription: "Access expert-curated strategies with intelligent number recommendations. Elevate your game with data-driven insights and professional bet management.",
+    viewStrategies: "View Strategies",
+    getStarted: "Get Started",
+    signIn: "Sign In",
+    numbersCovered: "Numbers Covered",
+    progressionSteps: "Progression Steps",
+    straightUpPayout: "Straight Up Payout",
+    howItWorks: "How It Works",
+    threeStepsTitle1: "Three Steps to",
+    threeStepsTitle2: "Smarter Play",
+    howItWorksDescription: "Our platform delivers strategy-driven recommendations based on real roulette outcomes, helping you make informed decisions with confidence.",
+    chooseStrategy: "Choose Strategy",
+    chooseStrategyDesc: "Browse expert-curated strategies, each offering unique number recommendations tailored to every roulette outcome.",
+    enterNumbers: "Enter Numbers",
+    enterNumbersDesc: "Input the last winning number from your roulette table and receive intelligent bet recommendations instantly.",
+    trackResults: "Track Results",
+    trackResultsDesc: "Monitor your performance in real time with detailed analytics on your balance, win rate, and progression.",
+    whyChooseUs: "Why Choose Us",
+    builtForTitle1: "Built for",
+    builtForTitle2: "Serious Players",
+    versionedStrategies: "Versioned Strategies",
+    versionedStrategiesDesc: "Every strategy update creates a new version. Your purchased version remains unchanged and playable.",
+    smartProgression: "Smart Progression",
+    smartProgressionDesc: "28-step bet progression system with configurable win and stop limits to protect your balance.",
+    cooldownProtection: "Cooldown Protection",
+    cooldownProtectionDesc: "24-hour cooldown between sessions prevents impulsive play and encourages disciplined strategy use.",
+    unitBasedEconomy: "Unit-Based Economy",
+    unitBasedEconomyDesc: "Purchase and manage strategies using internal units. Top up your wallet and invest in strategies that work.",
+    readyToElevate: "Ready to Elevate Your Game?",
+    ctaDescription: "Join the platform trusted by players who take their roulette strategy seriously. Start with expert recommendations today.",
+    startPlaying: "Start Playing",
+    createFreeAccount: "Create Free Account",
+    footerDisclaimer: "For informational and entertainment purposes only. Play responsibly.",
+  },
+  dashboard: {
+    title: "Dashboard",
+    welcomeBack: "Welcome back",
+    unitBalance: "Unit Balance",
+    purchasedStrategies: "Purchased Strategies",
+    activeSessions: "Active Sessions",
+    topUp: "Top Up",
+    browse: "Browse",
+    play: "Play",
+    recentPurchases: "Recent Purchases",
+    gameSessions: "Game Sessions",
+    viewAll: "View All",
+    noPurchasesYet: "No purchases yet",
+    noSessionsYet: "No sessions yet",
+    units: "units",
+  },
+  strategies: {
+    title: "Available Strategies",
+    subtitle: "Select strategies to purchase with your units",
+    price: "Price",
+    recCount: "Rec. Count",
+    recNumbersCount: "No. of rec. nos.",
+    winLimit: "Win Limit",
+    owned: "Owned",
+    availableIn: "Available in",
+    remainingTime: "Remaining time",
+    inactive: "Inactive",
+    buy: "Buy",
+    forUnits: "for",
+    noStrategiesAvailable: "No Strategies Available",
+    checkBackLater: "Check back later for new strategies.",
+    purchasedSuccessfully: "Strategies purchased successfully",
+    purchaseFailed: "Purchase failed",
+    infoDescription: "This strategy updates recommended numbers and bet step after each spin input. Follow the sequence and record each result for stable progression behavior.",
+  },
+  topup: {
+    title: "Top Up Units",
+    subtitle: "Add units to your balance to purchase strategies",
+    currentBalance: "Current Balance",
+    paymentMethod: "Payment method",
+    methodCard: "Bank card",
+    methodCrypto: "Crypto",
+    methodAdmin: "Admin adjustment",
+    amountToAdd: "Amount to add",
+    minimum: "Minimum: 10 units",
+    history: "Top-up History",
+    noTopupsYet: "No top-ups yet",
+    unitsAdded: "Units added to your balance",
+    topupFailed: "Top-up failed",
+    units: "units",
+    cardBindingStub: "Card binding (stub)",
+    cardBrandLabel: "Brand",
+    cardLast4Label: "Last 4 digits",
+  },
+  play: {
+    title: "Play Strategy",
+    subtitle: "Select a purchased strategy to start a game session",
+    step: "Step",
+    betSize: "Bet Size",
+    chipsPerNumber: "chips per number",
+    stopSession: "Stop Session",
+    balance: "Balance",
+    winLimit: "Win Limit",
+    recommendedNumbers: "Recommended Numbers",
+    betEach: "chip(s) each",
+    total: "Total",
+    chips: "chips",
+    enterWinningNumber: "Enter Winning Number",
+    highlightedRecommended: "Highlighted numbers are recommended bets",
+    roundHistory: "Round History",
+    nums: "nums",
+    win: "Win",
+    miss: "Miss",
+    startSession: "Start Session",
+    resumeSession: "Resume Session",
+    cooldownActive: "Cooldown Active",
+    noStrategiesAvailable: "No Strategies Available",
+    purchaseFirst: "Purchase a strategy first to start playing.",
+    cannotStartSession: "Cannot start session",
+    sessionStopped: "Session stopped",
+    youWon: "You Won!",
+    sessionEnded: "Session Ended",
+    congratsWinLimit: "Congratulations! Balance reached win limit.",
+    lossLimitReached: "Balance reached the limit. Session stopped.",
+    error: "Error",
+    winsProgressLabel: "Wins",
+    ofWord: "of",
+    recommendedChipReserve: "Recommended chip reserve",
+    rouletteFirst12: "1st 12",
+    rouletteSecond12: "2nd 12",
+    rouletteThird12: "3rd 12",
+    rouletteLow: "1-18",
+    rouletteEven: "EVEN",
+    rouletteOdd: "ODD",
+    rouletteHigh: "19-36",
+  },
+  accountPage: {
+    subtitle: "Manage account, password and payment",
+    passwordSection: "Change password",
+    currentPassword: "Current password",
+    newPassword: "New password",
+    confirmPassword: "Confirm password",
+    save: "Save",
+    emailSaved: "Email saved",
+    paymentUpdated: "Payment method updated",
+    emailSet: "set",
+    emailNotSet: "not set",
+    emailFieldLabel: "Email",
+    saveEmail: "Save email",
+    phoneFieldLabel: "Phone",
+    paymentSection: "Payment method",
+    preferredMethod: "Preferred method",
+    methodCardShort: "Card",
+    methodCryptoShort: "Crypto",
+    cardBindingStub: "Card binding (stub)",
+    cardBrandLabel: "Brand",
+    cardLast4Label: "Last 4 digits",
+    currentValue: "Current",
+    fillAllFields: "Fill all fields",
+    passwordsMismatch: "Passwords do not match",
+    passwordUpdated: "Password updated",
+    phoneSet: "linked",
+    phoneNotSet: "not set",
+    savePhone: "Save phone",
+    phoneSaved: "Phone updated",
+    contactVerifyTitle: "Confirm change",
+    contactVerifyHint:
+      "We sent a verification code. Enter it below. In demo mode the code is also returned by the server (see test code).",
+    verificationCodePlaceholder: "6-digit code",
+    confirmWithCode: "Confirm",
+    codeSentToast: "Code sent — enter it in the dialog",
+  },
+  support: {
+    contactSupport: "Contact support",
+    comingSoon: "Support is coming soon",
+  },
+  adminFinances: {
+    title: "Finances",
+    subtitle: "Track top-ups and credits",
+    search: "Search",
+    searchPlaceholder: "Search by email or phone...",
+    method: "Method",
+    methodAll: "All",
+    dateFrom: "From",
+    dateTo: "To",
+    topups: "Top-ups",
+    empty: "No transactions yet",
+  },
+  adminUsers: {
+    delete: "Delete",
+    block: "Block",
+    unblock: "Unblock",
+    addUnits: "Add Units",
+    addUnitsTo: "Add units to",
+    currentBalance: "Current balance",
+    amountLabel: "Amount",
+    add: "Add",
+    searchPlaceholder: "Search by email...",
+    balanceLabel: "Balance",
+    joinedLabel: "Joined",
+    noUsersTitle: "No Users Found",
+    noUsersMatch: "No users match your search.",
+    noUsersYet: "No registered users yet.",
+    onlineNow: "Online now",
+    onlineWindow: (seconds) => `last ${seconds}s`,
+    blockDialogTitle: "Block user",
+    blockDialogHint: "Select block duration:",
+    durationLabel: "Duration",
+    duration1d: "1 day",
+    duration3d: "3 days",
+    duration1w: "1 week",
+    duration1m: "1 month",
+    durationForever: "Forever",
+    blockSubmit: "Block",
+    deleteConfirmTitle: "Delete user?",
+    deleteConfirmMessage: "Are you sure you want to delete this user? All user data will be permanently removed.",
+    cancel: "Cancel",
+    blockedUntil: "Blocked until",
+    userDeleted: "User deleted",
+    userBlocked: "User blocked",
+    userUnblocked: "User unblocked",
+    unitsAdded: "Units added",
+    error: "Error",
+  },
+  adminSettings: {
+    title: "Site Settings",
+    ethPerUnit: "ETH per Unit",
+    ethPerUnitDesc: "Exchange rate for unit purchases",
+    minUnitsPurchase: "Minimum Units Purchase",
+    availableStrategiesPercent: "Available Strategies %",
+    availableStrategiesPercentDesc: "Percentage of strategies available daily",
+    dailyResetTimeUtc: "Daily Reset Time (UTC)",
+    freeStrategyWinLimit: "Free Strategy Win Limit",
+    maxWinsPerStrategy: "Max Wins per Strategy",
+    maxWinsPerStrategyDesc: "How many wins are allowed before strategy session auto-closes",
+    treasuryEthAddress: "Treasury ETH Address",
+    save: "Save Settings",
+    saved: "Settings saved",
+    error: "Error",
+  },
+  adminStrategies: {
+    title: "Manage Strategies",
+    create: "Create Strategy",
+    edit: "Edit Strategy",
+    createTitle: "Create Strategy",
+    editTitle: "Edit Strategy",
+    strategyName: "Strategy Name",
+    strategyNamePlaceholder: "e.g. Classic Strategy",
+    description: "Description",
+    descriptionPlaceholder: "e.g. Short strategy notes for users",
+    priceUnits: "Price (units)",
+    recommendedCount: "Recommended Count",
+    winLimit: "Win Limit",
+    maxWins: "Max Wins",
+    lossLimit: "Loss Limit",
+    rulesHelp: "Rules: For each number (0-36), enter recommended numbers (comma-separated)",
+    rulePlaceholder: "e.g. 1, 5, 12, 23, 34",
+    saveNewVersion: "Update Strategy (New Version)",
+    createSubmit: "Create Strategy",
+    updated: "Strategy updated",
+    created: "Strategy created",
+    deleted: "Strategy deleted",
+    delete: "Delete",
+    active: "Active",
+    inactive: "Inactive",
+    pause: "Pause",
+    resume: "Resume",
+    paused: "Paused",
+    resumed: "Strategy resumed",
+    noStrategiesTitle: "No Strategies",
+    noStrategiesDesc: "Create your first roulette strategy.",
+    error: "Error",
+    addTable: "Add table",
+    tableNameDefault: "Table",
+    selectTable: "Select table",
+    removeTable: "Remove table",
+    tableName: "Table name",
+    resetTimerDialogTitle: "Reset strategy timer",
+    resetTimerAction: "Reset",
+    resetTimerMenuLabel: "Reset timer",
+    resetTimerNoUsers: "No users found for this search",
+    resetTimerSuccess: "Timer reset",
+  },
+  common: {
+    loading: "Loading...",
+    error: "Error",
+    notFound: "Not Found",
+    pageNotFound: "404 Page Not Found",
+  },
+};
+
+const ru: TranslationKeys = {
+  nav: {
+    home: "Главная",
+    dashboard: "Панель",
+    strategies: "Стратегии",
+    play: "Играть",
+    topUp: "Пополнить",
+    settings: "Настройки",
+    finances: "Финансы",
+    users: "Пользователи",
+    admin: "Админ",
+    account: "Аккаунт",
+    logOut: "Выйти",
+    premium: "Премиум",
+  },
+  auth: {
+    signIn: "Войти",
+    register: "Регистрация",
+    email: "Электронная почта",
+    password: "Пароль",
+    emailPlaceholder: "you@example.com",
+    passwordPlaceholder: "Введите пароль",
+    passwordRegisterPlaceholder: "Мин. 6 символов, буква + цифра",
+    createAccount: "Создать аккаунт",
+    loginFailed: "Ошибка входа",
+    registrationFailed: "Ошибка регистрации",
+    signInToAccess: "Войдите для доступа к премиум стратегиям",
+    acceptLegalPrefix: "Я подтверждаю, что принимаю",
+    privacyPolicy: "Политику конфиденциальности",
+    publicOffer: "Публичную оферту",
+    disclaimerDoc: "Отказ от ответственности",
+    andWord: "и",
+    disclaimer: "Только для информационных и развлекательных целей.",
+    forgotPassword: "Забыли пароль?",
+    sendResetCode: "Отправить код",
+    testResetCode: "Тестовый код",
+    resetCodeLabel: "Код",
+    nextStep: "Далее",
+    confirmPasswordLabel: "Подтверждение пароля",
+    changePasswordSubmit: "Сменить пароль",
+    resetCodeSentStubTitle: "Код отправлен (stub)",
+    resetCodeSentStubDesc: "Введите код из сообщения.",
+    resetSendFailedTitle: "Не удалось отправить код",
+    passwordChangedTitle: "Пароль успешно изменён",
+    passwordChangedReturnSignIn: "Пароль успешно изменён. Переходим к входу…",
+    passwordResetConfirmFailed: "Сброс пароля не удался",
+    passwordTooShort: "Пароль слишком короткий",
+    passwordsMismatch: "Пароли не совпадают",
+    phone: "Телефон",
+    phonePlaceholder: "+7…",
+  },
+  home: {
+    premiumPlatform: "Премиум Платформа Рулетки",
+    heroTitle1: "Освойте",
+    heroTitle2: "Колесо Рулетки",
+    heroDescription: "Получите доступ к экспертным стратегиям с интеллектуальными рекомендациями номеров. Улучшите свою игру с помощью аналитических данных и профессионального управления ставками.",
+    viewStrategies: "Смотреть стратегии",
+    getStarted: "Начать",
+    signIn: "Войти",
+    numbersCovered: "Номеров покрыто",
+    progressionSteps: "Шагов прогрессии",
+    straightUpPayout: "Выплата напрямую",
+    howItWorks: "Как это работает",
+    threeStepsTitle1: "Три шага к",
+    threeStepsTitle2: "Умной игре",
+    howItWorksDescription: "Наша платформа предоставляет рекомендации на основе реальных результатов рулетки, помогая принимать обоснованные решения с уверенностью.",
+    chooseStrategy: "Выберите стратегию",
+    chooseStrategyDesc: "Просматривайте экспертные стратегии, каждая из которых предлагает уникальные рекомендации номеров для каждого исхода рулетки.",
+    enterNumbers: "Введите номера",
+    enterNumbersDesc: "Введите последний выигрышный номер и мгновенно получите интеллектуальные рекомендации по ставкам.",
+    trackResults: "Отслеживайте результаты",
+    trackResultsDesc: "Следите за своей эффективностью в реальном времени с подробной аналитикой баланса, процента побед и прогрессии.",
+    whyChooseUs: "Почему мы",
+    builtForTitle1: "Создано для",
+    builtForTitle2: "Серьёзных игроков",
+    versionedStrategies: "Версионные стратегии",
+    versionedStrategiesDesc: "Каждое обновление стратегии создаёт новую версию. Ваша купленная версия остаётся неизменной и доступной для игры.",
+    smartProgression: "Умная прогрессия",
+    smartProgressionDesc: "28-шаговая система прогрессии ставок с настраиваемыми лимитами выигрыша и остановки для защиты вашего баланса.",
+    cooldownProtection: "Защита перерывом",
+    cooldownProtectionDesc: "24-часовой перерыв между сессиями предотвращает импульсивную игру и поощряет дисциплинированное использование стратегии.",
+    unitBasedEconomy: "Экономика на юнитах",
+    unitBasedEconomyDesc: "Покупайте и управляйте стратегиями с помощью внутренних юнитов. Пополняйте кошелёк и инвестируйте в работающие стратегии.",
+    readyToElevate: "Готовы улучшить свою игру?",
+    ctaDescription: "Присоединяйтесь к платформе, которой доверяют игроки, серьёзно относящиеся к стратегии рулетки. Начните с экспертных рекомендаций сегодня.",
+    startPlaying: "Начать игру",
+    createFreeAccount: "Создать бесплатный аккаунт",
+    footerDisclaimer: "Только для информационных и развлекательных целей. Играйте ответственно.",
+  },
+  dashboard: {
+    title: "Панель управления",
+    welcomeBack: "С возвращением",
+    unitBalance: "Баланс юнитов",
+    purchasedStrategies: "Купленные стратегии",
+    activeSessions: "Активные сессии",
+    topUp: "Пополнить",
+    browse: "Обзор",
+    play: "Играть",
+    recentPurchases: "Последние покупки",
+    gameSessions: "Игровые сессии",
+    viewAll: "Показать все",
+    noPurchasesYet: "Покупок пока нет",
+    noSessionsYet: "Сессий пока нет",
+    units: "юнитов",
+  },
+  strategies: {
+    title: "Доступные стратегии",
+    subtitle: "Выберите стратегии для покупки за юниты",
+    price: "Цена",
+    recCount: "Кол-во рек.",
+    recNumbersCount: "Кол-во рек. номеров",
+    winLimit: "Лимит выигрыша",
+    owned: "Куплено",
+    availableIn: "Доступно через",
+    remainingTime: "Осталось времени",
+    inactive: "Неактивна",
+    buy: "Купить",
+    forUnits: "за",
+    noStrategiesAvailable: "Стратегии недоступны",
+    checkBackLater: "Загляните позже для новых стратегий.",
+    purchasedSuccessfully: "Стратегии успешно куплены",
+    purchaseFailed: "Ошибка покупки",
+    infoDescription: "Стратегия показывает рекомендованные номера и шаг ставки после каждого ввода. Следуйте последовательности и фиксируйте каждый результат для корректной работы прогрессии.",
+  },
+  topup: {
+    title: "Пополнение юнитов",
+    subtitle: "Добавьте юниты на баланс для покупки стратегий",
+    currentBalance: "Текущий баланс",
+    paymentMethod: "Способ оплаты",
+    methodCard: "Банковская карта",
+    methodCrypto: "Криптовалюта",
+    methodAdmin: "Начисление админом",
+    amountToAdd: "Сумма для добавления",
+    minimum: "Минимум: 10 юнитов",
+    history: "История пополнений",
+    noTopupsYet: "Пополнений пока нет",
+    unitsAdded: "Юниты добавлены на ваш баланс",
+    topupFailed: "Ошибка пополнения",
+    units: "юнитов",
+    cardBindingStub: "Привязка карты (stub)",
+    cardBrandLabel: "Бренд",
+    cardLast4Label: "Последние 4 цифры",
+  },
+  play: {
+    title: "Играть по стратегии",
+    subtitle: "Выберите купленную стратегию для начала сессии",
+    step: "Шаг",
+    betSize: "Размер ставки",
+    chipsPerNumber: "на номер",
+    stopSession: "Остановить сессию",
+    balance: "Баланс",
+    winLimit: "Лимит выигрыша",
+    recommendedNumbers: "Рекомендуемые номера",
+    betEach: "на каждый",
+    total: "Итого",
+    chips: "фишек",
+    enterWinningNumber: "Введите выигрышный номер",
+    highlightedRecommended: "Подсвеченные номера — рекомендуемые ставки",
+    roundHistory: "История раундов",
+    nums: "ном.",
+    win: "Выигрыш",
+    miss: "Мимо",
+    startSession: "Начать сессию",
+    resumeSession: "Возобновить сессию",
+    cooldownActive: "Перерыв активен",
+    noStrategiesAvailable: "Стратегии недоступны",
+    purchaseFirst: "Сначала купите стратегию для начала игры.",
+    cannotStartSession: "Невозможно начать сессию",
+    sessionStopped: "Сессия остановлена",
+    youWon: "Вы выиграли!",
+    sessionEnded: "Сессия завершена",
+    congratsWinLimit: "Поздравляем! Баланс достиг лимита выигрыша.",
+    lossLimitReached: "Баланс достиг лимита. Сессия остановлена.",
+    error: "Ошибка",
+    winsProgressLabel: "Побед",
+    ofWord: "из",
+    recommendedChipReserve: "Рекомендуемый резерв фишек",
+    rouletteFirst12: "1-я 12",
+    rouletteSecond12: "2-я 12",
+    rouletteThird12: "3-я 12",
+    rouletteLow: "1-18",
+    rouletteEven: "ЧЁТ",
+    rouletteOdd: "НЕЧЁТ",
+    rouletteHigh: "19-36",
+  },
+  accountPage: {
+    subtitle: "Управление аккаунтом, паролем и оплатой",
+    passwordSection: "Смена пароля",
+    currentPassword: "Текущий пароль",
+    newPassword: "Новый пароль",
+    confirmPassword: "Подтверждение пароля",
+    save: "Сохранить",
+    emailSaved: "Email сохранён",
+    paymentUpdated: "Способ оплаты обновлён",
+    emailSet: "есть",
+    emailNotSet: "нет",
+    emailFieldLabel: "Почта",
+    saveEmail: "Сохранить email",
+    phoneFieldLabel: "Телефон",
+    paymentSection: "Способ оплаты",
+    preferredMethod: "Предпочтительный метод",
+    methodCardShort: "Карта",
+    methodCryptoShort: "Крипто",
+    cardBindingStub: "Привязка карты (stub)",
+    cardBrandLabel: "Бренд",
+    cardLast4Label: "Последние 4 цифры",
+    currentValue: "Сейчас",
+    fillAllFields: "Заполните все поля",
+    passwordsMismatch: "Пароли не совпадают",
+    passwordUpdated: "Пароль обновлён",
+    phoneSet: "есть",
+    phoneNotSet: "нет",
+    savePhone: "Сохранить телефон",
+    phoneSaved: "Телефон сохранён",
+    contactVerifyTitle: "Подтвердите изменение",
+    contactVerifyHint:
+      "Отправлен код подтверждения. Введите его ниже. В демо режиме код также в ответе сервера (тестовый код).",
+    verificationCodePlaceholder: "Код из 6 цифр",
+    confirmWithCode: "Подтвердить",
+    codeSentToast: "Код отправлен — введите его в окне",
+  },
+  support: {
+    contactSupport: "Поддержка",
+    comingSoon: "Поддержка скоро появится",
+  },
+  adminFinances: {
+    title: "Финансы",
+    subtitle: "Отслеживание пополнений и начислений",
+    search: "Поиск",
+    searchPlaceholder: "Поиск по email или телефону...",
+    method: "Способ",
+    methodAll: "Все",
+    dateFrom: "С",
+    dateTo: "По",
+    topups: "Пополнения",
+    empty: "Транзакций пока нет",
+  },
+  adminUsers: {
+    delete: "Удалить",
+    block: "Заблокировать",
+    unblock: "Разблокировать",
+    addUnits: "Добавить единицы",
+    addUnitsTo: "Добавить единицы для",
+    currentBalance: "Текущий баланс",
+    amountLabel: "Сумма",
+    add: "Добавить",
+    searchPlaceholder: "Поиск по email...",
+    balanceLabel: "Баланс",
+    joinedLabel: "Дата регистрации",
+    noUsersTitle: "Пользователи не найдены",
+    noUsersMatch: "Нет пользователей, подходящих под поиск.",
+    noUsersYet: "Пока нет зарегистрированных пользователей.",
+    onlineNow: "Онлайн сейчас",
+    onlineWindow: (seconds) => `за последние ${seconds} сек`,
+    blockDialogTitle: "Заблокировать пользователя",
+    blockDialogHint: "выберите срок блокировки:",
+    durationLabel: "Срок",
+    duration1d: "На день",
+    duration3d: "На 3 дня",
+    duration1w: "На неделю",
+    duration1m: "На месяц",
+    durationForever: "Навсегда",
+    blockSubmit: "Заблокировать",
+    deleteConfirmTitle: "Удалить пользователя?",
+    deleteConfirmMessage: "Вы уверены, что хотите удалить этого пользователя? Все данные будут удалены безвозвратно.",
+    cancel: "Отмена",
+    blockedUntil: "Заблокирован до",
+    userDeleted: "Пользователь удалён",
+    userBlocked: "Пользователь заблокирован",
+    userUnblocked: "Пользователь разблокирован",
+    unitsAdded: "Единицы добавлены",
+    error: "Ошибка",
+  },
+  adminSettings: {
+    title: "Настройки сайта",
+    ethPerUnit: "ETH за единицу",
+    ethPerUnitDesc: "Курс обмена для покупки единиц",
+    minUnitsPurchase: "Минимальная покупка единиц",
+    availableStrategiesPercent: "Доступных стратегий, %",
+    availableStrategiesPercentDesc: "Процент стратегий, доступных ежедневно",
+    dailyResetTimeUtc: "Время ежедневного сброса (UTC)",
+    freeStrategyWinLimit: "Лимит выигрыша бесплатной стратегии",
+    maxWinsPerStrategy: "Максимум выигрышей на стратегию",
+    maxWinsPerStrategyDesc: "Сколько побед разрешено до автоматического завершения сессии по стратегии",
+    treasuryEthAddress: "Казначейский адрес ETH",
+    save: "Сохранить настройки",
+    saved: "Настройки сохранены",
+    error: "Ошибка",
+  },
+  adminStrategies: {
+    title: "Управление стратегиями",
+    create: "Создать стратегию",
+    edit: "Редактировать стратегию",
+    createTitle: "Создать стратегию",
+    editTitle: "Редактировать стратегию",
+    strategyName: "Название стратегии",
+    strategyNamePlaceholder: "например: Классическая стратегия",
+    description: "Описание",
+    descriptionPlaceholder: "например: краткое описание стратегии для пользователя",
+    priceUnits: "Цена (единицы)",
+    recommendedCount: "Кол-во рекомендаций",
+    winLimit: "Лимит выигрыша",
+    maxWins: "Максимум побед",
+    lossLimit: "Лимит проигрыша",
+    rulesHelp: "Правила: для каждого числа (0–36) укажите рекомендуемые числа (через запятую)",
+    rulePlaceholder: "например: 1, 5, 12, 23, 34",
+    saveNewVersion: "Обновить стратегию (новая версия)",
+    createSubmit: "Создать стратегию",
+    updated: "Стратегия обновлена",
+    created: "Стратегия создана",
+    deleted: "Стратегия удалена",
+    delete: "Удалить",
+    active: "Активна",
+    inactive: "Неактивна",
+    pause: "Приостановить",
+    resume: "Возобновить",
+    paused: "Приостановлена",
+    resumed: "Стратегия возобновлена",
+    noStrategiesTitle: "Нет стратегий",
+    noStrategiesDesc: "Создайте вашу первую стратегию для рулетки.",
+    error: "Ошибка",
+    addTable: "Добавить таблицу",
+    tableNameDefault: "Таблица",
+    selectTable: "Выберите таблицу",
+    removeTable: "Удалить таблицу",
+    tableName: "Название таблицы",
+    resetTimerDialogTitle: "Сброс таймера стратегии",
+    resetTimerAction: "Сбросить",
+    resetTimerMenuLabel: "Сброс таймера",
+    resetTimerNoUsers: "Нет пользователей по заданному запросу",
+    resetTimerSuccess: "Таймер сброшен",
+  },
+  common: {
+    loading: "Загрузка...",
+    error: "Ошибка",
+    notFound: "Не найдено",
+    pageNotFound: "404 Страница не найдена",
+  },
+};
+
+const es: TranslationKeys = {
+  nav: {
+    home: "Inicio",
+    dashboard: "Panel",
+    strategies: "Estrategias",
+    play: "Jugar",
+    topUp: "Recargar",
+    settings: "Configuración",
+    finances: "Finanzas",
+    users: "Usuarios",
+    admin: "Admin",
+    account: "Cuenta",
+    logOut: "Cerrar sesión",
+    premium: "Premium",
+  },
+  auth: {
+    signIn: "Iniciar sesión",
+    register: "Registrarse",
+    email: "Correo electrónico",
+    password: "Contraseña",
+    emailPlaceholder: "tu@ejemplo.com",
+    passwordPlaceholder: "Ingresa tu contraseña",
+    passwordRegisterPlaceholder: "Mín. 6 caracteres, letra + número",
+    createAccount: "Crear cuenta",
+    loginFailed: "Error de inicio de sesión",
+    registrationFailed: "Error de registro",
+    signInToAccess: "Inicia sesión para acceder a estrategias premium",
+    acceptLegalPrefix: "Confirmo que acepto la",
+    privacyPolicy: "Política de privacidad",
+    publicOffer: "Oferta pública",
+    disclaimerDoc: "Descargo de responsabilidad",
+    andWord: "y",
+    disclaimer: "Solo con fines informativos y de entretenimiento.",
+    forgotPassword: "¿Olvidaste tu contraseña?",
+    sendResetCode: "Enviar código",
+    testResetCode: "Código de prueba",
+    resetCodeLabel: "Código",
+    nextStep: "Siguiente",
+    confirmPasswordLabel: "Confirmar contraseña",
+    changePasswordSubmit: "Cambiar contraseña",
+    resetCodeSentStubTitle: "Código enviado (stub)",
+    resetCodeSentStubDesc: "Introduce el código del mensaje.",
+    resetSendFailedTitle: "No se pudo enviar el código",
+    passwordChangedTitle: "Contraseña actualizada",
+    passwordChangedReturnSignIn: "Contraseña actualizada. Volviendo al inicio de sesión...",
+    passwordResetConfirmFailed: "Error al restablecer la contraseña",
+    passwordTooShort: "La contraseña es demasiado corta",
+    passwordsMismatch: "Las contraseñas no coinciden",
+    phone: "Teléfono",
+    phonePlaceholder: "+34…",
+  },
+  home: {
+    premiumPlatform: "Plataforma Premium de Ruleta",
+    heroTitle1: "Domina la",
+    heroTitle2: "Rueda de la Ruleta",
+    heroDescription: "Accede a estrategias expertas con recomendaciones inteligentes de números. Eleva tu juego con análisis basados en datos y gestión profesional de apuestas.",
+    viewStrategies: "Ver estrategias",
+    getStarted: "Comenzar",
+    signIn: "Iniciar sesión",
+    numbersCovered: "Números cubiertos",
+    progressionSteps: "Pasos de progresión",
+    straightUpPayout: "Pago directo",
+    howItWorks: "Cómo funciona",
+    threeStepsTitle1: "Tres pasos hacia un",
+    threeStepsTitle2: "Juego más inteligente",
+    howItWorksDescription: "Nuestra plataforma ofrece recomendaciones basadas en resultados reales de ruleta, ayudándote a tomar decisiones informadas con confianza.",
+    chooseStrategy: "Elige estrategia",
+    chooseStrategyDesc: "Explora estrategias expertas, cada una con recomendaciones de números únicas adaptadas a cada resultado de ruleta.",
+    enterNumbers: "Ingresa números",
+    enterNumbersDesc: "Ingresa el último número ganador de tu mesa de ruleta y recibe recomendaciones de apuestas al instante.",
+    trackResults: "Sigue resultados",
+    trackResultsDesc: "Monitorea tu rendimiento en tiempo real con análisis detallados de tu balance, tasa de victorias y progresión.",
+    whyChooseUs: "Por qué elegirnos",
+    builtForTitle1: "Creado para",
+    builtForTitle2: "Jugadores serios",
+    versionedStrategies: "Estrategias versionadas",
+    versionedStrategiesDesc: "Cada actualización crea una nueva versión. Tu versión comprada permanece sin cambios y jugable.",
+    smartProgression: "Progresión inteligente",
+    smartProgressionDesc: "Sistema de progresión de 28 pasos con límites configurables de ganancia y parada para proteger tu balance.",
+    cooldownProtection: "Protección de enfriamiento",
+    cooldownProtectionDesc: "24 horas de enfriamiento entre sesiones previenen el juego impulsivo y fomentan el uso disciplinado de estrategias.",
+    unitBasedEconomy: "Economía basada en unidades",
+    unitBasedEconomyDesc: "Compra y gestiona estrategias usando unidades internas. Recarga tu billetera e invierte en estrategias que funcionan.",
+    readyToElevate: "¿Listo para elevar tu juego?",
+    ctaDescription: "Únete a la plataforma de confianza para jugadores que toman su estrategia de ruleta en serio. Comienza con recomendaciones expertas hoy.",
+    startPlaying: "Empezar a jugar",
+    createFreeAccount: "Crear cuenta gratis",
+    footerDisclaimer: "Solo con fines informativos y de entretenimiento. Juega responsablemente.",
+  },
+  dashboard: {
+    title: "Panel de control",
+    welcomeBack: "Bienvenido de nuevo",
+    unitBalance: "Balance de unidades",
+    purchasedStrategies: "Estrategias compradas",
+    activeSessions: "Sesiones activas",
+    topUp: "Recargar",
+    browse: "Explorar",
+    play: "Jugar",
+    recentPurchases: "Compras recientes",
+    gameSessions: "Sesiones de juego",
+    viewAll: "Ver todo",
+    noPurchasesYet: "Sin compras aún",
+    noSessionsYet: "Sin sesiones aún",
+    units: "unidades",
+  },
+  strategies: {
+    title: "Estrategias disponibles",
+    subtitle: "Selecciona estrategias para comprar con tus unidades",
+    price: "Precio",
+    recCount: "Cant. rec.",
+    recNumbersCount: "Cant. núms. rec.",
+    winLimit: "Límite de ganancia",
+    owned: "Adquirida",
+    availableIn: "Disponible en",
+    remainingTime: "Tiempo restante",
+    inactive: "Inactiva",
+    buy: "Comprar",
+    forUnits: "por",
+    noStrategiesAvailable: "No hay estrategias disponibles",
+    checkBackLater: "Vuelve más tarde para nuevas estrategias.",
+    purchasedSuccessfully: "Estrategias compradas exitosamente",
+    purchaseFailed: "Error en la compra",
+    infoDescription: "La estrategia actualiza números recomendados y paso de apuesta tras cada giro. Sigue la secuencia y registra cada resultado para una progresión estable.",
+  },
+  topup: {
+    title: "Recargar unidades",
+    subtitle: "Añade unidades a tu balance para comprar estrategias",
+    currentBalance: "Balance actual",
+    paymentMethod: "Método de pago",
+    methodCard: "Tarjeta bancaria",
+    methodCrypto: "Cripto",
+    methodAdmin: "Ajuste de admin",
+    amountToAdd: "Cantidad a añadir",
+    minimum: "Mínimo: 10 unidades",
+    history: "Historial de recargas",
+    noTopupsYet: "Sin recargas aún",
+    unitsAdded: "Unidades añadidas a tu balance",
+    topupFailed: "Error en la recarga",
+    units: "unidades",
+    cardBindingStub: "Vinculación de tarjeta (stub)",
+    cardBrandLabel: "Marca",
+    cardLast4Label: "Últimos 4 dígitos",
+  },
+  play: {
+    title: "Jugar estrategia",
+    subtitle: "Selecciona una estrategia comprada para iniciar una sesión",
+    step: "Paso",
+    betSize: "Tamaño de apuesta",
+    chipsPerNumber: "fichas por número",
+    stopSession: "Detener sesión",
+    balance: "Balance",
+    winLimit: "Límite de ganancia",
+    recommendedNumbers: "Números recomendados",
+    betEach: "ficha(s) cada uno",
+    total: "Total",
+    chips: "fichas",
+    enterWinningNumber: "Ingresa el número ganador",
+    highlightedRecommended: "Los números resaltados son apuestas recomendadas",
+    roundHistory: "Historial de rondas",
+    nums: "núms",
+    win: "Victoria",
+    miss: "Fallo",
+    startSession: "Iniciar sesión",
+    resumeSession: "Reanudar sesión",
+    cooldownActive: "Enfriamiento activo",
+    noStrategiesAvailable: "No hay estrategias disponibles",
+    purchaseFirst: "Compra una estrategia primero para empezar a jugar.",
+    cannotStartSession: "No se puede iniciar la sesión",
+    sessionStopped: "Sesión detenida",
+    youWon: "¡Ganaste!",
+    sessionEnded: "Sesión terminada",
+    congratsWinLimit: "¡Felicitaciones! El balance alcanzó el límite de ganancia.",
+    lossLimitReached: "El balance alcanzó el límite. Sesión detenida.",
+    error: "Error",
+    winsProgressLabel: "Victorias",
+    ofWord: "de",
+    recommendedChipReserve: "Reserva de fichas recomendada",
+    rouletteFirst12: "1.ª docena",
+    rouletteSecond12: "2.ª docena",
+    rouletteThird12: "3.ª docena",
+    rouletteLow: "1-18",
+    rouletteEven: "PAR",
+    rouletteOdd: "IMPAR",
+    rouletteHigh: "19-36",
+  },
+  accountPage: {
+    subtitle: "Gestiona cuenta, contraseña y pago",
+    passwordSection: "Cambiar contraseña",
+    currentPassword: "Contraseña actual",
+    newPassword: "Nueva contraseña",
+    confirmPassword: "Confirmar contraseña",
+    save: "Guardar",
+    emailSaved: "Correo guardado",
+    paymentUpdated: "Método de pago actualizado",
+    emailSet: "configurado",
+    emailNotSet: "sin configurar",
+    emailFieldLabel: "Correo",
+    saveEmail: "Guardar correo",
+    phoneFieldLabel: "Teléfono",
+    paymentSection: "Método de pago",
+    preferredMethod: "Método preferido",
+    methodCardShort: "Tarjeta",
+    methodCryptoShort: "Cripto",
+    cardBindingStub: "Vinculación de tarjeta (stub)",
+    cardBrandLabel: "Marca",
+    cardLast4Label: "Últimos 4 dígitos",
+    currentValue: "Actual",
+    fillAllFields: "Rellena todos los campos",
+    passwordsMismatch: "Las contraseñas no coinciden",
+    passwordUpdated: "Contraseña actualizada",
+    phoneSet: "vinculado",
+    phoneNotSet: "sin vincular",
+    savePhone: "Guardar teléfono",
+    phoneSaved: "Teléfono actualizado",
+    contactVerifyTitle: "Confirmar cambio",
+    contactVerifyHint:
+      "Te enviamos un código. Introdúcelo abajo. En modo demo el código también viene en la respuesta del servidor.",
+    verificationCodePlaceholder: "Código de 6 dígitos",
+    confirmWithCode: "Confirmar",
+    codeSentToast: "Código enviado — introdúcelo en el cuadro",
+  },
+  support: {
+    contactSupport: "Soporte",
+    comingSoon: "El soporte estará disponible pronto",
+  },
+  adminFinances: {
+    title: "Finanzas",
+    subtitle: "Seguimiento de recargas y créditos",
+    search: "Buscar",
+    searchPlaceholder: "Buscar por correo o teléfono...",
+    method: "Método",
+    methodAll: "Todos",
+    dateFrom: "Desde",
+    dateTo: "Hasta",
+    topups: "Recargas",
+    empty: "Aún no hay transacciones",
+  },
+  adminUsers: {
+    delete: "Eliminar",
+    block: "Bloquear",
+    unblock: "Desbloquear",
+    addUnits: "Añadir unidades",
+    addUnitsTo: "Añadir unidades a",
+    currentBalance: "Saldo actual",
+    amountLabel: "Cantidad",
+    add: "Añadir",
+    searchPlaceholder: "Buscar por email...",
+    balanceLabel: "Saldo",
+    joinedLabel: "Registrado",
+    noUsersTitle: "No se encontraron usuarios",
+    noUsersMatch: "Ningún usuario coincide con tu búsqueda.",
+    noUsersYet: "Aún no hay usuarios registrados.",
+    onlineNow: "En línea ahora",
+    onlineWindow: (seconds) => `últimos ${seconds}s`,
+    blockDialogTitle: "Bloquear usuario",
+    blockDialogHint: "seleccione la duración del bloqueo:",
+    durationLabel: "Duración",
+    duration1d: "1 día",
+    duration3d: "3 días",
+    duration1w: "1 semana",
+    duration1m: "1 mes",
+    durationForever: "Para siempre",
+    blockSubmit: "Bloquear",
+    deleteConfirmTitle: "¿Eliminar usuario?",
+    deleteConfirmMessage: "¿Está seguro de que desea eliminar a este usuario? Todos los datos se eliminarán permanentemente.",
+    cancel: "Cancelar",
+    blockedUntil: "Bloqueado hasta",
+    userDeleted: "Usuario eliminado",
+    userBlocked: "Usuario bloqueado",
+    userUnblocked: "Usuario desbloqueado",
+    unitsAdded: "Unidades añadidas",
+    error: "Error",
+  },
+  adminSettings: {
+    title: "Ajustes del sitio",
+    ethPerUnit: "ETH por unidad",
+    ethPerUnitDesc: "Tipo de cambio para compras de unidades",
+    minUnitsPurchase: "Compra mínima de unidades",
+    availableStrategiesPercent: "Estrategias disponibles %",
+    availableStrategiesPercentDesc: "Porcentaje de estrategias disponibles diariamente",
+    dailyResetTimeUtc: "Hora de reinicio diario (UTC)",
+    freeStrategyWinLimit: "Límite de ganancia de la estrategia gratis",
+    maxWinsPerStrategy: "Máximo de victorias por estrategia",
+    maxWinsPerStrategyDesc: "Cuántas victorias se permiten antes de cerrar automáticamente la sesión",
+    treasuryEthAddress: "Dirección ETH del tesoro",
+    save: "Guardar ajustes",
+    saved: "Ajustes guardados",
+    error: "Error",
+  },
+  adminStrategies: {
+    title: "Gestionar estrategias",
+    create: "Crear estrategia",
+    edit: "Editar estrategia",
+    createTitle: "Crear estrategia",
+    editTitle: "Editar estrategia",
+    strategyName: "Nombre de la estrategia",
+    strategyNamePlaceholder: "p. ej., Estrategia clásica",
+    description: "Descripción",
+    descriptionPlaceholder: "p. ej., notas breves de la estrategia para usuarios",
+    priceUnits: "Precio (unidades)",
+    recommendedCount: "Cantidad recomendada",
+    winLimit: "Límite de ganancia",
+    maxWins: "Máximo de victorias",
+    lossLimit: "Límite de pérdida",
+    rulesHelp: "Reglas: para cada número (0–36), introduce números recomendados (separados por comas)",
+    rulePlaceholder: "p. ej., 1, 5, 12, 23, 34",
+    saveNewVersion: "Actualizar estrategia (nueva versión)",
+    createSubmit: "Crear estrategia",
+    updated: "Estrategia actualizada",
+    created: "Estrategia creada",
+    deleted: "Estrategia eliminada",
+    delete: "Eliminar",
+    active: "Activa",
+    inactive: "Inactiva",
+    pause: "Pausar",
+    resume: "Reanudar",
+    paused: "Pausada",
+    resumed: "Estrategia reanudada",
+    noStrategiesTitle: "Sin estrategias",
+    noStrategiesDesc: "Crea tu primera estrategia de ruleta.",
+    error: "Error",
+    addTable: "Añadir tabla",
+    tableNameDefault: "Tabla",
+    selectTable: "Seleccionar tabla",
+    removeTable: "Eliminar tabla",
+    tableName: "Nombre de la tabla",
+    resetTimerDialogTitle: "Restablecer temporizador de estrategia",
+    resetTimerAction: "Restablecer",
+    resetTimerMenuLabel: "Restablecer temporizador",
+    resetTimerNoUsers: "No hay usuarios para esta búsqueda",
+    resetTimerSuccess: "Temporizador restablecido",
+  },
+  common: {
+    loading: "Cargando...",
+    error: "Error",
+    notFound: "No encontrado",
+    pageNotFound: "404 Página no encontrada",
+  },
+};
+
+const fr: TranslationKeys = {
+  nav: { home: "Accueil", dashboard: "Tableau de bord", strategies: "Stratégies", play: "Jouer", topUp: "Recharger", settings: "Paramètres", finances: "Finances", users: "Utilisateurs", admin: "Admin", account: "Compte", logOut: "Déconnexion", premium: "Premium" },
+  auth: { signIn: "Se connecter", register: "S'inscrire", email: "E-mail", password: "Mot de passe", emailPlaceholder: "vous@exemple.com", passwordPlaceholder: "Entrez le mot de passe", passwordRegisterPlaceholder: "Min. 6 caractères, lettre + chiffre", createAccount: "Créer un compte", loginFailed: "Échec de connexion", registrationFailed: "Échec de l'inscription", signInToAccess: "Connectez-vous pour accéder aux stratégies premium", acceptLegalPrefix: "Je confirme que j'accepte la", privacyPolicy: "Politique de confidentialité", publicOffer: "Offre publique", disclaimerDoc: "Clause de non-responsabilité", andWord: "et", disclaimer: "À des fins d'information et de divertissement uniquement.", forgotPassword: "Mot de passe oublié ?", sendResetCode: "Envoyer le code", testResetCode: "Code test", resetCodeLabel: "Code", nextStep: "Suivant", confirmPasswordLabel: "Confirmer le mot de passe", changePasswordSubmit: "Changer le mot de passe", resetCodeSentStubTitle: "Code envoyé (stub)", resetCodeSentStubDesc: "Saisissez le code reçu.", resetSendFailedTitle: "Échec d'envoi du code", passwordChangedTitle: "Mot de passe mis à jour", passwordChangedReturnSignIn: "Mot de passe mis à jour. Retour à la connexion…", passwordResetConfirmFailed: "Échec de la réinitialisation", passwordTooShort: "Mot de passe trop court", passwordsMismatch: "Les mots de passe ne correspondent pas", phone: "Téléphone", phonePlaceholder: "+33…" },
+  home: { premiumPlatform: "Plateforme Premium de Roulette", heroTitle1: "Maîtrisez la", heroTitle2: "Roue de la Roulette", heroDescription: "Accédez à des stratégies expertes avec des recommandations de numéros intelligentes. Améliorez votre jeu avec des analyses basées sur les données et une gestion professionnelle des mises.", viewStrategies: "Voir les stratégies", getStarted: "Commencer", signIn: "Se connecter", numbersCovered: "Numéros couverts", progressionSteps: "Étapes de progression", straightUpPayout: "Paiement direct", howItWorks: "Comment ça marche", threeStepsTitle1: "Trois étapes vers un", threeStepsTitle2: "Jeu plus intelligent", howItWorksDescription: "Notre plateforme fournit des recommandations basées sur les résultats réels de la roulette, vous aidant à prendre des décisions éclairées en toute confiance.", chooseStrategy: "Choisir une stratégie", chooseStrategyDesc: "Parcourez des stratégies expertes, chacune offrant des recommandations de numéros uniques adaptées à chaque résultat de roulette.", enterNumbers: "Entrer les numéros", enterNumbersDesc: "Saisissez le dernier numéro gagnant et recevez instantanément des recommandations de mises intelligentes.", trackResults: "Suivre les résultats", trackResultsDesc: "Surveillez vos performances en temps réel avec des analyses détaillées de votre solde, taux de victoire et progression.", whyChooseUs: "Pourquoi nous choisir", builtForTitle1: "Conçu pour les", builtForTitle2: "Joueurs sérieux", versionedStrategies: "Stratégies versionnées", versionedStrategiesDesc: "Chaque mise à jour crée une nouvelle version. Votre version achetée reste inchangée et jouable.", smartProgression: "Progression intelligente", smartProgressionDesc: "Système de progression en 28 étapes avec des limites de gain et d'arrêt configurables pour protéger votre solde.", cooldownProtection: "Protection de refroidissement", cooldownProtectionDesc: "24 heures de refroidissement entre les sessions préviennent le jeu impulsif et encouragent l'utilisation disciplinée des stratégies.", unitBasedEconomy: "Économie basée sur les unités", unitBasedEconomyDesc: "Achetez et gérez des stratégies en utilisant des unités internes. Rechargez votre portefeuille et investissez dans des stratégies qui fonctionnent.", readyToElevate: "Prêt à améliorer votre jeu ?", ctaDescription: "Rejoignez la plateforme de confiance pour les joueurs qui prennent leur stratégie de roulette au sérieux. Commencez avec des recommandations expertes aujourd'hui.", startPlaying: "Commencer à jouer", createFreeAccount: "Créer un compte gratuit", footerDisclaimer: "À des fins d'information et de divertissement uniquement. Jouez de manière responsable." },
+  dashboard: { title: "Tableau de bord", welcomeBack: "Bon retour", unitBalance: "Solde d'unités", purchasedStrategies: "Stratégies achetées", activeSessions: "Sessions actives", topUp: "Recharger", browse: "Parcourir", play: "Jouer", recentPurchases: "Achats récents", gameSessions: "Sessions de jeu", viewAll: "Tout voir", noPurchasesYet: "Aucun achat pour le moment", noSessionsYet: "Aucune session pour le moment", units: "unités" },
+  strategies: { title: "Stratégies disponibles", subtitle: "Sélectionnez des stratégies à acheter avec vos unités", price: "Prix", recCount: "Nb. rec.", recNumbersCount: "Nb. de no. rec.", winLimit: "Limite de gain", owned: "Possédée", availableIn: "Disponible dans", remainingTime: "Temps restant", inactive: "Inactif", buy: "Acheter", forUnits: "pour", noStrategiesAvailable: "Aucune stratégie disponible", checkBackLater: "Revenez plus tard pour de nouvelles stratégies.", purchasedSuccessfully: "Stratégies achetées avec succès", purchaseFailed: "Échec de l'achat", infoDescription: "Cette stratégie met à jour les numéros recommandés et le pas de mise après chaque tour. Suivez la séquence et enregistrez chaque résultat pour une progression stable." },
+  topup: { title: "Recharger les unités", subtitle: "Ajoutez des unités à votre solde pour acheter des stratégies", currentBalance: "Solde actuel", paymentMethod: "Moyen de paiement", methodCard: "Carte bancaire", methodCrypto: "Crypto", methodAdmin: "Ajustement admin", amountToAdd: "Montant à ajouter", minimum: "Minimum : 10 unités", history: "Historique des recharges", noTopupsYet: "Aucune recharge pour le moment", unitsAdded: "Unités ajoutées à votre solde", topupFailed: "Échec de la recharge", units: "unités", cardBindingStub: "Liaison de carte (stub)", cardBrandLabel: "Marque", cardLast4Label: "4 derniers chiffres" },
+  play: { title: "Jouer une stratégie", subtitle: "Sélectionnez une stratégie achetée pour démarrer une session", step: "Étape", betSize: "Taille de mise", chipsPerNumber: "jetons par numéro", stopSession: "Arrêter la session", balance: "Solde", winLimit: "Limite de gain", recommendedNumbers: "Numéros recommandés", betEach: "jeton(s) chacun", total: "Total", chips: "jetons", enterWinningNumber: "Entrez le numéro gagnant", highlightedRecommended: "Les numéros en surbrillance sont des mises recommandées", roundHistory: "Historique des tours", nums: "numéros", win: "Gagné", miss: "Raté", startSession: "Démarrer la session", resumeSession: "Reprendre la session", cooldownActive: "Refroidissement actif", noStrategiesAvailable: "Aucune stratégie disponible", purchaseFirst: "Achetez d'abord une stratégie pour commencer à jouer.", cannotStartSession: "Impossible de démarrer la session", sessionStopped: "Session arrêtée", youWon: "Vous avez gagné !", sessionEnded: "Session terminée", congratsWinLimit: "Félicitations ! Le solde a atteint la limite de gain.", lossLimitReached: "Le solde a atteint la limite. Session arrêtée.", winsProgressLabel: "Victoires", ofWord: "sur", recommendedChipReserve: "Réserve de jetons recommandée", rouletteFirst12: "1re douzaine", rouletteSecond12: "2e douzaine", rouletteThird12: "3e douzaine", rouletteLow: "1-18", rouletteEven: "PAIR", rouletteOdd: "IMP", rouletteHigh: "19-36", error: "Erreur" },
+  accountPage: { subtitle: "Gérez le compte, le mot de passe et le paiement", passwordSection: "Changer le mot de passe", currentPassword: "Mot de passe actuel", newPassword: "Nouveau mot de passe", confirmPassword: "Confirmer le mot de passe", save: "Enregistrer", emailSaved: "E-mail enregistré", paymentUpdated: "Moyen de paiement mis à jour", emailSet: "renseigné", emailNotSet: "non renseigné", emailFieldLabel: "E-mail", saveEmail: "Enregistrer l'e-mail", phoneFieldLabel: "Téléphone", paymentSection: "Moyen de paiement", preferredMethod: "Méthode préférée", methodCardShort: "Carte", methodCryptoShort: "Crypto", cardBindingStub: "Liaison de carte (stub)", cardBrandLabel: "Marque", cardLast4Label: "4 derniers chiffres", currentValue: "Actuel", fillAllFields: "Remplissez tous les champs", passwordsMismatch: "Les mots de passe ne correspondent pas", passwordUpdated: "Mot de passe mis à jour", phoneSet: "renseigné", phoneNotSet: "non renseigné", savePhone: "Enregistrer le téléphone", phoneSaved: "Téléphone mis à jour", contactVerifyTitle: "Confirmer le changement", contactVerifyHint: "Un code de vérification a été envoyé. Saisissez-le ci-dessous. En démo, le code est aussi dans la réponse serveur.", verificationCodePlaceholder: "Code à 6 chiffres", confirmWithCode: "Confirmer", codeSentToast: "Code envoyé — saisissez-le dans la fenêtre" },
+  support: { contactSupport: "Support", comingSoon: "Le support arrive bientôt" },
+  adminFinances: { title: "Finances", subtitle: "Suivi des recharges et crédits", search: "Recherche", searchPlaceholder: "Rechercher par e‑mail ou téléphone...", method: "Moyen", methodAll: "Tous", dateFrom: "Du", dateTo: "Au", topups: "Recharges", empty: "Aucune transaction pour le moment" },
+  adminUsers: { delete: "Supprimer", block: "Bloquer", unblock: "Débloquer", addUnits: "Ajouter des unités", addUnitsTo: "Ajouter des unités à", currentBalance: "Solde actuel", amountLabel: "Montant", add: "Ajouter", searchPlaceholder: "Rechercher par e‑mail...", balanceLabel: "Solde", joinedLabel: "Inscription", noUsersTitle: "Aucun utilisateur trouvé", noUsersMatch: "Aucun utilisateur ne correspond à votre recherche.", noUsersYet: "Aucun utilisateur enregistré pour le moment.", onlineNow: "En ligne", onlineWindow: (seconds) => `dernières ${seconds}s`, blockDialogTitle: "Bloquer l'utilisateur", blockDialogHint: "sélectionnez la durée du blocage :", durationLabel: "Durée", duration1d: "1 jour", duration3d: "3 jours", duration1w: "1 semaine", duration1m: "1 mois", durationForever: "Définitivement", blockSubmit: "Bloquer", deleteConfirmTitle: "Supprimer l'utilisateur ?", deleteConfirmMessage: "Êtes-vous sûr de vouloir supprimer cet utilisateur ? Toutes les données seront définitivement supprimées.", cancel: "Annuler", blockedUntil: "Bloqué jusqu'au", userDeleted: "Utilisateur supprimé", userBlocked: "Utilisateur bloqué", userUnblocked: "Utilisateur débloqué", unitsAdded: "Unités ajoutées", error: "Erreur" },
+  adminSettings: { title: "Paramètres du site", ethPerUnit: "ETH par unité", ethPerUnitDesc: "Taux de change pour l'achat d'unités", minUnitsPurchase: "Achat minimum d'unités", availableStrategiesPercent: "Stratégies disponibles %", availableStrategiesPercentDesc: "Pourcentage de stratégies disponibles quotidiennement", dailyResetTimeUtc: "Heure de réinitialisation quotidienne (UTC)", freeStrategyWinLimit: "Limite de gain de la stratégie gratuite", maxWinsPerStrategy: "Nombre max de victoires par stratégie", maxWinsPerStrategyDesc: "Combien de victoires sont autorisées avant la fermeture automatique de la session", treasuryEthAddress: "Adresse ETH du trésor", save: "Enregistrer", saved: "Paramètres enregistrés", error: "Erreur" },
+  adminStrategies: { title: "Gérer les stratégies", create: "Créer une stratégie", edit: "Modifier la stratégie", createTitle: "Créer une stratégie", editTitle: "Modifier la stratégie", strategyName: "Nom de la stratégie", strategyNamePlaceholder: "ex. Stratégie classique", description: "Description", descriptionPlaceholder: "ex. brève description de la stratégie pour les utilisateurs", priceUnits: "Prix (unités)", recommendedCount: "Nombre recommandé", winLimit: "Limite de gain", maxWins: "Victoires max", lossLimit: "Limite de perte", rulesHelp: "Règles : pour chaque numéro (0–36), saisissez les numéros recommandés (séparés par des virgules)", rulePlaceholder: "ex. 1, 5, 12, 23, 34", saveNewVersion: "Mettre à jour (nouvelle version)", createSubmit: "Créer une stratégie", updated: "Stratégie mise à jour", created: "Stratégie créée", deleted: "Stratégie supprimée", delete: "Supprimer", active: "Active", inactive: "Inactive", pause: "Suspendre", resume: "Reprendre", paused: "En pause", resumed: "Stratégie reprise", noStrategiesTitle: "Aucune stratégie", noStrategiesDesc: "Créez votre première stratégie de roulette.", error: "Erreur", addTable: "Ajouter une table", tableNameDefault: "Tableau", selectTable: "Choisir une table", removeTable: "Supprimer la table", tableName: "Nom de la table", resetTimerDialogTitle: "Réinitialiser le minuteur de la stratégie", resetTimerAction: "Réinitialiser", resetTimerMenuLabel: "Réinitialiser le minuteur", resetTimerNoUsers: "Aucun utilisateur pour cette recherche", resetTimerSuccess: "Minuteur réinitialisé" },
+  common: { loading: "Chargement...", error: "Erreur", notFound: "Non trouvé", pageNotFound: "404 Page non trouvée" },
+};
+
+const de: TranslationKeys = {
+  nav: { home: "Startseite", dashboard: "Dashboard", strategies: "Strategien", play: "Spielen", topUp: "Aufladen", settings: "Einstellungen", finances: "Finanzen", users: "Benutzer", admin: "Admin", account: "Konto", logOut: "Abmelden", premium: "Premium" },
+  auth: { signIn: "Anmelden", register: "Registrieren", email: "E-Mail", password: "Passwort", emailPlaceholder: "du@beispiel.com", passwordPlaceholder: "Passwort eingeben", passwordRegisterPlaceholder: "Min. 6 Zeichen, Buchstabe + Zahl", createAccount: "Konto erstellen", loginFailed: "Anmeldung fehlgeschlagen", registrationFailed: "Registrierung fehlgeschlagen", signInToAccess: "Anmelden für Zugang zu Premium-Strategien", acceptLegalPrefix: "Ich bestätige, dass ich die", privacyPolicy: "Datenschutzerklärung", publicOffer: "Öffentliches Angebot", disclaimerDoc: "Haftungsausschluss", andWord: "und", disclaimer: "Nur zu Informations- und Unterhaltungszwecken.", forgotPassword: "Passwort vergessen?", sendResetCode: "Code senden", testResetCode: "Testcode", resetCodeLabel: "Code", nextStep: "Weiter", confirmPasswordLabel: "Passwort bestätigen", changePasswordSubmit: "Passwort ändern", resetCodeSentStubTitle: "Code gesendet (Stub)", resetCodeSentStubDesc: "Geben Sie den Code aus der Nachricht ein.", resetSendFailedTitle: "Code konnte nicht gesendet werden", passwordChangedTitle: "Passwort aktualisiert", passwordChangedReturnSignIn: "Passwort aktualisiert. Zurück zur Anmeldung…", passwordResetConfirmFailed: "Passwort zurücksetzen fehlgeschlagen", passwordTooShort: "Passwort zu kurz", passwordsMismatch: "Passwörter stimmen nicht überein", phone: "Telefon", phonePlaceholder: "+49…" },
+  home: { premiumPlatform: "Premium Roulette-Plattform", heroTitle1: "Meistere das", heroTitle2: "Roulette-Rad", heroDescription: "Erhalte Zugang zu Experten-Strategien mit intelligenten Zahlenempfehlungen. Verbessere dein Spiel mit datengestützten Einblicken und professionellem Wettmanagement.", viewStrategies: "Strategien ansehen", getStarted: "Loslegen", signIn: "Anmelden", numbersCovered: "Abgedeckte Zahlen", progressionSteps: "Progressionsschritte", straightUpPayout: "Direkte Auszahlung", howItWorks: "Wie es funktioniert", threeStepsTitle1: "Drei Schritte zu", threeStepsTitle2: "Klügerem Spiel", howItWorksDescription: "Unsere Plattform liefert strategiebasierte Empfehlungen basierend auf echten Roulette-Ergebnissen und hilft dir, fundierte Entscheidungen zu treffen.", chooseStrategy: "Strategie wählen", chooseStrategyDesc: "Durchsuche Experten-Strategien, die einzigartige Zahlenempfehlungen für jedes Roulette-Ergebnis bieten.", enterNumbers: "Zahlen eingeben", enterNumbersDesc: "Gib die letzte Gewinnzahl deines Roulette-Tisches ein und erhalte sofort intelligente Wettempfehlungen.", trackResults: "Ergebnisse verfolgen", trackResultsDesc: "Überwache deine Leistung in Echtzeit mit detaillierten Analysen zu deinem Kontostand, Gewinnrate und Progression.", whyChooseUs: "Warum uns wählen", builtForTitle1: "Gemacht für", builtForTitle2: "Ernsthafte Spieler", versionedStrategies: "Versionierte Strategien", versionedStrategiesDesc: "Jede Aktualisierung erstellt eine neue Version. Deine gekaufte Version bleibt unverändert und spielbar.", smartProgression: "Intelligente Progression", smartProgressionDesc: "28-Stufen-Progressionssystem mit konfigurierbaren Gewinn- und Stopplimits zum Schutz deines Guthabens.", cooldownProtection: "Abkühlschutz", cooldownProtectionDesc: "24-Stunden-Abkühlung zwischen Sitzungen verhindert impulsives Spielen und fördert disziplinierte Strategienutzung.", unitBasedEconomy: "Einheitenbasierte Wirtschaft", unitBasedEconomyDesc: "Kaufe und verwalte Strategien mit internen Einheiten. Lade deine Brieftasche auf und investiere in Strategien die funktionieren.", readyToElevate: "Bereit dein Spiel zu verbessern?", ctaDescription: "Tritt der Plattform bei, der Spieler vertrauen die ihre Roulette-Strategie ernst nehmen. Starte heute mit Expertenempfehlungen.", startPlaying: "Spielen starten", createFreeAccount: "Kostenloses Konto erstellen", footerDisclaimer: "Nur zu Informations- und Unterhaltungszwecken. Spiele verantwortungsvoll." },
+  dashboard: { title: "Dashboard", welcomeBack: "Willkommen zurück", unitBalance: "Einheitenguthaben", purchasedStrategies: "Gekaufte Strategien", activeSessions: "Aktive Sitzungen", topUp: "Aufladen", browse: "Durchsuchen", play: "Spielen", recentPurchases: "Letzte Käufe", gameSessions: "Spielsitzungen", viewAll: "Alle anzeigen", noPurchasesYet: "Noch keine Käufe", noSessionsYet: "Noch keine Sitzungen", units: "Einheiten" },
+  strategies: { title: "Verfügbare Strategien", subtitle: "Wähle Strategien zum Kauf mit deinen Einheiten", price: "Preis", recCount: "Empf. Anzahl", recNumbersCount: "Anz. empf. Zahlen", winLimit: "Gewinnlimit", owned: "Besitzt", availableIn: "Verfügbar in", remainingTime: "Verbleibende Zeit", inactive: "Inaktiv", buy: "Kaufen", forUnits: "für", noStrategiesAvailable: "Keine Strategien verfügbar", checkBackLater: "Schau später für neue Strategien vorbei.", purchasedSuccessfully: "Strategien erfolgreich gekauft", purchaseFailed: "Kauf fehlgeschlagen", infoDescription: "Diese Strategie aktualisiert empfohlene Zahlen und Einsatzschritt nach jedem Spin. Folge der Reihenfolge und protokolliere jedes Ergebnis für eine stabile Progression." },
+  topup: { title: "Einheiten aufladen", subtitle: "Füge Einheiten zu deinem Guthaben hinzu um Strategien zu kaufen", currentBalance: "Aktuelles Guthaben", paymentMethod: "Zahlungsmethode", methodCard: "Bankkarte", methodCrypto: "Krypto", methodAdmin: "Admin-Anpassung", amountToAdd: "Betrag zum Hinzufügen", minimum: "Minimum: 10 Einheiten", history: "Aufladehistorie", noTopupsYet: "Noch keine Aufladungen", unitsAdded: "Einheiten deinem Guthaben hinzugefügt", topupFailed: "Aufladung fehlgeschlagen", units: "Einheiten", cardBindingStub: "Kartenbindung (Stub)", cardBrandLabel: "Marke", cardLast4Label: "Letzte 4 Ziffern" },
+  play: { title: "Strategie spielen", subtitle: "Wähle eine gekaufte Strategie um eine Sitzung zu starten", step: "Schritt", betSize: "Einsatzgröße", chipsPerNumber: "Chips pro Zahl", stopSession: "Sitzung beenden", balance: "Guthaben", winLimit: "Gewinnlimit", recommendedNumbers: "Empfohlene Zahlen", betEach: "Chip(s) je", total: "Gesamt", chips: "Chips", enterWinningNumber: "Gewinnzahl eingeben", highlightedRecommended: "Hervorgehobene Zahlen sind empfohlene Wetten", roundHistory: "Rundenhistorie", nums: "Zahlen", win: "Gewonnen", miss: "Verfehlt", startSession: "Sitzung starten", resumeSession: "Sitzung fortsetzen", cooldownActive: "Abkühlung aktiv", noStrategiesAvailable: "Keine Strategien verfügbar", purchaseFirst: "Kaufe zuerst eine Strategie um zu spielen.", cannotStartSession: "Sitzung kann nicht gestartet werden", sessionStopped: "Sitzung beendet", youWon: "Du hast gewonnen!", sessionEnded: "Sitzung beendet", congratsWinLimit: "Glückwunsch! Guthaben hat Gewinnlimit erreicht.", lossLimitReached: "Guthaben hat das Limit erreicht. Sitzung beendet.", winsProgressLabel: "Gewinne", ofWord: "von", recommendedChipReserve: "Empfohlener Chip-Vorrat", rouletteFirst12: "1. Dutzend", rouletteSecond12: "2. Dutzend", rouletteThird12: "3. Dutzend", rouletteLow: "1-18", rouletteEven: "GERADE", rouletteOdd: "UNGERADE", rouletteHigh: "19-36", error: "Fehler" },
+  accountPage: { subtitle: "Konto, Passwort und Zahlung verwalten", passwordSection: "Passwort ändern", currentPassword: "Aktuelles Passwort", newPassword: "Neues Passwort", confirmPassword: "Passwort bestätigen", save: "Speichern", emailSaved: "E-Mail gespeichert", paymentUpdated: "Zahlungsmethode aktualisiert", emailSet: "hinterlegt", emailNotSet: "nicht hinterlegt", emailFieldLabel: "E-Mail", saveEmail: "E-Mail speichern", phoneFieldLabel: "Telefon", paymentSection: "Zahlungsmethode", preferredMethod: "Bevorzugte Methode", methodCardShort: "Karte", methodCryptoShort: "Krypto", cardBindingStub: "Kartenbindung (Stub)", cardBrandLabel: "Marke", cardLast4Label: "Letzte 4 Ziffern", currentValue: "Aktuell", fillAllFields: "Alle Felder ausfüllen", passwordsMismatch: "Passwörter stimmen nicht überein", passwordUpdated: "Passwort aktualisiert", phoneSet: "hinterlegt", phoneNotSet: "nicht hinterlegt", savePhone: "Telefon speichern", phoneSaved: "Telefon aktualisiert", contactVerifyTitle: "Änderung bestätigen", contactVerifyHint: "Wir haben einen Bestätigungscode gesendet. Geben Sie ihn unten ein. Im Demo-Modus steht der Code auch in der Serverantwort.", verificationCodePlaceholder: "6-stelliger Code", confirmWithCode: "Bestätigen", codeSentToast: "Code gesendet — bitte im Dialog eingeben" },
+  support: { contactSupport: "Support", comingSoon: "Support kommt bald" },
+  adminFinances: { title: "Finanzen", subtitle: "Aufladungen und Gutschriften verfolgen", search: "Suche", searchPlaceholder: "Nach E‑Mail oder Telefon suchen...", method: "Methode", methodAll: "Alle", dateFrom: "Von", dateTo: "Bis", topups: "Aufladungen", empty: "Noch keine Transaktionen" },
+  adminUsers: { delete: "Löschen", block: "Sperren", unblock: "Entsperren", addUnits: "Einheiten hinzufügen", addUnitsTo: "Einheiten hinzufügen für", currentBalance: "Aktuelles Guthaben", amountLabel: "Betrag", add: "Hinzufügen", searchPlaceholder: "Nach E‑Mail suchen...", balanceLabel: "Guthaben", joinedLabel: "Registriert", noUsersTitle: "Keine Benutzer gefunden", noUsersMatch: "Keine Benutzer entsprechen Ihrer Suche.", noUsersYet: "Noch keine registrierten Benutzer.", onlineNow: "Jetzt online", onlineWindow: (seconds) => `letzte ${seconds}s`, blockDialogTitle: "Benutzer sperren", blockDialogHint: "Sperrdauer wählen:", durationLabel: "Dauer", duration1d: "1 Tag", duration3d: "3 Tage", duration1w: "1 Woche", duration1m: "1 Monat", durationForever: "Dauerhaft", blockSubmit: "Sperren", deleteConfirmTitle: "Benutzer löschen?", deleteConfirmMessage: "Sind Sie sicher, dass Sie diesen Benutzer löschen möchten? Alle Daten werden dauerhaft entfernt.", cancel: "Abbrechen", blockedUntil: "Gesperrt bis", userDeleted: "Benutzer gelöscht", userBlocked: "Benutzer gesperrt", userUnblocked: "Benutzer entsperrt", unitsAdded: "Einheiten hinzugefügt", error: "Fehler" },
+  adminSettings: { title: "Seiteneinstellungen", ethPerUnit: "ETH pro Einheit", ethPerUnitDesc: "Wechselkurs für Einheitenkäufe", minUnitsPurchase: "Mindestkauf von Einheiten", availableStrategiesPercent: "Verfügbare Strategien %", availableStrategiesPercentDesc: "Prozentsatz der täglich verfügbaren Strategien", dailyResetTimeUtc: "Tägliche Reset-Zeit (UTC)", freeStrategyWinLimit: "Gewinnlimit der Gratis-Strategie", maxWinsPerStrategy: "Maximale Gewinne pro Strategie", maxWinsPerStrategyDesc: "Wie viele Gewinne erlaubt sind, bevor die Sitzung automatisch beendet wird", treasuryEthAddress: "Treasury-ETH-Adresse", save: "Einstellungen speichern", saved: "Einstellungen gespeichert", error: "Fehler" },
+  adminStrategies: { title: "Strategien verwalten", create: "Strategie erstellen", edit: "Strategie bearbeiten", createTitle: "Strategie erstellen", editTitle: "Strategie bearbeiten", strategyName: "Strategiename", strategyNamePlaceholder: "z. B. Klassische Strategie", description: "Beschreibung", descriptionPlaceholder: "z. B. kurze Strategienotizen für Benutzer", priceUnits: "Preis (Einheiten)", recommendedCount: "Empfohlene Anzahl", winLimit: "Gewinnlimit", maxWins: "Maximale Gewinne", lossLimit: "Verlustlimit", rulesHelp: "Regeln: Für jede Zahl (0–36) empfohlene Zahlen eingeben (kommagetrennt)", rulePlaceholder: "z. B. 1, 5, 12, 23, 34", saveNewVersion: "Strategie aktualisieren (neue Version)", createSubmit: "Strategie erstellen", updated: "Strategie aktualisiert", created: "Strategie erstellt", deleted: "Strategie gelöscht", delete: "Löschen", active: "Aktiv", inactive: "Inaktiv", pause: "Pausieren", resume: "Fortsetzen", paused: "Pausiert", resumed: "Strategie fortgesetzt", noStrategiesTitle: "Keine Strategien", noStrategiesDesc: "Erstellen Sie Ihre erste Roulette-Strategie.", error: "Fehler", addTable: "Tabelle hinzufügen", tableNameDefault: "Tabelle", selectTable: "Tabelle wählen", removeTable: "Tabelle entfernen", tableName: "Tabellenname", resetTimerDialogTitle: "Strategie-Timer zurücksetzen", resetTimerAction: "Zurücksetzen", resetTimerMenuLabel: "Timer zurücksetzen", resetTimerNoUsers: "Keine Benutzer für diese Suche", resetTimerSuccess: "Timer zurückgesetzt" },
+  common: { loading: "Laden...", error: "Fehler", notFound: "Nicht gefunden", pageNotFound: "404 Seite nicht gefunden" },
+};
+
+const pt: TranslationKeys = {
+  nav: { home: "Início", dashboard: "Painel", strategies: "Estratégias", play: "Jogar", topUp: "Recarregar", settings: "Configurações", finances: "Finanças", users: "Usuários", admin: "Admin", account: "Conta", logOut: "Sair", premium: "Premium" },
+  auth: { signIn: "Entrar", register: "Registrar", email: "E-mail", password: "Senha", emailPlaceholder: "voce@exemplo.com", passwordPlaceholder: "Digite sua senha", passwordRegisterPlaceholder: "Mín. 6 caracteres, letra + número", createAccount: "Criar conta", loginFailed: "Falha no login", registrationFailed: "Falha no registro", signInToAccess: "Entre para acessar estratégias premium", acceptLegalPrefix: "Confirmo que aceito a", privacyPolicy: "Política de Privacidade", publicOffer: "Oferta Pública", disclaimerDoc: "Aviso Legal", andWord: "e", disclaimer: "Apenas para fins informativos e de entretenimento.", forgotPassword: "Esqueceu a senha?", sendResetCode: "Enviar código", testResetCode: "Código de teste", resetCodeLabel: "Código", nextStep: "Próximo", confirmPasswordLabel: "Confirmar senha", changePasswordSubmit: "Alterar senha", resetCodeSentStubTitle: "Código enviado (stub)", resetCodeSentStubDesc: "Digite o código da mensagem.", resetSendFailedTitle: "Falha ao enviar código", passwordChangedTitle: "Senha atualizada", passwordChangedReturnSignIn: "Senha atualizada. Voltando ao login…", passwordResetConfirmFailed: "Falha ao redefinir senha", passwordTooShort: "Senha muito curta", passwordsMismatch: "As senhas não coincidem", phone: "Telefone", phonePlaceholder: "+55…" },
+  home: { premiumPlatform: "Plataforma Premium de Roleta", heroTitle1: "Domine a", heroTitle2: "Roda da Roleta", heroDescription: "Acesse estratégias especializadas com recomendações inteligentes de números. Eleve seu jogo com insights baseados em dados e gestão profissional de apostas.", viewStrategies: "Ver estratégias", getStarted: "Começar", signIn: "Entrar", numbersCovered: "Números cobertos", progressionSteps: "Passos de progressão", straightUpPayout: "Pagamento direto", howItWorks: "Como funciona", threeStepsTitle1: "Três passos para um", threeStepsTitle2: "Jogo mais inteligente", howItWorksDescription: "Nossa plataforma fornece recomendações baseadas em resultados reais de roleta, ajudando você a tomar decisões informadas com confiança.", chooseStrategy: "Escolher estratégia", chooseStrategyDesc: "Navegue por estratégias especializadas, cada uma oferecendo recomendações de números únicas adaptadas a cada resultado de roleta.", enterNumbers: "Inserir números", enterNumbersDesc: "Insira o último número vencedor da sua mesa de roleta e receba recomendações de apostas inteligentes instantaneamente.", trackResults: "Acompanhar resultados", trackResultsDesc: "Monitore seu desempenho em tempo real com análises detalhadas do seu saldo, taxa de vitória e progressão.", whyChooseUs: "Por que nos escolher", builtForTitle1: "Feito para", builtForTitle2: "Jogadores sérios", versionedStrategies: "Estratégias versionadas", versionedStrategiesDesc: "Cada atualização cria uma nova versão. Sua versão comprada permanece inalterada e jogável.", smartProgression: "Progressão inteligente", smartProgressionDesc: "Sistema de progressão de 28 passos com limites configuráveis de ganho e parada para proteger seu saldo.", cooldownProtection: "Proteção de resfriamento", cooldownProtectionDesc: "24 horas de resfriamento entre sessões previnem jogo impulsivo e encorajam uso disciplinado de estratégias.", unitBasedEconomy: "Economia baseada em unidades", unitBasedEconomyDesc: "Compre e gerencie estratégias usando unidades internas. Recarregue sua carteira e invista em estratégias que funcionam.", readyToElevate: "Pronto para elevar seu jogo?", ctaDescription: "Junte-se à plataforma confiada por jogadores que levam sua estratégia de roleta a sério. Comece com recomendações especializadas hoje.", startPlaying: "Começar a jogar", createFreeAccount: "Criar conta gratuita", footerDisclaimer: "Apenas para fins informativos e de entretenimento. Jogue com responsabilidade." },
+  dashboard: { title: "Painel de controle", welcomeBack: "Bem-vindo de volta", unitBalance: "Saldo de unidades", purchasedStrategies: "Estratégias compradas", activeSessions: "Sessões ativas", topUp: "Recarregar", browse: "Explorar", play: "Jogar", recentPurchases: "Compras recentes", gameSessions: "Sessões de jogo", viewAll: "Ver tudo", noPurchasesYet: "Nenhuma compra ainda", noSessionsYet: "Nenhuma sessão ainda", units: "unidades" },
+  strategies: { title: "Estratégias disponíveis", subtitle: "Selecione estratégias para comprar com suas unidades", price: "Preço", recCount: "Qtd. rec.", recNumbersCount: "Qtd. núms. rec.", winLimit: "Limite de ganho", owned: "Adquirida", availableIn: "Disponível em", remainingTime: "Tempo restante", inactive: "Inativa", buy: "Comprar", forUnits: "por", noStrategiesAvailable: "Nenhuma estratégia disponível", checkBackLater: "Volte mais tarde para novas estratégias.", purchasedSuccessfully: "Estratégias compradas com sucesso", purchaseFailed: "Falha na compra", infoDescription: "Esta estratégia atualiza números recomendados e passo da aposta após cada rodada. Siga a sequência e registre cada resultado para manter a progressão estável." },
+  topup: { title: "Recarregar unidades", subtitle: "Adicione unidades ao seu saldo para comprar estratégias", currentBalance: "Saldo atual", paymentMethod: "Método de pagamento", methodCard: "Cartão bancário", methodCrypto: "Cripto", methodAdmin: "Ajuste do admin", amountToAdd: "Quantidade a adicionar", minimum: "Mínimo: 10 unidades", history: "Histórico de recargas", noTopupsYet: "Nenhuma recarga ainda", unitsAdded: "Unidades adicionadas ao seu saldo", topupFailed: "Falha na recarga", units: "unidades", cardBindingStub: "Vinculação de cartão (stub)", cardBrandLabel: "Marca", cardLast4Label: "Últimos 4 dígitos" },
+  play: { title: "Jogar estratégia", subtitle: "Selecione uma estratégia comprada para iniciar uma sessão", step: "Passo", betSize: "Tamanho da aposta", chipsPerNumber: "fichas por número", stopSession: "Parar sessão", balance: "Saldo", winLimit: "Limite de ganho", recommendedNumbers: "Números recomendados", betEach: "ficha(s) cada", total: "Total", chips: "fichas", enterWinningNumber: "Insira o número vencedor", highlightedRecommended: "Os números destacados são apostas recomendadas", roundHistory: "Histórico de rodadas", nums: "núms", win: "Vitória", miss: "Falhou", startSession: "Iniciar sessão", resumeSession: "Retomar sessão", cooldownActive: "Resfriamento ativo", noStrategiesAvailable: "Nenhuma estratégia disponível", purchaseFirst: "Compre uma estratégia primeiro para começar a jogar.", cannotStartSession: "Não é possível iniciar a sessão", sessionStopped: "Sessão parada", youWon: "Você ganhou!", sessionEnded: "Sessão encerrada", congratsWinLimit: "Parabéns! O saldo atingiu o limite de ganho.", lossLimitReached: "O saldo atingiu o limite. Sessão encerrada.", winsProgressLabel: "Vitórias", ofWord: "de", recommendedChipReserve: "Reserva de fichas recomendada", rouletteFirst12: "1.ª dúzia", rouletteSecond12: "2.ª dúzia", rouletteThird12: "3.ª dúzia", rouletteLow: "1-18", rouletteEven: "PAR", rouletteOdd: "ÍMPAR", rouletteHigh: "19-36", error: "Erro" },
+  accountPage: { subtitle: "Gerir conta, senha e pagamento", passwordSection: "Alterar senha", currentPassword: "Senha atual", newPassword: "Nova senha", confirmPassword: "Confirmar senha", save: "Guardar", emailSaved: "E-mail guardado", paymentUpdated: "Método de pagamento atualizado", emailSet: "definido", emailNotSet: "não definido", emailFieldLabel: "E-mail", saveEmail: "Guardar e-mail", phoneFieldLabel: "Telefone", paymentSection: "Método de pagamento", preferredMethod: "Método preferido", methodCardShort: "Cartão", methodCryptoShort: "Cripto", cardBindingStub: "Vinculação de cartão (stub)", cardBrandLabel: "Marca", cardLast4Label: "Últimos 4 dígitos", currentValue: "Atual", fillAllFields: "Preencha todos os campos", passwordsMismatch: "As senhas não coincidem", passwordUpdated: "Senha atualizada", phoneSet: "definido", phoneNotSet: "não definido", savePhone: "Guardar telefone", phoneSaved: "Telefone atualizado", contactVerifyTitle: "Confirmar alteração", contactVerifyHint: "Enviámos um código. Introduza-o abaixo. Em modo demo o código também vem na resposta do servidor.", verificationCodePlaceholder: "Código de 6 dígitos", confirmWithCode: "Confirmar", codeSentToast: "Código enviado — introduza na janela" },
+  support: { contactSupport: "Suporte", comingSoon: "O suporte estará disponível em breve" },
+  adminFinances: { title: "Finanças", subtitle: "Acompanhe recargas e créditos", search: "Buscar", searchPlaceholder: "Buscar por e‑mail ou telefone...", method: "Método", methodAll: "Todos", dateFrom: "De", dateTo: "Até", topups: "Recargas", empty: "Ainda não há transações" },
+  adminUsers: { delete: "Excluir", block: "Bloquear", unblock: "Desbloquear", addUnits: "Adicionar unidades", addUnitsTo: "Adicionar unidades para", currentBalance: "Saldo atual", amountLabel: "Quantidade", add: "Adicionar", searchPlaceholder: "Pesquisar por e‑mail...", balanceLabel: "Saldo", joinedLabel: "Cadastro", noUsersTitle: "Nenhum usuário encontrado", noUsersMatch: "Nenhum usuário corresponde à sua pesquisa.", noUsersYet: "Ainda não há usuários registrados.", onlineNow: "Online agora", onlineWindow: (seconds) => `últimos ${seconds}s`, blockDialogTitle: "Bloquear usuário", blockDialogHint: "selecione a duração do bloqueio:", durationLabel: "Duração", duration1d: "1 dia", duration3d: "3 dias", duration1w: "1 semana", duration1m: "1 mês", durationForever: "Para sempre", blockSubmit: "Bloquear", deleteConfirmTitle: "Excluir usuário?", deleteConfirmMessage: "Tem certeza que deseja excluir este usuário? Todos os dados serão removidos permanentemente.", cancel: "Cancelar", blockedUntil: "Bloqueado até", userDeleted: "Usuário excluído", userBlocked: "Usuário bloqueado", userUnblocked: "Usuário desbloqueado", unitsAdded: "Unidades adicionadas", error: "Erro" },
+  adminSettings: { title: "Configurações do site", ethPerUnit: "ETH por unidade", ethPerUnitDesc: "Taxa de câmbio para compra de unidades", minUnitsPurchase: "Compra mínima de unidades", availableStrategiesPercent: "Estratégias disponíveis %", availableStrategiesPercentDesc: "Percentual de estratégias disponíveis diariamente", dailyResetTimeUtc: "Hora de reset diário (UTC)", freeStrategyWinLimit: "Limite de ganho da estratégia grátis", maxWinsPerStrategy: "Máximo de vitórias por estratégia", maxWinsPerStrategyDesc: "Quantas vitórias são permitidas antes de encerrar automaticamente a sessão", treasuryEthAddress: "Endereço ETH do tesouro", save: "Salvar configurações", saved: "Configurações salvas", error: "Erro" },
+  adminStrategies: { title: "Gerir estratégias", create: "Criar estratégia", edit: "Editar estratégia", createTitle: "Criar estratégia", editTitle: "Editar estratégia", strategyName: "Nome da estratégia", strategyNamePlaceholder: "ex.: Estratégia clássica", description: "Descrição", descriptionPlaceholder: "ex.: notas curtas da estratégia para usuários", priceUnits: "Preço (unidades)", recommendedCount: "Quantidade recomendada", winLimit: "Limite de ganho", maxWins: "Máximo de vitórias", lossLimit: "Limite de perda", rulesHelp: "Regras: para cada número (0–36), insira números recomendados (separados por vírgula)", rulePlaceholder: "ex.: 1, 5, 12, 23, 34", saveNewVersion: "Atualizar estratégia (nova versão)", createSubmit: "Criar estratégia", updated: "Estratégia atualizada", created: "Estratégia criada", deleted: "Estratégia excluída", delete: "Excluir", active: "Ativa", inactive: "Inativa", pause: "Pausar", resume: "Retomar", paused: "Pausada", resumed: "Estratégia retomada", noStrategiesTitle: "Sem estratégias", noStrategiesDesc: "Crie a sua primeira estratégia de roleta.", error: "Erro", addTable: "Adicionar tabela", tableNameDefault: "Tabela", selectTable: "Selecionar tabela", removeTable: "Remover tabela", tableName: "Nome da tabela", resetTimerDialogTitle: "Repor temporizador da estratégia", resetTimerAction: "Repor", resetTimerMenuLabel: "Repor temporizador", resetTimerNoUsers: "Nenhum utilizador para esta pesquisa", resetTimerSuccess: "Temporizador reposto" },
+  common: { loading: "Carregando...", error: "Erro", notFound: "Não encontrado", pageNotFound: "404 Página não encontrada" },
+};
+
+const zh: TranslationKeys = {
+  nav: { home: "首页", dashboard: "控制面板", strategies: "策略", play: "游戏", topUp: "充值", settings: "设置", finances: "财务", users: "用户", admin: "管理员", account: "账户", logOut: "退出", premium: "高级" },
+  auth: { signIn: "登录", register: "注册", email: "邮箱", password: "密码", emailPlaceholder: "you@example.com", passwordPlaceholder: "输入密码", passwordRegisterPlaceholder: "至少6个字符，包含字母和数字", createAccount: "创建账户", loginFailed: "登录失败", registrationFailed: "注册失败", signInToAccess: "登录以访问高级策略", acceptLegalPrefix: "我确认已接受", privacyPolicy: "隐私政策", publicOffer: "公开要约", disclaimerDoc: "免责声明", andWord: "和", disclaimer: "仅供信息和娱乐目的。", forgotPassword: "忘记密码？", sendResetCode: "发送验证码", testResetCode: "测试验证码", resetCodeLabel: "验证码", nextStep: "下一步", confirmPasswordLabel: "确认密码", changePasswordSubmit: "修改密码", resetCodeSentStubTitle: "验证码已发送（演示）", resetCodeSentStubDesc: "请输入消息中的验证码。", resetSendFailedTitle: "发送验证码失败", passwordChangedTitle: "密码已更新", passwordChangedReturnSignIn: "密码已更新，正在返回登录…", passwordResetConfirmFailed: "重置密码失败", passwordTooShort: "密码过短", passwordsMismatch: "两次密码不一致", phone: "手机", phonePlaceholder: "+86…" },
+  home: { premiumPlatform: "高级轮盘平台", heroTitle1: "掌握", heroTitle2: "轮盘赌轮", heroDescription: "获取专家策略，享受智能号码推荐。通过数据驱动的洞察和专业投注管理提升您的游戏水平。", viewStrategies: "查看策略", getStarted: "开始使用", signIn: "登录", numbersCovered: "覆盖号码", progressionSteps: "递进步骤", straightUpPayout: "直注赔率", howItWorks: "如何运作", threeStepsTitle1: "三步实现", threeStepsTitle2: "更聪明的游戏", howItWorksDescription: "我们的平台基于真实轮盘结果提供策略驱动的推荐，帮助您自信地做出明智决策。", chooseStrategy: "选择策略", chooseStrategyDesc: "浏览专家策略，每种策略都为每个轮盘结果提供独特的号码推荐。", enterNumbers: "输入号码", enterNumbersDesc: "输入轮盘桌上最后一个中奖号码，立即获得智能投注建议。", trackResults: "跟踪结果", trackResultsDesc: "通过详细的余额、胜率和递进分析，实时监控您的表现。", whyChooseUs: "为什么选择我们", builtForTitle1: "专为", builtForTitle2: "认真玩家打造", versionedStrategies: "版本化策略", versionedStrategiesDesc: "每次策略更新都会创建新版本。您购买的版本保持不变且可继续使用。", smartProgression: "智能递进", smartProgressionDesc: "28步投注递进系统，具有可配置的盈利与停用限制，保护您的余额。", cooldownProtection: "冷却保护", cooldownProtectionDesc: "会话之间24小时冷却期，防止冲动游戏，鼓励有纪律的策略使用。", unitBasedEconomy: "基于单位的经济", unitBasedEconomyDesc: "使用内部单位购买和管理策略。充值钱包，投资有效的策略。", readyToElevate: "准备提升您的游戏？", ctaDescription: "加入这个受到认真对待轮盘策略的玩家信赖的平台。从今天开始获取专家推荐。", startPlaying: "开始游戏", createFreeAccount: "创建免费账户", footerDisclaimer: "仅供信息和娱乐目的。请负责任地游戏。" },
+  dashboard: { title: "控制面板", welcomeBack: "欢迎回来", unitBalance: "单位余额", purchasedStrategies: "已购策略", activeSessions: "活跃会话", topUp: "充值", browse: "浏览", play: "游戏", recentPurchases: "最近购买", gameSessions: "游戏会话", viewAll: "查看全部", noPurchasesYet: "暂无购买", noSessionsYet: "暂无会话", units: "单位" },
+  strategies: { title: "可用策略", subtitle: "选择要用单位购买的策略", price: "价格", recCount: "推荐数", recNumbersCount: "推荐号码数", winLimit: "盈利限制", owned: "已拥有", availableIn: "可用于", remainingTime: "剩余时间", inactive: "未激活", buy: "购买", forUnits: "花费", noStrategiesAvailable: "暂无可用策略", checkBackLater: "请稍后查看新策略。", purchasedSuccessfully: "策略购买成功", purchaseFailed: "购买失败", infoDescription: "该策略会在每次输入结果后更新推荐号码和下注步进。请按顺序执行并记录每轮结果，以保持稳定的进程逻辑。" },
+  topup: { title: "充值单位", subtitle: "添加单位到您的余额以购买策略", currentBalance: "当前余额", paymentMethod: "支付方式", methodCard: "银行卡", methodCrypto: "加密货币", methodAdmin: "管理员调整", amountToAdd: "添加数量", minimum: "最低：10单位", history: "充值历史", noTopupsYet: "暂无充值", unitsAdded: "单位已添加到您的余额", topupFailed: "充值失败", units: "单位", cardBindingStub: "绑定银行卡（演示）", cardBrandLabel: "卡品牌", cardLast4Label: "卡号后4位" },
+  play: { title: "使用策略", subtitle: "选择已购策略开始游戏会话", step: "步骤", betSize: "投注大小", chipsPerNumber: "每号码筹码", stopSession: "停止会话", balance: "余额", winLimit: "盈利限制", recommendedNumbers: "推荐号码", betEach: "筹码/每个", total: "总计", chips: "筹码", enterWinningNumber: "输入中奖号码", highlightedRecommended: "高亮号码为推荐投注", roundHistory: "回合历史", nums: "号码", win: "赢", miss: "未中", startSession: "开始会话", resumeSession: "继续会话", cooldownActive: "冷却中", noStrategiesAvailable: "暂无可用策略", purchaseFirst: "请先购买策略以开始游戏。", cannotStartSession: "无法开始会话", sessionStopped: "会话已停止", youWon: "您赢了！", sessionEnded: "会话结束", congratsWinLimit: "恭喜！余额达到盈利限制。", lossLimitReached: "余额达到限制。会话已停止。", winsProgressLabel: "胜场", ofWord: "/", recommendedChipReserve: "建议筹码储备", rouletteFirst12: "第一打", rouletteSecond12: "第二打", rouletteThird12: "第三打", rouletteLow: "1-18", rouletteEven: "双", rouletteOdd: "单", rouletteHigh: "19-36", error: "错误" },
+  accountPage: { subtitle: "管理账户、密码与支付方式", passwordSection: "修改密码", currentPassword: "当前密码", newPassword: "新密码", confirmPassword: "确认密码", save: "保存", emailSaved: "邮箱已保存", paymentUpdated: "支付方式已更新", emailSet: "已填写", emailNotSet: "未填写", emailFieldLabel: "邮箱", saveEmail: "保存邮箱", phoneFieldLabel: "手机", paymentSection: "支付方式", preferredMethod: "首选方式", methodCardShort: "银行卡", methodCryptoShort: "加密货币", cardBindingStub: "绑定银行卡（演示）", cardBrandLabel: "卡品牌", cardLast4Label: "卡号后4位", currentValue: "当前", fillAllFields: "请填写所有字段", passwordsMismatch: "两次密码不一致", passwordUpdated: "密码已更新", phoneSet: "已填写", phoneNotSet: "未填写", savePhone: "保存手机", phoneSaved: "手机已更新", contactVerifyTitle: "确认更改", contactVerifyHint: "已发送验证码，请在下方输入。演示模式下服务器响应中也会包含验证码。", verificationCodePlaceholder: "6 位验证码", confirmWithCode: "确认", codeSentToast: "验证码已发送 — 请在对话框中输入" },
+  support: { contactSupport: "客服支持", comingSoon: "客服支持即将上线" },
+  adminFinances: { title: "财务", subtitle: "查看充值与入账", search: "搜索", searchPlaceholder: "按邮箱或手机号搜索...", method: "方式", methodAll: "全部", dateFrom: "从", dateTo: "到", topups: "充值记录", empty: "暂无交易" },
+  adminUsers: { delete: "删除", block: "封禁", unblock: "解除封禁", addUnits: "添加单位", addUnitsTo: "为以下用户添加单位：", currentBalance: "当前余额", amountLabel: "数量", add: "添加", searchPlaceholder: "按邮箱搜索...", balanceLabel: "余额", joinedLabel: "注册日期", noUsersTitle: "未找到用户", noUsersMatch: "没有符合搜索条件的用户。", noUsersYet: "暂无已注册用户。", onlineNow: "当前在线", onlineWindow: (seconds) => `最近 ${seconds} 秒`, blockDialogTitle: "封禁用户", blockDialogHint: "选择封禁时长：", durationLabel: "时长", duration1d: "1天", duration3d: "3天", duration1w: "1周", duration1m: "1个月", durationForever: "永久", blockSubmit: "封禁", deleteConfirmTitle: "删除用户？", deleteConfirmMessage: "确定要删除此用户吗？所有数据将被永久删除。", cancel: "取消", blockedUntil: "封禁至", userDeleted: "用户已删除", userBlocked: "用户已封禁", userUnblocked: "用户已解除封禁", unitsAdded: "单位已添加", error: "错误" },
+  adminSettings: { title: "网站设置", ethPerUnit: "每单位 ETH", ethPerUnitDesc: "购买单位的兑换比例", minUnitsPurchase: "最小购买单位数", availableStrategiesPercent: "可用策略百分比", availableStrategiesPercentDesc: "每日可用策略占比", dailyResetTimeUtc: "每日重置时间（UTC）", freeStrategyWinLimit: "免费策略盈利上限", maxWinsPerStrategy: "每个策略最大胜场", maxWinsPerStrategyDesc: "达到该胜场后自动结束策略会话", treasuryEthAddress: "金库 ETH 地址", save: "保存设置", saved: "设置已保存", error: "错误" },
+  adminStrategies: { title: "策略管理", create: "创建策略", edit: "编辑策略", createTitle: "创建策略", editTitle: "编辑策略", strategyName: "策略名称", strategyNamePlaceholder: "例如：经典策略", description: "描述", descriptionPlaceholder: "例如：给用户看的简短策略说明", priceUnits: "价格（单位）", recommendedCount: "推荐数量", winLimit: "盈利上限", maxWins: "最大胜场", lossLimit: "亏损上限", rulesHelp: "规则：为每个号码（0–36）输入推荐号码（用逗号分隔）", rulePlaceholder: "例如：1, 5, 12, 23, 34", saveNewVersion: "更新策略（新版本）", createSubmit: "创建策略", updated: "策略已更新", created: "策略已创建", deleted: "策略已删除", delete: "删除", active: "启用", inactive: "停用", pause: "暂停", resume: "恢复", paused: "已暂停", resumed: "策略已恢复", noStrategiesTitle: "暂无策略", noStrategiesDesc: "创建你的第一个轮盘策略。", error: "错误", addTable: "添加表格", tableNameDefault: "表格", selectTable: "选择表格", removeTable: "删除表格", tableName: "表格名称", resetTimerDialogTitle: "重置策略计时器", resetTimerAction: "重置", resetTimerMenuLabel: "重置计时器", resetTimerNoUsers: "此搜索无匹配用户", resetTimerSuccess: "计时器已重置" },
+  common: { loading: "加载中...", error: "错误", notFound: "未找到", pageNotFound: "404 页面未找到" },
+};
+
+const translations: Record<Language, TranslationKeys> = { en, ru, es, fr, de, pt, zh };
+
+type I18nContextType = {
+  language: Language;
+  setLanguage: (lang: Language) => void;
+  t: TranslationKeys;
+};
+
+const I18nContext = createContext<I18nContextType>({
+  language: "en",
+  setLanguage: () => {},
+  t: en,
+});
+
+export function I18nProvider({ children }: { children: React.ReactNode }) {
+  const [language, setLanguageState] = useState<Language>(() => {
+    const saved = localStorage.getItem("language") as Language;
+    return saved && translations[saved] ? saved : "en";
+  });
+
+  const setLanguage = useCallback((lang: Language) => {
+    setLanguageState(lang);
+    localStorage.setItem("language", lang);
+  }, []);
+
+  useEffect(() => {
+    document.documentElement.lang = language;
+  }, [language]);
+
+  return (
+    <I18nContext.Provider value={{ language, setLanguage, t: translations[language] }}>
+      {children}
+    </I18nContext.Provider>
+  );
+}
+
+export function useI18n() {
+  return useContext(I18nContext);
+}
+
+/** Склонение «фишка» для русского: 1 фишка, 2 фишки, 5 фишек */
+export function chipsWordRu(n: number): string {
+  const mod10 = n % 10;
+  const mod100 = n % 100;
+  if (mod10 === 1 && mod100 !== 11) return "фишка";
+  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 10 || mod100 >= 20)) return "фишки";
+  return "фишек";
+}

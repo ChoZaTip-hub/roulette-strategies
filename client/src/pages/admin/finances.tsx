@@ -1,0 +1,179 @@
+import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { useI18n } from "@/lib/i18n";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Coins, Search } from "lucide-react";
+
+type AdminTopupRow = {
+  id: number;
+  userId: number;
+  userEmail: string;
+  unitsAmount: number;
+  status: string;
+  paymentMethod: "CARD" | "CRYPTO" | "ADMIN";
+  createdByAdminId: number | null;
+  createdAt: string;
+  confirmedAt: string | null;
+  note: string | null;
+};
+
+export default function AdminFinances() {
+  const { t } = useI18n();
+  const [search, setSearch] = useState("");
+  const [method, setMethod] = useState<"ALL" | AdminTopupRow["paymentMethod"]>("ALL");
+  const [fromDate, setFromDate] = useState<string>("");
+  const [toDate, setToDate] = useState<string>("");
+
+  type Summary = { totalAll: number; totalConfirmed: number; countAll: number; countConfirmed: number };
+
+  const { data, isLoading } = useQuery<{ rows: AdminTopupRow[]; summary: Summary }>({
+    queryKey: ["/api/admin/finances/topups", search, method, fromDate, toDate],
+    queryFn: async () => {
+      const params = new URLSearchParams();
+      if (search.trim()) params.set("search", search.trim());
+      if (method !== "ALL") params.set("paymentMethod", method);
+      if (fromDate) params.set("from", fromDate);
+      if (toDate) params.set("to", toDate);
+      const url = `/api/admin/finances/topups${params.toString() ? `?${params.toString()}` : ""}`;
+      const res = await fetch(url, { credentials: "include" });
+      if (!res.ok) throw new Error("Failed to fetch finances");
+      return res.json();
+    },
+  });
+
+  return (
+    <div className="max-w-6xl mx-auto px-3 sm:px-4 py-4 sm:py-8">
+      <div className="mb-6 sm:mb-8">
+        <h1 className="text-xl sm:text-2xl font-display font-bold tracking-wide">{t.adminFinances.title}</h1>
+        <p className="text-sm text-muted-foreground">{t.adminFinances.subtitle}</p>
+      </div>
+
+      <Card className="mb-4">
+        <CardContent className="p-4 sm:p-6">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4">
+            <div className="md:col-span-2">
+              <Label className="text-xs sm:text-sm font-medium mb-2 block">{t.adminFinances.search}</Label>
+              <div className="relative">
+                <Search className="h-4 w-4 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2" />
+                <Input
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  className="pl-9"
+                  placeholder={t.adminFinances.searchPlaceholder}
+                />
+              </div>
+            </div>
+            <div>
+              <Label className="text-xs sm:text-sm font-medium mb-2 block">{t.adminFinances.method}</Label>
+              <Select value={method} onValueChange={(v) => setMethod(v as any)}>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="ALL">{t.adminFinances.methodAll}</SelectItem>
+                  <SelectItem value="CARD">{t.topup.methodCard}</SelectItem>
+                  <SelectItem value="CRYPTO">{t.topup.methodCrypto}</SelectItem>
+                  <SelectItem value="ADMIN">{t.topup.methodAdmin}</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div>
+              <Label className="text-xs sm:text-sm font-medium mb-2 block">{t.adminFinances.dateFrom}</Label>
+              <Input
+                type="date"
+                value={fromDate}
+                onChange={(e) => setFromDate(e.target.value)}
+                className="w-full"
+              />
+            </div>
+
+            <div>
+              <Label className="text-xs sm:text-sm font-medium mb-2 block">{t.adminFinances.dateTo}</Label>
+              <Input
+                type="date"
+                value={toDate}
+                onChange={(e) => setToDate(e.target.value)}
+                className="w-full"
+              />
+            </div>
+
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader className="px-3 sm:px-6 pb-2 sm:pb-3">
+          <CardTitle className="text-sm sm:text-base font-serif flex items-center gap-2">
+            <Coins className="h-4 w-4" /> {t.adminFinances.topups}
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="px-3 sm:px-6 pb-3 sm:pb-6">
+          {isLoading ? (
+            <div className="space-y-3">
+              {[1, 2, 3, 4].map((i) => <Skeleton key={i} className="h-12 w-full" />)}
+            </div>
+          ) : data ? (
+            <>
+              <div className="mb-4">
+                <div className="flex flex-wrap gap-2">
+                  <Badge variant="secondary" className="text-[10px] sm:text-xs">
+                    Поступило: +{data.summary.totalConfirmed} {t.topup.units}
+                  </Badge>
+                  <Badge variant="outline" className="text-[10px] sm:text-xs">
+                    Всего: {data.summary.totalAll} {t.topup.units}
+                  </Badge>
+                </div>
+              </div>
+
+              {data.rows.length > 0 ? (
+                <div className="space-y-2">
+                  {data.rows.map((row) => (
+                    <div
+                      key={row.id}
+                      className="flex items-center justify-between gap-3 p-3 rounded-md bg-muted/40"
+                    >
+                      <div className="min-w-0">
+                        <div className="text-sm font-medium truncate">{row.userEmail}</div>
+                        <div className="text-[11px] text-muted-foreground">
+                          {new Date(row.createdAt).toLocaleString()}
+                          {row.note ? ` · ${row.note}` : ""}
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2 flex-shrink-0">
+                        <Badge variant="outline" className="text-[10px] sm:text-xs">
+                          {row.paymentMethod === "CRYPTO"
+                            ? t.topup.methodCrypto
+                            : row.paymentMethod === "ADMIN"
+                              ? t.topup.methodAdmin
+                              : t.topup.methodCard}
+                        </Badge>
+                        <Badge className="text-[10px] sm:text-xs">+{row.unitsAmount} {t.topup.units}</Badge>
+                        <Badge
+                          variant={row.status === "CONFIRMED" ? "default" : "secondary"}
+                          className={`text-[10px] sm:text-xs ${row.status === "CONFIRMED" ? "bg-green-700 text-white" : ""}`}
+                        >
+                          {row.status}
+                        </Badge>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-xs sm:text-sm text-muted-foreground text-center py-6">{t.adminFinances.empty}</p>
+              )}
+            </>
+          ) : (
+            <p className="text-xs sm:text-sm text-muted-foreground text-center py-6">{t.adminFinances.empty}</p>
+          )}
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
+

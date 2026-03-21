@@ -1,0 +1,902 @@
+import type { Express } from "express";
+import { createServer, type Server } from "http";
+import passport from "passport";
+import bcrypt from "bcryptjs";
+import { storage, type IStorage } from "./storage";
+
+type AdminStrategyPayload = Parameters<IStorage["createStrategy"]>[0];
+
+function parseRouteParamId(param: string | string[] | undefined): number {
+  const raw = Array.isArray(param) ? param[0] : param;
+  return parseInt(String(raw ?? ""), 10);
+}
+
+/** Builds a typed payload for create/update strategy from admin JSON body */
+function adminStrategyPayloadFromBody(body: unknown): AdminStrategyPayload {
+  const raw =
+    typeof body === "object" && body !== null
+      ? (body as Record<string, unknown> & { tables?: AdminStrategyPayload["tables"]; rules?: unknown[] })
+      : {};
+  const description = typeof raw.description === "string" ? raw.description : "";
+  const parsedMaxWins = Number(raw.maxWins);
+  const maxWins = Number.isFinite(parsedMaxWins) ? Math.max(1, Math.floor(parsedMaxWins)) : 1;
+  let tables = raw.tables;
+  if (!tables && Array.isArray(raw.rules)) {
+    tables = [
+      {
+        name: "Table 1",
+        sortOrder: 0,
+        rules: raw.rules as AdminStrategyPayload["tables"][number]["rules"],
+      },
+    ];
+  }
+  const tablesFinal = tables ?? [{ name: "Table 1", sortOrder: 0, rules: [] }];
+
+  return {
+    name: typeof raw.name === "string" ? raw.name : "",
+    description,
+    priceUnits: Math.max(0, Math.floor(Number(raw.priceUnits) || 0)),
+    recommendedCount: Math.max(1, Math.floor(Number(raw.recommendedCount) || 5)),
+    winLimit: Math.max(1, Math.floor(Number(raw.winLimit) || 50)),
+    maxWins,
+    lossLimit: Math.max(1, Math.floor(Number(raw.lossLimit) || 700)),
+    tables: tablesFinal,
+  };
+}
+import { setupAuth, requireAuth, requireAdmin } from "./auth";
+import { registerSchema, loginSchema, getBetSize } from "@shared/schema";
+import { z } from "zod";
+import { getOnlineUsersCount, getOnlineWindowSeconds } from "./online";
+
+const topupMethodSchema = z.enum(["CARD", "CRYPTO"]);
+
+const passwordResetStore = new Map<
+  string,
+  { code: string; expiresAt: number }
+>();
+
+/** Pending email/phone change per user (in-memory stub; use SMS/email service in production) */
+const accountContactChangeStore = new Map<
+  string,
+  { code: string; expiresAt: number; normalizedValue: string }
+>();
+
+export async function registerRoutes(
+  httpServer: Server,
+  app: Express
+): Promise<Server> {
+  setupAuth(app);
+
+  const normalizePhone = (input: string): string => {
+    const trimmed = input.trim();
+    const digitsOnly = trimmed.replace(/[^\d]/g, "");
+    return digitsOnly;
+  };
+
+  const getStepStake = (step: { betSize: number; recommendedNumbers: unknown }) => {
+    const recCount = Array.isArray(step.recommendedNumbers) ? step.recommendedNumbers.length : 0;
+    return step.betSize * recCount;
+  };
+
+  const calculatePlayedOutChips = (status: string | null | undefined, steps: { betSize: number; recommendedNumbers: unknown; isWin: boolean }[]) => {
+    if (!steps.length) return 0;
+
+    // Requested formula:
+    // (current table stake * 36) - all stakes made before this winning step.
+    let totalPreviousStakes = 0;
+    let lastWinResult = 0;
+
+    for (const step of steps) {
+      const stake = getStepStake(step);
+      if (step.isWin) {
+        lastWinResult = (stake * 36) - totalPreviousStakes;
+      }
+      totalPreviousStakes += stake;
+    }
+
+    if (status === "WON") return lastWinResult;
+    if (status === "LOST") return -totalPreviousStakes;
+    return 0;
+  };
+
+  app.post("/api/auth/register", async (req, res, next) => {
+    try {
+      const data = registerSchema.parse(req.body);
+      const email = typeof data.email === "string" ? data.email.trim().toLowerCase() : undefined;
+      const phone = typeof data.phone === "string" ? normalizePhone(data.phone) : undefined;
+
+      let existing = undefined;
+      if (email) existing = await storage.getUserByEmail(email);
+      else if (phone) existing = await storage.getUserByPhone(phone);
+
+      if (existing) return res.status(400).json({ message: "User already registered" });
+
+      const passwordHash = await bcrypt.hash(data.password, 10);
+      const user = await storage.createUser({
+        email: email ?? null,
+        phone: phone ?? null,
+        passwordHash,
+        role: "CLIENT",
+      });
+
+      const { passwordHash: _, ...safeUser } = user;
+      req.login(safeUser as Express.User, (err) => {
+        if (err) return next(err);
+        return res.json(safeUser);
+      });
+    } catch (err: any) {
+      if (err instanceof z.ZodError) {
+        return res.status(400).json({ message: err.errors[0].message });
+      }
+      next(err);
+    }
+  });
+
+  app.post("/api/auth/login", (req, res, next) => {
+    passport.authenticate("local", (err: any, user: any, info: any) => {
+      if (err) return next(err);
+      if (!user) return res.status(401).json({ message: info?.message || "Login failed" });
+      req.login(user, (err) => {
+        if (err) return next(err);
+        return res.json(user);
+      });
+    })(req, res, next);
+  });
+
+  app.post("/api/auth/logout", (req, res) => {
+    req.logout((err) => {
+      if (err) return res.status(500).json({ message: "Logout failed" });
+      res.json({ message: "Logged out" });
+    });
+  });
+
+  app.get("/api/auth/me", (req, res) => {
+    if (!req.isAuthenticated()) return res.status(401).json({ message: "Not authenticated" });
+    res.json(req.user);
+  });
+
+  app.post("/api/auth/password-reset/request", async (req, res, next) => {
+    try {
+      const bodySchema = z.object({
+        method: z.enum(["email", "phone"]),
+        contact: z.string().min(1),
+      });
+
+      const body = bodySchema.parse(req.body);
+      const normalizedContact = body.method === "phone"
+        ? normalizePhone(body.contact)
+        : body.contact.trim().toLowerCase();
+
+      const key = `${body.method}:${normalizedContact}`;
+
+      const user = body.method === "phone"
+        ? await storage.getUserByPhone(normalizedContact)
+        : await storage.getUserByEmail(normalizedContact);
+
+      // For stub mode: code only exists in server memory. If user doesn't exist, we still return success.
+      const code = user ? String(Math.floor(100000 + Math.random() * 900000)) : undefined;
+      if (code) {
+        passwordResetStore.set(key, { code, expiresAt: Date.now() + 15 * 60 * 1000 });
+      }
+
+      res.json({
+        message: "If the account exists, the code has been sent",
+        debugCode: code,
+      });
+    } catch (err) { next(err); }
+  });
+
+  app.post("/api/auth/password-reset/confirm", async (req, res, next) => {
+    try {
+      const bodySchema = z.object({
+        method: z.enum(["email", "phone"]),
+        contact: z.string().min(1),
+        code: z.string().min(1),
+        newPassword: z.string()
+          .min(6, "Password must be at least 6 characters")
+          .regex(/[a-zA-Z]/, "Password must contain at least one letter")
+          .regex(/[0-9]/, "Password must contain at least one number"),
+      });
+
+      const body = bodySchema.parse(req.body);
+      const normalizedContact = body.method === "phone"
+        ? normalizePhone(body.contact)
+        : body.contact.trim().toLowerCase();
+
+      const key = `${body.method}:${normalizedContact}`;
+      const entry = passwordResetStore.get(key);
+
+      if (!entry) return res.status(400).json({ message: "Invalid or expired code" });
+      if (Date.now() > entry.expiresAt) {
+        passwordResetStore.delete(key);
+        return res.status(400).json({ message: "Invalid or expired code" });
+      }
+      if (entry.code !== body.code) return res.status(400).json({ message: "Invalid code" });
+
+      const user = body.method === "phone"
+        ? await storage.getUserByPhone(normalizedContact)
+        : await storage.getUserByEmail(normalizedContact);
+
+      if (!user) return res.status(404).json({ message: "User not found" });
+
+      const passwordHash = await bcrypt.hash(body.newPassword, 10);
+      await storage.updateUser(user.id, { passwordHash });
+      passwordResetStore.delete(key);
+
+      res.json({ message: "Password updated" });
+    } catch (err) { next(err); }
+  });
+
+  app.get("/api/account", requireAuth, async (req, res, next) => {
+    try {
+      const user = await storage.getUser(req.user!.id);
+      if (!user) return res.status(404).json({ message: "User not found" });
+      res.json({
+        email: user.email,
+        phone: user.phone,
+        preferredPaymentMethod: user.preferredPaymentMethod,
+        cardBrand: user.cardBrand,
+        cardLast4: user.cardLast4,
+      });
+    } catch (err) { next(err); }
+  });
+
+  app.put("/api/account/password", requireAuth, async (req, res, next) => {
+    try {
+      const bodySchema = z.object({
+        currentPassword: z.string().min(1),
+        newPassword: z.string()
+          .min(6, "Password must be at least 6 characters")
+          .regex(/[a-zA-Z]/, "Password must contain at least one letter")
+          .regex(/[0-9]/, "Password must contain at least one number"),
+      });
+      const body = bodySchema.parse(req.body);
+
+      const user = await storage.getUser(req.user!.id);
+      if (!user) return res.status(404).json({ message: "User not found" });
+
+      const valid = await bcrypt.compare(body.currentPassword, user.passwordHash);
+      if (!valid) return res.status(400).json({ message: "Current password is invalid" });
+
+      const passwordHash = await bcrypt.hash(body.newPassword, 10);
+      await storage.updateUser(user.id, { passwordHash });
+
+      res.json({ message: "Password updated" });
+    } catch (err) { next(err); }
+  });
+
+  const contactFieldSchema = z.enum(["email", "phone"]);
+
+  app.post("/api/account/contact-change/request", requireAuth, async (req, res, next) => {
+    try {
+      const bodySchema = z.object({
+        field: contactFieldSchema,
+        value: z.string().min(1, "Value is required"),
+      });
+      const body = bodySchema.parse(req.body);
+      const userId = req.user!.id;
+      const user = await storage.getUser(userId);
+      if (!user) return res.status(404).json({ message: "User not found" });
+
+      let normalizedValue: string;
+      if (body.field === "email") {
+        const email = z.string().email("Invalid email address").parse(body.value.trim().toLowerCase());
+        normalizedValue = email;
+        if ((user.email ?? "").trim().toLowerCase() === normalizedValue) {
+          return res.status(400).json({ message: "This is already your email" });
+        }
+        const existing = await storage.getUserByEmail(normalizedValue);
+        if (existing && existing.id !== userId) {
+          return res.status(400).json({ message: "Email already in use" });
+        }
+      } else {
+        const raw = body.value.trim();
+        z.string()
+          .regex(/^\+?[0-9][0-9\s\-]{6,20}$/, "Invalid phone number")
+          .parse(raw);
+        normalizedValue = normalizePhone(raw);
+        if (normalizedValue.length < 7) {
+          return res.status(400).json({ message: "Phone number is too short" });
+        }
+        if ((user.phone ?? "") === normalizedValue) {
+          return res.status(400).json({ message: "This is already your phone number" });
+        }
+        const existing = await storage.getUserByPhone(normalizedValue);
+        if (existing && existing.id !== userId) {
+          return res.status(400).json({ message: "Phone already in use" });
+        }
+      }
+
+      const code = String(Math.floor(100000 + Math.random() * 900000));
+      const key = `${userId}:${body.field}`;
+      accountContactChangeStore.set(key, {
+        code,
+        expiresAt: Date.now() + 15 * 60 * 1000,
+        normalizedValue,
+      });
+
+      res.json({
+        message: "Verification code sent (stub — check debugCode in development)",
+        debugCode: code,
+      });
+    } catch (err) {
+      if (err instanceof z.ZodError) {
+        return res.status(400).json({ message: err.errors[0]?.message ?? "Invalid input" });
+      }
+      next(err);
+    }
+  });
+
+  app.post("/api/account/contact-change/confirm", requireAuth, async (req, res, next) => {
+    try {
+      const bodySchema = z.object({
+        field: contactFieldSchema,
+        value: z.string().min(1),
+        code: z.string().min(1, "Code is required"),
+      });
+      const body = bodySchema.parse(req.body);
+      const userId = req.user!.id;
+      const key = `${userId}:${body.field}`;
+
+      let normalizedValue: string;
+      if (body.field === "email") {
+        normalizedValue = z.string().email().parse(body.value.trim().toLowerCase());
+      } else {
+        const raw = body.value.trim();
+        z.string()
+          .regex(/^\+?[0-9][0-9\s\-]{6,20}$/, "Invalid phone number")
+          .parse(raw);
+        normalizedValue = normalizePhone(raw);
+      }
+
+      const entry = accountContactChangeStore.get(key);
+      if (!entry) {
+        return res.status(400).json({ message: "No pending change. Request a new code." });
+      }
+      if (Date.now() > entry.expiresAt) {
+        accountContactChangeStore.delete(key);
+        return res.status(400).json({ message: "Code expired. Request a new code." });
+      }
+      if (entry.normalizedValue !== normalizedValue) {
+        return res.status(400).json({ message: "Value does not match the pending change" });
+      }
+      if (entry.code !== body.code.trim()) {
+        return res.status(400).json({ message: "Invalid code" });
+      }
+
+      if (body.field === "email") {
+        await storage.updateUser(userId, { email: normalizedValue, isEmailVerified: false });
+      } else {
+        await storage.updateUser(userId, { phone: normalizedValue });
+      }
+      accountContactChangeStore.delete(key);
+      res.json({ message: body.field === "email" ? "Email updated" : "Phone updated" });
+    } catch (err) {
+      if (err instanceof z.ZodError) {
+        return res.status(400).json({ message: err.errors[0]?.message ?? "Invalid input" });
+      }
+      next(err);
+    }
+  });
+
+  app.put("/api/account/payment-method", requireAuth, async (req, res, next) => {
+    try {
+      const bodySchema = z.object({
+        preferredPaymentMethod: z.enum(["CARD", "CRYPTO"]),
+        cardBrand: z.string().min(1).optional(),
+        cardLast4: z.string().min(1).optional(),
+      });
+      const body = bodySchema.parse(req.body);
+
+      const update: any = { preferredPaymentMethod: body.preferredPaymentMethod };
+      if (body.preferredPaymentMethod === "CARD") {
+        if (body.cardBrand) update.cardBrand = body.cardBrand;
+        if (body.cardLast4) update.cardLast4 = body.cardLast4;
+      }
+
+      await storage.updateUser(req.user!.id, update);
+      res.json({ message: "Payment method updated" });
+    } catch (err) { next(err); }
+  });
+
+  app.get("/api/wallet", requireAuth, async (req, res, next) => {
+    try {
+      const wallet = await storage.getWallet(req.user!.id);
+      res.json(wallet);
+    } catch (err) { next(err); }
+  });
+
+  app.post("/api/topups", requireAuth, async (req, res, next) => {
+    try {
+      const { unitsAmount, paymentMethod, cardBrand, cardLast4 } = req.body;
+      if (!unitsAmount || unitsAmount < 10) {
+        return res.status(400).json({ message: "Minimum 10 units" });
+      }
+      const method = paymentMethod ? topupMethodSchema.parse(paymentMethod) : "CARD";
+      const topup = await storage.createTopup(req.user!.id, unitsAmount, {
+        note: "Self top-up",
+        paymentMethod: method,
+      });
+
+      // Stub card binding: store brand/last4 when user tops up with CARD.
+      const update: any = { preferredPaymentMethod: method };
+      if (method === "CARD") {
+        if (typeof cardBrand === "string" && cardBrand.trim()) update.cardBrand = cardBrand.trim();
+        if (typeof cardLast4 === "string" && cardLast4.trim()) update.cardLast4 = cardLast4.trim();
+      }
+      if (Object.keys(update).length > 0) {
+        await storage.updateUser(req.user!.id, update);
+      }
+
+      res.json(topup);
+    } catch (err) { next(err); }
+  });
+
+  app.get("/api/topups", requireAuth, async (req, res, next) => {
+    try {
+      const topups = await storage.getTopups(req.user!.id);
+      res.json(topups);
+    } catch (err) { next(err); }
+  });
+
+  app.get("/api/admin/finances/topups", requireAdmin, async (req, res, next) => {
+    try {
+      const search = typeof req.query.search === "string" ? req.query.search : undefined;
+      const paymentMethod = typeof req.query.paymentMethod === "string" ? req.query.paymentMethod : undefined;
+      const fromStr = typeof req.query.from === "string" ? req.query.from : undefined; // YYYY-MM-DD
+      const toStr = typeof req.query.to === "string" ? req.query.to : undefined; // YYYY-MM-DD (inclusive)
+      const month = typeof req.query.month === "string" ? req.query.month : undefined; // YYYY-MM
+      const method = paymentMethod ? z.enum(["CARD", "CRYPTO", "ADMIN"]).parse(paymentMethod) : undefined;
+
+      let from: Date | undefined = undefined;
+      let to: Date | undefined = undefined; // exclusive
+
+      if (month) {
+        // YYYY-MM
+        const fromDate = new Date(`${month}-01T00:00:00.000Z`);
+        const toDate = new Date(new Date(fromDate).setUTCMonth(fromDate.getUTCMonth() + 1));
+        from = fromDate;
+        to = toDate;
+      } else {
+        if (fromStr) {
+          from = new Date(`${fromStr}T00:00:00.000Z`);
+        }
+        if (toStr) {
+          const toDay = new Date(`${toStr}T00:00:00.000Z`);
+          // toDay is inclusive -> add 1 day for exclusive upper bound
+          to = new Date(toDay.getTime() + 24 * 60 * 60 * 1000);
+        }
+      }
+
+      const rows = await storage.getAdminTopups({ search, paymentMethod: method as any, from, to });
+      const summary = await storage.getAdminTopupsSummary({ search, paymentMethod: method as any, from, to });
+      res.json({ rows, summary });
+    } catch (err) { next(err); }
+  });
+
+  app.get("/api/admin/online-count", requireAdmin, async (req, res, next) => {
+    try {
+      res.json({ count: getOnlineUsersCount(), windowSeconds: getOnlineWindowSeconds() });
+    } catch (err) { next(err); }
+  });
+
+  app.get("/api/strategies/available", requireAuth, async (req, res, next) => {
+    try {
+      const strats = await storage.getActiveStrategies();
+      const result = [];
+      for (const s of strats) {
+        const lastPurchase = await storage.getLastPurchaseForStrategy(req.user!.id, s.id);
+        const purchaseExpiresAt = lastPurchase?.expiresAt ?? null;
+        const lastSession = lastPurchase
+          ? await storage.getLastSessionForStrategyVersion(req.user!.id, lastPurchase.strategyVersionId)
+          : undefined;
+
+        const isPlayedOut =
+          !!lastPurchase &&
+          !!lastSession &&
+          (lastSession.status === "WON" || lastSession.status === "LOST") &&
+          !!lastSession.startedAt &&
+          new Date(lastSession.startedAt).getTime() >= new Date(lastPurchase.purchasedAt).getTime();
+
+        const isOwnedNow = !!lastPurchase && !isPlayedOut;
+        const canBuyNow = !lastPurchase || new Date(lastPurchase.expiresAt).getTime() <= Date.now();
+
+        let chipsResult: number | null = null;
+        if (isPlayedOut && lastSession) {
+          const steps = await storage.getSessionSteps(lastSession.id);
+          chipsResult = calculatePlayedOutChips(lastSession.status, steps);
+        }
+
+        result.push({
+          ...s,
+          isPurchased: isOwnedNow,
+          isPlayedOut,
+          canBuyNow,
+          chipsResult,
+          purchaseExpiresAt: purchaseExpiresAt ? purchaseExpiresAt.toISOString() : null,
+        });
+      }
+      res.json(result);
+    } catch (err) { next(err); }
+  });
+
+  app.post("/api/strategies/purchase", requireAuth, async (req, res, next) => {
+    try {
+      const { strategyIds } = req.body;
+      if (!Array.isArray(strategyIds) || strategyIds.length === 0) {
+        return res.status(400).json({ message: "Select at least one strategy" });
+      }
+
+      const wallet = await storage.getWallet(req.user!.id);
+      let totalCost = 0;
+      const toPurchase: { strategyId: number; versionId: number; price: number }[] = [];
+
+      for (const id of strategyIds) {
+        const isPurchased = await storage.hasUserPurchasedStrategy(req.user!.id, id);
+        if (isPurchased) continue;
+
+        const version = await storage.getLatestVersionForStrategy(id);
+        if (!version) continue;
+
+        totalCost += version.priceUnitsSnapshot;
+        toPurchase.push({ strategyId: id, versionId: version.id, price: version.priceUnitsSnapshot });
+      }
+
+      if (totalCost > wallet.balanceUnits) {
+        return res.status(400).json({ message: `Insufficient balance. Need ${totalCost} units, have ${wallet.balanceUnits}` });
+      }
+
+      for (const item of toPurchase) {
+        await storage.purchaseStrategy(req.user!.id, item.versionId, item.price);
+      }
+
+      res.json({ message: "Purchased successfully", count: toPurchase.length });
+    } catch (err) { next(err); }
+  });
+
+  app.get("/api/purchases", requireAuth, async (req, res, next) => {
+    try {
+      const purchases = await storage.getUserPurchases(req.user!.id);
+      res.json(purchases);
+    } catch (err) { next(err); }
+  });
+
+  app.get("/api/purchases/playable", requireAuth, async (req, res, next) => {
+    try {
+      const playable = await storage.getUserPlayableStrategies(req.user!.id);
+      res.json(playable);
+    } catch (err) { next(err); }
+  });
+
+  app.post("/api/sessions/start", requireAuth, async (req, res, next) => {
+    try {
+      const { strategyVersionId } = req.body;
+      if (!strategyVersionId) {
+        return res.status(400).json({ message: "Strategy version ID required" });
+      }
+
+      const version = await storage.getStrategyVersion(strategyVersionId);
+      if (!version) {
+        return res.status(404).json({ message: "Strategy version not found" });
+      }
+
+      const lastPurchase = await storage.getLastPurchaseForStrategy(req.user!.id, version.strategyId);
+      if (!lastPurchase) {
+        return res.status(403).json({ message: "You have not purchased this strategy" });
+      }
+      if (lastPurchase.strategyVersionId !== strategyVersionId) {
+        return res.status(400).json({ message: "Please start the latest purchased version of this strategy." });
+      }
+
+      const existing = await storage.getActiveSession(req.user!.id);
+      if (existing) {
+        return res.status(400).json({ message: "You already have an active session. Stop it first." });
+      }
+
+      const lastSession = await storage.getLastSessionForStrategyVersion(req.user!.id, strategyVersionId);
+      if (
+        (lastSession?.status === "WON" || lastSession?.status === "LOST") &&
+        lastSession?.startedAt &&
+        new Date(lastSession.startedAt).getTime() >= new Date(lastPurchase.purchasedAt).getTime()
+      ) {
+        return res.status(400).json({ message: "This strategy session has already finished. Buy this strategy again to start a new run." });
+      }
+
+      const session = await storage.createGameSession(
+        req.user!.id,
+        strategyVersionId,
+        version.winLimit,
+        version.maxWins,
+        version.lossLimit
+      );
+
+      res.json(session);
+    } catch (err) { next(err); }
+  });
+
+  app.get("/api/sessions/active", requireAuth, async (req, res, next) => {
+    try {
+      const session = await storage.getActiveSession(req.user!.id);
+      res.json(session);
+    } catch (err) { next(err); }
+  });
+
+  app.post("/api/sessions/input", requireAuth, async (req, res, next) => {
+    try {
+      const { inputNumber } = req.body;
+      if (inputNumber === undefined || inputNumber < 0 || inputNumber > 36) {
+        return res.status(400).json({ message: "Invalid number (0-36)" });
+      }
+
+      const session = await storage.getActiveSession(req.user!.id);
+      if (!session) {
+        return res.status(400).json({ message: "No active session" });
+      }
+
+      const steps = session.steps;
+      const previousRecommended = session.recommendedNumbers;
+      const isWin = previousRecommended.length > 0 && previousRecommended.includes(inputNumber);
+      const betSize = getBetSize(session.stepIndex + 1);
+
+      let newBalance = session.balanceChips;
+      let newStepIndex = session.stepIndex;
+      let newWinsCount = session.winsCount ?? 0;
+
+      if (previousRecommended.length > 0) {
+        const totalStake = betSize * previousRecommended.length;
+        if (isWin) {
+          newBalance += (35 * betSize) - totalStake + betSize;
+          newStepIndex = 0;
+          newWinsCount += 1;
+        } else {
+          newBalance -= totalStake;
+          newStepIndex = session.stepIndex + 1;
+        }
+      }
+
+      const recommendedNumbers = await storage.getRecommendedNumbersForPurchase(req.user!.id, session.strategyVersionId, inputNumber);
+
+      const step = await storage.addGameStep({
+        sessionId: session.id,
+        inputNumber,
+        recommendedNumbers,
+        betSize,
+        isWin,
+        balanceAfter: newBalance,
+      });
+
+      let sessionEnded = false;
+      let finalStatus = "ACTIVE";
+
+      if (newWinsCount >= (session.maxWins ?? 1)) {
+        sessionEnded = true;
+        finalStatus = "WON";
+      } else if (newBalance >= session.winLimit) {
+        sessionEnded = true;
+        finalStatus = "WON";
+      } else if (newBalance <= -session.lossLimit) {
+        sessionEnded = true;
+        finalStatus = "LOST";
+      }
+
+      await storage.updateGameSession(session.id, {
+        balanceChips: newBalance,
+        stepIndex: newStepIndex,
+        winsCount: newWinsCount,
+        ...(sessionEnded
+          ? {
+              status: finalStatus as any,
+              endedAt: new Date(),
+              cooldownUntil: null,
+            }
+          : {}),
+      });
+
+      // Purchase cooldown (24h) is handled by expiresAt on the purchase.
+      // We do NOT invalidate the purchase when a session ends; instead,
+      // we hide the strategy from playable/owned UI based on last session status.
+
+      res.json({
+        step,
+        isWin,
+        newBalance,
+        sessionEnded,
+        status: finalStatus,
+        recommendedNumbers,
+        betSize: getBetSize(newStepIndex + 1),
+      });
+    } catch (err) { next(err); }
+  });
+
+  app.post("/api/sessions/stop", requireAuth, async (req, res, next) => {
+    try {
+      const session = await storage.getActiveSession(req.user!.id);
+      if (!session) {
+        return res.status(400).json({ message: "No active session" });
+      }
+
+      await storage.updateGameSession(session.id, {
+        status: "STOPPED",
+        endedAt: new Date(),
+        cooldownUntil: null,
+      });
+
+      res.json({ message: "Session stopped" });
+    } catch (err) { next(err); }
+  });
+
+  app.post("/api/sessions/resume", requireAuth, async (req, res, next) => {
+    try {
+      const sessionId = Number(req.body?.sessionId);
+      if (!sessionId || Number.isNaN(sessionId)) {
+        return res.status(400).json({ message: "sessionId required" });
+      }
+      const session = await storage.resumeGameSession(sessionId, req.user!.id);
+      if (!session) {
+        return res.status(400).json({ message: "No stopped session to resume" });
+      }
+      res.json(session);
+    } catch (err) { next(err); }
+  });
+
+  app.get("/api/sessions", requireAuth, async (req, res, next) => {
+    try {
+      const sessions = await storage.getUserSessions(req.user!.id);
+      res.json(sessions);
+    } catch (err) { next(err); }
+  });
+
+  app.get("/api/admin/settings", requireAdmin, async (req, res, next) => {
+    try {
+      const settings = await storage.getSettings();
+      res.json(settings);
+    } catch (err) { next(err); }
+  });
+
+  app.put("/api/admin/settings", requireAdmin, async (req, res, next) => {
+    try {
+      const settings = await storage.updateSettings(req.body);
+      res.json(settings);
+    } catch (err) { next(err); }
+  });
+
+  app.get("/api/admin/strategies", requireAdmin, async (req, res, next) => {
+    try {
+      const strats = await storage.getAllStrategies();
+      res.json(strats);
+    } catch (err) { next(err); }
+  });
+
+  app.post("/api/admin/strategies", requireAdmin, async (req, res, next) => {
+    try {
+      const strategy = await storage.createStrategy(adminStrategyPayloadFromBody(req.body));
+      res.json(strategy);
+    } catch (err) { next(err); }
+  });
+
+  app.put("/api/admin/strategies/:id", requireAdmin, async (req, res, next) => {
+    try {
+      const id = parseRouteParamId(req.params.id);
+      const strategy = await storage.updateStrategy(id, adminStrategyPayloadFromBody(req.body));
+      res.json(strategy);
+    } catch (err) { next(err); }
+  });
+
+  app.delete("/api/admin/strategies/:id", requireAdmin, async (req, res, next) => {
+    try {
+      const id = parseRouteParamId(req.params.id);
+      await storage.deleteStrategy(id);
+      res.json({ message: "Strategy deleted" });
+    } catch (err) { next(err); }
+  });
+
+  app.patch("/api/admin/strategies/:id/active", requireAdmin, async (req, res, next) => {
+    try {
+      const id = parseRouteParamId(req.params.id);
+      const isActive = req.body?.isActive === true;
+      await storage.setStrategyActive(id, isActive);
+      res.json({ message: isActive ? "Strategy resumed" : "Strategy paused" });
+    } catch (err) { next(err); }
+  });
+
+  app.post("/api/admin/strategies/:id/reset-timer", requireAdmin, async (req, res, next) => {
+    try {
+      const strategyId = parseRouteParamId(req.params.id);
+      const { userId } = req.body as { userId?: number };
+      if (!userId || typeof userId !== "number") {
+        return res.status(400).json({ message: "userId is required" });
+      }
+
+      const lastPurchase = await storage.getLastPurchaseForStrategy(userId, strategyId);
+      if (!lastPurchase) {
+        return res.status(404).json({ message: "No purchase found for this user/strategy" });
+      }
+
+      await storage.invalidateUserStrategyPurchase(userId, lastPurchase.strategyVersionId);
+      res.json({ message: "Timer reset" });
+    } catch (err) { next(err); }
+  });
+
+  app.get("/api/admin/users", requireAdmin, async (req, res, next) => {
+    try {
+      const search = typeof req.query.search === "string" ? req.query.search : undefined;
+      const users = await storage.getAllUsers(search);
+      res.json(users);
+    } catch (err) { next(err); }
+  });
+
+  app.post("/api/admin/users/:id/topup", requireAdmin, async (req, res, next) => {
+    try {
+      const userId = parseRouteParamId(req.params.id);
+      const { amount } = req.body;
+      if (!amount || amount < 1) {
+        return res.status(400).json({ message: "Invalid amount" });
+      }
+      const topup = await storage.createTopup(userId, amount, {
+        note: "Admin top-up",
+        paymentMethod: "ADMIN",
+        createdByAdminId: req.user!.id,
+      });
+      res.json(topup);
+    } catch (err) { next(err); }
+  });
+
+  app.delete("/api/admin/users/:id", requireAdmin, async (req, res, next) => {
+    try {
+      const id = parseRouteParamId(req.params.id);
+      if (req.user!.id === id) {
+        return res.status(400).json({ message: "Cannot delete yourself" });
+      }
+      const user = await storage.getUser(id);
+      if (!user) return res.status(404).json({ message: "User not found" });
+      if (user.role === "ADMIN") {
+        return res.status(400).json({ message: "Cannot delete admin user" });
+      }
+      await storage.deleteUser(id);
+      res.json({ message: "User deleted" });
+    } catch (err) { next(err); }
+  });
+
+  const BLOCK_DURATIONS: Record<string, number | null> = {
+    "1d": 24 * 60 * 60 * 1000,
+    "3d": 3 * 24 * 60 * 60 * 1000,
+    "1w": 7 * 24 * 60 * 60 * 1000,
+    "1m": 30 * 24 * 60 * 60 * 1000,
+    forever: null,
+  };
+
+  app.post("/api/admin/users/:id/block", requireAdmin, async (req, res, next) => {
+    try {
+      const id = parseRouteParamId(req.params.id);
+      const { duration } = req.body;
+      if (req.user!.id === id) {
+        return res.status(400).json({ message: "Cannot block yourself" });
+      }
+      const user = await storage.getUser(id);
+      if (!user) return res.status(404).json({ message: "User not found" });
+      if (user.role === "ADMIN") {
+        return res.status(400).json({ message: "Cannot block admin user" });
+      }
+      const ms = duration === "forever" ? null : BLOCK_DURATIONS[duration];
+      if (ms === undefined) {
+        return res.status(400).json({ message: "Invalid duration. Use: 1d, 3d, 1w, 1m, forever" });
+      }
+      const blockedUntil =
+        ms === null ? new Date("9999-12-31T23:59:59.999Z") : new Date(Date.now() + ms);
+      await storage.updateUser(id, { blockedUntil });
+      res.json({ blockedUntil: blockedUntil.toISOString() });
+    } catch (err) { next(err); }
+  });
+
+  app.post("/api/admin/users/:id/unblock", requireAdmin, async (req, res, next) => {
+    try {
+      const id = parseRouteParamId(req.params.id);
+      const user = await storage.getUser(id);
+      if (!user) return res.status(404).json({ message: "User not found" });
+      await storage.updateUser(id, { blockedUntil: null });
+      res.json({ message: "User unblocked" });
+    } catch (err) { next(err); }
+  });
+
+  return httpServer;
+}

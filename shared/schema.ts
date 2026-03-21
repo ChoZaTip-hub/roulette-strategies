@@ -1,0 +1,251 @@
+import { sql } from "drizzle-orm";
+import {
+  pgTable,
+  text,
+  varchar,
+  integer,
+  boolean,
+  timestamp,
+  serial,
+  real,
+  json,
+  pgEnum,
+} from "drizzle-orm/pg-core";
+import { createInsertSchema } from "drizzle-zod";
+import { z } from "zod";
+
+export const userRoleEnum = pgEnum("user_role", ["ADMIN", "CLIENT"]);
+
+export const users = pgTable("users", {
+  id: serial("id").primaryKey(),
+  email: text("email").unique(),
+  phone: text("phone").unique(),
+  passwordHash: text("password_hash").notNull(),
+  role: userRoleEnum("role").notNull().default("CLIENT"),
+  preferredPaymentMethod: text("preferred_payment_method").notNull().default("CARD"),
+  cardBrand: text("card_brand"),
+  cardLast4: text("card_last4"),
+  isEmailVerified: boolean("is_email_verified").notNull().default(false),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  lastLoginAt: timestamp("last_login_at"),
+  failedLoginCount: integer("failed_login_count").notNull().default(0),
+  blockedUntil: timestamp("blocked_until"),
+});
+
+export const insertUserSchema = createInsertSchema(users).omit({
+  id: true,
+  createdAt: true,
+  lastLoginAt: true,
+  failedLoginCount: true,
+  preferredPaymentMethod: true,
+  isEmailVerified: true,
+});
+
+export const registerSchema = z.object({
+  email: z
+    .preprocess(
+      (v) => (typeof v === "string" && v.trim() === "" ? undefined : v),
+      z.string().email("Invalid email address")
+    )
+    .optional(),
+  phone: z
+    .preprocess(
+      (v) => (typeof v === "string" && v.trim() === "" ? undefined : v),
+      z.string()
+        .trim()
+        .regex(/^\+?[0-9][0-9\s\-]{6,20}$/, "Invalid phone number")
+    )
+    .optional(),
+  password: z
+    .string()
+    .min(6, "Password must be at least 6 characters")
+    .regex(/[a-zA-Z]/, "Password must contain at least one letter")
+    .regex(/[0-9]/, "Password must contain at least one number"),
+  acceptedLegal: z.boolean().refine((v) => v, {
+    message: "You must accept Privacy Policy, Public Offer, and Disclaimer",
+  }),
+}).refine((d) => !!d.email || !!d.phone, {
+  message: "Email or phone is required",
+});
+
+export const loginSchema = z.object({
+  identifier: z.string().min(1, "Email or phone is required"),
+  password: z.string().min(1, "Password is required"),
+});
+
+export type InsertUser = z.infer<typeof insertUserSchema>;
+export type User = typeof users.$inferSelect;
+
+export const strategies = pgTable("strategies", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(),
+  priceUnits: integer("price_units").notNull().default(10),
+  recommendedCountDefault: integer("recommended_count_default").notNull().default(5),
+  winLimitDefault: integer("win_limit_default").notNull().default(50),
+  lossLimitDefault: integer("loss_limit_default").notNull().default(700),
+  isActive: boolean("is_active").notNull().default(true),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+export const insertStrategySchema = createInsertSchema(strategies).omit({
+  id: true,
+  createdAt: true,
+});
+
+export type InsertStrategy = z.infer<typeof insertStrategySchema>;
+export type Strategy = typeof strategies.$inferSelect;
+
+export const strategyVersions = pgTable("strategy_versions", {
+  id: serial("id").primaryKey(),
+  strategyId: integer("strategy_id").notNull(),
+  versionNumber: integer("version_number").notNull().default(1),
+  nameSnapshot: text("name_snapshot").notNull(),
+  descriptionSnapshot: text("description_snapshot").notNull().default(""),
+  priceUnitsSnapshot: integer("price_units_snapshot").notNull(),
+  recommendedCount: integer("recommended_count").notNull().default(5),
+  winLimit: integer("win_limit").notNull().default(50),
+  maxWins: integer("max_wins").notNull().default(1),
+  lossLimit: integer("loss_limit").notNull().default(700),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+export type StrategyVersion = typeof strategyVersions.$inferSelect;
+
+export const strategyRuleTables = pgTable("strategy_rule_tables", {
+  id: serial("id").primaryKey(),
+  strategyVersionId: integer("strategy_version_id").notNull(),
+  name: text("name").notNull().default("Table 1"),
+  sortOrder: integer("sort_order").notNull().default(0),
+});
+
+export type StrategyRuleTable = typeof strategyRuleTables.$inferSelect;
+
+export const strategyRules = pgTable("strategy_rules", {
+  id: serial("id").primaryKey(),
+  strategyVersionId: integer("strategy_version_id"),
+  strategyRuleTableId: integer("strategy_rule_table_id"),
+  lastNumber: integer("last_number").notNull(),
+  recommendedNumbers: json("recommended_numbers").$type<number[]>().notNull(),
+});
+
+export type StrategyRule = typeof strategyRules.$inferSelect;
+
+export const siteSettings = pgTable("site_settings", {
+  id: serial("id").primaryKey(),
+  ethPerUnit: real("eth_per_unit").notNull().default(0.001),
+  minUnitsPurchase: integer("min_units_purchase").notNull().default(10),
+  availableStrategiesPercent: integer("available_strategies_percent").notNull().default(50),
+  dailyResetTimeUtc: text("daily_reset_time_utc").notNull().default("00:00"),
+  freeStrategyWinLimit: integer("free_strategy_win_limit").notNull().default(50),
+  maxWinsPerStrategy: integer("max_wins_per_strategy").notNull().default(1),
+  treasuryEthAddress: text("treasury_eth_address").notNull().default(""),
+});
+
+export const insertSiteSettingsSchema = createInsertSchema(siteSettings).omit({
+  id: true,
+});
+
+export type InsertSiteSettings = z.infer<typeof insertSiteSettingsSchema>;
+export type SiteSettings = typeof siteSettings.$inferSelect;
+
+export const wallets = pgTable("wallets", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull().unique(),
+  balanceUnits: integer("balance_units").notNull().default(0),
+});
+
+export type Wallet = typeof wallets.$inferSelect;
+
+export const topupStatusEnum = pgEnum("topup_status", ["PENDING", "CONFIRMED", "EXPIRED"]);
+export const topupPaymentMethodEnum = pgEnum("topup_payment_method", ["CARD", "CRYPTO", "ADMIN"]);
+
+export const unitTopups = pgTable("unit_topups", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull(),
+  unitsAmount: integer("units_amount").notNull(),
+  status: topupStatusEnum("status").notNull().default("PENDING"),
+  paymentMethod: topupPaymentMethodEnum("payment_method").notNull().default("CARD"),
+  createdByAdminId: integer("created_by_admin_id"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  confirmedAt: timestamp("confirmed_at"),
+  note: text("note"),
+});
+
+export type UnitTopup = typeof unitTopups.$inferSelect;
+
+export const strategyPurchases = pgTable("strategy_purchases", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull(),
+  strategyVersionId: integer("strategy_version_id").notNull(),
+  strategyRuleTableId: integer("strategy_rule_table_id"),
+  priceUnits: integer("price_units").notNull(),
+  purchasedAt: timestamp("purchased_at").notNull().defaultNow(),
+  expiresAt: timestamp("expires_at"),
+});
+
+export type StrategyPurchase = typeof strategyPurchases.$inferSelect;
+
+export const gameSessionStatusEnum = pgEnum("game_session_status", [
+  "ACTIVE",
+  "WON",
+  "LOST",
+  "STOPPED",
+]);
+
+export const gameSessions = pgTable("game_sessions", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull(),
+  strategyVersionId: integer("strategy_version_id").notNull(),
+  status: gameSessionStatusEnum("status").notNull().default("ACTIVE"),
+  stepIndex: integer("step_index").notNull().default(0),
+  balanceChips: integer("balance_chips").notNull().default(0),
+  winLimit: integer("win_limit").notNull(),
+  maxWins: integer("max_wins").notNull().default(1),
+  winsCount: integer("wins_count").notNull().default(0),
+  lossLimit: integer("loss_limit").notNull(),
+  startedAt: timestamp("started_at").notNull().defaultNow(),
+  endedAt: timestamp("ended_at"),
+  cooldownUntil: timestamp("cooldown_until"),
+});
+
+export type GameSession = typeof gameSessions.$inferSelect;
+
+export const gameSteps = pgTable("game_steps", {
+  id: serial("id").primaryKey(),
+  sessionId: integer("session_id").notNull(),
+  inputNumber: integer("input_number").notNull(),
+  recommendedNumbers: json("recommended_numbers").$type<number[]>().notNull(),
+  betSize: integer("bet_size").notNull(),
+  isWin: boolean("is_win").notNull().default(false),
+  balanceAfter: integer("balance_after").notNull().default(0),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+export type GameStep = typeof gameSteps.$inferSelect;
+
+// Step 1–4: 1 chip, 5–8: 2, 9–10: 3, 11–12: 4, then 5,6,7,8,10,12,14,16,18,20,24,28,32,40,45,50
+const BET_SIZE_SEQUENCE = [
+  1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 4, 4, 5, 6, 7, 8, 10, 12, 14, 16, 18, 20, 24, 28, 32, 40, 45, 50,
+];
+
+export const BET_SIZE_TABLE: Record<number, number> = Object.fromEntries(
+  BET_SIZE_SEQUENCE.map((chips, i) => [i + 1, chips])
+);
+
+export function getBetSize(step: number): number {
+  if (step < 1) return 1;
+  const index = step - 1;
+  if (index >= BET_SIZE_SEQUENCE.length) return BET_SIZE_SEQUENCE[BET_SIZE_SEQUENCE.length - 1];
+  return BET_SIZE_SEQUENCE[index];
+}
+
+export const ROULETTE_NUMBERS = Array.from({ length: 37 }, (_, i) => i);
+
+export const RED_NUMBERS = [1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36];
+export const BLACK_NUMBERS = [2, 4, 6, 8, 10, 11, 13, 15, 17, 20, 22, 24, 26, 28, 29, 31, 33, 35];
+
+export function getNumberColor(num: number): "red" | "black" | "green" {
+  if (num === 0) return "green";
+  if (RED_NUMBERS.includes(num)) return "red";
+  return "black";
+}

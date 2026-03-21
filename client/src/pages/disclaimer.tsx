@@ -1,0 +1,398 @@
+import { useI18n } from "@/lib/i18n";
+
+type DisclaimerLang = {
+  title: string;
+  lastUpdated: string;
+  importantNotice: string;
+  importantNoticeIntro: string;
+  notGameTitle: string;
+  notGameBody: string;
+  notCoercionTitle: string;
+  notCoercionBody: string;
+  onlyRecommendationTitle: string;
+  onlyRecommendationBody: string;
+  risksTitle: string;
+  risksIntro: string;
+  risksBullets: string[];
+  ageTitle: string;
+  ageBody: string;
+  lawTitle: string;
+  lawBody: string;
+  responsibleTitle: string;
+  responsibleIntro: string;
+  responsibleBullets: string[];
+  confirm: string;
+};
+
+const DISCLAIMER: Record<string, DisclaimerLang> = {
+  ru: {
+    title: "Отказ от ответственности",
+    lastUpdated: "Последнее обновление: 15 марта 2025",
+    importantNotice: "⚠️ ВАЖНОЕ УВЕДОМЛЕНИЕ",
+    importantNoticeIntro:
+      "Roulette Strat — это исключительно информационный сервис, предоставляющий рекомендации по ставкам в рулетке. Данный сервис НЕ является азартной игрой, казино или организатором игорной деятельности.",
+    notGameTitle: "🎰 Это НЕ игра",
+    notGameBody:
+      "Roulette Strat не проводит азартные игры и не принимает ставки. Сервис предоставляет исключительно информационные материалы — стратегии и рекомендации, которые пользователь может использовать по своему усмотрению при игре в сторонних казино.",
+    notCoercionTitle: "⚠️ Это НЕ принуждение к действию",
+    notCoercionBody:
+      "Все рекомендации, предоставляемые Сервисом, носят исключительно информационный характер. Сервис не принуждает, не побуждает и не склоняет пользователей к участию в азартных играх. Решение об использовании рекомендаций принимается пользователем самостоятельно и добровольно.",
+    onlyRecommendationTitle: "📊 Это ТОЛЬКО рекомендация",
+    onlyRecommendationBody:
+      "Стратегии и номера, предлагаемые Сервисом, являются рекомендациями, основанными на математических моделях. Сервис НЕ гарантирует выигрыш и не несёт ответственности за результаты использования предоставленных рекомендаций.",
+    risksTitle: "💰 Риски азартных игр",
+    risksIntro:
+      "Азартные игры связаны с финансовыми рисками. Пользователь должен осознавать, что:",
+    risksBullets: [
+      "Любая игра в рулетку может привести к финансовым потерям",
+      "Прошлые результаты не гарантируют будущих выигрышей",
+      "Не существует стратегии, гарантирующей 100% выигрыш",
+      "Играть следует только на те средства, потерю которых вы можете себе позволить",
+    ],
+    ageTitle: "🔞 Возрастные ограничения",
+    ageBody:
+      "Сервис предназначен исключительно для лиц, достигших совершеннолетия (18+ или иной возраст согласно законодательству вашей страны). Используя Сервис, вы подтверждаете, что достигли установленного законом возраста.",
+    lawTitle: "⚖️ Соблюдение законодательства",
+    lawBody:
+      "Пользователь несёт полную ответственность за соблюдение законодательства своей страны в отношении азартных игр. В некоторых юрисдикциях онлайн-гемблинг может быть запрещён или ограничен.",
+    responsibleTitle: "🆘 Ответственная игра",
+    responsibleIntro:
+      "Если вы чувствуете, что азартные игры становятся проблемой, обратитесь за помощью к специалистам. Признаки игровой зависимости:",
+    responsibleBullets: [
+      "Невозможность контролировать время и деньги, потраченные на игру",
+      "Игра в ущерб работе, семье или здоровью",
+      "Попытки отыграться после проигрышей",
+      "Ложь близким о масштабах игры",
+    ],
+    confirm:
+      "Используя сервис Roulette Strat, вы подтверждаете, что прочитали, поняли и согласны с данным отказом от ответственности.",
+  },
+  en: {
+    title: "Disclaimer",
+    lastUpdated: "Last updated: March 15, 2025",
+    importantNotice: "⚠️ IMPORTANT NOTICE",
+    importantNoticeIntro:
+      "Roulette Strat is an information-only service providing roulette betting recommendations. This service is NOT a game of chance, a casino, or a gambling operator.",
+    notGameTitle: "🎰 This is NOT a game",
+    notGameBody:
+      "Roulette Strat does not conduct gambling or accept bets. The service provides information only — strategies and recommendations that users may use at their discretion when playing at third-party casinos.",
+    notCoercionTitle: "⚠️ This is NOT coercion",
+    notCoercionBody:
+      "All recommendations provided by the Service are for information only. The Service does not compel, encourage, or induce users to participate in gambling. The decision to use the recommendations is made by the user independently and voluntarily.",
+    onlyRecommendationTitle: "📊 This is ONLY a recommendation",
+    onlyRecommendationBody:
+      "The strategies and numbers offered by the Service are recommendations based on mathematical models. The Service does NOT guarantee winnings and is not responsible for the results of using the recommendations provided.",
+    risksTitle: "💰 Gambling risks",
+    risksIntro:
+      "Gambling involves financial risks. You should be aware that:",
+    risksBullets: [
+      "Any game of roulette can lead to financial losses",
+      "Past results do not guarantee future winnings",
+      "No strategy guarantees a 100% win",
+      "You should only play with money you can afford to lose",
+    ],
+    ageTitle: "🔞 Age restrictions",
+    ageBody:
+      "The Service is intended only for persons who have reached the age of majority (18+ or such other age as required by the laws of your country). By using the Service, you confirm that you have reached the legal age.",
+    lawTitle: "⚖️ Compliance with the law",
+    lawBody:
+      "You are solely responsible for complying with the laws of your country regarding gambling. In some jurisdictions, online gambling may be prohibited or restricted.",
+    responsibleTitle: "🆘 Responsible gaming",
+    responsibleIntro:
+      "If you feel that gambling is becoming a problem, seek help from professionals. Signs of gambling addiction include:",
+    responsibleBullets: [
+      "Inability to control time and money spent on gambling",
+      "Gambling to the detriment of work, family, or health",
+      "Trying to win back losses",
+      "Lying to loved ones about the extent of gambling",
+    ],
+    confirm:
+      "By using the Roulette Strat service, you confirm that you have read, understood, and agree to this disclaimer.",
+  },
+  es: {
+    title: "Aviso legal",
+    lastUpdated: "Última actualización: 15 de marzo de 2025",
+    importantNotice: "⚠️ AVISO IMPORTANTE",
+    importantNoticeIntro:
+      "Roulette Strat es un servicio exclusivamente informativo que ofrece recomendaciones de apuestas en la ruleta. Este servicio NO es un juego de azar, un casino ni un operador de juego.",
+    notGameTitle: "🎰 Esto NO es un juego",
+    notGameBody:
+      "Roulette Strat no realiza juegos de azar ni acepta apuestas. El servicio proporciona únicamente material informativo: estrategias y recomendaciones que el usuario puede utilizar a su criterio en casinos de terceros.",
+    notCoercionTitle: "⚠️ Esto NO es una coacción",
+    notCoercionBody:
+      "Todas las recomendaciones proporcionadas por el Servicio tienen carácter exclusivamente informativo. El Servicio no obliga, no incita ni induce a los usuarios a participar en juegos de azar. La decisión de utilizar las recomendaciones la toma el usuario de forma independiente y voluntaria.",
+    onlyRecommendationTitle: "📊 Esto es SOLO una recomendación",
+    onlyRecommendationBody:
+      "Las estrategias y números ofrecidos por el Servicio son recomendaciones basadas en modelos matemáticos. El Servicio NO garantiza ganancias ni asume responsabilidad por los resultados del uso de las recomendaciones.",
+    risksTitle: "💰 Riesgos del juego",
+    risksIntro:
+      "El juego conlleva riesgos financieros. Debe ser consciente de que:",
+    risksBullets: [
+      "Cualquier partida de ruleta puede provocar pérdidas económicas",
+      "Los resultados pasados no garantizan ganancias futuras",
+      "No existe ninguna estrategia que garantice un 100% de acierto",
+      "Solo debe jugar con dinero que pueda permitirse perder",
+    ],
+    ageTitle: "🔞 Restricciones de edad",
+    ageBody:
+      "El Servicio está destinado exclusivamente a personas que hayan alcanzado la mayoría de edad (18+ o la edad que exija la legislación de su país). Al utilizar el Servicio, confirma que ha alcanzado la edad legal.",
+    lawTitle: "⚖️ Cumplimiento de la legislación",
+    lawBody:
+      "El usuario es el único responsable del cumplimiento de la legislación de su país en materia de juego. En algunas jurisdicciones el juego en línea puede estar prohibido o restringido.",
+    responsibleTitle: "🆘 Juego responsable",
+    responsibleIntro:
+      "Si considera que el juego se está convirtiendo en un problema, busque ayuda profesional. Signos de adicción al juego:",
+    responsibleBullets: [
+      "Incapacidad para controlar el tiempo y el dinero dedicados al juego",
+      "Jugar en perjuicio del trabajo, la familia o la salud",
+      "Intentar recuperar las pérdidas",
+      "Mentir a los allegados sobre la magnitud del juego",
+    ],
+    confirm:
+      "Al utilizar el servicio Roulette Strat, confirma que ha leído, comprendido y acepta este aviso legal.",
+  },
+  fr: {
+    title: "Avertissement",
+    lastUpdated: "Dernière mise à jour : 15 mars 2025",
+    importantNotice: "⚠️ AVIS IMPORTANT",
+    importantNoticeIntro:
+      "Roulette Strat est un service purement informatif fournissant des recommandations de mises à la roulette. Ce service N'EST PAS un jeu d'argent, un casino ou un opérateur de jeux.",
+    notGameTitle: "🎰 Ce n'est PAS un jeu",
+    notGameBody:
+      "Roulette Strat ne organise pas de jeux d'argent et n'accepte pas de mises. Le service fournit uniquement du contenu informatif — stratégies et recommandations que l'utilisateur peut utiliser à sa discrétion dans des casinos tiers.",
+    notCoercionTitle: "⚠️ Ce n'est PAS une incitation",
+    notCoercionBody:
+      "Toutes les recommandations fournies par le Service sont à titre informatif uniquement. Le Service ne contraint, n'encourage ni n'incite les utilisateurs à participer à des jeux d'argent. La décision d'utiliser les recommandations est prise par l'utilisateur de manière indépendante et volontaire.",
+    onlyRecommendationTitle: "📊 Ce n'est QU'une recommandation",
+    onlyRecommendationBody:
+      "Les stratégies et numéros proposés par le Service sont des recommandations basées sur des modèles mathématiques. Le Service NE garantit PAS de gains et n'est pas responsable des résultats de l'utilisation des recommandations.",
+    risksTitle: "💰 Risques des jeux d'argent",
+    risksIntro:
+      "Les jeux d'argent comportent des risques financiers. Vous devez être conscient que :",
+    risksBullets: [
+      "Toute partie de roulette peut entraîner des pertes financières",
+      "Les résultats passés ne garantissent pas les gains futurs",
+      "Aucune stratégie ne garantit un gain à 100 %",
+      "Ne jouez qu'avec l'argent que vous pouvez vous permettre de perdre",
+    ],
+    ageTitle: "🔞 Restrictions d'âge",
+    ageBody:
+      "Le Service est destiné uniquement aux personnes majeures (18 ans ou plus, ou l'âge requis par la législation de votre pays). En utilisant le Service, vous confirmez avoir atteint l'âge légal.",
+    lawTitle: "⚖️ Respect de la législation",
+    lawBody:
+      "L'utilisateur est seul responsable du respect de la législation de son pays en matière de jeux d'argent. Dans certaines juridictions, les jeux en ligne peuvent être interdits ou restreints.",
+    responsibleTitle: "🆘 Jeu responsable",
+    responsibleIntro:
+      "Si vous estimez que les jeux d'argent deviennent un problème, adressez-vous à des professionnels. Signes de dépendance au jeu :",
+    responsibleBullets: [
+      "Incapacité à contrôler le temps et l'argent consacrés au jeu",
+      "Jouer au détriment du travail, de la famille ou de la santé",
+      "Tenter de rattraper ses pertes",
+      "Mentir à ses proches sur l'ampleur du jeu",
+    ],
+    confirm:
+      "En utilisant le service Roulette Strat, vous confirmez avoir lu, compris et accepté le présent avertissement.",
+  },
+  de: {
+    title: "Haftungsausschluss",
+    lastUpdated: "Zuletzt aktualisiert: 15. März 2025",
+    importantNotice: "⚠️ WICHTIGER HINWEIS",
+    importantNoticeIntro:
+      "Roulette Strat ist ein reiner Informationsdienst, der Empfehlungen für Roulette-Wetten bereitstellt. Dieser Dienst ist KEIN Glücksspiel, kein Casino und kein Glücksspielanbieter.",
+    notGameTitle: "🎰 Dies ist KEIN Spiel",
+    notGameBody:
+      "Roulette Strat führt keine Glücksspiele durch und nimmt keine Wetten an. Der Dienst stellt ausschließlich Informationsmaterial bereit — Strategien und Empfehlungen, die der Nutzer nach eigenem Ermessen in Drittanbieter-Casinos nutzen kann.",
+    notCoercionTitle: "⚠️ Dies ist KEINE Aufforderung",
+    notCoercionBody:
+      "Alle vom Dienst bereitgestellten Empfehlungen dienen ausschließlich zu Informationszwecken. Der Dienst nötigt, veranlasst oder verleitet Nutzer nicht zur Teilnahme an Glücksspielen. Die Entscheidung zur Nutzung der Empfehlungen trifft der Nutzer eigenständig und freiwillig.",
+    onlyRecommendationTitle: "📊 Dies ist NUR eine Empfehlung",
+    onlyRecommendationBody:
+      "Die vom Dienst angebotenen Strategien und Zahlen sind Empfehlungen auf Basis mathematischer Modelle. Der Dienst GARANTIERT KEINE Gewinne und übernimmt keine Verantwortung für die Ergebnisse der Nutzung der Empfehlungen.",
+    risksTitle: "💰 Risiken von Glücksspielen",
+    risksIntro:
+      "Glücksspiele sind mit finanziellen Risiken verbunden. Sie sollten sich bewusst sein, dass:",
+    risksBullets: [
+      "Jedes Roulettespiel zu finanziellen Verlusten führen kann",
+      "Vergangene Ergebnisse garantieren keine künftigen Gewinne",
+      "Es keine Strategie gibt, die einen 100%igen Gewinn garantiert",
+      "Sie nur mit Geld spielen sollten, dessen Verlust Sie sich leisten können",
+    ],
+    ageTitle: "🔞 Altersbeschränkungen",
+    ageBody:
+      "Der Dienst richtet sich ausschließlich an Personen, die die Volljährigkeit erreicht haben (18+ oder das in Ihrem Land geltende Alter). Mit der Nutzung des Dienstes bestätigen Sie, dass Sie das gesetzliche Alter erreicht haben.",
+    lawTitle: "⚖️ Einhaltung der Gesetze",
+    lawBody:
+      "Der Nutzer ist allein verantwortlich für die Einhaltung der Gesetze seines Landes in Bezug auf Glücksspiele. In einigen Rechtsordnungen kann Online-Glücksspiel verboten oder eingeschränkt sein.",
+    responsibleTitle: "🆘 Verantwortungsvolles Spielen",
+    responsibleIntro:
+      "Wenn Sie das Gefühl haben, dass Glücksspiele zum Problem werden, wenden Sie sich an Fachleute. Anzeichen für Spielsucht:",
+    responsibleBullets: [
+      "Unfähigkeit, Zeit und Geld für das Spielen zu kontrollieren",
+      "Spielen auf Kosten von Arbeit, Familie oder Gesundheit",
+      "Versuch, Verluste zurückzugewinnen",
+      "Lügen gegenüber Angehörigen über das Ausmaß des Spielens",
+    ],
+    confirm:
+      "Mit der Nutzung des Dienstes Roulette Strat bestätigen Sie, dass Sie diesen Haftungsausschluss gelesen, verstanden und akzeptiert haben.",
+  },
+  pt: {
+    title: "Aviso legal",
+    lastUpdated: "Última atualização: 15 de março de 2025",
+    importantNotice: "⚠️ AVISO IMPORTANTE",
+    importantNoticeIntro:
+      "Roulette Strat é um serviço exclusivamente informativo que fornece recomendações de apostas na roleta. Este serviço NÃO é um jogo de azar, um casino nem um operador de jogos.",
+    notGameTitle: "🎰 Isto NÃO é um jogo",
+    notGameBody:
+      "O Roulette Strat não realiza jogos de azar nem aceita apostas. O serviço fornece apenas material informativo — estratégias e recomendações que o utilizador pode usar a seu critério em casinos de terceiros.",
+    notCoercionTitle: "⚠️ Isto NÃO é uma coação",
+    notCoercionBody:
+      "Todas as recomendações fornecidas pelo Serviço têm carácter exclusivamente informativo. O Serviço não coage, não incentiva nem induz os utilizadores a participar em jogos de azar. A decisão de utilizar as recomendações é tomada pelo utilizador de forma independente e voluntária.",
+    onlyRecommendationTitle: "📊 Isto é APENAS uma recomendação",
+    onlyRecommendationBody:
+      "As estratégias e números oferecidos pelo Serviço são recomendações baseadas em modelos matemáticos. O Serviço NÃO garante ganhos nem assume responsabilidade pelos resultados da utilização das recomendações.",
+    risksTitle: "💰 Riscos dos jogos de azar",
+    risksIntro:
+      "Os jogos de azar envolvem riscos financeiros. Deve estar ciente de que:",
+    risksBullets: [
+      "Qualquer jogo de roleta pode levar a perdas financeiras",
+      "Resultados passados não garantem ganhos futuros",
+      "Não existe nenhuma estratégia que garanta 100% de ganhos",
+      "Só deve jogar com dinheiro que possa perder",
+    ],
+    ageTitle: "🔞 Restrições etárias",
+    ageBody:
+      "O Serviço destina-se exclusivamente a pessoas que tenham atingido a maioridade (18+ ou a idade exigida pela legislação do seu país). Ao utilizar o Serviço, confirma que atingiu a idade legal.",
+    lawTitle: "⚖️ Cumprimento da legislação",
+    lawBody:
+      "O utilizador é o único responsável pelo cumprimento da legislação do seu país em matéria de jogos de azar. Em algumas jurisdições, o jogo online pode estar proibido ou restringido.",
+    responsibleTitle: "🆘 Jogo responsável",
+    responsibleIntro:
+      "Se sentir que os jogos de azar estão a tornar-se um problema, procure ajuda especializada. Sinais de dependência do jogo:",
+    responsibleBullets: [
+      "Incapacidade de controlar o tempo e o dinheiro gastos no jogo",
+      "Jogar em detrimento do trabalho, da família ou da saúde",
+      "Tentar recuperar perdas",
+      "Mentir aos familiares sobre a dimensão do jogo",
+    ],
+    confirm:
+      "Ao utilizar o serviço Roulette Strat, confirma que leu, compreendeu e aceita o presente aviso legal.",
+  },
+  zh: {
+    title: "免责声明",
+    lastUpdated: "最后更新：2025年3月15日",
+    importantNotice: "⚠️ 重要提示",
+    importantNoticeIntro:
+      "Roulette Strat 仅为信息服务平台，提供轮盘投注建议。本服务并非博彩游戏、赌场或博彩运营商。",
+    notGameTitle: "🎰 这不是游戏",
+    notGameBody:
+      "Roulette Strat 不进行博彩活动，也不接受投注。本服务仅提供信息内容——策略与建议，用户可自行决定是否在第三方赌场中使用。",
+    notCoercionTitle: "⚠️ 这不是强制行为",
+    notCoercionBody:
+      "本服务提供的所有建议仅供信息参考。本服务不强迫、不怂恿、不诱导用户参与博彩。是否采用相关建议由用户独立、自愿决定。",
+    onlyRecommendationTitle: "📊 仅为建议",
+    onlyRecommendationBody:
+      "本服务提供的策略与号码均为基于数学模型的建议。本服务不保证赢利，也不对使用上述建议所产生的结果承担责任。",
+    risksTitle: "💰 博彩风险",
+    risksIntro:
+      "博彩涉及财务风险。您应知悉：",
+    risksBullets: [
+      "任何轮盘游戏均可能导致财务损失",
+      "过往结果不保证未来赢利",
+      "不存在保证100%赢利的策略",
+      "仅应以可承受损失的资金进行游戏",
+    ],
+    ageTitle: "🔞 年龄限制",
+    ageBody:
+      "本服务仅面向已达到法定成年年龄的人士（18岁或您所在国家/地区法律规定的年龄）。使用本服务即表示您确认已满法定年龄。",
+    lawTitle: "⚖️ 遵守法律",
+    lawBody:
+      "用户须自行负责遵守其所在国家/地区有关博彩的法律。在部分司法管辖区，网络博彩可能被禁止或受到限制。",
+    responsibleTitle: "🆘 负责任游戏",
+    responsibleIntro:
+      "若您感到博彩正在成为问题，请寻求专业帮助。博彩成瘾的迹象包括：",
+    responsibleBullets: [
+      "无法控制花在博彩上的时间和金钱",
+      "因博彩影响工作、家庭或健康",
+      "试图追回损失",
+      "向亲友隐瞒博彩程度",
+    ],
+    confirm:
+      "使用 Roulette Strat 服务即表示您已阅读、理解并同意本免责声明。",
+  },
+};
+
+function DisclaimerSection({
+  title,
+  body,
+  bullets,
+}: {
+  title: string;
+  body: string;
+  bullets?: string[];
+}) {
+  return (
+    <section className="space-y-1.5">
+      <h2 className="text-base sm:text-lg font-display font-semibold tracking-tight text-foreground">
+        {title}
+      </h2>
+      <p className="text-sm font-description text-muted-foreground leading-relaxed">
+        {body}
+      </p>
+      {bullets && bullets.length > 0 && (
+        <ul className="list-disc list-inside text-sm font-description text-muted-foreground leading-relaxed space-y-1 pl-1">
+          {bullets.map((item, i) => (
+            <li key={i}>{item}</li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+export default function DisclaimerPage() {
+  const { language } = useI18n();
+  const t = DISCLAIMER[language] ?? DISCLAIMER.en;
+
+  return (
+    <div className="max-w-3xl mx-auto px-4 py-6 space-y-6">
+      <div>
+        <h1 className="text-2xl sm:text-3xl font-display font-semibold tracking-tight">
+          {t.title}
+        </h1>
+        <p className="text-xs text-muted-foreground mt-1">{t.lastUpdated}</p>
+      </div>
+
+      <div className="space-y-1.5">
+        <h2 className="text-lg font-display font-semibold tracking-tight text-amber-600 dark:text-amber-500">
+          {t.importantNotice}
+        </h2>
+        <p className="text-sm font-description text-muted-foreground leading-relaxed">
+          {t.importantNoticeIntro}
+        </p>
+      </div>
+
+      <DisclaimerSection title={t.notGameTitle} body={t.notGameBody} />
+      <DisclaimerSection title={t.notCoercionTitle} body={t.notCoercionBody} />
+      <DisclaimerSection
+        title={t.onlyRecommendationTitle}
+        body={t.onlyRecommendationBody}
+      />
+      <DisclaimerSection
+        title={t.risksTitle}
+        body={t.risksIntro}
+        bullets={t.risksBullets}
+      />
+      <DisclaimerSection title={t.ageTitle} body={t.ageBody} />
+      <DisclaimerSection title={t.lawTitle} body={t.lawBody} />
+      <DisclaimerSection
+        title={t.responsibleTitle}
+        body={t.responsibleIntro}
+        bullets={t.responsibleBullets}
+      />
+
+      <p className="text-sm font-description text-muted-foreground leading-relaxed pt-2 border-t border-border/50">
+        {t.confirm}
+      </p>
+    </div>
+  );
+}

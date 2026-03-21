@@ -1,0 +1,12 @@
+node_modules
+.env
+.env.*
+!.env.example
+dist
+.DS_Store
+
+# IDE
+.idea/
+
+# Локальные бэкапы БД (не пушить)
+database_export.zip

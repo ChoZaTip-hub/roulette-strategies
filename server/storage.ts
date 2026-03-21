@@ -1,0 +1,1047 @@
+import { eq, desc, asc, and, or, sql, ilike, inArray, gte, lt } from "drizzle-orm";
+import { db } from "./db";
+import {
+  users,
+  strategies,
+  strategyVersions,
+  strategyRuleTables,
+  strategyRules,
+  siteSettings,
+  wallets,
+  unitTopups,
+  strategyPurchases,
+  gameSessions,
+  gameSteps,
+} from "@shared/schema";
+import type {
+  User,
+  InsertUser,
+  Strategy,
+  StrategyVersion,
+  StrategyRule,
+  SiteSettings,
+  Wallet,
+  UnitTopup,
+  StrategyPurchase,
+  GameSession,
+  GameStep,
+} from "@shared/schema";
+
+export interface IStorage {
+  getUser(id: number): Promise<User | undefined>;
+  getUserByEmail(email: string): Promise<User | undefined>;
+  getUserByPhone(phone: string): Promise<User | undefined>;
+  createUser(user: InsertUser): Promise<User>;
+  updateUser(id: number, data: Partial<User>): Promise<void>;
+  getAllUsers(search?: string): Promise<(Omit<User, "passwordHash"> & { wallet: Wallet | null })[]>;
+  deleteUser(id: number): Promise<void>;
+
+  getSettings(): Promise<SiteSettings>;
+  updateSettings(data: Partial<SiteSettings>): Promise<SiteSettings>;
+
+  createStrategy(data: {
+    name: string;
+    description: string;
+    priceUnits: number;
+    recommendedCount: number;
+    winLimit: number;
+    maxWins: number;
+    lossLimit: number;
+    tables: { name: string; sortOrder: number; rules: { lastNumber: number; recommendedNumbers: number[] }[] }[];
+  }): Promise<Strategy>;
+
+  updateStrategy(id: number, data: {
+    name: string;
+    description: string;
+    priceUnits: number;
+    recommendedCount: number;
+    winLimit: number;
+    maxWins: number;
+    lossLimit: number;
+    tables: { name: string; sortOrder: number; rules: { lastNumber: number; recommendedNumbers: number[] }[] }[];
+  }): Promise<Strategy>;
+
+  deleteStrategy(id: number): Promise<void>;
+  setStrategyActive(id: number, isActive: boolean): Promise<void>;
+  getAllStrategies(): Promise<any[]>;
+  getActiveStrategies(): Promise<any[]>;
+  getStrategyVersion(versionId: number): Promise<StrategyVersion | undefined>;
+  getStrategyRules(versionId: number): Promise<StrategyRule[]>;
+  getStrategyRuleTables(versionId: number): Promise<{ id: number; name: string; sortOrder: number }[]>;
+  getStrategyRulesByTableId(tableId: number): Promise<StrategyRule[]>;
+  getRandomRecommendedNumbers(versionId: number, lastNumber: number): Promise<number[]>;
+  getLatestVersionForStrategy(strategyId: number): Promise<StrategyVersion | undefined>;
+
+  getWallet(userId: number): Promise<Wallet>;
+  updateWalletBalance(userId: number, amount: number): Promise<void>;
+
+  createTopup(
+    userId: number,
+    amount: number,
+    opts?: string | { note?: string; paymentMethod?: UnitTopup["paymentMethod"]; createdByAdminId?: number | null }
+  ): Promise<UnitTopup>;
+  getTopups(userId: number): Promise<UnitTopup[]>;
+  getAdminTopups(filters?: {
+    search?: string;
+    paymentMethod?: UnitTopup["paymentMethod"];
+    from?: Date;
+    to?: Date; // exclusive
+  }): Promise<(UnitTopup & { userEmail: string })[]>;
+  getAdminTopupsSummary(filters?: {
+    search?: string;
+    paymentMethod?: UnitTopup["paymentMethod"];
+    from?: Date;
+    to?: Date; // exclusive
+  }): Promise<{ totalAll: number; totalConfirmed: number; countAll: number; countConfirmed: number }>;
+
+  purchaseStrategy(userId: number, strategyVersionId: number, priceUnits: number): Promise<StrategyPurchase>;
+  getPurchaseByUserAndVersion(userId: number, strategyVersionId: number): Promise<StrategyPurchase | undefined>;
+  getRecommendedNumbersForPurchase(userId: number, strategyVersionId: number, lastNumber: number): Promise<number[]>;
+  getUserPurchases(userId: number): Promise<(StrategyPurchase & { strategyName: string })[]>;
+  hasUserPurchasedStrategy(userId: number, strategyId: number): Promise<boolean>;
+  getUserPlayableStrategies(userId: number): Promise<any[]>;
+  getLastValidPurchaseExpiryForStrategy(userId: number, strategyId: number): Promise<Date | null>;
+  getLastPurchaseForStrategy(userId: number, strategyId: number): Promise<{ strategyVersionId: number; purchasedAt: Date; expiresAt: Date } | null>;
+  getLastValidPurchaseForStrategy(userId: number, strategyId: number): Promise<{ strategyVersionId: number; purchasedAt: Date; expiresAt: Date } | null>;
+  invalidateUserStrategyPurchase(userId: number, strategyVersionId: number): Promise<void>;
+
+  createGameSession(userId: number, strategyVersionId: number, winLimit: number, maxWins: number, lossLimit: number): Promise<GameSession>;
+  getActiveSession(userId: number): Promise<(GameSession & { strategyName: string; strategyDescription: string; steps: GameStep[]; recommendedNumbers: number[] }) | null>;
+  updateGameSession(id: number, data: Partial<GameSession>): Promise<void>;
+  addGameStep(data: { sessionId: number; inputNumber: number; recommendedNumbers: number[]; betSize: number; isWin: boolean; balanceAfter: number }): Promise<GameStep>;
+  getSessionSteps(sessionId: number): Promise<GameStep[]>;
+  getUserSessions(userId: number): Promise<(GameSession & { strategyName: string })[]>;
+  getLastSessionForStrategyVersion(userId: number, strategyVersionId: number): Promise<GameSession | undefined>;
+  resumeGameSession(sessionId: number, userId: number): Promise<GameSession | null>;
+}
+
+class DatabaseStorage implements IStorage {
+  async getUser(id: number): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.id, id));
+    return user;
+  }
+
+  async getUserByEmail(email: string): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.email, email));
+    return user;
+  }
+
+  async getUserByPhone(phone: string): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.phone, phone));
+    return user;
+  }
+
+  async createUser(data: InsertUser): Promise<User> {
+    const [user] = await db.insert(users).values(data).returning();
+    await db.insert(wallets).values({ userId: user.id, balanceUnits: 0 });
+    return user;
+  }
+
+  async updateUser(id: number, data: Partial<User>): Promise<void> {
+    await db.update(users).set(data).where(eq(users.id, id));
+  }
+
+  async getAllUsers(search?: string) {
+    const query = db
+      .select({
+        id: users.id,
+        email: users.email,
+        phone: users.phone,
+        role: users.role,
+        preferredPaymentMethod: users.preferredPaymentMethod,
+        cardBrand: users.cardBrand,
+        cardLast4: users.cardLast4,
+        isEmailVerified: users.isEmailVerified,
+        createdAt: users.createdAt,
+        lastLoginAt: users.lastLoginAt,
+        failedLoginCount: users.failedLoginCount,
+        blockedUntil: users.blockedUntil,
+        walletId: wallets.id,
+        walletUserId: wallets.userId,
+        walletBalance: wallets.balanceUnits,
+      })
+      .from(users)
+      .leftJoin(wallets, eq(users.id, wallets.userId));
+
+    const phoneSearch = search ? search.replace(/[^\d]/g, "") : "";
+    const results = search
+      ? await query.where(
+        phoneSearch
+          ? or(ilike(users.email, `%${search}%`), ilike(users.phone, `%${phoneSearch}%`))
+          : or(ilike(users.email, `%${search}%`), ilike(users.phone, `%${search}%`))
+      )
+      : await query;
+
+    return results.map((r) => ({
+      id: r.id,
+      email: r.email,
+      phone: r.phone,
+      role: r.role,
+      preferredPaymentMethod: r.preferredPaymentMethod,
+      cardBrand: r.cardBrand,
+      cardLast4: r.cardLast4,
+      isEmailVerified: r.isEmailVerified,
+      createdAt: r.createdAt,
+      lastLoginAt: r.lastLoginAt,
+      failedLoginCount: r.failedLoginCount,
+      blockedUntil: r.blockedUntil,
+      wallet: r.walletId
+        ? { id: r.walletId, userId: r.walletUserId!, balanceUnits: r.walletBalance! }
+        : null,
+    }));
+  }
+
+  async deleteUser(id: number): Promise<void> {
+    const sessionIds = await db.select({ id: gameSessions.id }).from(gameSessions).where(eq(gameSessions.userId, id));
+    for (const s of sessionIds) {
+      await db.delete(gameSteps).where(eq(gameSteps.sessionId, s.id));
+    }
+    await db.delete(gameSessions).where(eq(gameSessions.userId, id));
+    await db.delete(strategyPurchases).where(eq(strategyPurchases.userId, id));
+    await db.delete(unitTopups).where(eq(unitTopups.userId, id));
+    await db.delete(wallets).where(eq(wallets.userId, id));
+    await db.delete(users).where(eq(users.id, id));
+  }
+
+  async getSettings(): Promise<SiteSettings> {
+    const [settings] = await db.select().from(siteSettings);
+    if (!settings) {
+      const [created] = await db.insert(siteSettings).values({}).returning();
+      return created;
+    }
+    return settings;
+  }
+
+  async updateSettings(data: Partial<SiteSettings>): Promise<SiteSettings> {
+    const current = await this.getSettings();
+    const [updated] = await db
+      .update(siteSettings)
+      .set(data)
+      .where(eq(siteSettings.id, current.id))
+      .returning();
+    return updated;
+  }
+
+  async createStrategy(data: {
+    name: string;
+    description: string;
+    priceUnits: number;
+    recommendedCount: number;
+    winLimit: number;
+    maxWins: number;
+    lossLimit: number;
+    tables: { name: string; sortOrder: number; rules: { lastNumber: number; recommendedNumbers: number[] }[] }[];
+  }): Promise<Strategy> {
+    const [strategy] = await db
+      .insert(strategies)
+      .values({
+        name: data.name,
+        priceUnits: data.priceUnits,
+        recommendedCountDefault: data.recommendedCount,
+        winLimitDefault: data.winLimit,
+        lossLimitDefault: data.lossLimit,
+      })
+      .returning();
+
+    const [version] = await db
+      .insert(strategyVersions)
+      .values({
+        strategyId: strategy.id,
+        versionNumber: 1,
+        nameSnapshot: data.name,
+        descriptionSnapshot: data.description,
+        priceUnitsSnapshot: data.priceUnits,
+        recommendedCount: data.recommendedCount,
+        winLimit: data.winLimit,
+        maxWins: data.maxWins,
+        lossLimit: data.lossLimit,
+      })
+      .returning();
+
+    const rulesToSave = data.tables[0]?.rules ?? [];
+    try {
+      for (const tbl of data.tables) {
+        const [ruleTable] = await db
+          .insert(strategyRuleTables)
+          .values({
+            strategyVersionId: version.id,
+            name: tbl.name,
+            sortOrder: tbl.sortOrder,
+          })
+          .returning();
+        if (ruleTable && tbl.rules.length > 0) {
+          await db.insert(strategyRules).values(
+            tbl.rules.map((r) => ({
+              strategyRuleTableId: ruleTable.id,
+              lastNumber: r.lastNumber,
+              recommendedNumbers: r.recommendedNumbers,
+            }))
+          );
+        }
+      }
+    } catch {
+      // strategy_rule_tables may not exist (migration not run): save as legacy rules
+      if (rulesToSave.length > 0) {
+        await db.insert(strategyRules).values(
+          rulesToSave.map((r) => ({
+            strategyVersionId: version.id,
+            lastNumber: r.lastNumber,
+            recommendedNumbers: r.recommendedNumbers,
+          }))
+        );
+      }
+    }
+
+    return strategy;
+  }
+
+  async updateStrategy(id: number, data: {
+    name: string;
+    description: string;
+    priceUnits: number;
+    recommendedCount: number;
+    winLimit: number;
+    maxWins: number;
+    lossLimit: number;
+    tables: { name: string; sortOrder: number; rules: { lastNumber: number; recommendedNumbers: number[] }[] }[];
+  }): Promise<Strategy> {
+    const [strategy] = await db
+      .update(strategies)
+      .set({
+        name: data.name,
+        priceUnits: data.priceUnits,
+        recommendedCountDefault: data.recommendedCount,
+        winLimitDefault: data.winLimit,
+        lossLimitDefault: data.lossLimit,
+      })
+      .where(eq(strategies.id, id))
+      .returning();
+
+    const latestVersion = await this.getLatestVersionForStrategy(id);
+    const newVersionNumber = (latestVersion?.versionNumber ?? 0) + 1;
+
+    const [version] = await db
+      .insert(strategyVersions)
+      .values({
+        strategyId: id,
+        versionNumber: newVersionNumber,
+        nameSnapshot: data.name,
+        descriptionSnapshot: data.description,
+        priceUnitsSnapshot: data.priceUnits,
+        recommendedCount: data.recommendedCount,
+        winLimit: data.winLimit,
+        maxWins: data.maxWins,
+        lossLimit: data.lossLimit,
+      })
+      .returning();
+
+    const rulesToSave = data.tables[0]?.rules ?? [];
+    try {
+      for (const tbl of data.tables) {
+        const [ruleTable] = await db
+          .insert(strategyRuleTables)
+          .values({
+            strategyVersionId: version.id,
+            name: tbl.name,
+            sortOrder: tbl.sortOrder,
+          })
+          .returning();
+        if (ruleTable && tbl.rules.length > 0) {
+          await db.insert(strategyRules).values(
+            tbl.rules.map((r) => ({
+              strategyRuleTableId: ruleTable.id,
+              lastNumber: r.lastNumber,
+              recommendedNumbers: r.recommendedNumbers,
+            }))
+          );
+        }
+      }
+    } catch {
+      // strategy_rule_tables may not exist (migration not run): save as legacy rules
+      if (rulesToSave.length > 0) {
+        await db.insert(strategyRules).values(
+          rulesToSave.map((r) => ({
+            strategyVersionId: version.id,
+            lastNumber: r.lastNumber,
+            recommendedNumbers: r.recommendedNumbers,
+          }))
+        );
+      }
+    }
+
+    return strategy;
+  }
+
+  async deleteStrategy(id: number): Promise<void> {
+    const versionRows = await db
+      .select({ id: strategyVersions.id })
+      .from(strategyVersions)
+      .where(eq(strategyVersions.strategyId, id));
+    const versionIds = versionRows.map((r) => r.id);
+    if (versionIds.length > 0) {
+      const sessionRows = await db
+        .select({ id: gameSessions.id })
+        .from(gameSessions)
+        .where(inArray(gameSessions.strategyVersionId, versionIds));
+      const sessionIds = sessionRows.map((s) => s.id);
+      if (sessionIds.length > 0) {
+        await db.delete(gameSteps).where(inArray(gameSteps.sessionId, sessionIds));
+      }
+      await db.delete(gameSessions).where(inArray(gameSessions.strategyVersionId, versionIds));
+      const tableRows = await db
+        .select({ id: strategyRuleTables.id })
+        .from(strategyRuleTables)
+        .where(inArray(strategyRuleTables.strategyVersionId, versionIds));
+      const tableIds = tableRows.map((t) => t.id);
+      if (tableIds.length > 0) {
+        await db.delete(strategyRules).where(inArray(strategyRules.strategyRuleTableId, tableIds));
+      }
+      await db.delete(strategyRules).where(inArray(strategyRules.strategyVersionId, versionIds));
+      await db.delete(strategyRuleTables).where(inArray(strategyRuleTables.strategyVersionId, versionIds));
+      await db.delete(strategyPurchases).where(inArray(strategyPurchases.strategyVersionId, versionIds));
+      await db.delete(strategyVersions).where(eq(strategyVersions.strategyId, id));
+    }
+    await db.delete(strategies).where(eq(strategies.id, id));
+  }
+
+  async setStrategyActive(id: number, isActive: boolean): Promise<void> {
+    await db.update(strategies).set({ isActive }).where(eq(strategies.id, id));
+  }
+
+  async getAllStrategies(): Promise<any[]> {
+    const strats = await db.select().from(strategies).orderBy(desc(strategies.createdAt));
+    const result = [];
+    for (const s of strats) {
+      const latestVersion = await this.getLatestVersionForStrategy(s.id);
+      if (latestVersion) {
+        let tables: { id: number; name: string; sortOrder: number }[] = [];
+        try {
+          tables = await this.getStrategyRuleTables(latestVersion.id);
+        } catch {
+          // strategy_rule_tables may not exist yet (migration not run)
+        }
+        if (tables.length > 0) {
+          const tablesWithRules = await Promise.all(
+            tables.map(async (t) => {
+              const rules = await this.getStrategyRulesByTableId(t.id);
+              return { id: t.id, name: t.name, sortOrder: t.sortOrder, rules };
+            })
+          );
+          result.push({ ...s, latestVersion: { ...latestVersion, tables: tablesWithRules } });
+        } else {
+          const rules = await this.getStrategyRules(latestVersion.id);
+          result.push({
+            ...s,
+            latestVersion: {
+              ...latestVersion,
+              tables: [{ id: 0, name: "Table 1", sortOrder: 0, rules }],
+            },
+          });
+        }
+      } else {
+        result.push({ ...s, latestVersion: null });
+      }
+    }
+    return result;
+  }
+
+  async getActiveStrategies(): Promise<any[]> {
+    const strats = await db
+      .select()
+      .from(strategies)
+      .where(eq(strategies.isActive, true))
+      .orderBy(desc(strategies.createdAt));
+
+    const result = [];
+    for (const s of strats) {
+      const latestVersion = await this.getLatestVersionForStrategy(s.id);
+      if (latestVersion) {
+        result.push({ ...s, latestVersion });
+      }
+    }
+    return result;
+  }
+
+  async getStrategyVersion(versionId: number): Promise<StrategyVersion | undefined> {
+    const [v] = await db.select().from(strategyVersions).where(eq(strategyVersions.id, versionId));
+    return v;
+  }
+
+  async getStrategyRules(versionId: number): Promise<StrategyRule[]> {
+    return db
+      .select()
+      .from(strategyRules)
+      .where(eq(strategyRules.strategyVersionId, versionId))
+      .orderBy(asc(strategyRules.lastNumber));
+  }
+
+  async getStrategyRuleTables(versionId: number): Promise<{ id: number; name: string; sortOrder: number }[]> {
+    const rows = await db
+      .select({ id: strategyRuleTables.id, name: strategyRuleTables.name, sortOrder: strategyRuleTables.sortOrder })
+      .from(strategyRuleTables)
+      .where(eq(strategyRuleTables.strategyVersionId, versionId))
+      .orderBy(asc(strategyRuleTables.sortOrder), asc(strategyRuleTables.id));
+    return rows;
+  }
+
+  async getStrategyRulesByTableId(tableId: number): Promise<StrategyRule[]> {
+    return db
+      .select()
+      .from(strategyRules)
+      .where(eq(strategyRules.strategyRuleTableId, tableId))
+      .orderBy(asc(strategyRules.lastNumber));
+  }
+
+  async getRandomRecommendedNumbers(versionId: number, lastNumber: number): Promise<number[]> {
+    const toNumbers = (v: unknown): number[] => {
+      if (Array.isArray(v)) return v.filter((x) => typeof x === "number" && x >= 0 && x <= 36);
+      return [];
+    };
+    let tables: { id: number; name: string; sortOrder: number }[] = [];
+    try {
+      tables = await this.getStrategyRuleTables(versionId);
+    } catch {
+      // strategy_rule_tables may not exist (migration not run)
+    }
+    if (tables.length > 0) {
+      const randomTable = tables[Math.floor(Math.random() * tables.length)];
+      const rules = await this.getStrategyRulesByTableId(randomTable.id);
+      const rule = rules.find((r) => r.lastNumber === lastNumber);
+      return rule ? toNumbers(rule.recommendedNumbers) : [];
+    }
+    const rules = await this.getStrategyRules(versionId);
+    const rule = rules.find((r) => r.lastNumber === lastNumber);
+    return rule ? toNumbers(rule.recommendedNumbers) : [];
+  }
+
+  async getLatestVersionForStrategy(strategyId: number): Promise<StrategyVersion | undefined> {
+    const [v] = await db
+      .select()
+      .from(strategyVersions)
+      .where(eq(strategyVersions.strategyId, strategyId))
+      .orderBy(desc(strategyVersions.versionNumber))
+      .limit(1);
+    return v;
+  }
+
+  async getWallet(userId: number): Promise<Wallet> {
+    const [wallet] = await db.select().from(wallets).where(eq(wallets.userId, userId));
+    if (!wallet) {
+      const [created] = await db
+        .insert(wallets)
+        .values({ userId, balanceUnits: 0 })
+        .returning();
+      return created;
+    }
+    return wallet;
+  }
+
+  async updateWalletBalance(userId: number, amount: number): Promise<void> {
+    const wallet = await this.getWallet(userId);
+    await db
+      .update(wallets)
+      .set({ balanceUnits: wallet.balanceUnits + amount })
+      .where(eq(wallets.userId, userId));
+  }
+
+  async createTopup(
+    userId: number,
+    amount: number,
+    opts?: string | { note?: string; paymentMethod?: UnitTopup["paymentMethod"]; createdByAdminId?: number | null }
+  ): Promise<UnitTopup> {
+    const options =
+      typeof opts === "string"
+        ? ({ note: opts } as { note?: string; paymentMethod?: UnitTopup["paymentMethod"]; createdByAdminId?: number | null })
+        : (opts ?? {});
+    const [topup] = await db
+      .insert(unitTopups)
+      .values({
+        userId,
+        unitsAmount: amount,
+        status: "CONFIRMED",
+        paymentMethod: options.paymentMethod ?? "CARD",
+        createdByAdminId: options.createdByAdminId ?? null,
+        confirmedAt: new Date(),
+        note: options.note || "Manual top-up",
+      })
+      .returning();
+
+    await this.updateWalletBalance(userId, amount);
+    return topup;
+  }
+
+  async getTopups(userId: number): Promise<UnitTopup[]> {
+    return db
+      .select()
+      .from(unitTopups)
+      .where(eq(unitTopups.userId, userId))
+      .orderBy(desc(unitTopups.createdAt));
+  }
+
+  async getAdminTopups(filters?: {
+    search?: string;
+    paymentMethod?: UnitTopup["paymentMethod"];
+    from?: Date;
+    to?: Date; // exclusive
+  }) {
+    const search = filters?.search?.trim();
+    const method = filters?.paymentMethod;
+    const from = filters?.from;
+    const to = filters?.to;
+
+    const whereParts = [];
+    if (search) {
+      const pattern = `%${search}%`;
+      whereParts.push(or(ilike(users.email, pattern), ilike(users.phone, pattern))!);
+    }
+    if (method) whereParts.push(eq(unitTopups.paymentMethod, method as any));
+    if (from) whereParts.push(gte(unitTopups.createdAt, from));
+    if (to) whereParts.push(lt(unitTopups.createdAt, to));
+
+    return db
+      .select({
+        id: unitTopups.id,
+        userId: unitTopups.userId,
+        unitsAmount: unitTopups.unitsAmount,
+        status: unitTopups.status,
+        paymentMethod: unitTopups.paymentMethod,
+        createdByAdminId: unitTopups.createdByAdminId,
+        createdAt: unitTopups.createdAt,
+        confirmedAt: unitTopups.confirmedAt,
+        note: unitTopups.note,
+        userEmail: sql<string>`coalesce(${users.email}, ${users.phone}, '')`,
+      })
+      .from(unitTopups)
+      .innerJoin(users, eq(users.id, unitTopups.userId))
+      .where(whereParts.length ? and(...(whereParts as any)) : undefined)
+      .orderBy(desc(unitTopups.createdAt));
+  }
+
+  async getAdminTopupsSummary(filters?: {
+    search?: string;
+    paymentMethod?: UnitTopup["paymentMethod"];
+    from?: Date;
+    to?: Date; // exclusive
+  }) {
+    const search = filters?.search?.trim();
+    const method = filters?.paymentMethod;
+    const from = filters?.from;
+    const to = filters?.to;
+
+    const whereParts = [];
+    if (search) {
+      const pattern = `%${search}%`;
+      whereParts.push(or(ilike(users.email, pattern), ilike(users.phone, pattern))!);
+    }
+    if (method) whereParts.push(eq(unitTopups.paymentMethod, method as any));
+    if (from) whereParts.push(gte(unitTopups.createdAt, from));
+    if (to) whereParts.push(lt(unitTopups.createdAt, to));
+
+    const [row] = await db
+      .select({
+        totalAll: sql<number>`coalesce(sum(${unitTopups.unitsAmount}), 0)`,
+        totalConfirmed: sql<number>`coalesce(sum(case when ${unitTopups.status} = 'CONFIRMED' then ${unitTopups.unitsAmount} else 0 end), 0)`,
+        countAll: sql<number>`count(*)`,
+        countConfirmed: sql<number>`sum(case when ${unitTopups.status} = 'CONFIRMED' then 1 else 0 end)`,
+      })
+      .from(unitTopups)
+      .innerJoin(users, eq(users.id, unitTopups.userId))
+      .where(whereParts.length ? and(...(whereParts as any)) : undefined);
+
+    return (
+      row ?? {
+        totalAll: 0,
+        totalConfirmed: 0,
+        countAll: 0,
+        countConfirmed: 0,
+      }
+    );
+  }
+
+  async purchaseStrategy(userId: number, strategyVersionId: number, priceUnits: number): Promise<StrategyPurchase> {
+    const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000);
+    const [purchase] = await db
+      .insert(strategyPurchases)
+      .values({ userId, strategyVersionId, priceUnits, expiresAt })
+      .returning();
+
+    await this.updateWalletBalance(userId, -priceUnits);
+
+    let tables: { id: number; name: string; sortOrder: number }[] = [];
+    try {
+      tables = await this.getStrategyRuleTables(strategyVersionId);
+    } catch {
+      // strategy_rule_tables may not exist
+    }
+    if (tables.length > 0) {
+      const randomTable = tables[Math.floor(Math.random() * tables.length)];
+      await db
+        .update(strategyPurchases)
+        .set({ strategyRuleTableId: randomTable.id })
+        .where(eq(strategyPurchases.id, purchase.id));
+      return { ...purchase, strategyRuleTableId: randomTable.id };
+    }
+    return purchase;
+  }
+
+  private purchaseStillValid(p: { expiresAt: Date | null; purchasedAt: Date }): boolean {
+    const now = Date.now();
+    if (p.expiresAt) return new Date(p.expiresAt).getTime() > now;
+    return new Date(p.purchasedAt).getTime() + 24 * 60 * 60 * 1000 > now;
+  }
+
+  private getPurchaseExpiryDate(p: { expiresAt: Date | null; purchasedAt: Date }): Date {
+    if (p.expiresAt) return new Date(p.expiresAt);
+    return new Date(new Date(p.purchasedAt).getTime() + 24 * 60 * 60 * 1000);
+  }
+
+  async getPurchaseByUserAndVersion(userId: number, strategyVersionId: number): Promise<StrategyPurchase | undefined> {
+    const rows = await db
+      .select()
+      .from(strategyPurchases)
+      .where(
+        and(
+          eq(strategyPurchases.userId, userId),
+          eq(strategyPurchases.strategyVersionId, strategyVersionId)
+        )
+      )
+      .orderBy(desc(strategyPurchases.purchasedAt));
+    return rows.find((p) => this.purchaseStillValid(p));
+  }
+
+  async getLastValidPurchaseExpiryForStrategy(userId: number, strategyId: number): Promise<Date | null> {
+    const versionRows = await db
+      .select({ id: strategyVersions.id })
+      .from(strategyVersions)
+      .where(eq(strategyVersions.strategyId, strategyId));
+
+    if (versionRows.length === 0) return null;
+
+    const versionIds = versionRows.map((v) => v.id);
+    const purchases = await db
+      .select()
+      .from(strategyPurchases)
+      .where(
+        and(
+          eq(strategyPurchases.userId, userId),
+          inArray(strategyPurchases.strategyVersionId, versionIds)
+        )
+      )
+      .orderBy(desc(strategyPurchases.purchasedAt))
+      .limit(10);
+
+    const valid = purchases.find((p) => this.purchaseStillValid(p));
+    return valid ? this.getPurchaseExpiryDate(valid) : null;
+  }
+
+  async getLastValidPurchaseForStrategy(
+    userId: number,
+    strategyId: number,
+  ): Promise<{ strategyVersionId: number; purchasedAt: Date; expiresAt: Date } | null> {
+    const versionRows = await db
+      .select({ id: strategyVersions.id })
+      .from(strategyVersions)
+      .where(eq(strategyVersions.strategyId, strategyId));
+
+    if (versionRows.length === 0) return null;
+
+    const versionIds = versionRows.map((v) => v.id);
+    const purchases = await db
+      .select()
+      .from(strategyPurchases)
+      .where(
+        and(
+          eq(strategyPurchases.userId, userId),
+          inArray(strategyPurchases.strategyVersionId, versionIds),
+        )
+      )
+      .orderBy(desc(strategyPurchases.purchasedAt))
+      .limit(10);
+
+    const valid = purchases.find((p) => this.purchaseStillValid(p));
+    if (!valid) return null;
+
+    return {
+      strategyVersionId: valid.strategyVersionId,
+      purchasedAt: valid.purchasedAt,
+      expiresAt: this.getPurchaseExpiryDate(valid),
+    };
+  }
+
+  async getLastPurchaseForStrategy(
+    userId: number,
+    strategyId: number,
+  ): Promise<{ strategyVersionId: number; purchasedAt: Date; expiresAt: Date } | null> {
+    const versionRows = await db
+      .select({ id: strategyVersions.id })
+      .from(strategyVersions)
+      .where(eq(strategyVersions.strategyId, strategyId));
+
+    if (versionRows.length === 0) return null;
+
+    const versionIds = versionRows.map((v) => v.id);
+    const [purchase] = await db
+      .select()
+      .from(strategyPurchases)
+      .where(
+        and(
+          eq(strategyPurchases.userId, userId),
+          inArray(strategyPurchases.strategyVersionId, versionIds),
+        ),
+      )
+      .orderBy(desc(strategyPurchases.purchasedAt))
+      .limit(1);
+
+    if (!purchase) return null;
+
+    return {
+      strategyVersionId: purchase.strategyVersionId,
+      purchasedAt: purchase.purchasedAt,
+      expiresAt: this.getPurchaseExpiryDate(purchase),
+    };
+  }
+
+  async invalidateUserStrategyPurchase(userId: number, strategyVersionId: number): Promise<void> {
+    // Make purchase invalid immediately by pushing expiresAt to the past.
+    const expiredAt = new Date(Date.now() - 1000);
+    await db
+      .update(strategyPurchases)
+      .set({ expiresAt: expiredAt })
+      .where(and(eq(strategyPurchases.userId, userId), eq(strategyPurchases.strategyVersionId, strategyVersionId)));
+  }
+
+  async getRecommendedNumbersForPurchase(userId: number, strategyVersionId: number, lastNumber: number): Promise<number[]> {
+    const toNumbers = (v: unknown): number[] => {
+      if (Array.isArray(v)) return v.filter((x) => typeof x === "number" && x >= 0 && x <= 36);
+      return [];
+    };
+    const purchase = await this.getPurchaseByUserAndVersion(userId, strategyVersionId);
+    if (purchase?.strategyRuleTableId) {
+      const rules = await this.getStrategyRulesByTableId(purchase.strategyRuleTableId);
+      const rule = rules.find((r) => r.lastNumber === lastNumber);
+      return rule ? toNumbers(rule.recommendedNumbers) : [];
+    }
+    // No table assigned (legacy purchase or old data): use random table if version has tables, else legacy rules
+    let tables: { id: number; name: string; sortOrder: number }[] = [];
+    try {
+      tables = await this.getStrategyRuleTables(strategyVersionId);
+    } catch {
+      // strategy_rule_tables may not exist
+    }
+    if (tables.length > 0) {
+      const randomTable = tables[Math.floor(Math.random() * tables.length)];
+      const rules = await this.getStrategyRulesByTableId(randomTable.id);
+      const rule = rules.find((r) => r.lastNumber === lastNumber);
+      return rule ? toNumbers(rule.recommendedNumbers) : [];
+    }
+    const rules = await this.getStrategyRules(strategyVersionId);
+    const rule = rules.find((r) => r.lastNumber === lastNumber);
+    return rule ? toNumbers(rule.recommendedNumbers) : [];
+  }
+
+  async getUserPurchases(userId: number): Promise<(StrategyPurchase & { strategyName: string })[]> {
+    const purchases = await db
+      .select()
+      .from(strategyPurchases)
+      .where(eq(strategyPurchases.userId, userId))
+      .orderBy(desc(strategyPurchases.purchasedAt));
+
+    const result = [];
+    for (const p of purchases) {
+      if (!this.purchaseStillValid(p)) continue;
+      const version = await this.getStrategyVersion(p.strategyVersionId);
+      result.push({ ...p, strategyName: version?.nameSnapshot ?? "Unknown" });
+    }
+    return result;
+  }
+
+  async hasUserPurchasedStrategy(userId: number, strategyId: number): Promise<boolean> {
+    const versions = await db
+      .select({ id: strategyVersions.id })
+      .from(strategyVersions)
+      .where(eq(strategyVersions.strategyId, strategyId));
+
+    if (versions.length === 0) return false;
+
+    const versionIds = versions.map((v) => v.id);
+    const purchases = await db
+      .select()
+      .from(strategyPurchases)
+      .where(
+        and(
+          eq(strategyPurchases.userId, userId),
+          inArray(strategyPurchases.strategyVersionId, versionIds)
+        )
+      )
+      .orderBy(desc(strategyPurchases.purchasedAt));
+
+    return purchases.some((p) => this.purchaseStillValid(p));
+  }
+
+  async getUserPlayableStrategies(userId: number): Promise<any[]> {
+    const purchases = await db
+      .select()
+      .from(strategyPurchases)
+      .where(eq(strategyPurchases.userId, userId))
+      .orderBy(desc(strategyPurchases.purchasedAt));
+
+    const latestByStrategy = new Map<number, { purchase: typeof purchases[number]; version: StrategyVersion }>();
+    for (const p of purchases) {
+      const version = await this.getStrategyVersion(p.strategyVersionId);
+      if (!version) continue;
+      if (latestByStrategy.has(version.strategyId)) continue;
+      latestByStrategy.set(version.strategyId, { purchase: p, version });
+    }
+
+    const result = [];
+    const entries = Array.from(latestByStrategy.values());
+    for (const { purchase: p, version } of entries) {
+      const lastSession = await this.getLastSessionForStrategyVersion(userId, p.strategyVersionId);
+      const playedOut =
+        !!lastSession &&
+        (lastSession.status === "WON" || lastSession.status === "LOST") &&
+        !!lastSession.startedAt &&
+        new Date(lastSession.startedAt).getTime() >= new Date(p.purchasedAt).getTime();
+      if (playedOut) continue;
+
+      result.push({
+        ...p,
+        strategyName: version.nameSnapshot,
+        strategyVersion: version,
+        cooldownUntil: lastSession?.cooldownUntil ?? null,
+        lastSession: lastSession
+          ? { id: lastSession.id, status: lastSession.status, winsCount: lastSession.winsCount, maxWins: lastSession.maxWins }
+          : null,
+        purchaseExpiresAt: this.getPurchaseExpiryDate(p).toISOString(),
+      });
+    }
+    return result;
+  }
+
+  async createGameSession(userId: number, strategyVersionId: number, winLimit: number, maxWins: number, lossLimit: number): Promise<GameSession> {
+    const [session] = await db
+      .insert(gameSessions)
+      .values({ userId, strategyVersionId, winLimit, maxWins, winsCount: 0, lossLimit })
+      .returning();
+    return session;
+  }
+
+  async getActiveSession(userId: number) {
+    const [session] = await db
+      .select()
+      .from(gameSessions)
+      .where(and(eq(gameSessions.userId, userId), eq(gameSessions.status, "ACTIVE")))
+      .orderBy(desc(gameSessions.startedAt))
+      .limit(1);
+
+    if (!session) return null;
+
+    const version = await this.getStrategyVersion(session.strategyVersionId);
+    const steps = await db
+      .select()
+      .from(gameSteps)
+      .where(eq(gameSteps.sessionId, session.id))
+      .orderBy(gameSteps.createdAt);
+
+    const toNumbers = (v: unknown): number[] => {
+      if (Array.isArray(v)) return v.filter((x) => typeof x === "number" && x >= 0 && x <= 36);
+      return [];
+    };
+    let recommendedNumbers: number[] = [];
+    if (steps.length > 0) {
+      recommendedNumbers = toNumbers(steps[steps.length - 1].recommendedNumbers);
+    }
+
+    const purchase = await this.getPurchaseByUserAndVersion(userId, session.strategyVersionId);
+    const purchaseExpiresAt = purchase ? this.getPurchaseExpiryDate(purchase) : null;
+
+    return {
+      ...session,
+      strategyName: version?.nameSnapshot ?? "Unknown",
+      strategyDescription: version?.descriptionSnapshot ?? "",
+      steps,
+      recommendedNumbers,
+      purchaseExpiresAt,
+    };
+  }
+
+  async updateGameSession(id: number, data: Partial<GameSession>): Promise<void> {
+    await db.update(gameSessions).set(data).where(eq(gameSessions.id, id));
+  }
+
+  async addGameStep(data: {
+    sessionId: number;
+    inputNumber: number;
+    recommendedNumbers: number[];
+    betSize: number;
+    isWin: boolean;
+    balanceAfter: number;
+  }): Promise<GameStep> {
+    const [step] = await db
+      .insert(gameSteps)
+      .values({
+        sessionId: data.sessionId,
+        inputNumber: data.inputNumber,
+        recommendedNumbers: data.recommendedNumbers,
+        betSize: data.betSize,
+        isWin: data.isWin,
+        balanceAfter: data.balanceAfter,
+      })
+      .returning();
+    return step;
+  }
+
+  async getSessionSteps(sessionId: number): Promise<GameStep[]> {
+    return db
+      .select()
+      .from(gameSteps)
+      .where(eq(gameSteps.sessionId, sessionId))
+      .orderBy(asc(gameSteps.createdAt));
+  }
+
+  async getUserSessions(userId: number) {
+    const sessions = await db
+      .select()
+      .from(gameSessions)
+      .where(eq(gameSessions.userId, userId))
+      .orderBy(desc(gameSessions.startedAt));
+
+    const result = [];
+    for (const s of sessions) {
+      const version = await this.getStrategyVersion(s.strategyVersionId);
+      result.push({ ...s, strategyName: version?.nameSnapshot ?? "Unknown" });
+    }
+    return result;
+  }
+
+  async getLastSessionForStrategyVersion(userId: number, strategyVersionId: number): Promise<GameSession | undefined> {
+    const [session] = await db
+      .select()
+      .from(gameSessions)
+      .where(
+        and(
+          eq(gameSessions.userId, userId),
+          eq(gameSessions.strategyVersionId, strategyVersionId)
+        )
+      )
+      .orderBy(desc(gameSessions.startedAt))
+      .limit(1);
+    return session;
+  }
+
+  async resumeGameSession(sessionId: number, userId: number): Promise<GameSession | null> {
+    const [session] = await db
+      .select()
+      .from(gameSessions)
+      .where(and(eq(gameSessions.id, sessionId), eq(gameSessions.userId, userId)))
+      .limit(1);
+    if (!session || session.status !== "STOPPED") return null;
+    await db
+      .update(gameSessions)
+      .set({ status: "ACTIVE", endedAt: null })
+      .where(eq(gameSessions.id, sessionId));
+    return { ...session, status: "ACTIVE" as const, endedAt: null };
+  }
+}
+
+export const storage = new DatabaseStorage();

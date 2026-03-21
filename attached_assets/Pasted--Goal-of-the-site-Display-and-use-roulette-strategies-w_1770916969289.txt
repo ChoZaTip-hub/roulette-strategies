@@ -1,0 +1,333 @@
+(Goal of the site: Display and use roulette strategies, without implementing the roulette game itself.)
+
+⸻
+
+Version 1 (MVP) Definition and Scope
+
+Version 1 must fully support these flows:
+
+Registration / Login / Forgot Password + Email verification
+
+RU/EN multilingual support and responsive UI with Bootstrap 4
+
+Admin panel: Create/Edit/Delete strategies + site settings
+
+Daily selection of “available strategies for purchase” + 1 free daily strategy with win limit
+
+Unit (internal credit) purchase using Ethereum via transaction monitoring (Etherscan)
+
+Purchase strategy using units + snapshot of the strategy at purchase time (so future admin edits do not affect purchased versions)
+
+“Use strategy” page: user enters last number, system suggests recommended numbers and bet size according to step table, and calculates win/loss and balance
+
+Limits: win limit / loss limit per strategy, reset bet size after win, and 24h cooldown after use
+
+Contact page (form + captcha)
+
+⸻
+
+Recommended Tech Stack (Simple & Deliverable)
+
+Suggested option:
+
+• Fullstack: Next.js (App Router)
+• Database: PostgreSQL + Prisma ORM
+• Auth: NextAuth (Credentials) + Email verification (Nodemailer)
+• Background jobs: Cron inside the app (or simple worker using setInterval + DB locking) for:
+• Daily strategy availability selection
+• Etherscan transaction monitoring
+• i18n: next-intl or next-i18next (RU/EN)
+• UI: Bootstrap 4 (as required in the document)
+
+For simpler setups, backend can be separated with Express, but for MVP a single repo/app is better.
+
+⸻
+
+Database Schema (Version 1)
+
+2.1 Users and Roles
+
+• users
+• id, email (unique), password_hash, role (enum: ADMIN/CLIENT), is_email_verified, created_at, last_login_at, last_login_ip, failed_login_count
+
+• email_verification_tokens (one-time)
+• password_reset_tokens
+
+Security/admin needs: last login time, failed login attempts, user IP.
+
+⸻
+
+2.2 Strategy and Versioning (So Purchased Strategy Does Not Change)
+
+• strategies
+• id, name, price_units, recommended_count_default (=5), win_limit_default (=50), loss_limit_default (=700), is_active, created_at
+
+• strategy_versions
+• id, strategy_id, version_number, name_snapshot, price_units_snapshot, recommended_count, win_limit, loss_limit, created_at, deleted_at_nullable
+
+• strategy_rules
+• id, strategy_version_id, last_number (0..36), recommended_numbers (int[] or JSON array)
+• (One row per number 0..36)
+
+Every time admin edits a strategy:
+Create a new strategy_version and attach new rules to it.
+
+⸻
+
+2.3 Site Settings
+
+• site_settings (singleton row)
+• eth_per_unit (default 0.001)
+• min_units_purchase (default 10)
+• available_strategies_percent (default 50)
+• daily_reset_time_utc (default 00:00)
+• free_strategy_win_limit (default 50)
+• treasury_eth_address
+• etherscan_api_key
+
+⸻
+
+2.4 Units, Top-ups, and Transaction Monitoring
+
+• wallets
+• user_id, balance_units
+
+• unit_topups
+• id, user_id, units_amount, eth_expected, rate_eth_per_unit, payer_eth_address, treasury_eth_address, status (PENDING/CONFIRMED/EXPIRED), started_at, confirmed_at, tx_hash
+
+• etherscan_checks
+• topup_id, last_checked_at, start_timestamp (so transactions before start are ignored)
+
+⸻
+
+2.5 Strategy Purchase with Units
+
+• strategy_purchases
+• id, user_id, strategy_version_id, price_units, purchased_at, status (PAID)
+
+• strategy_availability_daily
+• date_utc, available_strategy_ids (list), free_strategy_id
+• constraint: yesterday’s strategies must not repeat today
+
+⸻
+
+2.6 Game / Strategy Usage (Session)
+
+• game_sessions
+• id, user_id, started_at, ended_at, status (ACTIVE/WON/LOST/STOPPED), last_input_number, numbers_history (JSON)
+
+• game_session_strategies
+• id, session_id, strategy_version_id, step_index (start from 0), balance_chips, win_limit, loss_limit, cooldown_until
+
+• game_steps
+• id, session_id, input_number, created_at
+
+Condition “24h cooldown after using a strategy” should be enforced via cooldown_until per user/strategy.
+
+⸻
+
+Key Algorithms (Version 1)
+
+3.1 Daily Available Strategies + Free Strategy
+
+Each day at daily_reset_time_utc:
+
+• Select available_strategies_percent from all strategies
+• Exclude strategies from yesterday (no daily repetition)
+• From available ones, randomly choose one as free
+• Apply free_win_limit from settings
+
+⸻
+
+3.2 Bet Size Table (Step → Bet Size)
+
+According to the document’s step table (1..28), map step to bet size.
+
+After each win, bet size resets to 1.
+
+⸻
+
+3.3 Win/Loss Logic per Input
+
+After each entered number:
+
+• Compare current number with previous step’s recommended numbers (except first input)
+• If win:
+• balance += 35 * bet_size (if applying straight-up logic)
+OR (MVP simplified):
+• balance += bet_size
+• Reset bet_size to 1
+• If lose:
+• balance -= bet_size * N (N = number of recommended numbers)
+• step_index++
+
+End conditions:
+
+• If balance >= win_limit → WON + show success message + stop
+• If balance <= -loss_limit → LOST + show stop message
+
+⸻
+
+UI Pages (Version 1)
+
+4.1 Public
+
+Home (descriptive text)
+
+Auth page (Login/Register)
+
+Contact us (subject/message/email + captcha)
+
+⸻
+
+4.2 Client
+
+Dashboard / Profile:
+• Purchased and used strategies list (pagination 20)
+• Display unit balance + link to top-up
+
+Units purchase page:
+• Select unit amount (≥ min_units_purchase)
+• Enter payer address
+• Show “Pending confirmation” then “Confirmed”
+
+Strategies list:
+• Only daily available strategies
+• Columns: Name, Win limit, Required chips/minimum (as per doc), Price (units)
+• Select multiple and purchase in batch
+
+Use strategies page:
+• Select strategies + Start
+• Input number 0..36
+• Show history + color (red/black/green)
+• Show recommendations + bet size per strategy
+• Show balance per strategy
+
+⸻
+
+4.3 Admin
+
+Admin settings:
+• eth_per_unit, min_units_purchase, available_percent, reset_time_utc, free_win_limit, treasury_address, etherscan_api_key
+
+Admin strategies CRUD:
+• Create: base fields + rules for 0..36
+• Edit → create new version
+• Delete → soft delete strategy (purchased versions remain)
+
+Admin users:
+• Search by email
+• Show purchases, game history, balance
+• Manual unit top-up + email notification
+
+⸻
+
+Background Jobs (MVP)
+
+5.1 Daily Reset Job
+• Runs daily at daily_reset_time_utc
+• Creates strategy_availability_daily record
+
+5.2 Etherscan Transaction Watcher
+• For each PENDING topup:
+• Poll txlist for payer address
+• If transaction found from payer to treasury with value > 0 → CONFIRMED
+• Save tx_hash + confirmed_at
+• Increase balance_units
+
+Polling is acceptable for MVP.
+
+⸻
+
+Task List by Milestones
+
+Milestone A — Project Base
+
+A1) Setup Next.js + Bootstrap 4 + RU/EN i18n
+A2) Setup Postgres + Prisma + migrations
+A3) Base layout + Navbar + language switch + auth guard
+
+⸻
+
+Milestone B — Full Auth
+
+B1) Register with password validation (≥6 chars, includes letter and number)
+B2) Recaptcha v2
+B3) Email verification
+B4) Login/logout + track last_login_at/IP + failed attempts
+B5) Forgot password + reset flow
+
+⸻
+
+Milestone C — Admin Panel
+
+C1) Seed default admin
+C2) Admin settings CRUD
+C3) Strategy CRUD with versioning + rules
+C4) Admin users page + manual unit top-up
+
+⸻
+
+Milestone D — Daily Availability
+
+D1) Daily selection logic
+D2) Free strategy selection
+D3) UI reads from daily availability
+
+⸻
+
+Milestone E — Units & Ethereum
+
+E1) Wallet system
+E2) Units purchase page (create PENDING)
+E3) Etherscan watcher (polling + confirm)
+E4) Top-up history page
+
+⸻
+
+Milestone F — Strategy Purchase
+
+F1) Strategies list table
+F2) Batch purchase with balance check
+F3) Snapshot via strategy_version_id
+
+⸻
+
+Milestone G — Strategy Usage (Core)
+
+G1) Start session
+G2) Input number + history
+G3) Recommended numbers lookup
+G4) Bet calculation + win/loss logic
+G5) Stop on limits
+G6) 24h cooldown
+
+⸻
+
+Milestone H — Public Pages
+
+H1) Home content
+H2) Contact form + captcha + email
+
+⸻
+
+Milestone I — Testing & Delivery
+
+I1) Seed sample strategies
+I2) Test unit purchase (mock + real)
+I3) Test multi-strategy session
+I4) Logging + error handling
+I5) README + environment variables
+I6) Basic hardening (rate limit on login/register)
+
+⸻
+
+Acceptance Criteria (Version 1)
+
+• User can register, verify email, login, reset password.
+• Admin can create strategy and define rules for 0..36.
+• Daily available strategies generated without repeating previous day.
+• ETH unit purchase: create PENDING and confirm via transaction detection.
+• Purchased strategy remains unchanged even after admin edits.
+• Strategy usage calculates recommendations, bet size, win/loss correctly and stops at limits.
+• Strategy cannot be reused for 24 hours after use.

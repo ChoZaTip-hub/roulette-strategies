@@ -1,0 +1,604 @@
+import { useEffect, useMemo, useState } from "react";
+import { useQuery, useMutation } from "@tanstack/react-query";
+import { apiRequest, queryClient } from "@/lib/queryClient";
+import { useI18n, chipsWordRu } from "@/lib/i18n";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Progress } from "@/components/ui/progress";
+import StrategyDescriptionHint from "@/components/strategy-description-hint";
+import { useToast } from "@/hooks/use-toast";
+import {
+  PlayCircle, StopCircle, TrendingUp,
+  Loader2, RotateCcw, CircleDot, Flame, Coins,
+} from "lucide-react";
+import { getNumberColor, getBetSize, ROULETTE_NUMBERS } from "@shared/schema";
+import { playChipsSound } from "@/lib/sounds";
+import type { GameSession, GameStep, StrategyPurchase, StrategyVersion } from "@shared/schema";
+
+type PurchasedStrategy = StrategyPurchase & {
+  strategyName: string;
+  strategyVersion: StrategyVersion;
+  cooldownUntil: string | null;
+  lastSession: { id: number; status: string; winsCount: number; maxWins: number } | null;
+};
+
+type ActiveSession = GameSession & {
+  strategyName: string;
+  strategyDescription: string;
+  steps: GameStep[];
+  recommendedNumbers: number[];
+};
+
+const WIN_FIREWORK_COLORS = ["#fbbf24", "#f59e0b", "#fcd34d", "#ef4444", "#22c55e", "#ffffff", "#fde047"];
+
+function WinFirework({ active }: { active: boolean }) {
+  const particles = useMemo(() => {
+    if (!active) return [];
+    return Array.from({ length: 56 }, () => {
+      const angle = Math.random() * Math.PI * 2;
+      const dist = 90 + Math.random() * 160;
+      const fx = Math.cos(angle) * dist;
+      const fy = Math.sin(angle) * dist;
+      return {
+        fx: `${fx}px`,
+        fy: `${fy}px`,
+        color: WIN_FIREWORK_COLORS[Math.floor(Math.random() * WIN_FIREWORK_COLORS.length)],
+        size: 4 + Math.random() * 6,
+        delay: Math.random() * 0.2,
+      };
+    });
+  }, [active]);
+
+  if (!active || particles.length === 0) return null;
+
+  return (
+    <div
+      className="fixed inset-0 z-50 pointer-events-none overflow-hidden"
+      aria-hidden
+    >
+      <div className="absolute left-1/2 top-1/2 w-0 h-0">
+        {particles.map((p, i) => (
+          <div
+            key={i}
+            className="absolute rounded-full shadow-lg animate-win-firework"
+            style={{
+              left: "50%",
+              top: "50%",
+              width: p.size,
+              height: p.size,
+              marginLeft: -p.size / 2,
+              marginTop: -p.size / 2,
+              background: p.color,
+              ["--fx" as string]: p.fx,
+              ["--fy" as string]: p.fy,
+              animationDelay: `${p.delay}s`,
+            }}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function RouletteNumber({ num, size = "md", showBall = false }: { num: number; size?: "sm" | "md" | "lg"; showBall?: boolean }) {
+  const color = getNumberColor(num);
+  const sizeClasses = {
+    sm: "h-6 w-6 text-xs",
+    md: "h-8 w-8 text-sm",
+    lg: "h-10 w-10 text-base",
+  };
+
+  return (
+    <div
+      className={`${sizeClasses[size]} rounded-full flex items-center justify-center font-bold text-white flex-shrink-0 relative ${
+        color === "red" ? "bg-red-700" : color === "black" ? "bg-gray-900 dark:bg-gray-800" : "bg-green-700"
+      }`}
+      data-testid={`roulette-number-${num}`}
+    >
+      {num}
+      {showBall && <div className="roulette-ball" />}
+    </div>
+  );
+}
+
+function BetChip({ amount, size = "sm" }: { amount: number; size?: "xs" | "sm" }) {
+  const { t } = useI18n();
+  const sizeClasses = size === "xs" ? "w-5 h-5 text-[10px]" : "w-6 h-6 sm:w-7 sm:h-7 text-xs";
+  return (
+    <div
+      className={`bet-chip ${sizeClasses} rounded-full flex items-center justify-center flex-shrink-0`}
+      title={`${amount} ${t.play.chips}`}
+    >
+      <span className="bet-chip-number">{amount}</span>
+    </div>
+  );
+}
+
+function RouletteNumberGrid({
+  onSelect,
+  disabled,
+  recommendedNumbers = [],
+  chipsPerNumber = 1,
+  lastInputNumber,
+  highlightedText,
+  rouletteOutside,
+}: {
+  onSelect: (n: number) => void;
+  disabled: boolean;
+  recommendedNumbers?: number[];
+  chipsPerNumber?: number;
+  lastInputNumber?: number | null;
+  highlightedText?: string;
+  rouletteOutside: {
+    first12: string;
+    second12: string;
+    third12: string;
+    low: string;
+    even: string;
+    odd: string;
+    high: string;
+  };
+}) {
+  const redNumbers = [1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36];
+
+  const row3 = [3,6,9,12,15,18,21,24,27,30,33,36];
+  const row2 = [2,5,8,11,14,17,20,23,26,29,32,35];
+  const row1 = [1,4,7,10,13,16,19,22,25,28,31,34];
+
+  const getCellColor = (num: number) => {
+    if (num === 0) return "roulette-cell-green";
+    return redNumbers.includes(num) ? "roulette-cell-red" : "roulette-cell-black";
+  };
+
+  const isRecommended = (num: number) => recommendedNumbers.includes(num);
+
+  const renderCell = (num: number, extraClass = "") => (
+    <button
+      key={num}
+      onClick={() => onSelect(num)}
+      disabled={disabled}
+      className={`roulette-cell ${getCellColor(num)} ${isRecommended(num) ? "roulette-cell-recommended" : ""} ${lastInputNumber === num ? "roulette-cell-flash" : ""} ${extraClass} flex flex-col items-center justify-center gap-0.5 text-white font-bold text-sm sm:text-base select-none disabled:opacity-50 disabled:cursor-not-allowed relative`}
+      data-testid={`button-input-${num}`}
+    >
+      <span className="relative z-[1] drop-shadow-[0_1px_2px_rgba(0,0,0,0.5)]">{num}</span>
+      {isRecommended(num) && (
+        <BetChip amount={chipsPerNumber} size={num === 0 ? "xs" : "sm"} />
+      )}
+    </button>
+  );
+
+  return (
+    <div className="roulette-table-border rounded-md" data-testid="roulette-table">
+      <div className="roulette-table rounded-sm p-2 sm:p-4">
+        <div
+          className="grid"
+          style={{
+            gridTemplateColumns: "minmax(1.8rem, 2.5rem) repeat(12, 1fr)",
+            gridTemplateRows: "repeat(3, minmax(2.8rem, 1fr))",
+          }}
+        >
+          {renderCell(0, "row-span-3")}
+          {row3.map((num) => renderCell(num))}
+          {row2.map((num) => renderCell(num))}
+          {row1.map((num) => renderCell(num))}
+        </div>
+
+        <div className="grid grid-cols-3">
+          <div className="flex items-center justify-center text-white/50 text-[10px] sm:text-xs font-semibold tracking-wider uppercase py-2 sm:py-2 border border-white/8">
+            {rouletteOutside.first12}
+          </div>
+          <div className="flex items-center justify-center text-white/50 text-[10px] sm:text-xs font-semibold tracking-wider uppercase py-2 sm:py-2 border border-white/8">
+            {rouletteOutside.second12}
+          </div>
+          <div className="flex items-center justify-center text-white/50 text-[10px] sm:text-xs font-semibold tracking-wider uppercase py-2 sm:py-2 border border-white/8">
+            {rouletteOutside.third12}
+          </div>
+        </div>
+
+        <div className="grid grid-cols-6">
+          <div className="flex items-center justify-center text-white/50 text-[10px] sm:text-xs font-semibold py-1.5 sm:py-1.5 border border-white/8">{rouletteOutside.low}</div>
+          <div className="flex items-center justify-center text-white/50 text-[10px] sm:text-xs font-semibold py-1.5 sm:py-1.5 border border-white/8">{rouletteOutside.even}</div>
+          <div className="flex items-center justify-center py-1.5 sm:py-1.5 border border-white/8">
+            <div className="w-3 h-3 rounded-sm bg-red-600 shadow-sm" />
+          </div>
+          <div className="flex items-center justify-center py-1.5 sm:py-1.5 border border-white/8">
+            <div className="w-3 h-3 rounded-sm bg-gray-800 shadow-sm" />
+          </div>
+          <div className="flex items-center justify-center text-white/50 text-[10px] sm:text-xs font-semibold py-1.5 sm:py-1.5 border border-white/8">{rouletteOutside.odd}</div>
+          <div className="flex items-center justify-center text-white/50 text-[10px] sm:text-xs font-semibold py-1.5 sm:py-1.5 border border-white/8">{rouletteOutside.high}</div>
+        </div>
+
+        {recommendedNumbers.length > 0 && (
+          <div className="mt-3 flex items-center gap-2 px-1">
+            <div className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
+            <span className="text-amber-300/80 text-xs font-medium tracking-wide">
+              {highlightedText}
+            </span>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+export default function PlayPage() {
+  const { toast } = useToast();
+  const { t, language } = useI18n();
+  const rouletteOutside = {
+    first12: t.play.rouletteFirst12,
+    second12: t.play.rouletteSecond12,
+    third12: t.play.rouletteThird12,
+    low: t.play.rouletteLow,
+    even: t.play.rouletteEven,
+    odd: t.play.rouletteOdd,
+    high: t.play.rouletteHigh,
+  };
+  const [selectedStrategyVersionId, setSelectedStrategyVersionId] = useState<string>("");
+  const [showFirework, setShowFirework] = useState(false);
+
+  const { data: purchased, isLoading: purchasedLoading } = useQuery<PurchasedStrategy[]>({
+    queryKey: ["/api/purchases/playable"],
+  });
+
+  const { data: activeSession, isLoading: sessionLoading, refetch: refetchSession } = useQuery<ActiveSession | null>({
+    queryKey: ["/api/sessions/active"],
+  });
+
+  const startMutation = useMutation({
+    mutationFn: async (strategyVersionId: number) => {
+      const res = await apiRequest("POST", "/api/sessions/start", { strategyVersionId });
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/sessions/active"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/sessions"] });
+    },
+    onError: (error: Error) => {
+      toast({ title: t.play.cannotStartSession, description: error.message, variant: "destructive" });
+    },
+  });
+
+  const inputMutation = useMutation({
+    mutationFn: async (inputNumber: number) => {
+      const res = await apiRequest("POST", "/api/sessions/input", { inputNumber });
+      return res.json();
+    },
+    onSuccess: (data: { isWin?: boolean; sessionEnded?: boolean; status?: string }) => {
+      if (data.isWin) {
+        playChipsSound();
+        setShowFirework(true);
+        setTimeout(() => setShowFirework(false), 2200);
+      }
+      queryClient.invalidateQueries({ queryKey: ["/api/sessions/active"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/sessions"] });
+      if (data.sessionEnded) {
+        // Purchase becomes invalid when the session ends (WON/LOST),
+        // so refresh "owned" lists across the app.
+        queryClient.invalidateQueries({ queryKey: ["/api/purchases/playable"] });
+        queryClient.invalidateQueries({ queryKey: ["/api/purchases"] });
+        queryClient.invalidateQueries({ queryKey: ["/api/strategies/available"] });
+
+        toast({
+          title: data.status === "WON" ? t.play.youWon : t.play.sessionEnded,
+          description: data.status === "WON"
+            ? t.play.congratsWinLimit
+            : t.play.lossLimitReached,
+        });
+      }
+    },
+    onError: (error: Error) => {
+      toast({ title: t.play.error, description: error.message, variant: "destructive" });
+    },
+  });
+
+  const stopMutation = useMutation({
+    mutationFn: async () => {
+      const res = await apiRequest("POST", "/api/sessions/stop", {});
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/sessions/active"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/sessions"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/purchases/playable"] });
+      toast({ title: t.play.sessionStopped });
+    },
+  });
+
+  const resumeMutation = useMutation({
+    mutationFn: async (sessionId: number) => {
+      const res = await apiRequest("POST", "/api/sessions/resume", { sessionId });
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/sessions/active"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/sessions"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/purchases/playable"] });
+    },
+    onError: (error: Error) => {
+      toast({ title: t.play.error, description: error.message, variant: "destructive" });
+    },
+  });
+
+  if (purchasedLoading || sessionLoading) {
+    return (
+      <div className="max-w-5xl mx-auto px-3 sm:px-4 py-4 sm:py-8">
+        <Skeleton className="h-8 w-48 mb-4" />
+        <Skeleton className="h-64 w-full" />
+      </div>
+    );
+  }
+
+  if (activeSession) {
+    const session = activeSession;
+    const lastStep = session.steps.length > 0 ? session.steps[session.steps.length - 1] : null;
+    const currentBetSize = getBetSize(session.stepIndex + 1);
+
+    return (
+      <div className="max-w-5xl mx-auto px-3 sm:px-4 py-4 sm:py-8 relative">
+        <WinFirework active={showFirework} />
+        <div className="flex items-start justify-between gap-3 mb-4 sm:mb-6">
+          <div className="min-w-0">
+            <div className="flex items-center gap-2 mb-1">
+              <Flame className="h-4 w-4 sm:h-5 sm:w-5 text-amber-500 flex-shrink-0" />
+              <h1 className="text-lg sm:text-2xl font-display font-bold tracking-wide truncate" data-testid="text-play-title">
+                {session.strategyName}
+              </h1>
+              <StrategyDescriptionHint text={session.strategyDescription || t.strategies.infoDescription} />
+            </div>
+            <p className="text-xs sm:text-sm text-muted-foreground">
+              {t.play.step} {session.stepIndex + 1} | {t.play.betSize}: {currentBetSize}{" "}
+              {language === "ru" ? chipsWordRu(currentBetSize) + " " + t.play.chipsPerNumber : t.play.chipsPerNumber}
+            </p>
+            <div className="mt-2 rounded-md border border-border/60 bg-muted/25 px-2.5 py-2">
+              <div className="flex items-center justify-between gap-2 text-[11px] sm:text-xs">
+                <span className="font-medium text-foreground/90">
+                  {t.play.winsProgressLabel}: {session.winsCount ?? 0} {t.play.ofWord} {session.maxWins ?? 1}
+                </span>
+                <Badge variant="secondary" className="h-5 text-[10px] px-2">
+                  {session.winsCount ?? 0}/{session.maxWins ?? 1}
+                </Badge>
+              </div>
+              <Progress
+                value={Math.min(100, Math.max(0, ((session.winsCount ?? 0) / Math.max(1, session.maxWins ?? 1)) * 100))}
+                className="mt-2 h-1.5 bg-muted"
+              />
+            </div>
+          </div>
+          <Button
+            variant="destructive"
+            size="sm"
+            onClick={() => stopMutation.mutate()}
+            disabled={stopMutation.isPending}
+            data-testid="button-stop-session"
+            className="flex-shrink-0"
+          >
+            <StopCircle className="mr-1.5 h-3.5 w-3.5 sm:mr-2 sm:h-4 sm:w-4" />
+            <span className="hidden sm:inline">{t.play.stopSession}</span>
+            <span className="sm:hidden">Stop</span>
+          </Button>
+        </div>
+
+        <div className="grid grid-cols-2 gap-2 sm:gap-4 mb-4 sm:mb-6">
+          <Card className="casino-border-glow">
+            <CardContent className="p-2.5 sm:p-4 text-center">
+              <div className="flex items-center justify-center gap-1 sm:gap-2 mb-1">
+                <Coins className="h-3 w-3 sm:h-4 sm:w-4 text-amber-500" />
+                <p className="text-[10px] sm:text-xs text-muted-foreground font-medium tracking-wide uppercase">{t.play.balance}</p>
+              </div>
+              <p className={`text-lg sm:text-2xl font-display font-bold ${session.balanceChips >= 0 ? "text-green-500" : "text-red-500"}`}
+                data-testid="text-balance-chips"
+              >
+                {session.balanceChips}
+              </p>
+            </CardContent>
+          </Card>
+          <Card className="casino-border-glow">
+            <CardContent className="p-2.5 sm:p-4 text-center">
+              <div className="flex items-center justify-center gap-1 sm:gap-2 mb-1">
+                <TrendingUp className="h-3 w-3 sm:h-4 sm:w-4 text-green-500" />
+                <p className="text-[10px] sm:text-xs text-muted-foreground font-medium tracking-wide uppercase">{t.play.recommendedChipReserve}</p>
+              </div>
+              <p className="text-lg sm:text-2xl font-display font-bold text-green-500" data-testid="text-win-limit">
+                700
+              </p>
+            </CardContent>
+          </Card>
+        </div>
+
+        <Card className="mb-4 sm:mb-6 casino-border-glow" data-testid="card-recommended-numbers">
+          <CardHeader className="px-3 sm:px-6 pb-2 sm:pb-3 pt-3 sm:pt-6">
+            <CardTitle className="text-sm sm:text-base flex items-center gap-2" data-testid="text-recommended-title">
+              <CircleDot className="h-4 w-4 text-amber-500" />
+              <span className="font-display tracking-wide">{t.play.recommendedNumbers}</span>
+              <Badge variant="secondary" className="ml-1">{session.recommendedNumbers.length}</Badge>
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="px-3 sm:px-6 pb-3 sm:pb-6">
+            {session.recommendedNumbers.length > 0 ? (
+              <>
+                <div className="flex flex-wrap gap-1.5 sm:gap-2">
+                  {session.recommendedNumbers.map((n) => (
+                    <RouletteNumber key={n} num={n} size="lg" />
+                  ))}
+                </div>
+                <div className="flex flex-wrap items-center gap-2 sm:gap-4 mt-3 pt-3 border-t border-border/50 text-xs sm:text-sm text-muted-foreground">
+                  <span>
+                    {t.play.betSize} <strong className="text-foreground">{currentBetSize}</strong>{" "}
+                    {language === "ru" ? chipsWordRu(currentBetSize) + " " + t.play.betEach : t.play.betEach}
+                  </span>
+                  <span className="text-border">|</span>
+                  <span>
+                    {t.play.total}: <strong className="text-foreground">{currentBetSize * session.recommendedNumbers.length}</strong>{" "}
+                    {language === "ru" ? chipsWordRu(currentBetSize * session.recommendedNumbers.length) : t.play.chips}
+                  </span>
+                </div>
+              </>
+            ) : (
+              <p className="text-xs sm:text-sm text-muted-foreground font-description">
+                {t.play.enterWinningNumber}
+              </p>
+            )}
+          </CardContent>
+        </Card>
+
+        <div className="mb-4 sm:mb-6">
+          <div className="flex items-center gap-2 mb-2 sm:mb-3">
+            <h2 className="text-base sm:text-lg font-display font-semibold tracking-wide" data-testid="text-enter-number-title">
+              {t.play.enterWinningNumber}
+            </h2>
+            {inputMutation.isPending && (
+              <Loader2 className="h-4 w-4 animate-spin text-amber-500" />
+            )}
+          </div>
+          <RouletteNumberGrid
+            onSelect={(num) => inputMutation.mutate(num)}
+            disabled={inputMutation.isPending}
+            recommendedNumbers={session.recommendedNumbers}
+            chipsPerNumber={currentBetSize}
+            lastInputNumber={lastStep?.inputNumber ?? null}
+            highlightedText={t.play.highlightedRecommended}
+            rouletteOutside={rouletteOutside}
+          />
+        </div>
+
+        {session.steps.length > 0 && (
+          <Card>
+            <CardHeader className="px-3 sm:px-6 pb-2 sm:pb-3">
+              <CardTitle className="text-sm sm:text-base font-display tracking-wide flex items-center gap-2" data-testid="text-history-title">
+                <RotateCcw className="h-4 w-4 text-muted-foreground" />
+                {t.play.roundHistory}
+                <Badge variant="secondary" className="ml-1">{session.steps.length}</Badge>
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="px-3 sm:px-6 pb-3 sm:pb-6">
+              <div className="space-y-1 sm:space-y-1.5 max-h-72 overflow-y-auto">
+                {[...session.steps].reverse().map((step, idx) => (
+                  <div
+                    key={step.id}
+                    className={`flex items-center justify-between gap-2 sm:gap-3 p-2 sm:p-2.5 rounded-md ${step.isWin ? "bg-green-500/10" : "bg-muted/50"}`}
+                    data-testid={`history-step-${step.id}`}
+                  >
+                    <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+                      <span className="text-[10px] sm:text-xs text-muted-foreground w-4 text-right flex-shrink-0">#{session.steps.length - idx}</span>
+                      <RouletteNumber num={step.inputNumber} size="sm" showBall={idx === 0} />
+                      <span className="text-xs sm:text-sm text-muted-foreground truncate">
+                        {step.betSize}x{(step.recommendedNumbers as number[]).length}
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
+                      {step.isWin ? (
+                        <Badge className="bg-green-700 text-white text-[10px] sm:text-xs">{t.play.win}</Badge>
+                      ) : (
+                        <Badge variant="secondary" className="text-[10px] sm:text-xs">{t.play.miss}</Badge>
+                      )}
+                      <span className={`text-xs sm:text-sm font-mono font-bold min-w-[2.5rem] sm:min-w-[3rem] text-right ${step.balanceAfter >= 0 ? "text-green-500" : "text-red-500"}`}>
+                        {step.balanceAfter >= 0 ? "+" : ""}{step.balanceAfter}
+                      </span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+        )}
+      </div>
+    );
+  }
+
+  return (
+    <div className="max-w-5xl mx-auto px-3 sm:px-4 py-4 sm:py-8">
+      <div className="mb-6 sm:mb-8">
+        <h1 className="text-xl sm:text-2xl font-display font-bold tracking-wide" data-testid="text-play-title">{t.play.title}</h1>
+        <p className="text-sm text-muted-foreground">{t.play.subtitle}</p>
+      </div>
+
+      {purchased && purchased.length > 0 ? (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
+          {purchased.map((p) => {
+            const v = p.strategyVersion;
+            const onCooldown = p.cooldownUntil && new Date(p.cooldownUntil) > new Date();
+
+            return (
+              <Card key={p.id} className="hover-elevate casino-shimmer" data-testid={`card-playable-${p.id}`}>
+                <CardContent className="p-4 sm:p-5">
+                  <div className="mb-1 flex items-center gap-1.5">
+                    <h3 className="font-serif font-semibold text-base sm:text-lg">{p.strategyName}</h3>
+                    <StrategyDescriptionHint text={v.descriptionSnapshot || t.strategies.infoDescription} />
+                  </div>
+                  <p className="text-xs sm:text-sm text-muted-foreground mb-3 sm:mb-4">v{v.versionNumber}</p>
+                  <div className="grid grid-cols-1 gap-2 mb-3 sm:mb-4 text-xs sm:text-sm">
+                    {(() => {
+                      const wins = p.lastSession?.winsCount ?? 0;
+                      const maxWins = p.lastSession?.maxWins ?? v.maxWins ?? 1;
+                      return (
+                        <>
+                          <div className="flex items-center justify-between gap-2">
+                            <div className="flex items-center gap-1">
+                              <TrendingUp className="h-3 w-3 text-green-500" />
+                              <span>{t.play.winsProgressLabel}</span>
+                            </div>
+                            <Badge variant="secondary" className="h-5 text-[10px] px-2">
+                              {wins}/{maxWins}
+                            </Badge>
+                          </div>
+                          <Progress
+                            value={Math.min(100, Math.max(0, (wins / Math.max(1, maxWins)) * 100))}
+                            className="mt-2 h-1.5 bg-muted"
+                          />
+                        </>
+                      );
+                    })()}
+                  </div>
+                  {onCooldown ? (
+                    <Button variant="outline" disabled className="w-full">
+                      <RotateCcw className="mr-2 h-4 w-4" />
+                      {t.play.cooldownActive}
+                    </Button>
+                  ) : p.lastSession?.status === "STOPPED" ? (
+                    <Button
+                      className="w-full"
+                      onClick={() => resumeMutation.mutate(p.lastSession!.id)}
+                      disabled={resumeMutation.isPending}
+                      data-testid={`button-resume-${p.id}`}
+                    >
+                      {resumeMutation.isPending ? (
+                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                      ) : (
+                        <PlayCircle className="mr-2 h-4 w-4" />
+                      )}
+                      {t.play.resumeSession}
+                    </Button>
+                  ) : (
+                    <Button
+                      className="w-full"
+                      onClick={() => startMutation.mutate(v.id)}
+                      disabled={startMutation.isPending}
+                      data-testid={`button-start-${p.id}`}
+                    >
+                      {startMutation.isPending ? (
+                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                      ) : (
+                        <PlayCircle className="mr-2 h-4 w-4" />
+                      )}
+                      {t.play.startSession}
+                    </Button>
+                  )}
+                </CardContent>
+              </Card>
+            );
+          })}
+        </div>
+      ) : (
+        <Card>
+          <CardContent className="py-10 sm:py-12 text-center">
+            <CircleDot className="h-10 w-10 sm:h-12 sm:w-12 text-muted-foreground mx-auto mb-4" />
+            <h3 className="font-serif font-semibold text-base sm:text-lg mb-1">{t.play.noStrategiesAvailable}</h3>
+            <p className="text-xs sm:text-sm text-muted-foreground">{t.play.purchaseFirst}</p>
+          </CardContent>
+        </Card>
+      )}
+    </div>
+  );
+}

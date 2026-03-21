@@ -1,0 +1,183 @@
+import { Link, useLocation } from "wouter";
+import { useAuth } from "@/lib/auth";
+import { useI18n } from "@/lib/i18n";
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarGroup,
+  SidebarGroupContent,
+  SidebarGroupLabel,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  SidebarHeader,
+  SidebarFooter,
+} from "@/components/ui/sidebar";
+import { Button } from "@/components/ui/button";
+import {
+  Home, LayoutDashboard, Target, PlayCircle, Wallet,
+  Settings, Users, LogOut, Shield, CircleDot, MessageSquare, ScrollText, BadgeDollarSign,
+} from "lucide-react";
+import { apiRequest, queryClient } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
+
+export function AppSidebar() {
+  const { user, isAdmin } = useAuth();
+  const [location] = useLocation();
+  const { toast } = useToast();
+  const { t, language } = useI18n();
+
+  const clientItems = [
+    { title: t.nav.dashboard, url: "/dashboard", icon: LayoutDashboard },
+    { title: t.nav.account, url: "/account", icon: Settings },
+    { title: t.nav.strategies, url: "/strategies", icon: Target },
+    { title: t.nav.play, url: "/play", icon: PlayCircle },
+    { title: t.nav.topUp, url: "/topup", icon: Wallet },
+  ];
+
+  const adminItems = [
+    { title: t.nav.settings, url: "/admin/settings", icon: Settings },
+    { title: t.nav.strategies, url: "/admin/strategies", icon: Target },
+    { title: t.nav.finances, url: "/admin/finances", icon: BadgeDollarSign },
+    { title: t.nav.users, url: "/admin/users", icon: Users },
+  ];
+
+  const infoLabels: Record<string, { contacts: string; rules: string; howTo: string }> = {
+    en: { contacts: "Contacts", rules: "Rules", howTo: "How to Play" },
+    ru: { contacts: "Контакты", rules: "Правила", howTo: "Как играть" },
+    es: { contacts: "Contacto", rules: "Reglas", howTo: "Cómo jugar" },
+    fr: { contacts: "Contact", rules: "Règles", howTo: "Comment jouer" },
+    de: { contacts: "Kontakt", rules: "Regeln", howTo: "Wie man spielt" },
+    pt: { contacts: "Contactos", rules: "Regras", howTo: "Como jogar" },
+    zh: { contacts: "联系我们", rules: "规则", howTo: "如何开始玩" },
+  };
+  const info = infoLabels[language ?? "en"] ?? infoLabels.en;
+  const infoItems = [
+    { title: info.contacts, url: "/contacts", icon: MessageSquare },
+    { title: info.rules, url: "/rules", icon: ScrollText },
+    { title: info.howTo, url: "/how-to-play", icon: PlayCircle },
+  ];
+
+  const handleLogout = async () => {
+    try {
+      await apiRequest("POST", "/api/auth/logout", {});
+      queryClient.invalidateQueries({ queryKey: ["/api/auth/me"] });
+      window.location.href = "/";
+    } catch (e) {
+      toast({ title: t.nav.logOut, variant: "destructive" });
+    }
+  };
+
+  return (
+    <Sidebar>
+      <SidebarHeader className="p-4">
+        <Link href="/">
+          <div className="flex items-center gap-2 cursor-pointer" data-testid="link-logo">
+            <div className="h-8 w-8 rounded-md bg-red-700 flex items-center justify-center">
+              <CircleDot className="h-5 w-5 text-amber-400" />
+            </div>
+            <div>
+              <span className="font-display font-bold text-base leading-tight block">RouletteStrat</span>
+              <span className="text-[10px] text-amber-500/70 font-medium tracking-wider uppercase">{t.nav.premium}</span>
+            </div>
+          </div>
+        </Link>
+      </SidebarHeader>
+      <SidebarContent>
+        <SidebarGroup>
+          <SidebarGroupContent>
+            <SidebarMenu>
+              <SidebarMenuItem>
+                <SidebarMenuButton asChild isActive={location === "/"}>
+                  <Link href="/" data-testid="link-home">
+                    <Home className="h-4 w-4" />
+                    <span>{t.nav.home}</span>
+                  </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+
+        <SidebarGroup>
+          <SidebarGroupContent>
+            <SidebarMenu>
+              {infoItems.map((item) => (
+                <SidebarMenuItem key={item.url}>
+                  <SidebarMenuButton asChild isActive={location === item.url}>
+                    <Link href={item.url} data-testid={`link-${item.url.slice(1)}`}>
+                      <item.icon className="h-4 w-4" />
+                      <span>{item.title}</span>
+                    </Link>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              ))}
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+
+        {user && (
+          <SidebarGroup>
+            <SidebarGroupLabel>{t.nav.account}</SidebarGroupLabel>
+            <SidebarGroupContent>
+              <SidebarMenu>
+                {clientItems.map((item) => (
+                  <SidebarMenuItem key={item.url}>
+                    <SidebarMenuButton asChild isActive={location === item.url}>
+                      <Link href={item.url} data-testid={`link-${item.url.slice(1)}`}>
+                        <item.icon className="h-4 w-4" />
+                        <span>{item.title}</span>
+                      </Link>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                ))}
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        )}
+
+        {isAdmin && (
+          <SidebarGroup>
+            <SidebarGroupLabel>
+              <div className="flex items-center gap-1">
+                <Shield className="h-3 w-3" /> {t.nav.admin}
+              </div>
+            </SidebarGroupLabel>
+            <SidebarGroupContent>
+              <SidebarMenu>
+                {adminItems.map((item) => (
+                  <SidebarMenuItem key={item.url}>
+                    <SidebarMenuButton asChild isActive={location === item.url}>
+                      <Link href={item.url} data-testid={`link-${item.url.replace("/", "").replace("/", "-")}`}>
+                        <item.icon className="h-4 w-4" />
+                        <span>{item.title}</span>
+                      </Link>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                ))}
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        )}
+      </SidebarContent>
+      {user && (
+        <SidebarFooter className="p-4">
+          <div className="flex items-center justify-between gap-2">
+            <div className="min-w-0">
+              <p className="text-sm font-medium truncate">{user.email ?? user.phone ?? ""}</p>
+              <p className="text-xs text-amber-500/60">{user.role}</p>
+            </div>
+            <Button
+              size="icon"
+              variant="ghost"
+              onClick={handleLogout}
+              data-testid="button-logout"
+            >
+              <LogOut className="h-4 w-4" />
+            </Button>
+          </div>
+        </SidebarFooter>
+      )}
+    </Sidebar>
+  );
+}

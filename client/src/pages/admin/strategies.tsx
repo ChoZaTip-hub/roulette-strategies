@@ -1,0 +1,587 @@
+import { useState, useMemo } from "react";
+import { useQuery, useMutation } from "@tanstack/react-query";
+import { apiRequest, queryClient } from "@/lib/queryClient";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Badge } from "@/components/ui/badge";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Textarea } from "@/components/ui/textarea";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { useToast } from "@/hooks/use-toast";
+import { useI18n } from "@/lib/i18n";
+import {
+  Plus, Pencil, Trash2, Loader2, Save, Target, Pause, Play,
+  RotateCcw,
+} from "lucide-react";
+import { ROULETTE_NUMBERS, getNumberColor } from "@shared/schema";
+import type { Strategy, StrategyVersion, StrategyRule, User, Wallet as WalletType } from "@shared/schema";
+
+type RuleTable = { id?: number; name: string; sortOrder: number; rules: Record<number, string> };
+
+type FullStrategy = Strategy & {
+  latestVersion: StrategyVersion & {
+    tables?: { id: number; name: string; sortOrder: number; rules: StrategyRule[] }[];
+    rules?: StrategyRule[];
+  };
+};
+
+type AdminUser = Omit<User, "passwordHash"> & { wallet: WalletType | null };
+
+function emptyRulesRecord(): Record<number, string> {
+  const r: Record<number, string> = {};
+  ROULETTE_NUMBERS.forEach((n) => { r[n] = ""; });
+  return r;
+}
+
+function rulesFromTable(rules: StrategyRule[]): Record<number, string> {
+  const r: Record<number, string> = {};
+  ROULETTE_NUMBERS.forEach((n) => {
+    const existing = rules?.find((rl) => rl.lastNumber === n);
+    r[n] = existing ? (existing.recommendedNumbers as number[]).join(", ") : "";
+  });
+  return r;
+}
+
+function StrategyForm({
+  strategy,
+  onClose,
+}: {
+  strategy?: FullStrategy;
+  onClose: () => void;
+}) {
+  const { toast } = useToast();
+  const { t } = useI18n();
+  const isEdit = !!strategy;
+
+  const initialTables = useMemo((): RuleTable[] => {
+    const tables = strategy?.latestVersion?.tables;
+    if (tables && tables.length > 0) {
+      return tables.map((t) => ({
+        id: t.id,
+        name: t.name,
+        sortOrder: t.sortOrder,
+        rules: rulesFromTable(t.rules),
+      }));
+    }
+    const rules = strategy?.latestVersion?.rules;
+    return [{
+      name: `${t.adminStrategies.tableNameDefault} 1`,
+      sortOrder: 0,
+      rules: rules ? rulesFromTable(rules) : emptyRulesRecord(),
+    }];
+  }, [strategy?.id, t.adminStrategies.tableNameDefault]);
+
+  const [name, setName] = useState(strategy?.name ?? "");
+  const [description, setDescription] = useState(strategy?.latestVersion?.descriptionSnapshot ?? "");
+  const [priceUnits, setPriceUnits] = useState(strategy?.priceUnits ?? 10);
+  const [recommendedCount, setRecommendedCount] = useState(
+    strategy?.latestVersion?.recommendedCount ?? 5
+  );
+  const [winLimit, setWinLimit] = useState(strategy?.latestVersion?.winLimit ?? 50);
+  const [maxWins, setMaxWins] = useState(strategy?.latestVersion?.maxWins ?? 1);
+  const [tables, setTables] = useState<RuleTable[]>(initialTables);
+  const [selectedTableIndex, setSelectedTableIndex] = useState(0);
+
+  const mutation = useMutation({
+    mutationFn: async () => {
+      const tablesPayload = tables.map((tbl, i) => ({
+        name: tbl.name,
+        sortOrder: i,
+        rules: ROULETTE_NUMBERS.map((n) => ({
+          lastNumber: n,
+          recommendedNumbers: tbl.rules[n]
+            ? tbl.rules[n]
+                .split(",")
+                .map((s) => parseInt(s.trim()))
+                .filter((x) => !isNaN(x) && x >= 0 && x <= 36)
+            : [],
+        })),
+      }));
+
+      const payload = {
+        name,
+        description,
+        priceUnits,
+        recommendedCount,
+        winLimit,
+        maxWins,
+        lossLimit: 700,
+        tables: tablesPayload,
+      };
+
+      if (isEdit) {
+        const res = await apiRequest("PUT", `/api/admin/strategies/${strategy.id}`, payload);
+        return res.json();
+      } else {
+        const res = await apiRequest("POST", "/api/admin/strategies", payload);
+        return res.json();
+      }
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/strategies"] });
+      toast({ title: isEdit ? t.adminStrategies.updated : t.adminStrategies.created });
+      onClose();
+    },
+    onError: (error: Error) => {
+      toast({ title: t.adminStrategies.error, description: error.message, variant: "destructive" });
+    },
+  });
+
+  const addTable = () => {
+    const nextIndex = tables.length;
+    setTables((prev) => [
+      ...prev,
+      {
+        name: `${t.adminStrategies.tableNameDefault} ${nextIndex + 1}`,
+        sortOrder: nextIndex,
+        rules: emptyRulesRecord(),
+      },
+    ]);
+    setSelectedTableIndex(nextIndex);
+  };
+
+  const removeTable = (index: number) => {
+    if (tables.length <= 1) return;
+    setTables((prev) => prev.filter((_, i) => i !== index));
+    setSelectedTableIndex((prev) =>
+      prev === index ? (index > 0 ? index - 1 : 0) : prev > index ? prev - 1 : prev
+    );
+  };
+
+  const setTableName = (index: number, name: string) => {
+    setTables((prev) => prev.map((t, i) => (i === index ? { ...t, name } : t)));
+  };
+
+  const setTableRules = (index: number, rules: Record<number, string>) => {
+    setTables((prev) => prev.map((t, i) => (i === index ? { ...t, rules } : t)));
+  };
+
+  return (
+    <div className="space-y-5 max-h-[70vh] overflow-y-auto pr-1">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="space-y-2">
+          <Label>{t.adminStrategies.strategyName}</Label>
+          <Input
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder={t.adminStrategies.strategyNamePlaceholder}
+            data-testid="input-strategy-name"
+          />
+        </div>
+        <div className="space-y-2 md:col-span-2">
+          <Label>{t.adminStrategies.description}</Label>
+          <Textarea
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            placeholder={t.adminStrategies.descriptionPlaceholder}
+            rows={3}
+            data-testid="input-strategy-description"
+          />
+        </div>
+        <div className="space-y-2">
+          <Label>{t.adminStrategies.priceUnits}</Label>
+          <Input
+            type="number"
+            value={priceUnits}
+            onChange={(e) => setPriceUnits(parseInt(e.target.value) || 0)}
+            data-testid="input-strategy-price"
+          />
+        </div>
+        <div className="space-y-2">
+          <Label>{t.adminStrategies.recommendedCount}</Label>
+          <Input
+            type="number"
+            value={recommendedCount}
+            onChange={(e) => setRecommendedCount(parseInt(e.target.value) || 5)}
+          />
+        </div>
+        {/* winLimit (balance win limit) intentionally hidden in admin UI per UX request */}
+        <div className="space-y-2">
+          <Label>{t.adminStrategies.maxWins}</Label>
+          <Input
+            type="number"
+            min={1}
+            value={maxWins}
+            onChange={(e) => setMaxWins(Math.max(1, parseInt(e.target.value) || 1))}
+            data-testid="input-strategy-max-wins"
+          />
+        </div>
+      </div>
+
+      <div>
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <Label className="block">{t.adminStrategies.rulesHelp}</Label>
+          <div className="flex items-center gap-2">
+            <Select
+              value={String(selectedTableIndex)}
+              onValueChange={(v) => setSelectedTableIndex(parseInt(v, 10))}
+            >
+              <SelectTrigger className="w-[200px]" data-testid="select-table">
+                <SelectValue placeholder={t.adminStrategies.selectTable} />
+              </SelectTrigger>
+              <SelectContent>
+                {tables.map((tbl, index) => (
+                  <SelectItem key={index} value={String(index)}>
+                    {tbl.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <Button type="button" variant="outline" size="sm" onClick={addTable} data-testid="button-add-table">
+              <Plus className="h-4 w-4 mr-1" /> {t.adminStrategies.addTable}
+            </Button>
+            {tables.length > 1 && (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => removeTable(selectedTableIndex)}
+                data-testid="button-remove-table"
+              >
+                <Trash2 className="h-4 w-4 mr-1 text-destructive" /> {t.adminStrategies.removeTable}
+              </Button>
+            )}
+          </div>
+        </div>
+        {tables[selectedTableIndex] && (
+          <>
+            <div className="mb-2">
+              <Label className="text-muted-foreground text-xs">{t.adminStrategies.tableName}</Label>
+              <Input
+                className="mt-1 max-w-[200px]"
+                value={tables[selectedTableIndex].name}
+                onChange={(e) => setTableName(selectedTableIndex, e.target.value)}
+                data-testid="input-table-name"
+              />
+            </div>
+            <div className="space-y-2">
+              {ROULETTE_NUMBERS.map((num) => {
+                const color = getNumberColor(num);
+                const tbl = tables[selectedTableIndex];
+                return (
+                  <div key={num} className="flex items-center gap-3">
+                    <div
+                      className={`h-8 w-8 rounded-full flex items-center justify-center text-xs font-bold text-white flex-shrink-0 ${
+                        color === "red" ? "bg-red-600" : color === "black" ? "bg-gray-800 dark:bg-gray-700" : "bg-green-600"
+                      }`}
+                    >
+                      {num}
+                    </div>
+                    <Input
+                      value={tbl.rules[num]}
+                      onChange={(e) => setTableRules(selectedTableIndex, { ...tbl.rules, [num]: e.target.value })}
+                      placeholder={t.adminStrategies.rulePlaceholder}
+                      className="flex-1"
+                      data-testid={`input-rule-${selectedTableIndex}-${num}`}
+                    />
+                  </div>
+                );
+              })}
+            </div>
+          </>
+        )}
+      </div>
+
+      <Button
+        onClick={() => mutation.mutate()}
+        disabled={mutation.isPending || !name.trim()}
+        className="w-full"
+        data-testid="button-save-strategy"
+      >
+        {mutation.isPending ? (
+          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+        ) : (
+          <Save className="mr-2 h-4 w-4" />
+        )}
+        {isEdit ? t.adminStrategies.saveNewVersion : t.adminStrategies.createSubmit}
+      </Button>
+    </div>
+  );
+}
+
+export default function AdminStrategies() {
+  const { toast } = useToast();
+  const { t } = useI18n();
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [editing, setEditing] = useState<FullStrategy | undefined>();
+
+  const [resetStrategyId, setResetStrategyId] = useState<number | null>(null);
+  const [resetUserSearch, setResetUserSearch] = useState("");
+
+  const { data: strategies, isLoading } = useQuery<FullStrategy[]>({
+    queryKey: ["/api/admin/strategies"],
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: async (id: number) => {
+      const res = await apiRequest("DELETE", `/api/admin/strategies/${id}`);
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/strategies"] });
+      toast({ title: t.adminStrategies.deleted });
+    },
+    onError: (error: Error) => {
+      toast({ title: t.adminStrategies.error, description: error.message, variant: "destructive" });
+    },
+  });
+
+  const pauseMutation = useMutation({
+    mutationFn: async ({ id, isActive }: { id: number; isActive: boolean }) => {
+      const res = await apiRequest("PATCH", `/api/admin/strategies/${id}/active`, { isActive });
+      return res.json();
+    },
+    onSuccess: (_, { isActive }) => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/strategies"] });
+      toast({ title: isActive ? t.adminStrategies.resumed : t.adminStrategies.paused });
+    },
+    onError: (error: Error) => {
+      toast({ title: t.adminStrategies.error, description: error.message, variant: "destructive" });
+    },
+  });
+
+  const handleEdit = (s: FullStrategy) => {
+    setEditing(s);
+    setDialogOpen(true);
+  };
+
+  const handleCreate = () => {
+    setEditing(undefined);
+    setDialogOpen(true);
+  };
+
+  const { data: resetUsers, isLoading: resetUsersLoading } = useQuery<AdminUser[]>({
+    queryKey: ["/api/admin/users", resetUserSearch, resetStrategyId],
+    enabled: resetStrategyId !== null,
+    queryFn: async () => {
+      const url = resetUserSearch
+        ? `/api/admin/users?search=${encodeURIComponent(resetUserSearch)}`
+        : "/api/admin/users";
+      const res = await fetch(url, { credentials: "include" });
+      if (!res.ok) throw new Error("Failed to fetch users");
+      return res.json();
+    },
+  });
+
+  const resetTimerMutation = useMutation({
+    mutationFn: async ({ strategyId, userId }: { strategyId: number; userId: number }) => {
+      const res = await apiRequest(
+        "POST",
+        `/api/admin/strategies/${strategyId}/reset-timer`,
+        { userId }
+      );
+      return res.json();
+    },
+    onSuccess: () => {
+      toast({ title: t.adminStrategies.resetTimerSuccess });
+      setResetStrategyId(null);
+      setResetUserSearch("");
+    },
+    onError: (error: Error) => {
+      toast({ title: t.adminStrategies.error, description: error.message, variant: "destructive" });
+    },
+  });
+
+  return (
+    <div className="max-w-5xl mx-auto px-4 py-8">
+      <div className="flex flex-wrap items-center justify-between gap-4 mb-8">
+        <div className="flex items-center gap-3">
+          <Target className="h-6 w-6 text-primary" />
+          <h1 className="text-2xl font-bold" data-testid="text-admin-strategies-title">{t.adminStrategies.title}</h1>
+        </div>
+        <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+          <DialogTrigger asChild>
+            <Button onClick={handleCreate} data-testid="button-create-strategy">
+              <Plus className="mr-2 h-4 w-4" /> {t.adminStrategies.create}
+            </Button>
+          </DialogTrigger>
+          <DialogContent className="max-w-2xl">
+            <DialogHeader>
+              <DialogTitle>{editing ? t.adminStrategies.editTitle : t.adminStrategies.createTitle}</DialogTitle>
+            </DialogHeader>
+            <StrategyForm
+              key={editing?.id ?? "new"}
+              strategy={editing}
+              onClose={() => setDialogOpen(false)}
+            />
+          </DialogContent>
+        </Dialog>
+      </div>
+
+      <Dialog
+        open={resetStrategyId !== null}
+        onOpenChange={(open) => {
+          if (!open) {
+            setResetStrategyId(null);
+            setResetUserSearch("");
+          }
+        }}
+      >
+        <DialogContent className="max-w-xl">
+          <DialogHeader>
+            <DialogTitle>{t.adminStrategies.resetTimerDialogTitle}</DialogTitle>
+          </DialogHeader>
+
+          <div className="space-y-4">
+            <div>
+              <Label className="text-xs sm:text-sm font-medium mb-2 block">{t.adminUsers.searchPlaceholder}</Label>
+              <Input
+                placeholder={t.adminUsers.searchPlaceholder}
+                value={resetUserSearch}
+                onChange={(e) => setResetUserSearch(e.target.value)}
+                className="w-full"
+                data-testid="input-search-reset-users"
+              />
+            </div>
+
+            {resetUsersLoading ? (
+              <div className="space-y-2">
+                {[1, 2, 3].map((i) => <Skeleton key={i} className="h-12 w-full" />)}
+              </div>
+            ) : resetUsers && resetUsers.length > 0 ? (
+              <div className="space-y-2 max-h-72 overflow-y-auto pr-1">
+                {resetUsers.map((u) => (
+                  <div
+                    key={u.id}
+                    className="flex items-center justify-between gap-3 p-2 rounded-md bg-muted/40"
+                    data-testid={`row-reset-user-${u.id}`}
+                  >
+                    <div className="min-w-0">
+                      <div className="text-sm font-medium truncate">
+                        {u.email ?? u.phone ?? ""}
+                      </div>
+                      <div className="text-[11px] text-muted-foreground">
+                        {u.role}
+                      </div>
+                    </div>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      disabled={resetTimerMutation.isPending}
+                      onClick={() => {
+                        if (!resetStrategyId) return;
+                        resetTimerMutation.mutate({ strategyId: resetStrategyId, userId: u.id });
+                      }}
+                      data-testid={`button-reset-timer-${u.id}`}
+                    >
+                      {t.adminStrategies.resetTimerAction}
+                    </Button>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="text-xs sm:text-sm text-muted-foreground">
+                {t.adminStrategies.resetTimerNoUsers}
+              </p>
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {isLoading ? (
+        <div className="space-y-4">
+          {[1, 2, 3].map((i) => <Skeleton key={i} className="h-24 w-full" />)}
+        </div>
+      ) : strategies && strategies.length > 0 ? (
+        <div className="space-y-3">
+          {strategies.map((s) => {
+            const v = s.latestVersion;
+            return (
+              <Card key={s.id} data-testid={`card-admin-strategy-${s.id}`}>
+                <CardContent className="p-4">
+                  <div className="flex flex-wrap items-center justify-between gap-4">
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2 mb-1">
+                        <h3 className="font-semibold truncate">{s.name}</h3>
+                        <Badge variant="secondary">v{v?.versionNumber ?? 1}</Badge>
+                        {s.isActive ? (
+                          <Badge className="bg-green-600 text-white">{t.adminStrategies.active}</Badge>
+                        ) : (
+                          <Badge variant="secondary">{t.adminStrategies.paused}</Badge>
+                        )}
+                      </div>
+                      <div className="flex flex-wrap gap-4 text-sm text-muted-foreground">
+                        <span>Price: {s.priceUnits} units</span>
+                        <span>
+                          {t.adminStrategies.maxWins}: {v?.maxWins ?? 1}
+                        </span>
+                        <span>Reserve: 700</span>
+                        <span>Rec: {v?.recommendedCount ?? 5}</span>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <Button
+                        size="icon"
+                        variant="ghost"
+                        title={s.isActive ? t.adminStrategies.pause : t.adminStrategies.resume}
+                        onClick={() => pauseMutation.mutate({ id: s.id, isActive: !s.isActive })}
+                        disabled={pauseMutation.isPending}
+                        data-testid={`button-pause-strategy-${s.id}`}
+                      >
+                        {s.isActive ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
+                      </Button>
+                      <Button
+                        size="icon"
+                        variant="ghost"
+                        title={t.adminStrategies.resetTimerMenuLabel}
+                        onClick={() => {
+                          setResetStrategyId(s.id);
+                          setResetUserSearch("");
+                        }}
+                        disabled={resetTimerMutation.isPending}
+                        data-testid={`button-reset-timer-strategy-${s.id}`}
+                      >
+                        <RotateCcw className="h-4 w-4" />
+                      </Button>
+                      <Button
+                        size="icon"
+                        variant="ghost"
+                        onClick={() => handleEdit(s)}
+                        data-testid={`button-edit-strategy-${s.id}`}
+                      >
+                        <Pencil className="h-4 w-4" />
+                      </Button>
+                      <Button
+                        size="icon"
+                        variant="ghost"
+                        onClick={() => deleteMutation.mutate(s.id)}
+                        disabled={deleteMutation.isPending}
+                        title={t.adminStrategies.delete}
+                        data-testid={`button-delete-strategy-${s.id}`}
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            );
+          })}
+        </div>
+      ) : (
+        <Card>
+          <CardContent className="py-12 text-center">
+            <Target className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+            <h3 className="font-semibold text-lg mb-1">{t.adminStrategies.noStrategiesTitle}</h3>
+            <p className="text-sm text-muted-foreground">{t.adminStrategies.noStrategiesDesc}</p>
+          </CardContent>
+        </Card>
+      )}
+    </div>
+  );
+}

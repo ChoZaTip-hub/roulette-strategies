@@ -1,0 +1,103 @@
+import { useState } from "react";
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { useI18n } from "@/lib/i18n";
+import { Mail, MessageSquare } from "lucide-react";
+
+const CONTACTS_I18N: Record<
+  string,
+  { title: string; subtitle: string; name: string; email: string; phone: string; send: string; success: string }
+> = {
+  en: { title: "Contacts", subtitle: "Send us a message and we'll get back to you.", name: "Name", email: "Email", phone: "Phone", send: "Send", success: "Thank you! We'll contact you soon." },
+  ru: { title: "Контакты", subtitle: "Напишите нам, и мы ответим.", name: "Имя", email: "Email", phone: "Телефон", send: "Отправить", success: "Спасибо! Мы свяжемся с вами в ближайшее время." },
+  es: { title: "Contacto", subtitle: "Envíanos un mensaje y te responderemos.", name: "Nombre", email: "Correo", phone: "Teléfono", send: "Enviar", success: "¡Gracias! Te contactaremos pronto." },
+  fr: { title: "Contact", subtitle: "Envoyez-nous un message et nous vous répondrons.", name: "Nom", email: "Email", phone: "Téléphone", send: "Envoyer", success: "Merci ! Nous vous contacterons bientôt." },
+  de: { title: "Kontakt", subtitle: "Senden Sie uns eine Nachricht.", name: "Name", email: "E-Mail", phone: "Telefon", send: "Senden", success: "Danke! Wir melden uns bald." },
+  pt: { title: "Contactos", subtitle: "Envie-nos uma mensagem e responderemos.", name: "Nome", email: "Email", phone: "Telefone", send: "Enviar", success: "Obrigado! Entraremos em contacto em breve." },
+  zh: { title: "联系我们", subtitle: "给我们留言，我们会尽快回复。", name: "姓名", email: "邮箱", phone: "电话", send: "发送", success: "谢谢！我们会尽快与您联系。" },
+};
+
+export default function ContactsPage() {
+  const { language } = useI18n();
+  const t = CONTACTS_I18N[language] ?? CONTACTS_I18N.en;
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
+  const [sent, setSent] = useState(false);
+
+  function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setSent(true);
+  }
+
+  return (
+    <div className="max-w-xl mx-auto px-4 py-8">
+      <div className="text-center mb-8">
+        <div className="inline-flex items-center gap-2 text-amber-500/80 text-xs tracking-widest uppercase font-medium mb-3">
+          <MessageSquare className="h-4 w-4" />
+          <span>{t.title}</span>
+        </div>
+        <h1 className="text-2xl sm:text-3xl font-display font-bold tracking-tight mb-2">
+          {t.title}
+        </h1>
+        <p className="font-description text-muted-foreground text-sm">
+          {t.subtitle}
+        </p>
+      </div>
+
+      <Card className="casino-border-glow">
+        <CardContent className="p-6 sm:p-8">
+          {sent ? (
+            <p className="font-description text-center text-muted-foreground py-8">
+              {t.success}
+            </p>
+          ) : (
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <div className="space-y-2">
+                <Label htmlFor="contact-name">{t.name}</Label>
+                <Input
+                  id="contact-name"
+                  type="text"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder={t.name}
+                  required
+                  className="font-description"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="contact-email">{t.email}</Label>
+                <Input
+                  id="contact-email"
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="you@example.com"
+                  required
+                  className="font-description"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="contact-phone">{t.phone}</Label>
+                <Input
+                  id="contact-phone"
+                  type="tel"
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  placeholder="+7 999 123-45-67"
+                  className="font-description"
+                />
+              </div>
+              <Button type="submit" className="w-full mt-4" size="lg">
+                <Mail className="mr-2 h-4 w-4" />
+                {t.send}
+              </Button>
+            </form>
+          )}
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
