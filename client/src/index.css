@@ -321,15 +321,15 @@ html {
   }
 
   .floating-poker-chips__blur-sm {
-    filter: blur(4px);
+    filter: blur(1.5px);
   }
 
   .floating-poker-chips__blur-md {
-    filter: blur(6px);
+    filter: blur(2.5px);
   }
 
   .floating-poker-chips__blur-lg {
-    filter: blur(8px);
+    filter: blur(3.5px);
   }
 
   .floating-poker-chips__anim-a {
