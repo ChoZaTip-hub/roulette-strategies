@@ -316,6 +316,8 @@ html {
     position: absolute;
     border-radius: 50%;
     will-change: transform;
+    width: var(--chip-size);
+    height: var(--chip-size);
   }
 
   .floating-poker-chips__blur-sm {
@@ -331,15 +333,24 @@ html {
   }
 
   .floating-poker-chips__anim-a {
-    animation: poker-chip-drift-a ease-in-out infinite;
+    animation-name: poker-chip-drift-a;
+    animation-timing-function: ease-in-out;
+    animation-iteration-count: infinite;
+    animation-duration: calc(var(--chip-duration, 34) * 1s);
   }
 
   .floating-poker-chips__anim-b {
-    animation: poker-chip-drift-b ease-in-out infinite;
+    animation-name: poker-chip-drift-b;
+    animation-timing-function: ease-in-out;
+    animation-iteration-count: infinite;
+    animation-duration: calc(var(--chip-duration, 34) * 1s);
   }
 
   .floating-poker-chips__anim-c {
-    animation: poker-chip-drift-c ease-in-out infinite;
+    animation-name: poker-chip-drift-c;
+    animation-timing-function: ease-in-out;
+    animation-iteration-count: infinite;
+    animation-duration: calc(var(--chip-duration, 34) * 1s);
   }
 
   @keyframes poker-chip-drift-a {
@@ -375,6 +386,65 @@ html {
     }
     75% {
       transform: translate(-2vw, -2.5vh) rotate(-3deg);
+    }
+  }
+
+  /* Мобильные: фишки ~в 2 раза меньше, длиннее траектория, цикл ~в 2 раза быстрее */
+  @media (max-width: 767px) {
+    .floating-poker-chips__chip {
+      width: calc(var(--chip-size) * 0.5);
+      height: calc(var(--chip-size) * 0.5);
+    }
+
+    .floating-poker-chips__anim-a {
+      animation-name: poker-chip-drift-a-mobile;
+      animation-duration: calc(var(--chip-duration, 34) * 0.52 * 1s);
+    }
+
+    .floating-poker-chips__anim-b {
+      animation-name: poker-chip-drift-b-mobile;
+      animation-duration: calc(var(--chip-duration, 34) * 0.52 * 1s);
+    }
+
+    .floating-poker-chips__anim-c {
+      animation-name: poker-chip-drift-c-mobile;
+      animation-duration: calc(var(--chip-duration, 34) * 0.52 * 1s);
+    }
+  }
+
+  @keyframes poker-chip-drift-a-mobile {
+    0%,
+    100% {
+      transform: translate(0, 0) rotate(0deg);
+    }
+    33% {
+      transform: translate(5.5vw, -8vh) rotate(5deg);
+    }
+    66% {
+      transform: translate(-3.5vw, 4.5vh) rotate(-4deg);
+    }
+  }
+
+  @keyframes poker-chip-drift-b-mobile {
+    0%,
+    100% {
+      transform: translate(0, 0) rotate(0deg);
+    }
+    50% {
+      transform: translate(-6vw, 7vh) rotate(-6deg);
+    }
+  }
+
+  @keyframes poker-chip-drift-c-mobile {
+    0%,
+    100% {
+      transform: translate(0, 0) rotate(0deg);
+    }
+    25% {
+      transform: translate(6.5vw, 4.5vh) rotate(4deg);
+    }
+    75% {
+      transform: translate(-4.5vw, -5.5vh) rotate(-3deg);
     }
   }
 
