@@ -10,6 +10,7 @@ import {
   real,
   json,
   pgEnum,
+  index,
 } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
@@ -31,6 +32,20 @@ export const users = pgTable("users", {
   failedLoginCount: integer("failed_login_count").notNull().default(0),
   blockedUntil: timestamp("blocked_until"),
 });
+
+/**
+ * Express / connect-pg-simple session store (see node_modules/connect-pg-simple/table.sql).
+ * Declared here so `drizzle-kit push` does not propose dropping this table as "unknown".
+ */
+export const expressSession = pgTable(
+  "session",
+  {
+    sid: varchar("sid").primaryKey(),
+    sess: json("sess").notNull(),
+    expire: timestamp("expire", { precision: 6, mode: "date" }).notNull(),
+  },
+  (table) => [index("IDX_session_expire").on(table.expire)],
+);
 
 export const insertUserSchema = createInsertSchema(users).omit({
   id: true,
