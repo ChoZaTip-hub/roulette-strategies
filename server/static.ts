@@ -6,6 +6,9 @@ export function serveStatic(app: Express) {
   // Prefer cwd so "npm start" from project root always finds dist/public
   const distPath = path.resolve(process.cwd(), "dist", "public");
   if (!fs.existsSync(distPath)) {
+    console.error(
+      `[static] FATAL: build folder missing: ${distPath} (cwd=${process.cwd()}). Run npm run build on the server / check Render build output.`,
+    );
     throw new Error(
       `Could not find the build directory: ${distPath}, make sure to build the client first`,
     );

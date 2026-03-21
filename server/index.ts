@@ -81,7 +81,15 @@ app.use((req, res, next) => {
   next();
 });
 
-(async () => {
+const start = async () => {
+  console.log(
+    "[boot] cwd=%s PORT=%s DATABASE_URL=%s NODE_ENV=%s",
+    process.cwd(),
+    process.env.PORT || "(default 5000)",
+    process.env.DATABASE_URL ? "set" : "MISSING",
+    process.env.NODE_ENV || "(unset)",
+  );
+
   const { pool } = await import("./db");
   try {
     await pool.query('ALTER TABLE users ADD COLUMN IF NOT EXISTS blocked_until TIMESTAMP');
@@ -166,4 +174,11 @@ ALTER TABLE site_settings
       log(`serving on port ${port}`);
     },
   );
-})();
+};
+
+start().catch((err) => {
+  console.error("[startup] FATAL — приложение не запустилось:");
+  console.error(err);
+  if (err instanceof Error && err.stack) console.error(err.stack);
+  process.exit(1);
+});
