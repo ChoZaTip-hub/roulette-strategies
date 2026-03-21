@@ -15,6 +15,7 @@ export default defineConfig({
   build: {
     outDir: path.resolve(import.meta.dirname, "dist/public"),
     emptyOutDir: true,
+    chunkSizeWarningLimit: 1024, // kB — текущий main bundle ~780 kB после минификации
   },
   server: {
     fs: {
