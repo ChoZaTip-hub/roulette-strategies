@@ -6,10 +6,10 @@
   "scripts": {
     "dev": "NODE_ENV=development node node_modules/tsx/dist/cli.mjs server/index.ts",
     "build": "node node_modules/tsx/dist/cli.mjs script/build.ts",
-    "start": "NODE_ENV=production node --env-file=.env dist/index.cjs",
+    "start": "NODE_ENV=production node dist/index.cjs",
     "check": "node ./node_modules/typescript/lib/tsc.js",
-    "db:push": "node --env-file=.env node_modules/drizzle-kit/bin.cjs push",
-    "db:migrate": "node --env-file=.env script/run-migration.js"
+    "db:push": "node node_modules/drizzle-kit/bin.cjs push",
+    "db:migrate": "node script/run-migration.js"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.10.0",
