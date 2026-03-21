@@ -1,5 +1,5 @@
 import { Switch, Route, useLocation } from "wouter";
-import { queryClient, apiRequest } from "./lib/queryClient";
+import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { useQuery } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
@@ -8,13 +8,13 @@ import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/app-sidebar";
 import { SiteFooter } from "@/components/site-footer";
 import { CookieConsent } from "@/components/cookie-consent";
-import { MobileBottomNav } from "@/components/mobile-nav";
+import { MobileHamburgerMenu } from "@/components/mobile-nav";
 import { SupportFab } from "@/components/support-fab";
 import { AuthProvider, useAuth } from "@/lib/auth";
 import { ThemeProvider } from "@/components/theme-provider";
-import { I18nProvider, useI18n } from "@/lib/i18n";
+import { I18nProvider } from "@/lib/i18n";
 import { LanguageSwitcher } from "@/components/language-switcher";
-import { Loader2, Coins, CircleDot, LogOut } from "lucide-react";
+import { Loader2, Coins, CircleDot } from "lucide-react";
 import { Link } from "wouter";
 import type { Wallet } from "@shared/schema";
 
@@ -122,25 +122,14 @@ function Router() {
 
 function MobileHeader() {
   const { user } = useAuth();
-  const { t } = useI18n();
 
   const { data: wallet } = useQuery<Wallet>({
     queryKey: ["/api/wallet"],
     enabled: !!user,
   });
 
-  const handleLogout = async () => {
-    try {
-      await apiRequest("POST", "/api/auth/logout", {});
-      queryClient.invalidateQueries({ queryKey: ["/api/auth/me"] });
-      window.location.href = "/";
-    } catch {
-      window.location.href = "/";
-    }
-  };
-
   return (
-    <header className="flex items-center justify-between gap-2 px-3 py-2 border-b border-border/50 sticky top-0 z-50 bg-background/95 backdrop-blur-md md:hidden" data-testid="mobile-header">
+    <header className="flex items-center justify-between gap-2 px-3 py-2 border-b border-border/50 sticky top-0 z-50 bg-background/95 backdrop-blur-md lg:hidden" data-testid="mobile-header">
       <Link href="/">
         <div className="flex items-center gap-2" data-testid="mobile-logo">
           <div className="h-7 w-7 rounded-md bg-red-700 flex items-center justify-center">
@@ -158,19 +147,8 @@ function MobileHeader() {
             </div>
           </Link>
         )}
-        {user && (
-          <button
-            type="button"
-            onClick={handleLogout}
-            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border border-border/60 text-muted-foreground hover:text-foreground hover:bg-muted/50"
-            title={t.nav.logOut}
-            data-testid="mobile-logout"
-          >
-            <LogOut className="h-4 w-4" />
-            <span className="text-xs font-medium hidden sm:inline">{t.nav.logOut}</span>
-          </button>
-        )}
         <LanguageSwitcher />
+        <MobileHamburgerMenu />
       </div>
     </header>
   );
@@ -178,7 +156,7 @@ function MobileHeader() {
 
 function DesktopHeader() {
   return (
-    <header className="hidden md:flex items-center justify-between gap-2 p-2 border-b border-border/50 sticky top-0 z-50 bg-background/95 backdrop-blur-sm" data-testid="desktop-header">
+    <header className="hidden lg:flex items-center justify-between gap-2 p-2 border-b border-border/50 sticky top-0 z-50 bg-background/95 backdrop-blur-sm" data-testid="desktop-header">
       <SidebarTrigger data-testid="button-sidebar-toggle" />
       <LanguageSwitcher />
     </header>
@@ -186,8 +164,6 @@ function DesktopHeader() {
 }
 
 function AppLayout() {
-  const { user } = useAuth();
-
   const sidebarStyle = {
     "--sidebar-width": "16rem",
     "--sidebar-width-icon": "3rem",
@@ -196,19 +172,18 @@ function AppLayout() {
   return (
     <SidebarProvider style={sidebarStyle as React.CSSProperties}>
       <div className="flex h-screen w-full">
-        <div className="hidden md:block">
+        <div className="hidden lg:block">
           <AppSidebar />
         </div>
         <div className="flex flex-col flex-1 min-w-0">
           <MobileHeader />
           <DesktopHeader />
-          <main className={`flex-1 overflow-y-auto ${user ? "pb-16 md:pb-0" : ""}`}>
+          <main className="app-scroll flex-1 overflow-y-auto">
             <Router />
             <SiteFooter />
           </main>
         </div>
       </div>
-      {user && <MobileBottomNav />}
       <SupportFab />
     </SidebarProvider>
   );
