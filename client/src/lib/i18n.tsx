@@ -1,6 +1,7 @@
 import { createContext, useContext, useState, useCallback, useEffect } from "react";
+import { translationsId } from "./translations-id";
 
-export type Language = "en" | "ru" | "es" | "fr" | "de" | "pt" | "zh";
+export type Language = "en" | "ru" | "es" | "fr" | "de" | "pt" | "zh" | "id";
 
 export const LANGUAGES: { code: Language; name: string; nativeName: string }[] = [
   { code: "en", name: "English", nativeName: "English" },
@@ -10,6 +11,7 @@ export const LANGUAGES: { code: Language; name: string; nativeName: string }[] =
   { code: "de", name: "German", nativeName: "Deutsch" },
   { code: "pt", name: "Portuguese", nativeName: "Português" },
   { code: "zh", name: "Chinese", nativeName: "中文" },
+  { code: "id", name: "Indonesian", nativeName: "Bahasa Indonesia" },
 ];
 
 export type TranslationKeys = {
@@ -1448,7 +1450,9 @@ const zh: TranslationKeys = {
   common: { loading: "加载中...", error: "错误", notFound: "未找到", pageNotFound: "404 页面未找到" },
 };
 
-const translations: Record<Language, TranslationKeys> = { en, ru, es, fr, de, pt, zh };
+const id: TranslationKeys = translationsId;
+
+const translations: Record<Language, TranslationKeys> = { en, ru, es, fr, de, pt, zh, id };
 
 type I18nContextType = {
   language: Language;

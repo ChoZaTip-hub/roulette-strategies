@@ -81,6 +81,17 @@ const TERMS_TEXT: Record<
     responsibility:
       "使用本平台即表示您确认已年满 18 岁（或在您所在司法辖区法律要求的更高年龄），理解赌博风险并同意理性参与。服务团队不对因使用策略或建议而产生的任何损失或后果承担责任。",
   },
+  id: {
+    title: "Penawaran umum & syarat penggunaan",
+    intro:
+      "Halaman ini menjelaskan penawaran umum dasar dan ketentuan penggunaan platform RouletteStrat Premium.",
+    nature:
+      "Platform menyediakan alat analitik dan rekomendasi strategi roulette hanya dalam format informasi dan edukasi. Ini bukan operator perjudian, kasino, pialang, atau penasihat keuangan dan tidak menerima atau memproses taruhan atau pembayaran atas hasil permainan.",
+    noGuarantee:
+      "Semua strategi, rekomendasi, dan hasil diberikan tanpa jaminan kemenangan atau keuntungan. Hasil masa lalu tidak menjamin hasil di masa depan. Anda sepenuhnya bertanggung jawab atas cara menggunakan informasi dari platform.",
+    responsibility:
+      "Dengan menggunakan platform Anda mengonfirmasi berusia minimal 18 tahun (atau lebih jika diwajibkan di yurisdiksi Anda), memahami risiko perjudian, dan setuju bermain secara bertanggung jawab. Tim layanan tidak bertanggung jawab atas kerugian atau konsekuensi dari penggunaan strategi atau rekomendasi.",
+  },
 };
 
 export default function TermsPage() {

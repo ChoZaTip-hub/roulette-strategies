@@ -17,6 +17,15 @@ const CONTACTS_I18N: Record<
   de: { title: "Kontakt", subtitle: "Senden Sie uns eine Nachricht.", name: "Name", email: "E-Mail", phone: "Telefon", send: "Senden", success: "Danke! Wir melden uns bald." },
   pt: { title: "Contactos", subtitle: "Envie-nos uma mensagem e responderemos.", name: "Nome", email: "Email", phone: "Telefone", send: "Enviar", success: "Obrigado! Entraremos em contacto em breve." },
   zh: { title: "联系我们", subtitle: "给我们留言，我们会尽快回复。", name: "姓名", email: "邮箱", phone: "电话", send: "发送", success: "谢谢！我们会尽快与您联系。" },
+  id: {
+    title: "Kontak",
+    subtitle: "Kirim pesan kepada kami, kami akan menghubungi Anda.",
+    name: "Nama",
+    email: "Email",
+    phone: "Telepon",
+    send: "Kirim",
+    success: "Terima kasih! Kami akan segera menghubungi Anda.",
+  },
 };
 
 export default function ContactsPage() {

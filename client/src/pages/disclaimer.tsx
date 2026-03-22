@@ -319,6 +319,47 @@ const DISCLAIMER: Record<string, DisclaimerLang> = {
     confirm:
       "使用 Roulette Strat 服务即表示您已阅读、理解并同意本免责声明。",
   },
+  id: {
+    title: "Penafian",
+    lastUpdated: "Terakhir diperbarui: 15 Maret 2025",
+    importantNotice: "⚠️ PENTING",
+    importantNoticeIntro:
+      "Roulette Strat adalah layanan informasi yang memberikan rekomendasi taruhan roulette. Layanan ini BUKAN permainan judi, kasino, atau operator perjudian.",
+    notGameTitle: "🎰 Ini BUKAN permainan",
+    notGameBody:
+      "Roulette Strat tidak menyelenggarakan perjudian atau menerima taruhan. Layanan hanya menyediakan informasi — strategi dan rekomendasi yang dapat digunakan pengguna sesuai kebijaksanaan mereka di kasino pihak ketiga.",
+    notCoercionTitle: "⚠️ Ini BUKAN paksaan",
+    notCoercionBody:
+      "Semua rekomendasi dari Layanan hanya bersifat informasi. Layanan tidak memaksa, menganjurkan, atau membujuk pengguna untuk berjudi. Keputusan menggunakan rekomendasi dibuat pengguna secara mandiri dan sukarela.",
+    onlyRecommendationTitle: "📊 Ini HANYA rekomendasi",
+    onlyRecommendationBody:
+      "Strategi dan nomor yang ditawarkan adalah rekomendasi berbasis model matematika. Layanan TIDAK menjamin kemenangan dan tidak bertanggung jawab atas hasil penggunaan rekomendasi.",
+    risksTitle: "💰 Risiko perjudian",
+    risksIntro: "Perjudian melibatkan risiko finansial. Anda perlu menyadari bahwa:",
+    risksBullets: [
+      "Permainan roulette apa pun dapat menyebabkan kerugian finansial",
+      "Hasil masa lalu tidak menjamin kemenangan di masa depan",
+      "Tidak ada strategi yang menjamin menang 100%",
+      "Bermain hanya dengan uang yang sanggup Anda rugikan",
+    ],
+    ageTitle: "🔞 Batas usia",
+    ageBody:
+      "Layanan ditujukan hanya bagi yang sudah dewasa (18+ atau sesuai umur yang ditentukan hukum negara Anda). Dengan menggunakan Layanan, Anda mengonfirmasi telah mencapai usia legal.",
+    lawTitle: "⚖️ Kepatuhan hukum",
+    lawBody:
+      "Anda sepenuhnya bertanggung jawab mematuhi hukum negara Anda tentang perjudian. Di beberapa yurisdiksi, perjudian online dapat dilarang atau dibatasi.",
+    responsibleTitle: "🆘 Bermain bertanggung jawab",
+    responsibleIntro:
+      "Jika perjudian terasa menjadi masalah, cari bantuan profesional. Tanda kecanduan judi meliputi:",
+    responsibleBullets: [
+      "Tidak mampu mengontrol waktu dan uang yang dihabiskan untuk berjudi",
+      "Berjudi merugikan pekerjaan, keluarga, atau kesehatan",
+      "Mencoba mengejar kerugian",
+      "Berbohong kepada orang terdekat tentang seberapa besar Anda berjudi",
+    ],
+    confirm:
+      "Dengan menggunakan layanan Roulette Strat, Anda mengonfirmasi telah membaca, memahami, dan menyetujui penafian ini.",
+  },
 };
 
 function DisclaimerSection({

@@ -24,6 +24,7 @@ export function MobileHamburgerMenu() {
     de: { contacts: "Kontakt", rules: "Regeln", howTo: "Wie man spielt" },
     pt: { contacts: "Contactos", rules: "Regras", howTo: "Como jogar" },
     zh: { contacts: "联系我们", rules: "规则", howTo: "如何开始玩" },
+    id: { contacts: "Kontak", rules: "Aturan", howTo: "Cara bermain" },
   };
   const info = infoLabels[language ?? "en"] ?? infoLabels.en;
 

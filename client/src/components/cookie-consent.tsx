@@ -13,6 +13,11 @@ const COOKIE_TEXT: Record<string, { message: string; accept: string }> = {
   de: { message: "Wir verwenden Cookies, um Ihre Erfahrung zu verbessern und Einstellungen zu speichern. Mit dem Fortfahren akzeptieren Sie die Nutzung von Cookies.", accept: "Akzeptieren" },
   pt: { message: "Utilizamos cookies para melhorar a sua experiência e guardar as suas preferências. Ao continuar, aceita o seu uso.", accept: "Aceitar" },
   zh: { message: "我们使用 Cookie 以改善您的体验并记住您的偏好。继续即表示您接受我们使用 Cookie。", accept: "接受" },
+  id: {
+    message:
+      "Kami menggunakan cookie untuk meningkatkan pengalaman Anda dan mengingat preferensi. Dengan melanjutkan, Anda menerima penggunaan cookie.",
+    accept: "Terima",
+  },
 };
 
 export function CookieConsent() {

@@ -82,6 +82,20 @@ const RULES_I18N: Record<
     sessions: "游戏时，您为已购策略开启一场会话。输入桌上最近的开奖号码即可获得推荐号码。会话设有盈利与其他上限；每场会话结束后有 24 小时冷却期。",
     age: "本平台仅面向成年人（18+）。请理性使用推荐内容。此处不提供赌博建议或鼓励赌博，仅供信息与教育用途。",
   },
+  id: {
+    title: "Aturan",
+    intro: "Aturan dan prinsip singkat platform RouletteStrat Premium.",
+    strategiesTitle: "Strategi",
+    strategies:
+      "Strategi adalah sistem analitik yang menyarankan nomor berdasarkan hasil roulette terakhir. Anda membeli akses dengan unit internal; setiap strategi memiliki harga tetap dalam unit.",
+    unitsTitle: "Unit",
+    units:
+      "Unit adalah mata uang internal platform. Anda mengisi dompet dengan unit dan membelanjakannya untuk membuka strategi. Unit bukan uang sungguhan dan tidak dapat ditarik.",
+    sessionsTitle: "Sesi",
+    sessions:
+      "Saat bermain, Anda memulai sesi untuk satu strategi yang dibeli. Masukkan nomor pemenang terakhir dari meja dan terima nomor yang direkomendasikan. Sesi memiliki batas menang dan berhenti; jeda 24 jam berlaku setelah setiap sesi.",
+    age: "Platform ini hanya untuk dewasa (18+). Gunakan rekomendasi secara bertanggung jawab. Ini bukan nasihat perjudian atau ajakan bermain; hanya untuk informasi dan edukasi.",
+  },
 };
 
 export default function RulesPage() {

@@ -368,6 +368,56 @@ const HOW_TO_PLAY: Record<string, HowToPlayLang> = {
       },
     ],
   },
+  id: {
+    title: "Cara bermain di platform",
+    intro:
+      "Berikut panduan langkah demi langkah: dari pendaftaran hingga memasukkan nomor pemenang dan menyelesaikan sesi strategi.",
+    sections: [
+      {
+        title: "1. Daftar dan siapkan akun",
+        body: "Pertama, buat akun dan siapkan unit untuk membeli strategi.",
+        bullets: [
+          "Buka halaman masuk / daftar dan buat akun dengan email dan kata sandi Anda.",
+          "Setelah masuk, buka bagian “Isi saldo” — di situ terlihat saldo unit Anda saat ini.",
+          "Tambahkan unit dengan metode pembayaran yang tersedia (untuk keamanan, data kartu diproses oleh penyedia pembayaran, bukan platform).",
+          "Buka bagian “Strategi” dan beli strategi yang Anda inginkan dengan unit internal.",
+        ],
+      },
+      {
+        title: "2. Mulai sesi bermain",
+        body: "Setelah membeli strategi, Anda dapat memulai sesi dari bagian “Main”.",
+        bullets: [
+          "Buka bagian “Main” dan pilih salah satu strategi yang sudah Anda beli dari daftar.",
+          "Di kartu strategi Anda akan melihat batas menang dan harga dalam unit.",
+          "Klik “Mulai sesi”. Layar bermain utama dengan meja roulette akan terbuka.",
+          "Di bagian atas layar terlihat strategi yang dipilih, saldo sesi saat ini, dan batas Anda.",
+        ],
+      },
+      {
+        title: "3. Masukkan nomor pemenang dan baca rekomendasi",
+        body:
+          "Platform tidak memutar roda sendiri — Anda bermain roulette di kasino pihak ketiga dan memasukkan nomor pemenang nyata di sini untuk mendapat rekomendasi.",
+        bullets: [
+          "Setelah setiap putaran di kasino, lihat nomor pemenang dan temukan di meja hijau di bagian “Main”.",
+          "Klik kotak yang sesuai — nomor itu dicatat sebagai hasil menang untuk langkah ini.",
+          "Di blok “Nomor yang direkomendasikan” Anda melihat nomor yang disarankan untuk putaran berikutnya. Kotak yang sama disorot emas di meja.",
+          "Di bawah judul tertera ukuran taruhan dalam chip per nomor dan total chip untuk putaran.",
+          "Anda kemudian memasang taruhan di kasino (sesuai kebijaksanaan Anda) berdasarkan rekomendasi ini dan lagi memasukkan nomor pemenang nyata.",
+        ],
+      },
+      {
+        title: "4. Riwayat putaran dan mengakhiri sesi",
+        body:
+          "Platform membantu melacak kinerja strategi dalam satu sesi dan menghindari melampaui batas.",
+        bullets: [
+          "Di bagian bawah layar ada “Riwayat putaran”: untuk setiap langkah terlihat nomor yang dimasukkan, ukuran taruhan, label “Menang” atau “Meleset”, dan perubahan saldo.",
+          "Jika saldo mencapai batas menang atau batas lain yang diatur, sesi berakhir otomatis dan jeda 24 jam diaktifkan.",
+          "Anda juga dapat menghentikan sesi secara manual dengan tombol “Hentikan sesi” jika ingin selesai lebih awal.",
+          "Ingat bahwa semua rekomendasi hanya saran. Keputusan akhir tentang taruhan selalu ada di tangan Anda.",
+        ],
+      },
+    ],
+  },
 };
 
 function HowToSectionBlock({ section }: { section: HowToSection }) {

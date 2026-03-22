@@ -10,6 +10,7 @@ const FOOTER_TEXT: Record<string, string> = {
   de: "Dies ist weder ein Spiel noch ein Finanzprodukt und keine Aufforderung zum Spielen oder zum Besuch von Casinos. Die Empfehlungen dienen ausschließlich Informationszwecken. Glücksspiel ist ab 18+ und sollte verantwortungsvoll betrieben werden.",
   pt: "Isto não é um jogo nem um produto financeiro e não é um convite para apostar ou visitar casinos. As recomendações são apenas informativas. Jogos de azar são para maiores de 18 anos e devem ser praticados com responsabilidade.",
   zh: "本平台不是游戏或金融产品，也不是鼓励赌博或前往赌场。所有建议仅供参考。赌博仅限18岁以上且必须理性进行。",
+  id: "Ini bukan permainan atau produk keuangan dan bukan ajakan untuk berjudi atau mengunjungi kasino. Rekomendasi hanya bersifat informasi. Perjudian hanya untuk 18+ dan harus dilakukan secara bertanggung jawab.",
 };
 
 const LEGAL_LINKS: Record<
@@ -23,6 +24,7 @@ const LEGAL_LINKS: Record<
   de: { privacy: "Datenschutzerklärung", terms: "Öffentliches Angebot & Bedingungen", disclaimer: "Haftungsausschluss", contacts: "Kontakt" },
   pt: { privacy: "Política de privacidade", terms: "Oferta pública e termos", disclaimer: "Aviso legal", contacts: "Contactos" },
   zh: { privacy: "隐私政策", terms: "公开要约与条款", disclaimer: "免责声明", contacts: "联系我们" },
+  id: { privacy: "Kebijakan privasi", terms: "Penawaran umum & syarat", disclaimer: "Penafian", contacts: "Kontak" },
 };
 
 export function SiteFooter() {

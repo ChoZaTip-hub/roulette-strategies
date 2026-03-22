@@ -81,6 +81,17 @@ const PRIVACY_TEXT: Record<
     responsibility:
       "使用本平台即表示您同意上述数据处理方式。您可以联系支持团队申请删除账户及相关数据。",
   },
+  id: {
+    title: "Kebijakan privasi",
+    intro:
+      "Halaman ini menjelaskan bagaimana kami memproses dan melindungi data pribadi saat Anda menggunakan platform RouletteStrat Premium.",
+    data:
+      "Kami hanya memproses data yang diperlukan untuk membuat dan memelihara akun Anda, memberikan akses ke strategi yang dibeli, dan mengamankan sesi Anda (seperti email dan log teknis). Kami tidak menjual atau membagikan data pribadi Anda kepada pihak ketiga untuk pemasaran.",
+    cookies:
+      "Platform dapat menggunakan cookie teknis dan teknologi serupa agar Anda tetap masuk, mengingat preferensi bahasa, dan meningkatkan keamanan.",
+    responsibility:
+      "Dengan menggunakan platform, Anda menyetujui pemrosesan data yang dijelaskan. Anda dapat meminta penghapusan akun dan data terkait dengan menghubungi dukungan.",
+  },
 };
 
 export default function PrivacyPage() {

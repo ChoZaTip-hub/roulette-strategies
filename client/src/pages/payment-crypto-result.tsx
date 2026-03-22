@@ -4,27 +4,54 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { CheckCircle2, XCircle } from "lucide-react";
 
+const PAYMENT_CRYPTO_RESULT: Record<
+  string,
+  {
+    title: string;
+    successTitle: string;
+    failedTitle: string;
+    successHint: string;
+    failedHint: string;
+    backTopup: string;
+    backDashboard: string;
+  }
+> = {
+  en: {
+    title: "Crypto Payment Result",
+    successTitle: "Payment processed successfully",
+    failedTitle: "Payment failed",
+    successHint: "Balance will be updated after transaction confirmation.",
+    failedHint: "Please try again or choose another payment method.",
+    backTopup: "Back to top-up",
+    backDashboard: "Go to dashboard",
+  },
+  ru: {
+    title: "Результат крипто-платежа",
+    successTitle: "Платеж успешно обработан",
+    failedTitle: "Платеж не прошел",
+    successHint: "Баланс будет обновлен после подтверждения транзакции.",
+    failedHint: "Попробуйте снова или выберите другой способ оплаты.",
+    backTopup: "Вернуться к пополнению",
+    backDashboard: "На панель",
+  },
+  id: {
+    title: "Hasil pembayaran kripto",
+    successTitle: "Pembayaran berhasil diproses",
+    failedTitle: "Pembayaran gagal",
+    successHint: "Saldo akan diperbarui setelah transaksi dikonfirmasi.",
+    failedHint: "Coba lagi atau pilih metode pembayaran lain.",
+    backTopup: "Kembali ke isi saldo",
+    backDashboard: "Ke dasbor",
+  },
+};
+
 export default function PaymentCryptoResultPage() {
   const { language } = useI18n();
   const params = new URLSearchParams(window.location.search);
   const status = params.get("status");
   const ok = status === "success";
 
-  const text = {
-    title: language === "ru" ? "Результат крипто-платежа" : "Crypto Payment Result",
-    successTitle: language === "ru" ? "Платеж успешно обработан" : "Payment processed successfully",
-    failedTitle: language === "ru" ? "Платеж не прошел" : "Payment failed",
-    successHint:
-      language === "ru"
-        ? "Баланс будет обновлен после подтверждения транзакции."
-        : "Balance will be updated after transaction confirmation.",
-    failedHint:
-      language === "ru"
-        ? "Попробуйте снова или выберите другой способ оплаты."
-        : "Please try again or choose another payment method.",
-    backTopup: language === "ru" ? "Вернуться к пополнению" : "Back to top-up",
-    backDashboard: language === "ru" ? "На панель" : "Go to dashboard",
-  };
+  const text = PAYMENT_CRYPTO_RESULT[language] ?? PAYMENT_CRYPTO_RESULT.en;
 
   return (
     <div className="max-w-xl mx-auto px-4 py-8">
