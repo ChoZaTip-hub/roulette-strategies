@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -101,6 +101,7 @@ function StrategyForm({
   const [maxWins, setMaxWins] = useState(strategy?.latestVersion?.maxWins ?? 1);
   const [tables, setTables] = useState<RuleTable[]>(initialTables);
   const [selectedTableIds, setSelectedTableIds] = useState<number[]>(initialSelectedTableIds);
+  const [selectedPreviewTableId, setSelectedPreviewTableId] = useState<string>(String(initialSelectedTableIds[0] ?? ""));
 
   const mutation = useMutation({
     mutationFn: async () => {
@@ -134,9 +135,54 @@ function StrategyForm({
     },
   });
 
-  const selectedPreviewTable = adminTables.find((tb) => selectedTableIds.includes(tb.id));
+  useEffect(() => {
+    if (!isEdit || selectedTableIds.length > 0) return;
+    const versionTables = strategy?.latestVersion?.tables ?? [];
+    if (versionTables.length === 0) return;
+
+    const fromSource = versionTables
+      .map((tb) => tb.sourceAdminTableId)
+      .filter((id): id is number => typeof id === "number");
+
+    let resolved = fromSource;
+    if (resolved.length === 0 && adminTables.length > 0) {
+      resolved = versionTables
+        .map((tb) => adminTables.find((a) => a.name === tb.name && a.sortOrder === tb.sortOrder)?.id)
+        .filter((id): id is number => typeof id === "number");
+    }
+
+    const uniqueResolved = resolved.filter((id, idx, arr) => arr.indexOf(id) === idx);
+    if (uniqueResolved.length > 0) {
+      setSelectedTableIds(uniqueResolved);
+      setSelectedPreviewTableId(String(uniqueResolved[0]));
+    }
+  }, [isEdit, strategy, adminTables, selectedTableIds.length]);
+
+  useEffect(() => {
+    if (selectedTableIds.length === 0) {
+      setSelectedPreviewTableId("");
+      return;
+    }
+    if (!selectedPreviewTableId || !selectedTableIds.includes(Number(selectedPreviewTableId))) {
+      setSelectedPreviewTableId(String(selectedTableIds[0]));
+    }
+  }, [selectedTableIds, selectedPreviewTableId]);
+
+  const selectedPreviewTable = adminTables.find(
+    (tb) => selectedTableIds.includes(tb.id) && String(tb.id) === selectedPreviewTableId,
+  );
   const toggleSelectedTable = (id: number) => {
-    setSelectedTableIds((prev) => prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]);
+    setSelectedTableIds((prev) => {
+      if (prev.includes(id)) {
+        const next = prev.filter((x) => x !== id);
+        if (String(id) === selectedPreviewTableId) {
+          setSelectedPreviewTableId(next.length > 0 ? String(next[0]) : "");
+        }
+        return next;
+      }
+      if (!selectedPreviewTableId) setSelectedPreviewTableId(String(id));
+      return [...prev, id];
+    });
   };
 
   const selectedTablesLabelByLang: Record<string, string> = {
@@ -250,9 +296,18 @@ function StrategyForm({
               {adminTables
                 .filter((tb) => selectedTableIds.includes(tb.id))
                 .map((tb) => (
-                  <span key={tb.id} className="inline-flex items-center rounded-md border border-border bg-muted/40 px-2 py-1 text-xs">
+                  <button
+                    key={tb.id}
+                    type="button"
+                    onClick={() => setSelectedPreviewTableId(String(tb.id))}
+                    className={`inline-flex items-center rounded-md border px-2 py-1 text-xs transition-colors ${
+                      String(tb.id) === selectedPreviewTableId
+                        ? "border-amber-500/70 bg-amber-500/15 text-amber-200"
+                        : "border-border bg-muted/40 hover:bg-muted/70"
+                    }`}
+                  >
                     {tb.name}
-                  </span>
+                  </button>
                 ))}
             </div>
           )}
