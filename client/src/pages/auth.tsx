@@ -436,7 +436,7 @@ export default function AuthPage() {
           <div className="inline-flex items-center justify-center w-12 h-12 sm:w-14 sm:h-14 rounded-md bg-red-700 mb-3 sm:mb-4">
             <CircleDot className="h-6 w-6 sm:h-8 sm:w-8 text-amber-400" />
           </div>
-          <h1 className="text-xl sm:text-2xl font-display font-bold tracking-wider" data-testid="text-auth-title">RouletteStrat</h1>
+          <h1 className="text-xl sm:text-2xl font-display font-bold tracking-wider" data-testid="text-auth-title">SpinStrategy</h1>
           <p className="text-sm text-muted-foreground mt-1">{t.auth.signInToAccess}</p>
         </div>
 

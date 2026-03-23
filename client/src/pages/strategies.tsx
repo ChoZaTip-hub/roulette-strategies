@@ -198,10 +198,10 @@ export default function StrategiesPage() {
                         <p className={cardFieldValue}>{v.recommendedCount}</p>
                       </div>
                     </div>
-                    <div className="flex items-center gap-1.5 sm:gap-2">
-                      <TrendingUp className={`${cardIcon} text-green-500`} />
-                      <div className="min-w-0">
-                        <p className={cardFieldLabel}>{t.strategies.maxWinsShort}</p>
+                    <div className="col-span-2 flex items-center gap-1.5 sm:gap-2">
+                      <TrendingUp className={`${cardIcon} text-green-500 flex-shrink-0`} />
+                      <div className="min-w-0 flex-1 flex items-baseline gap-2 flex-nowrap">
+                        <p className={`${cardFieldLabel} whitespace-nowrap`}>{t.strategies.maxWinsShort}</p>
                         <p className={cardFieldValue}>{v.maxWins ?? 1}</p>
                       </div>
                     </div>
@@ -274,10 +274,10 @@ export default function StrategiesPage() {
                                 <p className={cardFieldValue}>{v.recommendedCount}</p>
                               </div>
                             </div>
-                            <div className="flex items-center gap-1.5 sm:gap-2">
-                              <TrendingUp className={`${cardIcon} text-green-500`} />
-                              <div className="min-w-0">
-                                <p className={cardFieldLabel}>{t.strategies.maxWinsShort}</p>
+                            <div className="col-span-2 flex items-center gap-1.5 sm:gap-2">
+                              <TrendingUp className={`${cardIcon} text-green-500 flex-shrink-0`} />
+                              <div className="min-w-0 flex-1 flex items-baseline gap-2 flex-nowrap">
+                                <p className={`${cardFieldLabel} whitespace-nowrap`}>{t.strategies.maxWinsShort}</p>
                                 <p className={cardFieldValue}>{v.maxWins ?? 1}</p>
                               </div>
                             </div>

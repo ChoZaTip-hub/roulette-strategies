@@ -7,7 +7,7 @@ const PRIVACY_TEXT: Record<
   en: {
     title: "Privacy Policy",
     intro:
-      "This page explains how we process and protect personal data when you use the RouletteStrat Premium platform.",
+      "This page explains how we process and protect personal data when you use the SpinStrategy Premium platform.",
     data:
       "We process only the data required to create and maintain your account, provide access to purchased strategies and secure your sessions (such as email and technical logs). We do not sell or share your personal data with third parties for marketing.",
     cookies:
@@ -18,7 +18,7 @@ const PRIVACY_TEXT: Record<
   ru: {
     title: "Политика конфиденциальности",
     intro:
-      "На этой странице описано, как мы обрабатываем и защищаем персональные данные при использовании платформы RouletteStrat Premium.",
+      "На этой странице описано, как мы обрабатываем и защищаем персональные данные при использовании платформы SpinStrategy Premium.",
     data:
       "Мы обрабатываем только те данные, которые необходимы для создания и сопровождения аккаунта, предоставления доступа к приобретённым стратегиям и обеспечения безопасности сессий (например, e‑mail и технические логи). Мы не продаём и не передаём ваши персональные данные третьим лицам в маркетинговых целях.",
     cookies:
@@ -29,7 +29,7 @@ const PRIVACY_TEXT: Record<
   es: {
     title: "Política de privacidad",
     intro:
-      "Esta página explica cómo procesamos y protegemos los datos personales cuando utilizas la plataforma RouletteStrat Premium.",
+      "Esta página explica cómo procesamos y protegemos los datos personales cuando utilizas la plataforma SpinStrategy Premium.",
     data:
       "Solo tratamos los datos necesarios para crear y mantener tu cuenta, proporcionar acceso a las estrategias compradas y asegurar tus sesiones (como correo electrónico y registros técnicos). No vendemos ni compartimos tus datos personales con terceros con fines de marketing.",
     cookies:
@@ -40,7 +40,7 @@ const PRIVACY_TEXT: Record<
   fr: {
     title: "Politique de confidentialité",
     intro:
-      "Cette page explique comment nous traitons et protégeons les données personnelles lorsque vous utilisez la plateforme RouletteStrat Premium.",
+      "Cette page explique comment nous traitons et protégeons les données personnelles lorsque vous utilisez la plateforme SpinStrategy Premium.",
     data:
       "Nous traitons uniquement les données nécessaires pour créer et maintenir votre compte, fournir l’accès aux stratégies achetées et sécuriser vos sessions (par exemple, e‑mail et journaux techniques). Nous ne vendons ni ne partageons vos données personnelles avec des tiers à des fins marketing.",
     cookies:
@@ -51,7 +51,7 @@ const PRIVACY_TEXT: Record<
   de: {
     title: "Datenschutzerklärung",
     intro:
-      "Auf dieser Seite wird erläutert, wie wir personenbezogene Daten verarbeiten und schützen, wenn Sie die RouletteStrat Premium‑Plattform nutzen.",
+      "Auf dieser Seite wird erläutert, wie wir personenbezogene Daten verarbeiten und schützen, wenn Sie die SpinStrategy Premium‑Plattform nutzen.",
     data:
       "Wir verarbeiten nur die Daten, die zur Erstellung und Verwaltung Ihres Kontos, zur Bereitstellung des Zugriffs auf gekaufte Strategien und zur Absicherung Ihrer Sitzungen erforderlich sind (z. B. E‑Mail und technische Protokolle). Wir verkaufen oder teilen Ihre personenbezogenen Daten nicht zu Marketingzwecken mit Dritten.",
     cookies:
@@ -62,7 +62,7 @@ const PRIVACY_TEXT: Record<
   pt: {
     title: "Política de privacidade",
     intro:
-      "Esta página explica como tratamos e protegemos os dados pessoais quando você utiliza a plataforma RouletteStrat Premium.",
+      "Esta página explica como tratamos e protegemos os dados pessoais quando você utiliza a plataforma SpinStrategy Premium.",
     data:
       "Processamos apenas os dados necessários para criar e manter a sua conta, fornecer acesso às estratégias adquiridas e proteger as suas sessões (como e‑mail e registos técnicos). Não vendemos nem partilhamos os seus dados pessoais com terceiros para fins de marketing.",
     cookies:
@@ -73,7 +73,7 @@ const PRIVACY_TEXT: Record<
   zh: {
     title: "隐私政策",
     intro:
-      "本页面说明在您使用 RouletteStrat Premium 平台时，我们如何处理和保护个人数据。",
+      "本页面说明在您使用 SpinStrategy Premium 平台时，我们如何处理和保护个人数据。",
     data:
       "我们仅处理创建和维护账户、提供已购策略访问以及保护会话所必需的数据（例如电子邮箱和技术日志）。我们不会将您的个人数据出售或出于营销目的分享给第三方。",
     cookies:
@@ -84,7 +84,7 @@ const PRIVACY_TEXT: Record<
   id: {
     title: "Kebijakan privasi",
     intro:
-      "Halaman ini menjelaskan bagaimana kami memproses dan melindungi data pribadi saat Anda menggunakan platform RouletteStrat Premium.",
+      "Halaman ini menjelaskan bagaimana kami memproses dan melindungi data pribadi saat Anda menggunakan platform SpinStrategy Premium.",
     data:
       "Kami hanya memproses data yang diperlukan untuk membuat dan memelihara akun Anda, memberikan akses ke strategi yang dibeli, dan mengamankan sesi Anda (seperti email dan log teknis). Kami tidak menjual atau membagikan data pribadi Anda kepada pihak ketiga untuk pemasaran.",
     cookies:

@@ -1,4 +1,5 @@
 import { useI18n } from "@/lib/i18n";
+import { PlayCircle } from "lucide-react";
 
 type HowToSection = {
   title: string;
@@ -423,7 +424,7 @@ const HOW_TO_PLAY: Record<string, HowToPlayLang> = {
 function HowToSectionBlock({ section }: { section: HowToSection }) {
   return (
     <section className="space-y-2">
-      <h2 className="text-lg sm:text-xl font-display font-semibold tracking-tight text-foreground">
+      <h2 className="font-display text-base font-semibold text-amber-500/90 uppercase tracking-wider mb-2">
         {section.title}
       </h2>
       <p className="text-base font-description text-muted-foreground leading-relaxed">
@@ -445,15 +446,18 @@ export default function HowToPlayPage() {
   const t = HOW_TO_PLAY[language] ?? HOW_TO_PLAY.en;
 
   return (
-    <div className="max-w-4xl mx-auto px-4 py-6 space-y-6">
-      <div className="space-y-1.5">
-        <h1 className="text-2xl sm:text-3xl font-display font-semibold tracking-tight">
+    <div className="max-w-4xl mx-auto px-4 py-8 space-y-6">
+      <div className="flex items-center gap-3 mb-6">
+        <div className="w-10 h-10 rounded-md bg-amber-500/10 border border-amber-500/20 flex items-center justify-center shrink-0">
+          <PlayCircle className="h-5 w-5 text-amber-500" />
+        </div>
+        <h1 className="text-2xl sm:text-3xl font-display font-bold tracking-tight">
           {t.title}
         </h1>
-        <p className="text-base font-description text-muted-foreground leading-relaxed">
-          {t.intro}
-        </p>
       </div>
+      <p className="font-description text-base text-muted-foreground leading-relaxed -mt-2 mb-2">
+        {t.intro}
+      </p>
 
       <div className="grid gap-4 sm:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] items-start">
         <div className="space-y-4">

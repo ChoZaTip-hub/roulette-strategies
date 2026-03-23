@@ -7,7 +7,7 @@ const RULES_I18N: Record<
 > = {
   en: {
     title: "Rules",
-    intro: "Brief rules and principles of the RouletteStrat Premium platform.",
+    intro: "Brief rules and principles of the SpinStrategy Premium platform.",
     strategiesTitle: "Strategies",
     strategies: "Strategies are analytical systems that suggest numbers to consider based on the last roulette result. You purchase access to a strategy with internal units; each strategy has a fixed price in units.",
     unitsTitle: "Units",
@@ -18,7 +18,7 @@ const RULES_I18N: Record<
   },
   ru: {
     title: "Правила",
-    intro: "Краткие правила и принципы работы платформы RouletteStrat Premium.",
+    intro: "Краткие правила и принципы работы платформы SpinStrategy Premium.",
     strategiesTitle: "Стратегии",
     strategies: "Стратегии — это аналитические системы, которые рекомендуют номера для учёта на основе последнего результата рулетки. Доступ к стратегии покупается за внутренние единицы; у каждой стратегии фиксированная цена в единицах.",
     unitsTitle: "Единицы",
@@ -29,7 +29,7 @@ const RULES_I18N: Record<
   },
   es: {
     title: "Reglas",
-    intro: "Reglas y principios breves de la plataforma RouletteStrat Premium.",
+    intro: "Reglas y principios breves de la plataforma SpinStrategy Premium.",
     strategiesTitle: "Estrategias",
     strategies: "Las estrategias son sistemas analíticos que sugieren números a tener en cuenta según el último resultado de la ruleta. Compras acceso a una estrategia con unidades internas; cada estrategia tiene un precio fijo en unidades.",
     unitsTitle: "Unidades",
@@ -40,7 +40,7 @@ const RULES_I18N: Record<
   },
   fr: {
     title: "Règles",
-    intro: "Règles et principes succincts de la plateforme RouletteStrat Premium.",
+    intro: "Règles et principes succincts de la plateforme SpinStrategy Premium.",
     strategiesTitle: "Stratégies",
     strategies: "Les stratégies sont des systèmes analytiques qui suggèrent des numéros à considérer selon le dernier résultat de la roulette. Vous achetez l'accès à une stratégie avec des unités internes ; chaque stratégie a un prix fixe en unités.",
     unitsTitle: "Unités",
@@ -51,7 +51,7 @@ const RULES_I18N: Record<
   },
   de: {
     title: "Regeln",
-    intro: "Kurze Regeln und Grundsätze der RouletteStrat Premium Plattform.",
+    intro: "Kurze Regeln und Grundsätze der SpinStrategy Premium Plattform.",
     strategiesTitle: "Strategien",
     strategies: "Strategien sind analytische Systeme, die auf Basis des letzten Roulette-Ergebnisses Nummern zur Berücksichtigung vorschlagen. Sie kaufen den Zugang zu einer Strategie mit internen Einheiten; jede Strategie hat einen festen Preis in Einheiten.",
     unitsTitle: "Einheiten",
@@ -62,7 +62,7 @@ const RULES_I18N: Record<
   },
   pt: {
     title: "Regras",
-    intro: "Regras e princípios breves da plataforma RouletteStrat Premium.",
+    intro: "Regras e princípios breves da plataforma SpinStrategy Premium.",
     strategiesTitle: "Estratégias",
     strategies: "As estratégias são sistemas analíticos que sugerem números a considerar com base no último resultado da roleta. Você compra acesso a uma estratégia com unidades internas; cada estratégia tem um preço fixo em unidades.",
     unitsTitle: "Unidades",
@@ -73,7 +73,7 @@ const RULES_I18N: Record<
   },
   zh: {
     title: "规则",
-    intro: "RouletteStrat Premium 平台简要规则与原则。",
+    intro: "SpinStrategy Premium 平台简要规则与原则。",
     strategiesTitle: "策略",
     strategies: "策略为分析系统，根据最近一轮轮盘结果建议可考虑的号码。您使用内部单位购买策略访问权限；每种策略均有固定的单位价格。",
     unitsTitle: "单位",
@@ -84,7 +84,7 @@ const RULES_I18N: Record<
   },
   id: {
     title: "Aturan",
-    intro: "Aturan dan prinsip singkat platform RouletteStrat Premium.",
+    intro: "Aturan dan prinsip singkat platform SpinStrategy Premium.",
     strategiesTitle: "Strategi",
     strategies:
       "Strategi adalah sistem analitik yang menyarankan nomor berdasarkan hasil roulette terakhir. Anda membeli akses dengan unit internal; setiap strategi memiliki harga tetap dalam unit.",

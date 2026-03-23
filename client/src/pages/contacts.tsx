@@ -2,27 +2,110 @@ import { useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { useI18n } from "@/lib/i18n";
 import { Mail, MessageSquare } from "lucide-react";
 
 const CONTACTS_I18N: Record<
   string,
-  { title: string; subtitle: string; name: string; email: string; phone: string; send: string; success: string }
+  {
+    title: string;
+    subtitle: string;
+    name: string;
+    email: string;
+    phone: string;
+    question: string;
+    questionPlaceholder: string;
+    send: string;
+    success: string;
+  }
 > = {
-  en: { title: "Contacts", subtitle: "Send us a message and we'll get back to you.", name: "Name", email: "Email", phone: "Phone", send: "Send", success: "Thank you! We'll contact you soon." },
-  ru: { title: "Контакты", subtitle: "Напишите нам, и мы ответим.", name: "Имя", email: "Email", phone: "Телефон", send: "Отправить", success: "Спасибо! Мы свяжемся с вами в ближайшее время." },
-  es: { title: "Contacto", subtitle: "Envíanos un mensaje y te responderemos.", name: "Nombre", email: "Correo", phone: "Teléfono", send: "Enviar", success: "¡Gracias! Te contactaremos pronto." },
-  fr: { title: "Contact", subtitle: "Envoyez-nous un message et nous vous répondrons.", name: "Nom", email: "Email", phone: "Téléphone", send: "Envoyer", success: "Merci ! Nous vous contacterons bientôt." },
-  de: { title: "Kontakt", subtitle: "Senden Sie uns eine Nachricht.", name: "Name", email: "E-Mail", phone: "Telefon", send: "Senden", success: "Danke! Wir melden uns bald." },
-  pt: { title: "Contactos", subtitle: "Envie-nos uma mensagem e responderemos.", name: "Nome", email: "Email", phone: "Telefone", send: "Enviar", success: "Obrigado! Entraremos em contacto em breve." },
-  zh: { title: "联系我们", subtitle: "给我们留言，我们会尽快回复。", name: "姓名", email: "邮箱", phone: "电话", send: "发送", success: "谢谢！我们会尽快与您联系。" },
+  en: {
+    title: "Contacts",
+    subtitle: "Send us a message and we'll get back to you.",
+    name: "Name",
+    email: "Email",
+    phone: "Phone",
+    question: "Message",
+    questionPlaceholder: "Your question",
+    send: "Send",
+    success: "Thank you! We'll contact you soon.",
+  },
+  ru: {
+    title: "Контакты",
+    subtitle: "Напишите нам, и мы ответим.",
+    name: "Имя",
+    email: "Email",
+    phone: "Телефон",
+    question: "Сообщение",
+    questionPlaceholder: "Ваш вопрос",
+    send: "Отправить",
+    success: "Спасибо! Мы свяжемся с вами в ближайшее время.",
+  },
+  es: {
+    title: "Contacto",
+    subtitle: "Envíanos un mensaje y te responderemos.",
+    name: "Nombre",
+    email: "Correo",
+    phone: "Teléfono",
+    question: "Mensaje",
+    questionPlaceholder: "Tu pregunta",
+    send: "Enviar",
+    success: "¡Gracias! Te contactaremos pronto.",
+  },
+  fr: {
+    title: "Contact",
+    subtitle: "Envoyez-nous un message et nous vous répondrons.",
+    name: "Nom",
+    email: "Email",
+    phone: "Téléphone",
+    question: "Message",
+    questionPlaceholder: "Votre question",
+    send: "Envoyer",
+    success: "Merci ! Nous vous contacterons bientôt.",
+  },
+  de: {
+    title: "Kontakt",
+    subtitle: "Senden Sie uns eine Nachricht.",
+    name: "Name",
+    email: "E-Mail",
+    phone: "Telefon",
+    question: "Nachricht",
+    questionPlaceholder: "Ihre Frage",
+    send: "Senden",
+    success: "Danke! Wir melden uns bald.",
+  },
+  pt: {
+    title: "Contactos",
+    subtitle: "Envie-nos uma mensagem e responderemos.",
+    name: "Nome",
+    email: "Email",
+    phone: "Telefone",
+    question: "Mensagem",
+    questionPlaceholder: "A sua pergunta",
+    send: "Enviar",
+    success: "Obrigado! Entraremos em contacto em breve.",
+  },
+  zh: {
+    title: "联系我们",
+    subtitle: "给我们留言，我们会尽快回复。",
+    name: "姓名",
+    email: "邮箱",
+    phone: "电话",
+    question: "留言",
+    questionPlaceholder: "您的问题",
+    send: "发送",
+    success: "谢谢！我们会尽快与您联系。",
+  },
   id: {
     title: "Kontak",
     subtitle: "Kirim pesan kepada kami, kami akan menghubungi Anda.",
     name: "Nama",
     email: "Email",
     phone: "Telepon",
+    question: "Pesan",
+    questionPlaceholder: "Pertanyaan Anda",
     send: "Kirim",
     success: "Terima kasih! Kami akan segera menghubungi Anda.",
   },
@@ -34,6 +117,7 @@ export default function ContactsPage() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
+  const [question, setQuestion] = useState("");
   const [sent, setSent] = useState(false);
 
   function handleSubmit(e: React.FormEvent) {
@@ -97,6 +181,17 @@ export default function ContactsPage() {
                   onChange={(e) => setPhone(e.target.value)}
                   placeholder="+7 999 123-45-67"
                   className="font-description"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="contact-question">{t.question}</Label>
+                <Textarea
+                  id="contact-question"
+                  value={question}
+                  onChange={(e) => setQuestion(e.target.value)}
+                  placeholder={t.questionPlaceholder}
+                  rows={4}
+                  className="font-description resize-y min-h-[100px]"
                 />
               </div>
               <Button type="submit" className="w-full mt-4" size="lg">

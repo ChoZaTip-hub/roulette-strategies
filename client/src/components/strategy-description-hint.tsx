@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { AlertCircle } from "lucide-react";
 
 type StrategyDescriptionHintProps = {
@@ -8,22 +9,62 @@ type StrategyDescriptionHintProps = {
   className?: string;
 };
 
+type TipPos = { top: number; left: number; width: number; maxHeight: number };
+
+function computeTipPosition(rect: DOMRect): TipPos {
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  const pad = 12;
+  const gap = 8;
+  const tw = Math.min(288, vw - 2 * pad);
+
+  let left = rect.left - gap - tw;
+  if (left < pad) {
+    left = rect.right + gap;
+  }
+  if (left + tw > vw - pad) {
+    left = Math.max(pad, vw - pad - tw);
+  }
+
+  let top = rect.bottom + gap;
+  let maxHeight = Math.min(288, vh - top - pad);
+
+  if (maxHeight < 96) {
+    const aboveH = Math.min(288, rect.top - pad - gap);
+    if (aboveH > maxHeight) {
+      top = Math.max(pad, rect.top - gap - aboveH);
+      maxHeight = Math.min(288, rect.top - gap - top);
+    }
+  }
+
+  maxHeight = Math.max(80, Math.min(maxHeight, vh - top - pad));
+
+  return { top, left, width: tw, maxHeight };
+}
+
 export default function StrategyDescriptionHint({ text, className = "" }: StrategyDescriptionHintProps) {
   const [isHovered, setIsHovered] = useState(false);
   const [isPinned, setIsPinned] = useState(false);
-  const [alignRight, setAlignRight] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
+  const [tipPos, setTipPos] = useState<TipPos | null>(null);
+
   const rootRef = useRef<HTMLDivElement | null>(null);
+  const buttonRef = useRef<HTMLButtonElement | null>(null);
+  const tooltipRef = useRef<HTMLDivElement | null>(null);
+  const mobileDialogRef = useRef<HTMLDivElement | null>(null);
+
+  const isOpen = isHovered || isPinned;
 
   useEffect(() => {
     if (!isPinned) return;
 
     const onPointerDown = (event: MouseEvent | TouchEvent) => {
-      if (!rootRef.current) return;
       const target = event.target as Node | null;
-      if (target && !rootRef.current.contains(target)) {
-        setIsPinned(false);
-      }
+      if (!target) return;
+      if (rootRef.current?.contains(target)) return;
+      if (tooltipRef.current?.contains(target)) return;
+      if (mobileDialogRef.current?.contains(target)) return;
+      setIsPinned(false);
     };
 
     window.addEventListener("mousedown", onPointerDown);
@@ -34,28 +75,26 @@ export default function StrategyDescriptionHint({ text, className = "" }: Strate
     };
   }, [isPinned]);
 
-  const isOpen = isHovered || isPinned;
+  useLayoutEffect(() => {
+    if (!isOpen || isMobile) {
+      setTipPos(null);
+      return;
+    }
 
-  useEffect(() => {
-    if (!isOpen || !rootRef.current) return;
-
-    const updatePosition = () => {
-      if (!rootRef.current) return;
-      const rect = rootRef.current.getBoundingClientRect();
-      const tooltipWidth = 260;
-      const viewportPadding = 16;
-      const spaceToRight = window.innerWidth - rect.left;
-      setAlignRight(spaceToRight < tooltipWidth + viewportPadding);
+    const update = () => {
+      const el = buttonRef.current;
+      if (!el) return;
+      setTipPos(computeTipPosition(el.getBoundingClientRect()));
     };
 
-    updatePosition();
-    window.addEventListener("resize", updatePosition);
-    window.addEventListener("scroll", updatePosition, true);
+    update();
+    window.addEventListener("resize", update);
+    window.addEventListener("scroll", update, true);
     return () => {
-      window.removeEventListener("resize", updatePosition);
-      window.removeEventListener("scroll", updatePosition, true);
+      window.removeEventListener("resize", update);
+      window.removeEventListener("scroll", update, true);
     };
-  }, [isOpen]);
+  }, [isOpen, isMobile, text]);
 
   useEffect(() => {
     const updateMobile = () => setIsMobile(window.innerWidth < 640);
@@ -64,14 +103,36 @@ export default function StrategyDescriptionHint({ text, className = "" }: Strate
     return () => window.removeEventListener("resize", updateMobile);
   }, []);
 
+  const desktopTooltip =
+    isOpen && !isMobile && tipPos && typeof document !== "undefined"
+      ? createPortal(
+          <div
+            ref={tooltipRef}
+            role="tooltip"
+            className="fixed z-[9999] rounded-md border border-border bg-popover p-2.5 text-xs text-popover-foreground shadow-xl overflow-y-auto pointer-events-auto"
+            style={{
+              top: tipPos.top,
+              left: tipPos.left,
+              width: tipPos.width,
+              maxHeight: tipPos.maxHeight,
+            }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            {text}
+          </div>,
+          document.body,
+        )
+      : null;
+
   return (
     <div
       ref={rootRef}
-      className={`relative inline-flex items-center ${className}`}
+      className={`relative inline-flex items-center shrink-0 ${className}`}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
       <button
+        ref={buttonRef}
         type="button"
         aria-label="Описание стратегии"
         className="inline-flex h-5 w-5 items-center justify-center rounded-full border border-border/70 text-muted-foreground hover:text-foreground hover:border-border transition-colors"
@@ -95,9 +156,10 @@ export default function StrategyDescriptionHint({ text, className = "" }: Strate
           }}
         >
           <div
+            ref={mobileDialogRef}
             role="dialog"
             aria-modal="true"
-            className="mx-auto mt-[15vh] w-full max-w-sm rounded-md border border-border bg-popover p-3 text-sm text-popover-foreground shadow-xl"
+            className="mx-auto mt-[15vh] w-full max-w-sm rounded-md border border-border bg-popover p-3 text-sm text-popover-foreground shadow-xl max-h-[70vh] overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
           >
             {text}
@@ -105,17 +167,7 @@ export default function StrategyDescriptionHint({ text, className = "" }: Strate
         </div>
       )}
 
-      {isOpen && !isMobile && (
-        <div
-          role="tooltip"
-          className={`absolute top-7 z-[120] w-64 max-w-[calc(100vw-2rem)] rounded-md border border-border bg-popover p-2.5 text-xs text-popover-foreground shadow-lg ${
-            alignRight ? "right-0" : "left-0"
-          }`}
-          onClick={(e) => e.stopPropagation()}
-        >
-          {text}
-        </div>
-      )}
+      {desktopTooltip}
     </div>
   );
 }

@@ -1,4 +1,4 @@
-# How to Run RouletteStrat Premium on Ubuntu Server
+# How to Run SpinStrategy Premium on Ubuntu Server
 
 ## Prerequisites
 

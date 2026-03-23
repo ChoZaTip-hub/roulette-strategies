@@ -78,7 +78,7 @@ export function AppSidebar() {
               <CircleDot className="h-5 w-5 text-amber-400" />
             </div>
             <div>
-              <span className="font-display font-bold text-base leading-tight block">RouletteStrat</span>
+              <span className="font-display font-bold text-base leading-tight block">SpinStrategy</span>
               <span className="text-[10px] text-amber-500/70 font-medium tracking-wider uppercase">{t.nav.premium}</span>
             </div>
           </div>

@@ -139,7 +139,7 @@ function MobileHeader() {
           <div className="h-7 w-7 rounded-md bg-red-700 flex items-center justify-center">
             <CircleDot className="h-4 w-4 text-amber-400" />
           </div>
-          <span className="font-display font-bold text-sm tracking-wide">RouletteStrat</span>
+          <span className="font-display font-bold text-sm tracking-wide">SpinStrategy</span>
         </div>
       </Link>
       <div className="flex items-center gap-2">

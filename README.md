@@ -1,4 +1,4 @@
-# Roulette Strategy Platform
+# SpinStrategy Platform
 
 ## Overview
 A fullstack web application for roulette strategy management. Users can purchase strategies using internal units, then use those strategies while playing roulette to receive number recommendations based on the last winning number.

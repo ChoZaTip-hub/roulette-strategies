@@ -7,7 +7,7 @@ const TERMS_TEXT: Record<
   en: {
     title: "Public Offer & Terms of Use",
     intro:
-      "This page describes the basic public offer and conditions for using the RouletteStrat Premium platform.",
+      "This page describes the basic public offer and conditions for using the SpinStrategy Premium platform.",
     nature:
       "The platform provides analytical tools and strategy recommendations for roulette in an informational and educational format only. It is not a gambling operator, casino, broker, or financial advisor and does not accept or process bets or payments on game outcomes.",
     noGuarantee:
@@ -18,7 +18,7 @@ const TERMS_TEXT: Record<
   ru: {
     title: "Публичная оферта и условия использования",
     intro:
-      "На этой странице описаны основные условия публичной оферты и использования платформы RouletteStrat Premium.",
+      "На этой странице описаны основные условия публичной оферты и использования платформы SpinStrategy Premium.",
     nature:
       "Платформа предоставляет аналитические инструменты и рекомендации по стратегиям для рулетки исключительно в информационном и обучающем формате. Это не оператор азартных игр, не казино, не брокер и не финансовый консультант, и она не принимает и не обрабатывает ставки или платежи по игровым исходам.",
     noGuarantee:
@@ -29,7 +29,7 @@ const TERMS_TEXT: Record<
   es: {
     title: "Oferta pública y condiciones de uso",
     intro:
-      "Esta página describe la oferta pública básica y las condiciones de uso de la plataforma RouletteStrat Premium.",
+      "Esta página describe la oferta pública básica y las condiciones de uso de la plataforma SpinStrategy Premium.",
     nature:
       "La plataforma proporciona herramientas analíticas y recomendaciones de estrategia para la ruleta únicamente con fines informativos y educativos. No es un operador de juego, casino, bróker ni asesor financiero y no acepta ni procesa apuestas ni pagos sobre resultados de juego.",
     noGuarantee:
@@ -40,7 +40,7 @@ const TERMS_TEXT: Record<
   fr: {
     title: "Offre publique et conditions d’utilisation",
     intro:
-      "Cette page décrit l’offre publique de base et les conditions d’utilisation de la plateforme RouletteStrat Premium.",
+      "Cette page décrit l’offre publique de base et les conditions d’utilisation de la plateforme SpinStrategy Premium.",
     nature:
       "La plateforme fournit des outils d’analyse et des recommandations de stratégies pour la roulette uniquement à des fins informatives et pédagogiques. Elle n’est ni un opérateur de jeux d’argent, ni un casino, ni un courtier, ni un conseiller financier et n’accepte ni ne traite de mises ou de paiements liés aux résultats de jeu.",
     noGuarantee:
@@ -51,7 +51,7 @@ const TERMS_TEXT: Record<
   de: {
     title: "Öffentliches Angebot & Nutzungsbedingungen",
     intro:
-      "Auf dieser Seite werden das grundlegende öffentliche Angebot und die Nutzungsbedingungen der RouletteStrat Premium‑Plattform beschrieben.",
+      "Auf dieser Seite werden das grundlegende öffentliche Angebot und die Nutzungsbedingungen der SpinStrategy Premium‑Plattform beschrieben.",
     nature:
       "Die Plattform stellt Analyse‑Tools und Strategievorschläge für Roulette ausschließlich in einem informativen und schulenden Rahmen bereit. Sie ist kein Glücksspielanbieter, kein Casino, kein Broker und kein Finanzberater und nimmt keine Einsätze oder Zahlungen auf Spielergebnisse entgegen.",
     noGuarantee:
@@ -62,7 +62,7 @@ const TERMS_TEXT: Record<
   pt: {
     title: "Oferta pública e termos de uso",
     intro:
-      "Esta página descreve a oferta pública básica e as condições de utilização da plataforma RouletteStrat Premium.",
+      "Esta página descreve a oferta pública básica e as condições de utilização da plataforma SpinStrategy Premium.",
     nature:
       "A plataforma fornece ferramentas de análise e recomendações de estratégias para roleta apenas em formato informativo e educativo. Não é um operador de jogo, casino, corretora nem consultor financeiro e não aceita nem processa apostas ou pagamentos sobre resultados de jogo.",
     noGuarantee:
@@ -73,7 +73,7 @@ const TERMS_TEXT: Record<
   zh: {
     title: "公开要约与使用条款",
     intro:
-      "本页面说明使用 RouletteStrat Premium 平台的基本公开要约和使用条件。",
+      "本页面说明使用 SpinStrategy Premium 平台的基本公开要约和使用条件。",
     nature:
       "本平台仅以信息和教育形式提供轮盘策略分析工具和建议。平台不是赌博运营商、赌场、经纪商或金融顾问，也不接受或处理与游戏结果相关的投注或付款。",
     noGuarantee:
@@ -84,7 +84,7 @@ const TERMS_TEXT: Record<
   id: {
     title: "Penawaran umum & syarat penggunaan",
     intro:
-      "Halaman ini menjelaskan penawaran umum dasar dan ketentuan penggunaan platform RouletteStrat Premium.",
+      "Halaman ini menjelaskan penawaran umum dasar dan ketentuan penggunaan platform SpinStrategy Premium.",
     nature:
       "Platform menyediakan alat analitik dan rekomendasi strategi roulette hanya dalam format informasi dan edukasi. Ini bukan operator perjudian, kasino, pialang, atau penasihat keuangan dan tidak menerima atau memproses taruhan atau pembayaran atas hasil permainan.",
     noGuarantee:

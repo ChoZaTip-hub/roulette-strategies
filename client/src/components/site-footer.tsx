@@ -42,7 +42,7 @@ export function SiteFooter() {
             </div>
             <div>
               <span className="font-display text-sm font-semibold tracking-wider">
-                RouletteStrat
+                SpinStrategy
               </span>
               <span className="text-amber-500/60 text-[10px] uppercase tracking-widest ml-1.5">
                 Premium
