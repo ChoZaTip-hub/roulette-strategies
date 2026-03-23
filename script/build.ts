@@ -164,7 +164,7 @@ async function buildSeoSnapshots() {
       `    <link rel="canonical" href="${canonical}" />\n    <meta property="og:url" content="${canonical}" />\n  </head>`,
     ).replace(
       '<div id="root"></div>',
-      `<div id="root"><main><h1>${page.heading}</h1><p>${page.intro}</p></main></div><noscript><main><h1>${page.heading}</h1><p>${page.intro}</p></main></noscript>`,
+      `<div id="root"></div><noscript><main><h1>${page.heading}</h1><p>${page.intro}</p></main></noscript>`,
     );
 
     const outDir = page.route === "/" ? distPublic : path.resolve(distPublic, page.route.slice(1));
