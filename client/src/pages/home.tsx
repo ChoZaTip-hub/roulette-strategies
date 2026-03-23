@@ -1,14 +1,12 @@
 import type { CSSProperties } from "react";
-import { motion } from "framer-motion";
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { useAuth } from "@/lib/auth";
 import { useI18n } from "@/lib/i18n";
-import { cn } from "@/lib/utils";
 import {
   Target, Shield, TrendingUp, Zap, ChevronRight,
-  Crown, Gem, Lock, BarChart3, Star, Sparkles, Trophy, Layers, CircleDot, GitBranch, Coins,
+  Crown, Gem, Lock, BarChart3, Star, Sparkles, Trophy, Layers, CircleDot,
 } from "lucide-react";
 
 function RouletteWheelSVG({ className = "", style }: { className?: string; style?: CSSProperties }) {
@@ -132,89 +130,6 @@ function StatItem({ value, label, icon: Icon, testId }: { value: string; label: 
       </div>
       <p className="text-[10px] sm:text-sm font-description text-muted-foreground tracking-wide">{label}</p>
     </div>
-  );
-}
-
-type WhyChooseAnimatedCardProps = {
-  title: string;
-  description: string;
-  colors: [string, string];
-  delay: number;
-  icon: typeof Target;
-  testId: string;
-};
-
-function WhyChooseAnimatedCard({
-  title,
-  description,
-  colors,
-  delay,
-  icon: Icon,
-  testId,
-}: WhyChooseAnimatedCardProps) {
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 16, scale: 0.98 }}
-      whileInView={{ opacity: 1, y: 0, scale: 1 }}
-      viewport={{ once: true, amount: 0.25 }}
-      transition={{ duration: 0.45, delay }}
-      whileHover={{ y: -4 }}
-      data-testid={testId}
-      className="group relative overflow-hidden rounded-2xl border border-zinc-800/70 bg-zinc-900/55 shadow-2xl transition-all duration-300 hover:border-zinc-700/80 hover:shadow-[0_0_34px_rgba(245,158,11,0.14)]"
-    >
-      <div className="absolute inset-0 overflow-hidden">
-        <motion.div
-          className="absolute -left-20 -top-16 h-52 w-52 rounded-full blur-3xl"
-          style={{ background: colors[0], opacity: 0.18 }}
-          animate={{ x: [0, 16, -8, 0], y: [0, 10, -6, 0], scale: [1, 1.08, 0.96, 1] }}
-          transition={{ duration: 8 + delay * 3, repeat: Infinity, ease: "easeInOut" }}
-        />
-        <motion.div
-          className="absolute -bottom-20 -right-12 h-56 w-56 rounded-full blur-3xl"
-          style={{ background: colors[1], opacity: 0.16 }}
-          animate={{ x: [0, -12, 8, 0], y: [0, -10, 6, 0], scale: [1, 0.95, 1.05, 1] }}
-          transition={{ duration: 9 + delay * 2.5, repeat: Infinity, ease: "easeInOut" }}
-        />
-      </div>
-
-      <div className="relative z-10 p-5 sm:p-6 backdrop-blur-sm">
-        <div className="mb-4 flex items-center gap-3 sm:gap-4">
-          <motion.div
-            className={cn(
-              "flex h-10 w-10 sm:h-11 sm:w-11 items-center justify-center rounded-xl border border-white/10 bg-zinc-900/80 shadow-lg",
-            )}
-            whileHover={{ rotate: 8, scale: 1.06 }}
-            transition={{ duration: 0.25 }}
-          >
-            <Icon className="h-5 w-5 text-amber-300" />
-          </motion.div>
-          <h3 className="font-display text-base sm:text-lg font-semibold tracking-wide text-zinc-100">
-            {title}
-          </h3>
-        </div>
-
-        <p className="text-xs sm:text-sm font-description leading-relaxed text-zinc-300/90">
-          {description}
-        </p>
-
-        <motion.div
-          className="mt-5 h-1.5 w-full overflow-hidden rounded-full bg-zinc-800/70"
-          initial={{ opacity: 0.85 }}
-          whileHover={{ opacity: 1 }}
-        >
-          <motion.div
-            className="h-full rounded-full"
-            style={{
-              background: `linear-gradient(90deg, ${colors[0]}, ${colors[1]})`,
-              boxShadow: "0 0 12px rgba(245,158,11,0.35)",
-            }}
-            initial={{ width: "62%" }}
-            whileHover={{ width: "100%" }}
-            transition={{ duration: 0.55, ease: "easeOut" }}
-          />
-        </motion.div>
-      </div>
-    </motion.div>
   );
 }
 
@@ -361,38 +276,53 @@ export default function Home() {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-6">
-            <WhyChooseAnimatedCard
-              icon={GitBranch}
-              title={t.home.versionedStrategies}
-              description={t.home.versionedStrategiesDesc}
-              colors={["#3b82f6", "#60a5fa"]}
-              delay={0.05}
-              testId="card-versioned-strategies"
-            />
-            <WhyChooseAnimatedCard
-              icon={TrendingUp}
-              title={t.home.smartProgression}
-              description={t.home.smartProgressionDesc}
-              colors={["#10b981", "#34d399"]}
-              delay={0.1}
-              testId="card-smart-progression"
-            />
-            <WhyChooseAnimatedCard
-              icon={Shield}
-              title={t.home.cooldownProtection}
-              description={t.home.cooldownProtectionDesc}
-              colors={["#8b5cf6", "#a78bfa"]}
-              delay={0.15}
-              testId="card-cooldown-protection"
-            />
-            <WhyChooseAnimatedCard
-              icon={Coins}
-              title={t.home.unitBasedEconomy}
-              description={t.home.unitBasedEconomyDesc}
-              colors={["#f59e0b", "#fbbf24"]}
-              delay={0.2}
-              testId="card-unit-economy"
-            />
+            <Card className="casino-border-glow" data-testid="card-versioned-strategies">
+              <CardContent className="p-4 sm:p-6 flex gap-3 sm:gap-4">
+                <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-md bg-red-600/10 border border-red-600/20 flex items-center justify-center flex-shrink-0">
+                  <Shield className="h-4 w-4 sm:h-5 sm:w-5 text-red-500" />
+                </div>
+                <div className="min-w-0">
+                  <h3 className="font-display text-base sm:text-lg font-semibold mb-2 sm:mb-3 tracking-wide">{t.home.versionedStrategies}</h3>
+                  <p className="text-xs sm:text-sm font-description text-muted-foreground leading-relaxed">{t.home.versionedStrategiesDesc}</p>
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card className="casino-border-glow" data-testid="card-smart-progression">
+              <CardContent className="p-4 sm:p-6 flex gap-3 sm:gap-4">
+                <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-md bg-amber-500/10 border border-amber-500/20 flex items-center justify-center flex-shrink-0">
+                  <TrendingUp className="h-4 w-4 sm:h-5 sm:w-5 text-amber-500" />
+                </div>
+                <div className="min-w-0">
+                  <h3 className="font-display text-base sm:text-lg font-semibold mb-2 sm:mb-3 tracking-wide">{t.home.smartProgression}</h3>
+                  <p className="text-xs sm:text-sm font-description text-muted-foreground leading-relaxed">{t.home.smartProgressionDesc}</p>
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card className="casino-border-glow" data-testid="card-cooldown-protection">
+              <CardContent className="p-4 sm:p-6 flex gap-3 sm:gap-4">
+                <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-md bg-green-600/10 border border-green-600/20 flex items-center justify-center flex-shrink-0">
+                  <Lock className="h-4 w-4 sm:h-5 sm:w-5 text-green-500" />
+                </div>
+                <div className="min-w-0">
+                  <h3 className="font-display text-base sm:text-lg font-semibold mb-2 sm:mb-3 tracking-wide">{t.home.cooldownProtection}</h3>
+                  <p className="text-xs sm:text-sm font-description text-muted-foreground leading-relaxed">{t.home.cooldownProtectionDesc}</p>
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card className="casino-border-glow" data-testid="card-unit-economy">
+              <CardContent className="p-4 sm:p-6 flex gap-3 sm:gap-4">
+                <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-md bg-purple-600/10 border border-purple-600/20 flex items-center justify-center flex-shrink-0">
+                  <Gem className="h-4 w-4 sm:h-5 sm:w-5 text-purple-500" />
+                </div>
+                <div className="min-w-0">
+                  <h3 className="font-display text-base sm:text-lg font-semibold mb-2 sm:mb-3 tracking-wide">{t.home.unitBasedEconomy}</h3>
+                  <p className="text-xs sm:text-sm font-description text-muted-foreground leading-relaxed">{t.home.unitBasedEconomyDesc}</p>
+                </div>
+              </CardContent>
+            </Card>
           </div>
         </div>
       </section>
