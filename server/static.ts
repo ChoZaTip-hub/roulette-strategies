@@ -16,6 +16,14 @@ export function serveStatic(app: Express) {
 
   app.use(express.static(distPath));
 
+  // Normalize accidental trailing-slash access for static SEO files.
+  app.get("/sitemap.xml/", (_req, res) => {
+    res.redirect(301, "/sitemap.xml");
+  });
+  app.get("/robots.txt/", (_req, res) => {
+    res.redirect(301, "/robots.txt");
+  });
+
   // fall through to index.html for any non-API route (SPA routing)
   app.get("/{*splat}", (req, res, next) => {
     if (req.path.startsWith("/api")) {
