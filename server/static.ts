@@ -29,6 +29,10 @@ export function serveStatic(app: Express) {
     if (req.path.startsWith("/api")) {
       return next();
     }
+    // Do not return SPA HTML for missing static assets like /og-image.png.
+    if (/\.[a-zA-Z0-9]+$/.test(req.path)) {
+      return next();
+    }
     res.sendFile(path.resolve(distPath, "index.html"));
   });
 }
