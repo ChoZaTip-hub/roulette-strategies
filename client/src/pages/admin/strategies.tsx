@@ -489,11 +489,11 @@ export default function AdminStrategies() {
             return (
               <Card key={s.id} data-testid={`card-admin-strategy-${s.id}`}>
                 <CardContent className="p-4">
-                  <div className="flex flex-wrap items-center justify-between gap-4">
+                  <div className="relative flex flex-wrap items-center justify-between gap-4">
                     <div className="flex-1 min-w-0">
-                      <div className="relative mb-1">
-                        <h3 className="font-semibold truncate pr-28 md:pr-0">{s.name}</h3>
-                        <div className="absolute right-0 top-0 flex flex-col items-end gap-1 pl-3 text-right md:static md:flex-row md:items-center md:gap-2 md:pl-0">
+                      <div className="mb-1">
+                        <h3 className="font-semibold truncate pr-32 md:pr-0">{s.name}</h3>
+                        <div className="absolute right-0 top-0 flex flex-col items-end gap-1 text-right md:static md:flex-row md:items-center md:gap-2">
                           <Badge variant="secondary">v{v?.versionNumber ?? 1}</Badge>
                           {s.isActive ? (
                             <Badge className="bg-green-600 text-white">{t.adminStrategies.active}</Badge>
