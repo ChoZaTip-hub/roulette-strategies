@@ -1,15 +1,15 @@
 import { useEffect, useState } from "react";
+import { Link } from "wouter";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
-import { useAuth } from "@/lib/auth";
 import { useI18n } from "@/lib/i18n";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import StrategyDescriptionHint from "@/components/strategy-description-hint";
 import { useToast } from "@/hooks/use-toast";
-import { ShoppingCart, Target, TrendingUp, Loader2, Coins } from "lucide-react";
+import { ShoppingCart, Target, TrendingUp, Loader2, Coins, ChevronRight } from "lucide-react";
 import type { Strategy, StrategyVersion, Wallet as WalletType } from "@shared/schema";
 
 type AvailableStrategy = Strategy & {
@@ -32,6 +32,13 @@ function formatRemainingTime(expiryIso: string | null, nowTs: number) {
   const s = totalSeconds % 60;
   return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
 }
+
+/** Card body typography: larger than before; strategy title (h3) unchanged */
+const cardMetaVersion = "text-sm sm:text-base text-muted-foreground";
+const cardFieldLabel = "text-xs sm:text-sm text-muted-foreground";
+const cardFieldValue = "text-sm sm:text-base font-medium";
+const cardFootnote = "mt-2 text-xs sm:text-sm text-muted-foreground";
+const cardIcon = "h-4 w-4 sm:h-5 sm:w-5 flex-shrink-0";
 
 export default function StrategiesPage() {
   const { toast } = useToast();
@@ -87,14 +94,24 @@ export default function StrategiesPage() {
     purchaseMutation.mutate(Array.from(selected));
   };
 
+  const goPlayButton = (
+    <Link href="/play">
+      <Button size="lg" className="gap-1.5 shrink-0" data-testid="button-strategies-go-play">
+        {t.strategies.goToPlay}
+        <ChevronRight className="h-4 w-4" />
+      </Button>
+    </Link>
+  );
+
   return (
     <div className="max-w-5xl mx-auto px-3 sm:px-4 py-4 sm:py-8">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 mb-6 sm:mb-8">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 lg:gap-4 mb-4 lg:mb-8">
         <div>
           <h1 className="text-xl sm:text-2xl font-display font-bold tracking-wide" data-testid="text-strategies-title">{t.strategies.title}</h1>
           <p className="text-sm text-muted-foreground">{t.strategies.subtitle}</p>
         </div>
-        <div className="flex items-center gap-2 sm:gap-3">
+        <div className="flex flex-wrap items-center gap-2 lg:gap-3 justify-end">
+          <div className="hidden lg:block order-first lg:order-none">{goPlayButton}</div>
           <Badge variant="secondary" className="text-xs sm:text-sm px-2 sm:px-3 py-1">
             <Coins className="h-3 w-3 mr-1 text-amber-500" />
             {wallet?.balanceUnits ?? 0} {t.topup.units}
@@ -117,6 +134,8 @@ export default function StrategiesPage() {
           )}
         </div>
       </div>
+
+      <div className="flex justify-end mb-4 lg:hidden">{goPlayButton}</div>
 
       {isLoading ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
@@ -145,11 +164,11 @@ export default function StrategiesPage() {
                         <h3 className="font-serif font-semibold text-base sm:text-lg truncate">{v.nameSnapshot}</h3>
                         <StrategyDescriptionHint text={v.descriptionSnapshot || t.strategies.infoDescription} />
                       </div>
-                      <p className="text-xs sm:text-sm text-muted-foreground">v{v.versionNumber}</p>
+                      <p className={cardMetaVersion}>v{v.versionNumber}</p>
                     </div>
                     <div className="flex flex-col items-end gap-1 flex-shrink-0">
                       {s.canBuyNow ? (
-                        <Badge className="bg-green-600 text-white">Активно</Badge>
+                        <Badge className="bg-green-600 text-white">{t.strategies.strategyActive}</Badge>
                       ) : s.isPurchased ? (
                         <Badge className="bg-amber-600 text-white">{t.strategies.owned}</Badge>
                       ) : s.purchaseExpiresAt ? (
@@ -158,37 +177,37 @@ export default function StrategiesPage() {
                         </Badge>
                       ) : null}
                       {s.purchaseExpiresAt && !s.canBuyNow && (
-                        <span className="text-[10px] sm:text-xs text-amber-300/90">
-                          До покупки: {formatRemainingTime(s.purchaseExpiresAt, nowTs)}
+                        <span className="text-xs sm:text-sm text-amber-300/90">
+                          {t.strategies.availableUntilBuy}: {formatRemainingTime(s.purchaseExpiresAt, nowTs)}
                         </span>
                       )}
                     </div>
                   </div>
                   <div className="grid grid-cols-2 gap-2 sm:gap-3">
                     <div className="flex items-center gap-1.5 sm:gap-2">
-                      <Coins className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-amber-500 flex-shrink-0" />
+                      <Coins className={`${cardIcon} text-amber-500`} />
                       <div className="min-w-0">
-                        <p className="text-[10px] sm:text-xs text-muted-foreground">{t.strategies.price}</p>
-                        <p className="text-xs sm:text-sm font-medium">{v.priceUnitsSnapshot} {t.topup.units}</p>
+                        <p className={cardFieldLabel}>{t.strategies.price}</p>
+                        <p className={cardFieldValue}>{v.priceUnitsSnapshot} {t.topup.units}</p>
                       </div>
                     </div>
                     <div className="flex items-center gap-1.5 sm:gap-2">
-                      <Target className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-muted-foreground flex-shrink-0" />
+                      <Target className={`${cardIcon} text-muted-foreground`} />
                       <div className="min-w-0">
-                        <p className="text-[10px] sm:text-xs text-muted-foreground">{t.strategies.recNumbersCount}</p>
-                        <p className="text-xs sm:text-sm font-medium">{v.recommendedCount}</p>
+                        <p className={cardFieldLabel}>{t.strategies.recNumbersCount}</p>
+                        <p className={cardFieldValue}>{v.recommendedCount}</p>
                       </div>
                     </div>
                     <div className="flex items-center gap-1.5 sm:gap-2">
-                      <TrendingUp className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-green-500 flex-shrink-0" />
+                      <TrendingUp className={`${cardIcon} text-green-500`} />
                       <div className="min-w-0">
-                        <p className="text-[10px] sm:text-xs text-muted-foreground">Максимум побед</p>
-                        <p className="text-xs sm:text-sm font-medium">{v.maxWins ?? 1}</p>
+                        <p className={cardFieldLabel}>{t.strategies.maxWinsShort}</p>
+                        <p className={cardFieldValue}>{v.maxWins ?? 1}</p>
                       </div>
                     </div>
                   </div>
-                  <p className="mt-2 text-[10px] sm:text-xs text-muted-foreground">
-                    Рекомендуемый резерв фишек: 700
+                  <p className={cardFootnote}>
+                    {t.play.recommendedChipReserve}: 700
                   </p>
                 </CardContent>
               </Card>
@@ -197,74 +216,85 @@ export default function StrategiesPage() {
           </div>
 
           {strategies.some((s) => s.isPlayedOut) && (
-            <div className="mt-8 sm:mt-10">
-              <h2 className="text-lg sm:text-xl font-display font-semibold mb-3 sm:mb-4">Отыгранные стратегии</h2>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
-                {strategies.filter((s) => s.isPlayedOut).map((s) => {
-                  const v = s.latestVersion;
-                  return (
-                    <Card
-                      key={`played-${s.id}`}
-                      className="transition-colors casino-shimmer opacity-90"
-                      data-testid={`card-played-strategy-${s.id}`}
-                    >
-                      <CardContent className="p-4 sm:p-5">
-                        <div className="flex items-start justify-between gap-2 mb-3 sm:mb-4">
-                          <div className="min-w-0">
-                            <div className="flex items-center gap-1.5">
-                              <h3 className="font-serif font-semibold text-base sm:text-lg truncate">{v.nameSnapshot}</h3>
-                              <StrategyDescriptionHint text={v.descriptionSnapshot || t.strategies.infoDescription} />
-                            </div>
-                            <p className="text-xs sm:text-sm text-muted-foreground">v{v.versionNumber}</p>
-                          </div>
-                          <div className="flex flex-col items-end gap-1 flex-shrink-0">
-                            <Badge variant="secondary" className="bg-muted text-foreground">
-                              {t.strategies.inactive}
-                            </Badge>
-                            {s.purchaseExpiresAt && (
-                              new Date(s.purchaseExpiresAt).getTime() > nowTs && (
-                                <span className="text-[10px] sm:text-xs text-amber-300/90">
-                                  До покупки: {formatRemainingTime(s.purchaseExpiresAt, nowTs)}
-                                </span>
-                              )
-                            )}
-                          </div>
-                        </div>
-                        <div className="grid grid-cols-2 gap-2 sm:gap-3">
-                          <div className="flex items-center gap-1.5 sm:gap-2">
-                            <Coins className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-amber-500 flex-shrink-0" />
-                            <div className="min-w-0">
-                              <p className="text-[10px] sm:text-xs text-muted-foreground">{t.strategies.price}</p>
-                              <p className="text-xs sm:text-sm font-medium">{v.priceUnitsSnapshot} {t.topup.units}</p>
-                            </div>
-                          </div>
-                          <div className="flex items-center gap-1.5 sm:gap-2">
-                            <Target className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-muted-foreground flex-shrink-0" />
-                            <div className="min-w-0">
-                              <p className="text-[10px] sm:text-xs text-muted-foreground">{t.strategies.recNumbersCount}</p>
-                              <p className="text-xs sm:text-sm font-medium">{v.recommendedCount}</p>
-                            </div>
-                          </div>
-                          <div className="flex items-center gap-1.5 sm:gap-2">
-                            <TrendingUp className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-green-500 flex-shrink-0" />
-                            <div className="min-w-0">
-                              <p className="text-[10px] sm:text-xs text-muted-foreground">Максимум побед</p>
-                              <p className="text-xs sm:text-sm font-medium">{v.maxWins ?? 1}</p>
-                            </div>
-                          </div>
-                        </div>
-                        <p className="mt-2 text-[10px] sm:text-xs text-muted-foreground">
-                          Выиграно фишек:{" "}
-                          <span className={(s.chipsResult ?? 0) >= 0 ? "text-green-500 font-medium" : "text-red-500 font-medium"}>
-                            {(s.chipsResult ?? 0) >= 0 ? "+" : ""}{s.chipsResult ?? 0}
-                          </span>
-                        </p>
-                      </CardContent>
-                    </Card>
-                  );
-                })}
+            <>
+              <div
+                className="relative my-8 sm:my-10 flex items-center justify-center px-2"
+                role="separator"
+                aria-hidden
+              >
+                <div className="h-px w-full bg-gradient-to-r from-transparent via-amber-400/25 to-transparent" />
               </div>
-            </div>
+              <div>
+                <h2 className="text-lg sm:text-xl font-display font-normal text-amber-200/85 mb-3 sm:mb-4 tracking-wide">
+                  {t.strategies.playedStrategiesTitle}
+                </h2>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
+                  {strategies.filter((s) => s.isPlayedOut).map((s) => {
+                    const v = s.latestVersion;
+                    return (
+                      <Card
+                        key={`played-${s.id}`}
+                        className="transition-colors casino-shimmer opacity-90"
+                        data-testid={`card-played-strategy-${s.id}`}
+                      >
+                        <CardContent className="p-4 sm:p-5">
+                          <div className="flex items-start justify-between gap-2 mb-3 sm:mb-4">
+                            <div className="min-w-0">
+                              <div className="flex items-center gap-1.5">
+                                <h3 className="font-serif font-semibold text-base sm:text-lg truncate">{v.nameSnapshot}</h3>
+                                <StrategyDescriptionHint text={v.descriptionSnapshot || t.strategies.infoDescription} />
+                              </div>
+                              <p className={cardMetaVersion}>v{v.versionNumber}</p>
+                            </div>
+                            <div className="flex flex-col items-end gap-1 flex-shrink-0">
+                              <Badge variant="secondary" className="bg-muted text-foreground">
+                                {t.strategies.inactive}
+                              </Badge>
+                              {s.purchaseExpiresAt && (
+                                new Date(s.purchaseExpiresAt).getTime() > nowTs && (
+                                  <span className="text-xs sm:text-sm text-amber-300/90">
+                                    {t.strategies.availableUntilBuy}: {formatRemainingTime(s.purchaseExpiresAt, nowTs)}
+                                  </span>
+                                )
+                              )}
+                            </div>
+                          </div>
+                          <div className="grid grid-cols-2 gap-2 sm:gap-3">
+                            <div className="flex items-center gap-1.5 sm:gap-2">
+                              <Coins className={`${cardIcon} text-amber-500`} />
+                              <div className="min-w-0">
+                                <p className={cardFieldLabel}>{t.strategies.price}</p>
+                                <p className={cardFieldValue}>{v.priceUnitsSnapshot} {t.topup.units}</p>
+                              </div>
+                            </div>
+                            <div className="flex items-center gap-1.5 sm:gap-2">
+                              <Target className={`${cardIcon} text-muted-foreground`} />
+                              <div className="min-w-0">
+                                <p className={cardFieldLabel}>{t.strategies.recNumbersCount}</p>
+                                <p className={cardFieldValue}>{v.recommendedCount}</p>
+                              </div>
+                            </div>
+                            <div className="flex items-center gap-1.5 sm:gap-2">
+                              <TrendingUp className={`${cardIcon} text-green-500`} />
+                              <div className="min-w-0">
+                                <p className={cardFieldLabel}>{t.strategies.maxWinsShort}</p>
+                                <p className={cardFieldValue}>{v.maxWins ?? 1}</p>
+                              </div>
+                            </div>
+                          </div>
+                          <p className={cardFootnote}>
+                            {t.strategies.chipsWonShort}:{" "}
+                            <span className={(s.chipsResult ?? 0) >= 0 ? "text-green-500 font-medium" : "text-red-500 font-medium"}>
+                              {(s.chipsResult ?? 0) >= 0 ? "+" : ""}{s.chipsResult ?? 0}
+                            </span>
+                          </p>
+                        </CardContent>
+                      </Card>
+                    );
+                  })}
+                </div>
+              </div>
+            </>
           )}
         </>
       ) : (

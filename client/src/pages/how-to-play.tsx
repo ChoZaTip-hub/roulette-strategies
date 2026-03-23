@@ -14,7 +14,7 @@ type HowToPlayLang = {
 
 const HOW_TO_PLAY: Record<string, HowToPlayLang> = {
   ru: {
-    title: "Как играть на платформе",
+    title: "Как пользоваться платформой",
     intro:
       "Ниже описан пошаговый процесс: от регистрации до ввода выигрышных номеров и завершения игровой сессии по стратегии.",
     sections: [
@@ -64,7 +64,7 @@ const HOW_TO_PLAY: Record<string, HowToPlayLang> = {
     ],
   },
   en: {
-    title: "How to Play on the Platform",
+    title: "How to Use the Platform",
     intro:
       "Below is a step‑by‑step guide, from registration to entering winning numbers and finishing a strategy session.",
     sections: [
@@ -114,7 +114,7 @@ const HOW_TO_PLAY: Record<string, HowToPlayLang> = {
     ],
   },
   es: {
-    title: "Cómo jugar en la plataforma",
+    title: "Cómo usar la plataforma",
     intro:
       "A continuación encontrarás una guía paso a paso: desde el registro hasta la introducción de los números ganadores y el cierre de una sesión de estrategia.",
     sections: [
@@ -165,7 +165,7 @@ const HOW_TO_PLAY: Record<string, HowToPlayLang> = {
     ],
   },
   fr: {
-    title: "Comment jouer sur la plateforme",
+    title: "Comment utiliser la plateforme",
     intro:
       "Voici un guide étape par étape, de l’inscription à la saisie des numéros gagnants et à la fin d’une session de stratégie.",
     sections: [
@@ -216,7 +216,7 @@ const HOW_TO_PLAY: Record<string, HowToPlayLang> = {
     ],
   },
   de: {
-    title: "Wie man auf der Plattform spielt",
+    title: "Wie man die Plattform nutzt",
     intro:
       "Im Folgenden finden Sie eine Schritt‑für‑Schritt‑Anleitung: von der Registrierung bis zur Eingabe der Gewinnzahlen und dem Beenden einer Sitzung.",
     sections: [
@@ -267,7 +267,7 @@ const HOW_TO_PLAY: Record<string, HowToPlayLang> = {
     ],
   },
   pt: {
-    title: "Como jogar na plataforma",
+    title: "Como usar a plataforma",
     intro:
       "Abaixo está um guia passo a passo: do registo até inserir os números vencedores e terminar uma sessão de estratégia.",
     sections: [
@@ -318,7 +318,7 @@ const HOW_TO_PLAY: Record<string, HowToPlayLang> = {
     ],
   },
   zh: {
-    title: "如何在平台上使用策略进行游戏",
+    title: "如何使用该平台",
     intro:
       "下面是一步一步的说明：从注册账户，到输入中奖号码，再到结束一场策略会话。",
     sections: [
@@ -369,7 +369,7 @@ const HOW_TO_PLAY: Record<string, HowToPlayLang> = {
     ],
   },
   id: {
-    title: "Cara bermain di platform",
+    title: "Cara menggunakan platform",
     intro:
       "Berikut panduan langkah demi langkah: dari pendaftaran hingga memasukkan nomor pemenang dan menyelesaikan sesi strategi.",
     sections: [

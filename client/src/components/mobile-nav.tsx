@@ -17,14 +17,14 @@ export function MobileHamburgerMenu() {
   const { toast } = useToast();
 
   const infoLabels: Record<string, { contacts: string; rules: string; howTo: string }> = {
-    en: { contacts: "Contacts", rules: "Rules", howTo: "How to Play" },
-    ru: { contacts: "Контакты", rules: "Правила", howTo: "Как играть" },
-    es: { contacts: "Contacto", rules: "Reglas", howTo: "Cómo jugar" },
-    fr: { contacts: "Contact", rules: "Règles", howTo: "Comment jouer" },
-    de: { contacts: "Kontakt", rules: "Regeln", howTo: "Wie man spielt" },
-    pt: { contacts: "Contactos", rules: "Regras", howTo: "Como jogar" },
-    zh: { contacts: "联系我们", rules: "规则", howTo: "如何开始玩" },
-    id: { contacts: "Kontak", rules: "Aturan", howTo: "Cara bermain" },
+    en: { contacts: "Contacts", rules: "Rules", howTo: "How to Use" },
+    ru: { contacts: "Контакты", rules: "Правила", howTo: "Как пользоваться" },
+    es: { contacts: "Contacto", rules: "Reglas", howTo: "Cómo usar" },
+    fr: { contacts: "Contact", rules: "Règles", howTo: "Comment utiliser" },
+    de: { contacts: "Kontakt", rules: "Regeln", howTo: "Wie man es nutzt" },
+    pt: { contacts: "Contactos", rules: "Regras", howTo: "Como usar" },
+    zh: { contacts: "联系我们", rules: "规则", howTo: "如何使用" },
+    id: { contacts: "Kontak", rules: "Aturan", howTo: "Cara menggunakan" },
   };
   const info = infoLabels[language ?? "en"] ?? infoLabels.en;
 
@@ -41,7 +41,6 @@ export function MobileHamburgerMenu() {
     { title: t.nav.dashboard, url: "/dashboard", icon: LayoutDashboard },
     { title: t.nav.account, url: "/account", icon: Settings },
     { title: t.nav.strategies, url: "/strategies", icon: Target },
-    { title: t.nav.play, url: "/play", icon: PlayCircle },
     { title: t.nav.topUp, url: "/topup", icon: Wallet },
     { title: info.howTo, url: "/how-to-play", icon: PlayCircle },
     { title: info.rules, url: "/rules", icon: ScrollText },
@@ -54,7 +53,6 @@ export function MobileHamburgerMenu() {
     { title: t.nav.strategies, url: "/admin/strategies", icon: Target },
     { title: t.nav.finances, url: "/admin/finances", icon: BadgeDollarSign },
     { title: t.nav.users, url: "/admin/users", icon: Users },
-    { title: t.nav.play, url: "/play", icon: PlayCircle },
     { title: info.howTo, url: "/how-to-play", icon: PlayCircle },
     { title: info.rules, url: "/rules", icon: ScrollText },
     { title: info.contacts, url: "/contacts", icon: MessageSquare },
@@ -113,6 +111,20 @@ export function MobileHamburgerMenu() {
               </SheetClose>
             );
           })}
+          {user ? (
+            <SheetClose asChild>
+              <Link href="/play">
+                <Button
+                  variant="default"
+                  className="mt-2 w-full min-h-10 h-auto justify-start gap-3 px-3 py-2.5 text-[0.9375rem] font-semibold"
+                  data-testid="mobile-menu-play-cta"
+                >
+                  <PlayCircle className="h-[1.125rem] w-[1.125rem] shrink-0" />
+                  {t.nav.play}
+                </Button>
+              </Link>
+            </SheetClose>
+          ) : null}
         </div>
 
         {user ? (

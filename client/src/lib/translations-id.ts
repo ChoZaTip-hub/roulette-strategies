@@ -54,7 +54,7 @@ export const translationsId = {
     phonePlaceholder: "+62…",
   },
   home: {
-    premiumPlatform: "Platform Roulette Premium",
+    premiumPlatform: "Penganalisis roulette premium",
     heroTitle1: "Kuasai",
     heroTitle2: "Roda Roulette",
     heroDescription:
@@ -64,7 +64,7 @@ export const translationsId = {
     signIn: "Masuk",
     numbersCovered: "Nomor yang dicakup",
     progressionSteps: "Langkah progresi",
-    straightUpPayout: "Bayaran straight up",
+    straightUpPayout: "Pembayaran",
     howItWorks: "Cara kerja",
     threeStepsTitle1: "Tiga langkah menuju",
     threeStepsTitle2: "Permainan lebih cerdas",
@@ -136,6 +136,12 @@ export const translationsId = {
     purchaseFailed: "Pembelian gagal",
     infoDescription:
       "Strategi ini memperbarui nomor yang direkomendasikan dan langkah taruhan setelah setiap input hasil. Ikuti urutan dan catat setiap hasil agar progresi stabil.",
+    goToPlay: "Ke bermain",
+    playedStrategiesTitle: "Strategi yang sudah dimainkan",
+    strategyActive: "Aktif",
+    maxWinsShort: "Maks. menang",
+    chipsWonShort: "Chip dimenangkan",
+    availableUntilBuy: "Tersedia dibeli dalam",
   },
   topup: {
     title: "Isi saldo unit",
@@ -164,6 +170,7 @@ export const translationsId = {
     chipsPerNumber: "chip per nomor",
     stopSession: "Hentikan sesi",
     balance: "Saldo",
+    chipsReceived: "Chip diperoleh",
     winLimit: "Batas menang",
     recommendedNumbers: "Nomor yang direkomendasikan",
     betEach: "chip per nomor",

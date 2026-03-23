@@ -43,20 +43,20 @@ export function AppSidebar() {
   ];
 
   const infoLabels: Record<string, { contacts: string; rules: string; howTo: string }> = {
-    en: { contacts: "Contacts", rules: "Rules", howTo: "How to Play" },
-    ru: { contacts: "Контакты", rules: "Правила", howTo: "Как играть" },
-    es: { contacts: "Contacto", rules: "Reglas", howTo: "Cómo jugar" },
-    fr: { contacts: "Contact", rules: "Règles", howTo: "Comment jouer" },
-    de: { contacts: "Kontakt", rules: "Regeln", howTo: "Wie man spielt" },
-    pt: { contacts: "Contactos", rules: "Regras", howTo: "Como jogar" },
-    zh: { contacts: "联系我们", rules: "规则", howTo: "如何开始玩" },
-    id: { contacts: "Kontak", rules: "Aturan", howTo: "Cara bermain" },
+    en: { contacts: "Contacts", rules: "Rules", howTo: "How to Use" },
+    ru: { contacts: "Контакты", rules: "Правила", howTo: "Как пользоваться" },
+    es: { contacts: "Contacto", rules: "Reglas", howTo: "Cómo usar" },
+    fr: { contacts: "Contact", rules: "Règles", howTo: "Comment utiliser" },
+    de: { contacts: "Kontakt", rules: "Regeln", howTo: "Wie man es nutzt" },
+    pt: { contacts: "Contactos", rules: "Regras", howTo: "Como usar" },
+    zh: { contacts: "联系我们", rules: "规则", howTo: "如何使用" },
+    id: { contacts: "Kontak", rules: "Aturan", howTo: "Cara menggunakan" },
   };
   const info = infoLabels[language ?? "en"] ?? infoLabels.en;
   const infoItems = [
-    { title: info.contacts, url: "/contacts", icon: MessageSquare },
-    { title: info.rules, url: "/rules", icon: ScrollText },
     { title: info.howTo, url: "/how-to-play", icon: PlayCircle },
+    { title: info.rules, url: "/rules", icon: ScrollText },
+    { title: info.contacts, url: "/contacts", icon: MessageSquare },
   ];
 
   const handleLogout = async () => {

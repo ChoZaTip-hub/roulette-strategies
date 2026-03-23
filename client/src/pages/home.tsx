@@ -212,9 +212,9 @@ export default function Home() {
           <Card className="casino-border-glow overflow-visible">
             <CardContent className="p-4 sm:p-8">
               <div className="grid grid-cols-3 gap-3 sm:gap-4">
-                <StatItem value="37" label={t.home.numbersCovered} icon={CircleDot} testId="stat-numbers" />
+                <StatItem value="5" label={t.home.numbersCovered} icon={CircleDot} testId="stat-numbers" />
                 <StatItem value="28" label={t.home.progressionSteps} icon={Layers} testId="stat-steps" />
-                <StatItem value="35x" label={t.home.straightUpPayout} icon={Trophy} testId="stat-payout" />
+                <StatItem value="36x" label={t.home.straightUpPayout} icon={Trophy} testId="stat-payout" />
               </div>
             </CardContent>
           </Card>
