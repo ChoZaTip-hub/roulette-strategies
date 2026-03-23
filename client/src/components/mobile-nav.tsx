@@ -112,7 +112,34 @@ export function MobileHamburgerMenu() {
               </SheetClose>
             );
           })}
-          {user ? (
+          {user && isAdmin ? (
+            <>
+              <div className="px-3 pt-3 pb-1 text-[11px] uppercase tracking-wide text-muted-foreground">
+                {t.nav.account}
+              </div>
+              {clientItems.map((item) => {
+                const isActive = location === item.url;
+                return (
+                  <SheetClose asChild key={`admin-client-${item.url}`}>
+                    <Link href={item.url}>
+                      <button
+                        className={`flex w-full items-center gap-3 rounded-md px-3 py-2.5 text-left transition-colors ${
+                          isActive
+                            ? "bg-amber-500/10 text-amber-500"
+                            : "text-foreground hover:bg-muted/60"
+                        }`}
+                        data-testid={`mobile-menu-admin-client-${item.url.replace(/\//g, "-") || "home"}`}
+                      >
+                        <item.icon className="h-4 w-4" />
+                        <span className="text-sm font-medium">{item.title}</span>
+                      </button>
+                    </Link>
+                  </SheetClose>
+                );
+              })}
+            </>
+          ) : null}
+          {user && !isAdmin ? (
             <SheetClose asChild>
               <Link href="/play">
                 <Button

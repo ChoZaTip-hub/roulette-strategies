@@ -16,13 +16,6 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuLabel,
@@ -108,7 +101,6 @@ function StrategyForm({
   const [maxWins, setMaxWins] = useState(strategy?.latestVersion?.maxWins ?? 1);
   const [tables, setTables] = useState<RuleTable[]>(initialTables);
   const [selectedTableIds, setSelectedTableIds] = useState<number[]>(initialSelectedTableIds);
-  const [selectedPreviewTableId, setSelectedPreviewTableId] = useState<string>(String(initialSelectedTableIds[0] ?? ""));
 
   const mutation = useMutation({
     mutationFn: async () => {
@@ -142,10 +134,9 @@ function StrategyForm({
     },
   });
 
-  const selectedPreviewTable = adminTables.find((tb) => String(tb.id) === selectedPreviewTableId);
+  const selectedPreviewTable = adminTables.find((tb) => selectedTableIds.includes(tb.id));
   const toggleSelectedTable = (id: number) => {
     setSelectedTableIds((prev) => prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]);
-    if (!selectedPreviewTableId) setSelectedPreviewTableId(String(id));
   };
 
   const selectedTablesLabelByLang: Record<string, string> = {
@@ -248,20 +239,6 @@ function StrategyForm({
               </DropdownMenuContent>
             </DropdownMenu>
 
-            <Select value={selectedPreviewTableId} onValueChange={setSelectedPreviewTableId}>
-              <SelectTrigger className="w-[220px]" data-testid="select-table-preview">
-                <SelectValue placeholder={t.adminStrategies.selectTable} />
-              </SelectTrigger>
-              <SelectContent>
-                {adminTables
-                  .filter((tb) => selectedTableIds.includes(tb.id))
-                  .map((tb) => (
-                    <SelectItem key={tb.id} value={String(tb.id)}>
-                      {tb.name}
-                    </SelectItem>
-                  ))}
-              </SelectContent>
-            </Select>
           </div>
         </div>
         <div className="rounded-md border border-border p-3 mb-3">
