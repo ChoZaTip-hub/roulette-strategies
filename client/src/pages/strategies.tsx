@@ -94,7 +94,14 @@ export default function StrategiesPage() {
     purchaseMutation.mutate(Array.from(selected));
   };
 
-  const goPlayButton = (
+  const renderUnitsBadge = () => (
+    <Badge variant="secondary" className="text-xs sm:text-sm px-2 sm:px-3 py-1 shrink-0">
+      <Coins className="h-3 w-3 mr-1 text-amber-500" />
+      {wallet?.balanceUnits ?? 0} {t.topup.units}
+    </Badge>
+  );
+
+  const goPlayButtonDesktop = (
     <Link href="/play">
       <Button size="lg" className="gap-1.5 shrink-0" data-testid="button-strategies-go-play">
         {t.strategies.goToPlay}
@@ -103,39 +110,62 @@ export default function StrategiesPage() {
     </Link>
   );
 
+  const goPlayButtonMobile = (
+    <Link href="/play">
+      <Button
+        size="default"
+        className="gap-1.5 shrink-0 h-9 min-h-9 px-3.5 text-sm font-medium rounded-xl"
+        data-testid="button-strategies-go-play-mobile"
+      >
+        {t.strategies.goToPlay}
+        <ChevronRight className="h-4 w-4 shrink-0" />
+      </Button>
+    </Link>
+  );
+
+  const purchaseButton = (
+    <Button
+      onClick={handlePurchase}
+      disabled={purchaseMutation.isPending}
+      size="sm"
+      data-testid="button-purchase"
+    >
+      {purchaseMutation.isPending ? (
+        <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />
+      ) : (
+        <ShoppingCart className="mr-1.5 h-3.5 w-3.5" />
+      )}
+      <span className="hidden sm:inline">
+        {t.strategies.buy} {selected.size} {t.strategies.forUnits} {totalCost} {t.dashboard.units}
+      </span>
+      <span className="sm:hidden">
+        {t.strategies.buy} ({totalCost})
+      </span>
+    </Button>
+  );
+
+  const showMobilePurchaseBar = selected.size > 0;
+
   return (
-    <div className="max-w-5xl mx-auto px-3 sm:px-4 py-4 sm:py-8">
+    <div
+      className={`max-w-5xl mx-auto px-3 sm:px-4 py-4 sm:py-8 ${showMobilePurchaseBar ? "pb-24 lg:pb-8" : ""}`}
+    >
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 lg:gap-4 mb-4 lg:mb-8">
         <div>
           <h1 className="text-xl sm:text-2xl font-display font-bold tracking-wide" data-testid="text-strategies-title">{t.strategies.title}</h1>
           <p className="text-sm text-muted-foreground">{t.strategies.subtitle}</p>
         </div>
-        <div className="flex flex-wrap items-center gap-2 lg:gap-3 justify-end">
-          <div className="hidden lg:block order-first lg:order-none">{goPlayButton}</div>
-          <Badge variant="secondary" className="text-xs sm:text-sm px-2 sm:px-3 py-1">
-            <Coins className="h-3 w-3 mr-1 text-amber-500" />
-            {wallet?.balanceUnits ?? 0} {t.topup.units}
-          </Badge>
-          {selected.size > 0 && (
-            <Button
-              onClick={handlePurchase}
-              disabled={purchaseMutation.isPending}
-              size="sm"
-              data-testid="button-purchase"
-            >
-              {purchaseMutation.isPending ? (
-                <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />
-              ) : (
-                <ShoppingCart className="mr-1.5 h-3.5 w-3.5" />
-              )}
-              <span className="hidden sm:inline">{t.strategies.buy} {selected.size} {t.strategies.forUnits} {totalCost} {t.dashboard.units}</span>
-              <span className="sm:hidden">{t.strategies.buy} ({totalCost})</span>
-            </Button>
-          )}
+        <div className="hidden lg:flex flex-wrap items-center gap-2 lg:gap-3 justify-end">
+          <div className="order-first">{goPlayButtonDesktop}</div>
+          {renderUnitsBadge()}
+          {selected.size > 0 ? purchaseButton : null}
         </div>
       </div>
 
-      <div className="flex justify-end mb-4 lg:hidden">{goPlayButton}</div>
+      <div className="flex justify-between items-center gap-2 mb-4 lg:hidden">
+        {renderUnitsBadge()}
+        {goPlayButtonMobile}
+      </div>
 
       {isLoading ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
@@ -222,7 +252,7 @@ export default function StrategiesPage() {
                 role="separator"
                 aria-hidden
               >
-                <div className="h-px w-full bg-gradient-to-r from-transparent via-amber-400/25 to-transparent" />
+                <div className="h-0.5 w-full bg-gradient-to-r from-transparent via-amber-400/35 to-transparent rounded-full" />
               </div>
               <div>
                 <h2 className="text-lg sm:text-xl font-display font-normal text-amber-200/85 mb-3 sm:mb-4 tracking-wide">
@@ -306,6 +336,33 @@ export default function StrategiesPage() {
           </CardContent>
         </Card>
       )}
+
+      {showMobilePurchaseBar ? (
+        <div
+          className="fixed inset-x-0 bottom-0 z-50 lg:hidden pointer-events-none px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2 bg-gradient-to-t from-background via-background/95 to-transparent"
+          aria-live="polite"
+        >
+          <div className="max-w-5xl mx-auto pointer-events-auto">
+            <Button
+              onClick={handlePurchase}
+              disabled={purchaseMutation.isPending}
+              size="lg"
+              className="w-full shadow-lg shadow-black/40 rounded-xl"
+              data-testid="button-purchase-floating"
+            >
+              {purchaseMutation.isPending ? (
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              ) : (
+                <ShoppingCart className="mr-2 h-4 w-4" />
+              )}
+              <span className="hidden sm:inline">
+                {t.strategies.buy} {selected.size} {t.strategies.forUnits} {totalCost} {t.dashboard.units}
+              </span>
+              <span className="sm:hidden">{t.strategies.buy} ({totalCost})</span>
+            </Button>
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }
