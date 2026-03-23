@@ -54,10 +54,8 @@ export function MobileHamburgerMenu() {
     { title: t.nav.users, url: "/admin/users", icon: Users },
     { title: t.nav.finances, url: "/admin/finances", icon: BadgeDollarSign },
     { title: t.nav.settings, url: "/admin/settings", icon: Settings },
-    { title: info.howTo, url: "/how-to-play", icon: PlayCircle },
-    { title: info.rules, url: "/rules", icon: ScrollText },
-    { title: info.contacts, url: "/contacts", icon: MessageSquare },
   ];
+  const adminAccountItems = clientItems.filter((item) => item.url !== "/");
 
   const items = !user ? guestItems : isAdmin ? adminItems : clientItems;
 
@@ -84,7 +82,7 @@ export function MobileHamburgerMenu() {
           <Menu className="h-5 w-5" />
         </Button>
       </SheetTrigger>
-      <SheetContent side="right" className="w-[86vw] max-w-sm p-4">
+      <SheetContent side="right" className="w-[86vw] max-w-sm p-4 overflow-y-auto">
         <SheetHeader className="mb-2">
           <SheetTitle className="flex items-center gap-2">
             {isAdmin ? <Shield className="h-4 w-4 text-amber-500" /> : null}
@@ -117,7 +115,7 @@ export function MobileHamburgerMenu() {
               <div className="px-3 pt-3 pb-1 text-[11px] uppercase tracking-wide text-muted-foreground">
                 {t.nav.account}
               </div>
-              {clientItems.map((item) => {
+              {adminAccountItems.map((item) => {
                 const isActive = location === item.url;
                 return (
                   <SheetClose asChild key={`admin-client-${item.url}`}>

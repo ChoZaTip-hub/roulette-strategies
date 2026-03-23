@@ -491,14 +491,16 @@ export default function AdminStrategies() {
                 <CardContent className="p-4">
                   <div className="flex flex-wrap items-center justify-between gap-4">
                     <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-2 mb-1">
-                        <h3 className="font-semibold truncate">{s.name}</h3>
-                        <Badge variant="secondary">v{v?.versionNumber ?? 1}</Badge>
-                        {s.isActive ? (
-                          <Badge className="bg-green-600 text-white">{t.adminStrategies.active}</Badge>
-                        ) : (
-                          <Badge variant="secondary">{t.adminStrategies.paused}</Badge>
-                        )}
+                      <div className="relative mb-1">
+                        <h3 className="font-semibold truncate pr-28 md:pr-0">{s.name}</h3>
+                        <div className="absolute right-0 top-0 flex flex-col items-end gap-1 pl-3 text-right md:static md:flex-row md:items-center md:gap-2 md:pl-0">
+                          <Badge variant="secondary">v{v?.versionNumber ?? 1}</Badge>
+                          {s.isActive ? (
+                            <Badge className="bg-green-600 text-white">{t.adminStrategies.active}</Badge>
+                          ) : (
+                            <Badge variant="secondary">{t.adminStrategies.paused}</Badge>
+                          )}
+                        </div>
                       </div>
                       <div className="flex flex-wrap gap-4 text-sm text-muted-foreground">
                         <span>Price: {s.priceUnits} units</span>
