@@ -1039,20 +1039,25 @@ class DatabaseStorage implements IStorage {
     const entries = Array.from(latestByStrategy.values());
     for (const { purchase: p, version } of entries) {
       const lastSession = await this.getLastSessionForStrategyVersion(userId, p.strategyVersionId);
-      const playedOut =
+      const linkedToCurrentPurchase =
         !!lastSession &&
-        (lastSession.status === "WON" || lastSession.status === "LOST") &&
         !!lastSession.startedAt &&
         new Date(lastSession.startedAt).getTime() >= new Date(p.purchasedAt).getTime();
+      const playedOut =
+        linkedToCurrentPurchase &&
+        (lastSession.status === "WON" || lastSession.status === "LOST") &&
+        !!lastSession;
       if (playedOut) continue;
+
+      const linkedSession = linkedToCurrentPurchase ? lastSession : null;
 
       result.push({
         ...p,
         strategyName: version.nameSnapshot,
         strategyVersion: version,
-        cooldownUntil: lastSession?.cooldownUntil ?? null,
-        lastSession: lastSession
-          ? { id: lastSession.id, status: lastSession.status, winsCount: lastSession.winsCount, maxWins: lastSession.maxWins }
+        cooldownUntil: linkedSession?.cooldownUntil ?? null,
+        lastSession: linkedSession
+          ? { id: linkedSession.id, status: linkedSession.status, winsCount: linkedSession.winsCount, maxWins: linkedSession.maxWins }
           : null,
         purchaseExpiresAt: this.getPurchaseExpiryDate(p).toISOString(),
       });

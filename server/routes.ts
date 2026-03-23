@@ -690,9 +690,6 @@ export async function registerRoutes(
       if (newWinsCount >= (session.maxWins ?? 1)) {
         sessionEnded = true;
         finalStatus = "WON";
-      } else if (newBalance >= session.winLimit) {
-        sessionEnded = true;
-        finalStatus = "WON";
       } else if (newBalance <= -session.lossLimit) {
         sessionEnded = true;
         finalStatus = "LOST";

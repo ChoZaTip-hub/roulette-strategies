@@ -279,12 +279,11 @@ export default function PlayPage() {
         queryClient.invalidateQueries({ queryKey: ["/api/purchases"] });
         queryClient.invalidateQueries({ queryKey: ["/api/strategies/available"] });
 
-        toast({
-          title: data.status === "WON" ? t.play.youWon : t.play.sessionEnded,
-          description: data.status === "WON"
-            ? t.play.congratsWinLimit
-            : t.play.lossLimitReached,
-        });
+        toast(
+          data.status === "WON"
+            ? { title: t.play.youWon }
+            : { title: t.play.sessionEnded, description: t.play.lossLimitReached },
+        );
       }
     },
     onError: (error: Error) => {
