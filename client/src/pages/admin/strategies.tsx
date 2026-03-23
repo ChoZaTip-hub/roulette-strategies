@@ -195,7 +195,6 @@ function StrategyForm({
 
       <div>
         <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-          <Label className="block">{t.adminStrategies.rulesHelp}</Label>
           <div className="flex items-center gap-2">
             <Select value={selectedPreviewTableId} onValueChange={setSelectedPreviewTableId}>
               <SelectTrigger className="w-[200px]" data-testid="select-table">
