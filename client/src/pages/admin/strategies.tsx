@@ -502,7 +502,7 @@ export default function AdminStrategies() {
                           )}
                         </div>
                       </div>
-                      <div className="flex flex-wrap gap-4 text-sm text-muted-foreground">
+                      <div className="flex flex-col items-start gap-1 text-sm text-muted-foreground md:flex-row md:flex-wrap md:gap-4">
                         <span>Price: {s.priceUnits} units</span>
                         <span>
                           {t.adminStrategies.maxWins}: {v?.maxWins ?? 1}
