@@ -8,9 +8,16 @@ type StrategyDescriptionHintProps = {
   text: string;
   className?: string;
   size?: "md" | "lg" | "xl";
+  centerInClosestCard?: boolean;
 };
 
-type TipPos = { top: number; left: number; width: number; maxHeight: number };
+type TipPos = {
+  top: number;
+  left: number;
+  width: number;
+  maxHeight: number;
+  centered?: boolean;
+};
 
 function computeTipPosition(rect: DOMRect): TipPos {
   const vw = window.innerWidth;
@@ -43,7 +50,12 @@ function computeTipPosition(rect: DOMRect): TipPos {
   return { top, left, width: tw, maxHeight };
 }
 
-export default function StrategyDescriptionHint({ text, className = "", size = "md" }: StrategyDescriptionHintProps) {
+export default function StrategyDescriptionHint({
+  text,
+  className = "",
+  size = "md",
+  centerInClosestCard = false,
+}: StrategyDescriptionHintProps) {
   const [isHovered, setIsHovered] = useState(false);
   const [isPinned, setIsPinned] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
@@ -85,6 +97,21 @@ export default function StrategyDescriptionHint({ text, className = "", size = "
     const update = () => {
       const el = buttonRef.current;
       if (!el) return;
+      if (centerInClosestCard) {
+        const cardEl = el.closest("[data-strategy-card]") as HTMLElement | null;
+        if (cardEl) {
+          const cardRect = cardEl.getBoundingClientRect();
+          const vw = window.innerWidth;
+          const vh = window.innerHeight;
+          const pad = 12;
+          const tw = Math.min(300, cardRect.width - 24, vw - 2 * pad);
+          const left = Math.max(pad, Math.min(vw - pad - tw, cardRect.left + (cardRect.width - tw) / 2));
+          const top = Math.max(pad, Math.min(vh - pad, cardRect.top + cardRect.height / 2));
+          const maxHeight = Math.min(300, vh - 2 * pad);
+          setTipPos({ top, left, width: tw, maxHeight, centered: true });
+          return;
+        }
+      }
       setTipPos(computeTipPosition(el.getBoundingClientRect()));
     };
 
@@ -116,6 +143,7 @@ export default function StrategyDescriptionHint({ text, className = "", size = "
               left: tipPos.left,
               width: tipPos.width,
               maxHeight: tipPos.maxHeight,
+              transform: tipPos.centered ? "translateY(-50%)" : undefined,
             }}
             onClick={(e) => e.stopPropagation()}
           >
