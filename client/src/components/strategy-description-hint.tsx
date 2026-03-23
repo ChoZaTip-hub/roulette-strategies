@@ -7,7 +7,7 @@ import { AlertCircle } from "lucide-react";
 type StrategyDescriptionHintProps = {
   text: string;
   className?: string;
-  size?: "md" | "lg";
+  size?: "md" | "lg" | "xl";
 };
 
 type TipPos = { top: number; left: number; width: number; maxHeight: number };
@@ -125,8 +125,8 @@ export default function StrategyDescriptionHint({ text, className = "", size = "
         )
       : null;
 
-  const buttonSizeClass = size === "lg" ? "h-6 w-6" : "h-5 w-5";
-  const iconSizeClass = size === "lg" ? "h-4 w-4" : "h-3.5 w-3.5";
+  const buttonSizeClass = size === "xl" ? "h-7 w-7" : size === "lg" ? "h-6 w-6" : "h-5 w-5";
+  const iconSizeClass = size === "xl" ? "h-[18px] w-[18px]" : size === "lg" ? "h-4 w-4" : "h-3.5 w-3.5";
 
   return (
     <div

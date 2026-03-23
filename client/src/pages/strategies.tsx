@@ -241,11 +241,12 @@ export default function StrategiesPage() {
                   <p className={cardFootnote}>
                     {t.play.recommendedChipReserve}: 700
                   </p>
-                  <StrategyDescriptionHint
-                    text={v.descriptionSnapshot || t.strategies.infoDescription}
-                    size="lg"
-                    className="absolute right-3 bottom-3 sm:right-4 sm:bottom-4"
-                  />
+                  <div className="absolute right-3 bottom-3 sm:right-4 sm:bottom-4 z-10">
+                    <StrategyDescriptionHint
+                      text={v.descriptionSnapshot || t.strategies.infoDescription}
+                      size="xl"
+                    />
+                  </div>
                 </CardContent>
               </Card>
             );
@@ -324,11 +325,12 @@ export default function StrategiesPage() {
                               {(s.chipsResult ?? 0) >= 0 ? "+" : ""}{s.chipsResult ?? 0}
                             </span>
                           </p>
-                          <StrategyDescriptionHint
-                            text={v.descriptionSnapshot || t.strategies.infoDescription}
-                            size="lg"
-                            className="absolute right-3 bottom-3 sm:right-4 sm:bottom-4"
-                          />
+                          <div className="absolute right-3 bottom-3 sm:right-4 sm:bottom-4 z-10">
+                            <StrategyDescriptionHint
+                              text={v.descriptionSnapshot || t.strategies.infoDescription}
+                              size="xl"
+                            />
+                          </div>
                         </CardContent>
                       </Card>
                     );
