@@ -88,21 +88,21 @@ export async function registerRoutes(
   const calculatePlayedOutChips = (status: string | null | undefined, steps: { betSize: number; recommendedNumbers: unknown; isWin: boolean }[]) => {
     if (!steps.length) return 0;
 
-    // Requested formula:
-    // (current bet * 36) - (sum of previous bets * 5).
-    let totalPreviousStakes = 0;
-    let lastWinResult = 0;
+    // Net chips by step progression with 5 numbers per round:
+    // loss: -bet*5, win: +bet*36 - bet*5.
+    let net = 0;
 
     for (const step of steps) {
       const stake = getStepStake(step);
       if (step.isWin) {
-        lastWinResult = (step.betSize * 36) - totalPreviousStakes;
+        net += (step.betSize * 36) - stake;
+      } else {
+        net -= stake;
       }
-      totalPreviousStakes += stake;
     }
 
-    if (status === "WON") return lastWinResult;
-    if (status === "LOST") return -totalPreviousStakes;
+    if (status === "WON") return net;
+    if (status === "LOST") return net;
     return 0;
   };
 
@@ -664,11 +664,7 @@ export async function registerRoutes(
       if (previousRecommended.length > 0) {
         const totalStake = betSize * NUMBERS_PER_ROUND;
         if (isWin) {
-          let previousTotalStakes = 0;
-          for (let i = 1; i <= session.stepIndex; i++) {
-            previousTotalStakes += getBetSize(i) * NUMBERS_PER_ROUND;
-          }
-          newBalance += (betSize * 36) - previousTotalStakes;
+          newBalance += (betSize * 36) - totalStake;
           newStepIndex = 0;
           newWinsCount += 1;
         } else {
@@ -895,7 +891,9 @@ export async function registerRoutes(
         return res.status(404).json({ message: "No purchase found for this user/strategy" });
       }
 
-      await storage.invalidateUserStrategyPurchase(userId, lastPurchase.strategyVersionId);
+      // Invalidate all purchases for this strategy (across versions), otherwise
+      // an older still-valid purchase can continue blocking re-purchase.
+      await storage.invalidateUserStrategyPurchasesByStrategy(userId, strategyId);
       res.json({ message: "Timer reset" });
     } catch (err) { next(err); }
   });

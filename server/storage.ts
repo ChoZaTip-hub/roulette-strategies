@@ -114,6 +114,7 @@ export interface IStorage {
   getLastPurchaseForStrategy(userId: number, strategyId: number): Promise<{ strategyVersionId: number; purchasedAt: Date; expiresAt: Date } | null>;
   getLastValidPurchaseForStrategy(userId: number, strategyId: number): Promise<{ strategyVersionId: number; purchasedAt: Date; expiresAt: Date } | null>;
   invalidateUserStrategyPurchase(userId: number, strategyVersionId: number): Promise<void>;
+  invalidateUserStrategyPurchasesByStrategy(userId: number, strategyId: number): Promise<void>;
 
   createGameSession(userId: number, strategyVersionId: number, winLimit: number, maxWins: number, lossLimit: number): Promise<GameSession>;
   getActiveSession(userId: number): Promise<(GameSession & { strategyName: string; strategyDescription: string; steps: GameStep[]; recommendedNumbers: number[] }) | null>;
@@ -927,6 +928,28 @@ class DatabaseStorage implements IStorage {
       .update(strategyPurchases)
       .set({ expiresAt: expiredAt })
       .where(and(eq(strategyPurchases.userId, userId), eq(strategyPurchases.strategyVersionId, strategyVersionId)));
+  }
+
+  async invalidateUserStrategyPurchasesByStrategy(userId: number, strategyId: number): Promise<void> {
+    const versionRows = await db
+      .select({ id: strategyVersions.id })
+      .from(strategyVersions)
+      .where(eq(strategyVersions.strategyId, strategyId));
+    if (versionRows.length === 0) return;
+
+    const expiredAt = new Date(Date.now() - 1000);
+    await db
+      .update(strategyPurchases)
+      .set({ expiresAt: expiredAt })
+      .where(
+        and(
+          eq(strategyPurchases.userId, userId),
+          inArray(
+            strategyPurchases.strategyVersionId,
+            versionRows.map((v) => v.id),
+          ),
+        ),
+      );
   }
 
   async getRecommendedNumbersForPurchase(userId: number, strategyVersionId: number, lastNumber: number): Promise<number[]> {

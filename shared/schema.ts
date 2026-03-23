@@ -267,14 +267,11 @@ export const BET_SIZE_TABLE: Record<number, number> = Object.fromEntries(
 );
 
 export function getBetSize(step: number): number {
-  const MIN_BET_SIZE = 5;
-  if (step < 1) return MIN_BET_SIZE;
+  if (step < 1) return 1;
   const index = step - 1;
-  const raw = index >= BET_SIZE_SEQUENCE.length
+  return index >= BET_SIZE_SEQUENCE.length
     ? BET_SIZE_SEQUENCE[BET_SIZE_SEQUENCE.length - 1]
     : BET_SIZE_SEQUENCE[index];
-  // Business rule: each stake is at least 5 chips.
-  return Math.max(raw, MIN_BET_SIZE);
 }
 
 export const ROULETTE_NUMBERS = Array.from({ length: 37 }, (_, i) => i);
