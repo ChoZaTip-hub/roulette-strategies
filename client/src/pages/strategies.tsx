@@ -192,9 +192,11 @@ export default function StrategiesPage() {
               >
                 <CardContent className="p-4 sm:p-5">
                   <div className="flex items-start justify-between gap-2 mb-3 sm:mb-4">
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-1.5">
-                        <h3 className="font-serif font-semibold text-base sm:text-lg truncate">{v.nameSnapshot}</h3>
+                    <div className="min-w-0 flex-1">
+                      <h3 className="font-serif font-semibold text-base sm:text-lg leading-tight overflow-hidden [display:-webkit-box] [-webkit-line-clamp:2] [-webkit-box-orient:vertical]">
+                        {v.nameSnapshot}
+                      </h3>
+                      <div className="mt-1 flex justify-start">
                         <StrategyDescriptionHint text={v.descriptionSnapshot || t.strategies.infoDescription} />
                       </div>
                       <p className={cardMetaVersion}>v{v.versionNumber}</p>
@@ -271,10 +273,12 @@ export default function StrategiesPage() {
                         data-testid={`card-played-strategy-${s.id}`}
                       >
                         <CardContent className="p-4 sm:p-5">
-                          <div className="flex items-start justify-between gap-2 mb-3 sm:mb-4">
-                            <div className="min-w-0">
-                              <div className="flex items-center gap-1.5">
-                                <h3 className="font-serif font-semibold text-base sm:text-lg truncate">{v.nameSnapshot}</h3>
+                        <div className="flex items-start justify-between gap-2 mb-3 sm:mb-4">
+                            <div className="min-w-0 flex-1">
+                              <h3 className="font-serif font-semibold text-base sm:text-lg leading-tight overflow-hidden [display:-webkit-box] [-webkit-line-clamp:2] [-webkit-box-orient:vertical]">
+                                {v.nameSnapshot}
+                              </h3>
+                              <div className="mt-1 flex justify-start">
                                 <StrategyDescriptionHint text={v.descriptionSnapshot || t.strategies.infoDescription} />
                               </div>
                               <p className={cardMetaVersion}>v{v.versionNumber}</p>

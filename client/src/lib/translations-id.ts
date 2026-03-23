@@ -7,6 +7,7 @@ export const translationsId = {
     home: "Beranda",
     dashboard: "Dasbor",
     strategies: "Strategi",
+    tables: "Tabel",
     play: "Main",
     topUp: "Isi saldo",
     settings: "Pengaturan",

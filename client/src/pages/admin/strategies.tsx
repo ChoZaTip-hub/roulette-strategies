@@ -22,11 +22,18 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { useToast } from "@/hooks/use-toast";
 import { useI18n } from "@/lib/i18n";
 import {
   Plus, Pencil, Trash2, Loader2, Save, Target, Pause, Play,
-  RotateCcw,
+  RotateCcw, ChevronDown, Check,
 } from "lucide-react";
 import { ROULETTE_NUMBERS, getNumberColor } from "@shared/schema";
 import type { Strategy, StrategyVersion, StrategyRule, User, Wallet as WalletType } from "@shared/schema";
@@ -66,7 +73,7 @@ function StrategyForm({
   onClose: () => void;
 }) {
   const { toast } = useToast();
-  const { t } = useI18n();
+  const { t, language } = useI18n();
   const isEdit = !!strategy;
 
   const { data: adminTables = [] } = useQuery<AdminRuleTable[]>({
@@ -141,6 +148,18 @@ function StrategyForm({
     if (!selectedPreviewTableId) setSelectedPreviewTableId(String(id));
   };
 
+  const selectedTablesLabelByLang: Record<string, string> = {
+    en: "Selected tables",
+    ru: "Выбранные таблицы",
+    es: "Tablas seleccionadas",
+    fr: "Tables sélectionnées",
+    de: "Ausgewählte Tabellen",
+    pt: "Tabelas selecionadas",
+    zh: "已选表格",
+    id: "Tabel terpilih",
+  };
+  const selectedTablesLabel = selectedTablesLabelByLang[language] ?? selectedTablesLabelByLang.en;
+
   return (
     <div className="space-y-5 max-h-[70vh] overflow-y-auto pr-1">
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -196,33 +215,70 @@ function StrategyForm({
       <div>
         <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
           <div className="flex items-center gap-2">
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button type="button" variant="outline" className="w-[240px] justify-between" data-testid="select-table">
+                  <span className="truncate">{t.adminStrategies.selectTable}</span>
+                  <ChevronDown className="h-4 w-4 opacity-70" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="start" className="w-[280px]">
+                <DropdownMenuLabel>{t.adminStrategies.selectTable}</DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                {adminTables.map((tb) => {
+                  const checked = selectedTableIds.includes(tb.id);
+                  return (
+                    <button
+                      key={tb.id}
+                      type="button"
+                      className="w-full flex items-center justify-between gap-2 rounded-sm px-2 py-1.5 text-sm text-left hover:bg-accent hover:text-accent-foreground"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        toggleSelectedTable(tb.id);
+                      }}
+                    >
+                      <span className="truncate">{tb.name}</span>
+                      <span className="h-4 w-4 flex items-center justify-center">
+                        {checked ? <Check className="h-4 w-4" /> : null}
+                      </span>
+                    </button>
+                  );
+                })}
+              </DropdownMenuContent>
+            </DropdownMenu>
+
             <Select value={selectedPreviewTableId} onValueChange={setSelectedPreviewTableId}>
-              <SelectTrigger className="w-[200px]" data-testid="select-table">
+              <SelectTrigger className="w-[220px]" data-testid="select-table-preview">
                 <SelectValue placeholder={t.adminStrategies.selectTable} />
               </SelectTrigger>
               <SelectContent>
                 {adminTables
                   .filter((tb) => selectedTableIds.includes(tb.id))
                   .map((tb) => (
-                  <SelectItem key={tb.id} value={String(tb.id)}>
-                    {tb.name}
-                  </SelectItem>
-                ))}
+                    <SelectItem key={tb.id} value={String(tb.id)}>
+                      {tb.name}
+                    </SelectItem>
+                  ))}
               </SelectContent>
             </Select>
           </div>
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-3">
-          {adminTables.map((tb) => (
-            <label key={tb.id} className="flex items-center gap-2 text-sm rounded-md border border-border px-3 py-2">
-              <input
-                type="checkbox"
-                checked={selectedTableIds.includes(tb.id)}
-                onChange={() => toggleSelectedTable(tb.id)}
-              />
-              <span>{tb.name}</span>
-            </label>
-          ))}
+        <div className="rounded-md border border-border p-3 mb-3">
+          <p className="text-sm font-medium mb-2">{selectedTablesLabel}</p>
+          {selectedTableIds.length === 0 ? (
+            <p className="text-xs text-muted-foreground">—</p>
+          ) : (
+            <div className="flex flex-wrap gap-2">
+              {adminTables
+                .filter((tb) => selectedTableIds.includes(tb.id))
+                .map((tb) => (
+                  <span key={tb.id} className="inline-flex items-center rounded-md border border-border bg-muted/40 px-2 py-1 text-xs">
+                    {tb.name}
+                  </span>
+                ))}
+            </div>
+          )}
         </div>
         {selectedPreviewTable && selectedTableIds.includes(selectedPreviewTable.id) && (
           <>

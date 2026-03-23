@@ -49,11 +49,11 @@ export function MobileHamburgerMenu() {
 
   const adminItems = [
     { title: t.nav.home, url: "/", icon: Home },
-    { title: language === "ru" ? "Таблицы" : language === "es" ? "Tablas" : language === "fr" ? "Tables" : language === "de" ? "Tabellen" : language === "pt" ? "Tabelas" : language === "zh" ? "表格" : language === "id" ? "Tabel" : "Tables", url: "/admin/tables", icon: Table2 },
-    { title: t.nav.settings, url: "/admin/settings", icon: Settings },
     { title: t.nav.strategies, url: "/admin/strategies", icon: Target },
-    { title: t.nav.finances, url: "/admin/finances", icon: BadgeDollarSign },
+    { title: t.nav.tables, url: "/admin/tables", icon: Table2 },
     { title: t.nav.users, url: "/admin/users", icon: Users },
+    { title: t.nav.finances, url: "/admin/finances", icon: BadgeDollarSign },
+    { title: t.nav.settings, url: "/admin/settings", icon: Settings },
     { title: info.howTo, url: "/how-to-play", icon: PlayCircle },
     { title: info.rules, url: "/rules", icon: ScrollText },
     { title: info.contacts, url: "/contacts", icon: MessageSquare },
