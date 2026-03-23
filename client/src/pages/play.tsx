@@ -399,7 +399,7 @@ export default function PlayPage() {
             <CardContent className="p-2.5 sm:p-4 text-center">
               <div className="flex items-center justify-center gap-1 sm:gap-2 mb-1">
                 <Coins className="h-3 w-3 sm:h-4 sm:w-4 text-amber-500" />
-                <p className="text-[10px] sm:text-xs text-muted-foreground font-medium tracking-wide">{t.play.chipsReceived}</p>
+                <p className="text-[10px] sm:text-xs text-muted-foreground font-medium tracking-wide uppercase">{t.play.chipsReceived}</p>
               </div>
               <p className={`text-lg sm:text-2xl font-display font-bold ${session.balanceChips >= 0 ? "text-green-500" : "text-red-500"}`}
                 data-testid="text-balance-chips"

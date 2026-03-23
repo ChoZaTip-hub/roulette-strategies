@@ -6,6 +6,8 @@ import {
   strategyVersions,
   strategyRuleTables,
   strategyRules,
+  adminRuleTables,
+  adminRuleTableRules,
   siteSettings,
   wallets,
   unitTopups,
@@ -19,6 +21,8 @@ import type {
   Strategy,
   StrategyVersion,
   StrategyRule,
+  AdminRuleTable,
+  AdminRuleTableRule,
   SiteSettings,
   Wallet,
   UnitTopup,
@@ -48,6 +52,7 @@ export interface IStorage {
     maxWins: number;
     lossLimit: number;
     tables: { name: string; sortOrder: number; rules: { lastNumber: number; recommendedNumbers: number[] }[] }[];
+    selectedTableIds?: number[];
   }): Promise<Strategy>;
 
   updateStrategy(id: number, data: {
@@ -59,6 +64,7 @@ export interface IStorage {
     maxWins: number;
     lossLimit: number;
     tables: { name: string; sortOrder: number; rules: { lastNumber: number; recommendedNumbers: number[] }[] }[];
+    selectedTableIds?: number[];
   }): Promise<Strategy>;
 
   deleteStrategy(id: number): Promise<void>;
@@ -67,10 +73,14 @@ export interface IStorage {
   getActiveStrategies(): Promise<any[]>;
   getStrategyVersion(versionId: number): Promise<StrategyVersion | undefined>;
   getStrategyRules(versionId: number): Promise<StrategyRule[]>;
-  getStrategyRuleTables(versionId: number): Promise<{ id: number; name: string; sortOrder: number }[]>;
+  getStrategyRuleTables(versionId: number): Promise<{ id: number; name: string; sortOrder: number; sourceAdminTableId: number | null }[]>;
   getStrategyRulesByTableId(tableId: number): Promise<StrategyRule[]>;
   getRandomRecommendedNumbers(versionId: number, lastNumber: number): Promise<number[]>;
   getLatestVersionForStrategy(strategyId: number): Promise<StrategyVersion | undefined>;
+  getAdminRuleTables(): Promise<(AdminRuleTable & { rules: AdminRuleTableRule[] })[]>;
+  createAdminRuleTable(data: { name: string; sortOrder?: number; rules: { lastNumber: number; recommendedNumbers: number[] }[] }): Promise<AdminRuleTable>;
+  updateAdminRuleTable(id: number, data: { name: string; sortOrder?: number; rules: { lastNumber: number; recommendedNumbers: number[] }[] }): Promise<AdminRuleTable>;
+  deleteAdminRuleTable(id: number): Promise<void>;
 
   getWallet(userId: number): Promise<Wallet>;
   updateWalletBalance(userId: number, amount: number): Promise<void>;
@@ -224,6 +234,116 @@ class DatabaseStorage implements IStorage {
     return updated;
   }
 
+  async getAdminRuleTables(): Promise<(AdminRuleTable & { rules: AdminRuleTableRule[] })[]> {
+    const tables = await db
+      .select()
+      .from(adminRuleTables)
+      .orderBy(asc(adminRuleTables.sortOrder), asc(adminRuleTables.id));
+
+    const result: (AdminRuleTable & { rules: AdminRuleTableRule[] })[] = [];
+    for (const tbl of tables) {
+      const rules = await db
+        .select()
+        .from(adminRuleTableRules)
+        .where(eq(adminRuleTableRules.adminRuleTableId, tbl.id))
+        .orderBy(asc(adminRuleTableRules.lastNumber));
+      result.push({ ...tbl, rules });
+    }
+    return result;
+  }
+
+  async createAdminRuleTable(data: {
+    name: string;
+    sortOrder?: number;
+    rules: { lastNumber: number; recommendedNumbers: number[] }[];
+  }): Promise<AdminRuleTable> {
+    const [created] = await db
+      .insert(adminRuleTables)
+      .values({
+        name: data.name,
+        sortOrder: data.sortOrder ?? 0,
+        updatedAt: new Date(),
+      })
+      .returning();
+
+    if (data.rules.length > 0) {
+      await db.insert(adminRuleTableRules).values(
+        data.rules.map((r) => ({
+          adminRuleTableId: created.id,
+          lastNumber: r.lastNumber,
+          recommendedNumbers: r.recommendedNumbers,
+        }))
+      );
+    }
+    return created;
+  }
+
+  async updateAdminRuleTable(id: number, data: {
+    name: string;
+    sortOrder?: number;
+    rules: { lastNumber: number; recommendedNumbers: number[] }[];
+  }): Promise<AdminRuleTable> {
+    const [updated] = await db
+      .update(adminRuleTables)
+      .set({
+        name: data.name,
+        sortOrder: data.sortOrder ?? 0,
+        updatedAt: new Date(),
+      })
+      .where(eq(adminRuleTables.id, id))
+      .returning();
+
+    await db.delete(adminRuleTableRules).where(eq(adminRuleTableRules.adminRuleTableId, id));
+    if (data.rules.length > 0) {
+      await db.insert(adminRuleTableRules).values(
+        data.rules.map((r) => ({
+          adminRuleTableId: id,
+          lastNumber: r.lastNumber,
+          recommendedNumbers: r.recommendedNumbers,
+        }))
+      );
+    }
+    return updated;
+  }
+
+  async deleteAdminRuleTable(id: number): Promise<void> {
+    await db.delete(adminRuleTables).where(eq(adminRuleTables.id, id));
+  }
+
+  private async resolveStrategyTables(data: {
+    tables: { name: string; sortOrder: number; rules: { lastNumber: number; recommendedNumbers: number[] }[] }[];
+    selectedTableIds?: number[];
+  }): Promise<{ sourceAdminTableId: number | null; name: string; sortOrder: number; rules: { lastNumber: number; recommendedNumbers: number[] }[] }[]> {
+    if (Array.isArray(data.selectedTableIds) && data.selectedTableIds.length > 0) {
+      const selectedIds = data.selectedTableIds.filter((id, idx, arr) => arr.indexOf(id) === idx);
+      const tables = await db
+        .select()
+        .from(adminRuleTables)
+        .where(inArray(adminRuleTables.id, selectedIds));
+      const rules = await db
+        .select()
+        .from(adminRuleTableRules)
+        .where(inArray(adminRuleTableRules.adminRuleTableId, selectedIds));
+
+      const byId = new Map<number, AdminRuleTable>(tables.map((t) => [t.id, t]));
+      return selectedIds
+        .filter((id) => byId.has(id))
+        .map((id, idx) => {
+          const tbl = byId.get(id)!;
+          return {
+            sourceAdminTableId: id,
+            name: tbl.name,
+            sortOrder: idx,
+            rules: rules
+              .filter((r) => r.adminRuleTableId === id)
+              .map((r) => ({ lastNumber: r.lastNumber, recommendedNumbers: r.recommendedNumbers as number[] })),
+          };
+        });
+    }
+
+    return data.tables.map((t) => ({ ...t, sourceAdminTableId: null }));
+  }
+
   async createStrategy(data: {
     name: string;
     description: string;
@@ -233,6 +353,7 @@ class DatabaseStorage implements IStorage {
     maxWins: number;
     lossLimit: number;
     tables: { name: string; sortOrder: number; rules: { lastNumber: number; recommendedNumbers: number[] }[] }[];
+    selectedTableIds?: number[];
   }): Promise<Strategy> {
     const [strategy] = await db
       .insert(strategies)
@@ -260,13 +381,15 @@ class DatabaseStorage implements IStorage {
       })
       .returning();
 
-    const rulesToSave = data.tables[0]?.rules ?? [];
+    const strategyTables = await this.resolveStrategyTables(data);
+    const rulesToSave = strategyTables[0]?.rules ?? [];
     try {
-      for (const tbl of data.tables) {
+      for (const tbl of strategyTables) {
         const [ruleTable] = await db
           .insert(strategyRuleTables)
           .values({
             strategyVersionId: version.id,
+            sourceAdminTableId: tbl.sourceAdminTableId,
             name: tbl.name,
             sortOrder: tbl.sortOrder,
           })
@@ -306,6 +429,7 @@ class DatabaseStorage implements IStorage {
     maxWins: number;
     lossLimit: number;
     tables: { name: string; sortOrder: number; rules: { lastNumber: number; recommendedNumbers: number[] }[] }[];
+    selectedTableIds?: number[];
   }): Promise<Strategy> {
     const [strategy] = await db
       .update(strategies)
@@ -337,13 +461,15 @@ class DatabaseStorage implements IStorage {
       })
       .returning();
 
-    const rulesToSave = data.tables[0]?.rules ?? [];
+    const strategyTables = await this.resolveStrategyTables(data);
+    const rulesToSave = strategyTables[0]?.rules ?? [];
     try {
-      for (const tbl of data.tables) {
+      for (const tbl of strategyTables) {
         const [ruleTable] = await db
           .insert(strategyRuleTables)
           .values({
             strategyVersionId: version.id,
+            sourceAdminTableId: tbl.sourceAdminTableId,
             name: tbl.name,
             sortOrder: tbl.sortOrder,
           })
@@ -477,9 +603,14 @@ class DatabaseStorage implements IStorage {
       .orderBy(asc(strategyRules.lastNumber));
   }
 
-  async getStrategyRuleTables(versionId: number): Promise<{ id: number; name: string; sortOrder: number }[]> {
+  async getStrategyRuleTables(versionId: number): Promise<{ id: number; name: string; sortOrder: number; sourceAdminTableId: number | null }[]> {
     const rows = await db
-      .select({ id: strategyRuleTables.id, name: strategyRuleTables.name, sortOrder: strategyRuleTables.sortOrder })
+      .select({
+        id: strategyRuleTables.id,
+        name: strategyRuleTables.name,
+        sortOrder: strategyRuleTables.sortOrder,
+        sourceAdminTableId: strategyRuleTables.sourceAdminTableId,
+      })
       .from(strategyRuleTables)
       .where(eq(strategyRuleTables.strategyVersionId, versionId))
       .orderBy(asc(strategyRuleTables.sortOrder), asc(strategyRuleTables.id));
@@ -668,21 +799,7 @@ class DatabaseStorage implements IStorage {
       .returning();
 
     await this.updateWalletBalance(userId, -priceUnits);
-
-    let tables: { id: number; name: string; sortOrder: number }[] = [];
-    try {
-      tables = await this.getStrategyRuleTables(strategyVersionId);
-    } catch {
-      // strategy_rule_tables may not exist
-    }
-    if (tables.length > 0) {
-      const randomTable = tables[Math.floor(Math.random() * tables.length)];
-      await db
-        .update(strategyPurchases)
-        .set({ strategyRuleTableId: randomTable.id })
-        .where(eq(strategyPurchases.id, purchase.id));
-      return { ...purchase, strategyRuleTableId: randomTable.id };
-    }
+    // Table is selected randomly when the user starts a session, not at purchase time.
     return purchase;
   }
 
@@ -921,6 +1038,25 @@ class DatabaseStorage implements IStorage {
   }
 
   async createGameSession(userId: number, strategyVersionId: number, winLimit: number, maxWins: number, lossLimit: number): Promise<GameSession> {
+    // Randomly choose one of selected strategy tables for this run.
+    // This table selection is applied at session start so each run may use a different table.
+    const purchase = await this.getPurchaseByUserAndVersion(userId, strategyVersionId);
+    if (purchase) {
+      let tables: { id: number; name: string; sortOrder: number; sourceAdminTableId: number | null }[] = [];
+      try {
+        tables = await this.getStrategyRuleTables(strategyVersionId);
+      } catch {
+        // strategy_rule_tables may not exist
+      }
+      if (tables.length > 0) {
+        const randomTable = tables[Math.floor(Math.random() * tables.length)];
+        await db
+          .update(strategyPurchases)
+          .set({ strategyRuleTableId: randomTable.id })
+          .where(eq(strategyPurchases.id, purchase.id));
+      }
+    }
+
     const [session] = await db
       .insert(gameSessions)
       .values({ userId, strategyVersionId, winLimit, maxWins, winsCount: 0, lossLimit })

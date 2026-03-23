@@ -32,10 +32,11 @@ import { ROULETTE_NUMBERS, getNumberColor } from "@shared/schema";
 import type { Strategy, StrategyVersion, StrategyRule, User, Wallet as WalletType } from "@shared/schema";
 
 type RuleTable = { id?: number; name: string; sortOrder: number; rules: Record<number, string> };
+type AdminRuleTable = { id: number; name: string; sortOrder: number; rules: StrategyRule[] };
 
 type FullStrategy = Strategy & {
   latestVersion: StrategyVersion & {
-    tables?: { id: number; name: string; sortOrder: number; rules: StrategyRule[] }[];
+    tables?: { id: number; name: string; sortOrder: number; sourceAdminTableId?: number | null; rules: StrategyRule[] }[];
     rules?: StrategyRule[];
   };
 };
@@ -68,23 +69,27 @@ function StrategyForm({
   const { t } = useI18n();
   const isEdit = !!strategy;
 
+  const { data: adminTables = [] } = useQuery<AdminRuleTable[]>({
+    queryKey: ["/api/admin/tables"],
+  });
+
   const initialTables = useMemo((): RuleTable[] => {
     const tables = strategy?.latestVersion?.tables;
-    if (tables && tables.length > 0) {
-      return tables.map((t) => ({
-        id: t.id,
-        name: t.name,
-        sortOrder: t.sortOrder,
-        rules: rulesFromTable(t.rules),
-      }));
-    }
-    const rules = strategy?.latestVersion?.rules;
-    return [{
-      name: `${t.adminStrategies.tableNameDefault} 1`,
-      sortOrder: 0,
-      rules: rules ? rulesFromTable(rules) : emptyRulesRecord(),
-    }];
-  }, [strategy?.id, t.adminStrategies.tableNameDefault]);
+    if (!tables || tables.length === 0) return [];
+    return tables.map((tb) => ({
+      id: tb.id,
+      name: tb.name,
+      sortOrder: tb.sortOrder,
+      rules: rulesFromTable(tb.rules),
+    }));
+  }, [strategy?.id]);
+
+  const initialSelectedTableIds = useMemo(() => {
+    const fromVersion = strategy?.latestVersion?.tables
+      ?.map((tb) => tb.sourceAdminTableId)
+      .filter((id): id is number => typeof id === "number");
+    return fromVersion && fromVersion.length > 0 ? fromVersion : [];
+  }, [strategy?.id]);
 
   const [name, setName] = useState(strategy?.name ?? "");
   const [description, setDescription] = useState(strategy?.latestVersion?.descriptionSnapshot ?? "");
@@ -95,24 +100,11 @@ function StrategyForm({
   const [winLimit, setWinLimit] = useState(strategy?.latestVersion?.winLimit ?? 50);
   const [maxWins, setMaxWins] = useState(strategy?.latestVersion?.maxWins ?? 1);
   const [tables, setTables] = useState<RuleTable[]>(initialTables);
-  const [selectedTableIndex, setSelectedTableIndex] = useState(0);
+  const [selectedTableIds, setSelectedTableIds] = useState<number[]>(initialSelectedTableIds);
+  const [selectedPreviewTableId, setSelectedPreviewTableId] = useState<string>(String(initialSelectedTableIds[0] ?? ""));
 
   const mutation = useMutation({
     mutationFn: async () => {
-      const tablesPayload = tables.map((tbl, i) => ({
-        name: tbl.name,
-        sortOrder: i,
-        rules: ROULETTE_NUMBERS.map((n) => ({
-          lastNumber: n,
-          recommendedNumbers: tbl.rules[n]
-            ? tbl.rules[n]
-                .split(",")
-                .map((s) => parseInt(s.trim()))
-                .filter((x) => !isNaN(x) && x >= 0 && x <= 36)
-            : [],
-        })),
-      }));
-
       const payload = {
         name,
         description,
@@ -121,7 +113,8 @@ function StrategyForm({
         winLimit,
         maxWins,
         lossLimit: 700,
-        tables: tablesPayload,
+        selectedTableIds,
+        tables: [],
       };
 
       if (isEdit) {
@@ -142,33 +135,10 @@ function StrategyForm({
     },
   });
 
-  const addTable = () => {
-    const nextIndex = tables.length;
-    setTables((prev) => [
-      ...prev,
-      {
-        name: `${t.adminStrategies.tableNameDefault} ${nextIndex + 1}`,
-        sortOrder: nextIndex,
-        rules: emptyRulesRecord(),
-      },
-    ]);
-    setSelectedTableIndex(nextIndex);
-  };
-
-  const removeTable = (index: number) => {
-    if (tables.length <= 1) return;
-    setTables((prev) => prev.filter((_, i) => i !== index));
-    setSelectedTableIndex((prev) =>
-      prev === index ? (index > 0 ? index - 1 : 0) : prev > index ? prev - 1 : prev
-    );
-  };
-
-  const setTableName = (index: number, name: string) => {
-    setTables((prev) => prev.map((t, i) => (i === index ? { ...t, name } : t)));
-  };
-
-  const setTableRules = (index: number, rules: Record<number, string>) => {
-    setTables((prev) => prev.map((t, i) => (i === index ? { ...t, rules } : t)));
+  const selectedPreviewTable = adminTables.find((tb) => String(tb.id) === selectedPreviewTableId);
+  const toggleSelectedTable = (id: number) => {
+    setSelectedTableIds((prev) => prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]);
+    if (!selectedPreviewTableId) setSelectedPreviewTableId(String(id));
   };
 
   return (
@@ -227,52 +197,41 @@ function StrategyForm({
         <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
           <Label className="block">{t.adminStrategies.rulesHelp}</Label>
           <div className="flex items-center gap-2">
-            <Select
-              value={String(selectedTableIndex)}
-              onValueChange={(v) => setSelectedTableIndex(parseInt(v, 10))}
-            >
+            <Select value={selectedPreviewTableId} onValueChange={setSelectedPreviewTableId}>
               <SelectTrigger className="w-[200px]" data-testid="select-table">
                 <SelectValue placeholder={t.adminStrategies.selectTable} />
               </SelectTrigger>
               <SelectContent>
-                {tables.map((tbl, index) => (
-                  <SelectItem key={index} value={String(index)}>
-                    {tbl.name}
+                {adminTables
+                  .filter((tb) => selectedTableIds.includes(tb.id))
+                  .map((tb) => (
+                  <SelectItem key={tb.id} value={String(tb.id)}>
+                    {tb.name}
                   </SelectItem>
                 ))}
               </SelectContent>
             </Select>
-            <Button type="button" variant="outline" size="sm" onClick={addTable} data-testid="button-add-table">
-              <Plus className="h-4 w-4 mr-1" /> {t.adminStrategies.addTable}
-            </Button>
-            {tables.length > 1 && (
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => removeTable(selectedTableIndex)}
-                data-testid="button-remove-table"
-              >
-                <Trash2 className="h-4 w-4 mr-1 text-destructive" /> {t.adminStrategies.removeTable}
-              </Button>
-            )}
           </div>
         </div>
-        {tables[selectedTableIndex] && (
-          <>
-            <div className="mb-2">
-              <Label className="text-muted-foreground text-xs">{t.adminStrategies.tableName}</Label>
-              <Input
-                className="mt-1 max-w-[200px]"
-                value={tables[selectedTableIndex].name}
-                onChange={(e) => setTableName(selectedTableIndex, e.target.value)}
-                data-testid="input-table-name"
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-3">
+          {adminTables.map((tb) => (
+            <label key={tb.id} className="flex items-center gap-2 text-sm rounded-md border border-border px-3 py-2">
+              <input
+                type="checkbox"
+                checked={selectedTableIds.includes(tb.id)}
+                onChange={() => toggleSelectedTable(tb.id)}
               />
-            </div>
+              <span>{tb.name}</span>
+            </label>
+          ))}
+        </div>
+        {selectedPreviewTable && selectedTableIds.includes(selectedPreviewTable.id) && (
+          <>
             <div className="space-y-2">
               {ROULETTE_NUMBERS.map((num) => {
                 const color = getNumberColor(num);
-                const tbl = tables[selectedTableIndex];
+                const existing = selectedPreviewTable.rules.find((r) => r.lastNumber === num);
+                const value = existing ? (existing.recommendedNumbers as number[]).join(", ") : "";
                 return (
                   <div key={num} className="flex items-center gap-3">
                     <div
@@ -282,13 +241,7 @@ function StrategyForm({
                     >
                       {num}
                     </div>
-                    <Input
-                      value={tbl.rules[num]}
-                      onChange={(e) => setTableRules(selectedTableIndex, { ...tbl.rules, [num]: e.target.value })}
-                      placeholder={t.adminStrategies.rulePlaceholder}
-                      className="flex-1"
-                      data-testid={`input-rule-${selectedTableIndex}-${num}`}
-                    />
+                    <Input value={value} readOnly placeholder={t.adminStrategies.rulePlaceholder} className="flex-1 bg-muted/30" />
                   </div>
                 );
               })}
@@ -299,7 +252,7 @@ function StrategyForm({
 
       <Button
         onClick={() => mutation.mutate()}
-        disabled={mutation.isPending || !name.trim()}
+        disabled={mutation.isPending || !name.trim() || selectedTableIds.length === 0}
         className="w-full"
         data-testid="button-save-strategy"
       >

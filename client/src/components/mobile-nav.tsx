@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Sheet, SheetClose, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import {
   Home, LayoutDashboard, Target, PlayCircle, Wallet,
-  Settings, Users, Shield, Menu, MessageSquare, ScrollText, LogOut, BadgeDollarSign,
+  Settings, Users, Shield, Menu, MessageSquare, ScrollText, LogOut, BadgeDollarSign, Table2,
 } from "lucide-react";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
@@ -49,6 +49,7 @@ export function MobileHamburgerMenu() {
 
   const adminItems = [
     { title: t.nav.home, url: "/", icon: Home },
+    { title: language === "ru" ? "Таблицы" : language === "es" ? "Tablas" : language === "fr" ? "Tables" : language === "de" ? "Tabellen" : language === "pt" ? "Tabelas" : language === "zh" ? "表格" : language === "id" ? "Tabel" : "Tables", url: "/admin/tables", icon: Table2 },
     { title: t.nav.settings, url: "/admin/settings", icon: Settings },
     { title: t.nav.strategies, url: "/admin/strategies", icon: Target },
     { title: t.nav.finances, url: "/admin/finances", icon: BadgeDollarSign },

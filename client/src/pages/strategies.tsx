@@ -68,6 +68,9 @@ export default function StrategiesPage() {
       queryClient.invalidateQueries({ queryKey: ["/api/strategies/available"] });
       queryClient.invalidateQueries({ queryKey: ["/api/wallet"] });
       queryClient.invalidateQueries({ queryKey: ["/api/purchases"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/purchases/playable"] });
+      // Preload fresh playable purchases so /play is up-to-date immediately after navigation.
+      queryClient.prefetchQuery({ queryKey: ["/api/purchases/playable"] });
       setSelected(new Set());
       toast({ title: t.strategies.purchasedSuccessfully });
     },

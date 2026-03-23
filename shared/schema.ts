@@ -129,6 +129,7 @@ export type StrategyVersion = typeof strategyVersions.$inferSelect;
 export const strategyRuleTables = pgTable("strategy_rule_tables", {
   id: serial("id").primaryKey(),
   strategyVersionId: integer("strategy_version_id").notNull(),
+  sourceAdminTableId: integer("source_admin_table_id"),
   name: text("name").notNull().default("Table 1"),
   sortOrder: integer("sort_order").notNull().default(0),
 });
@@ -144,6 +145,24 @@ export const strategyRules = pgTable("strategy_rules", {
 });
 
 export type StrategyRule = typeof strategyRules.$inferSelect;
+
+export const adminRuleTables = pgTable("admin_rule_tables", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(),
+  sortOrder: integer("sort_order").notNull().default(0),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
+export const adminRuleTableRules = pgTable("admin_rule_table_rules", {
+  id: serial("id").primaryKey(),
+  adminRuleTableId: integer("admin_rule_table_id").notNull(),
+  lastNumber: integer("last_number").notNull(),
+  recommendedNumbers: json("recommended_numbers").$type<number[]>().notNull(),
+});
+
+export type AdminRuleTable = typeof adminRuleTables.$inferSelect;
+export type AdminRuleTableRule = typeof adminRuleTableRules.$inferSelect;
 
 export const siteSettings = pgTable("site_settings", {
   id: serial("id").primaryKey(),
@@ -248,10 +267,14 @@ export const BET_SIZE_TABLE: Record<number, number> = Object.fromEntries(
 );
 
 export function getBetSize(step: number): number {
-  if (step < 1) return 1;
+  const MIN_BET_SIZE = 5;
+  if (step < 1) return MIN_BET_SIZE;
   const index = step - 1;
-  if (index >= BET_SIZE_SEQUENCE.length) return BET_SIZE_SEQUENCE[BET_SIZE_SEQUENCE.length - 1];
-  return BET_SIZE_SEQUENCE[index];
+  const raw = index >= BET_SIZE_SEQUENCE.length
+    ? BET_SIZE_SEQUENCE[BET_SIZE_SEQUENCE.length - 1]
+    : BET_SIZE_SEQUENCE[index];
+  // Business rule: each stake is at least 5 chips.
+  return Math.max(raw, MIN_BET_SIZE);
 }
 
 export const ROULETTE_NUMBERS = Array.from({ length: 37 }, (_, i) => i);

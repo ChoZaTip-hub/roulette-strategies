@@ -34,6 +34,7 @@ import RulesPage from "@/pages/rules";
 import HowToPlayPage from "@/pages/how-to-play";
 import AdminSettings from "@/pages/admin/settings";
 import AdminStrategies from "@/pages/admin/strategies";
+import AdminTables from "@/pages/admin/tables";
 import AdminUsers from "@/pages/admin/users";
 import AdminFinances from "@/pages/admin/finances";
 import NotFound from "@/pages/not-found";
@@ -112,6 +113,9 @@ function Router() {
       </Route>
       <Route path="/admin/strategies">
         <AdminRoute component={AdminStrategies} />
+      </Route>
+      <Route path="/admin/tables">
+        <AdminRoute component={AdminTables} />
       </Route>
       <Route path="/admin/finances">
         <AdminRoute component={AdminFinances} />

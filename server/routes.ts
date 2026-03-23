@@ -15,7 +15,7 @@ function parseRouteParamId(param: string | string[] | undefined): number {
 function adminStrategyPayloadFromBody(body: unknown): AdminStrategyPayload {
   const raw =
     typeof body === "object" && body !== null
-      ? (body as Record<string, unknown> & { tables?: AdminStrategyPayload["tables"]; rules?: unknown[] })
+      ? (body as Record<string, unknown> & { tables?: AdminStrategyPayload["tables"]; rules?: unknown[]; selectedTableIds?: unknown[] })
       : {};
   const description = typeof raw.description === "string" ? raw.description : "";
   const parsedMaxWins = Number(raw.maxWins);
@@ -31,6 +31,11 @@ function adminStrategyPayloadFromBody(body: unknown): AdminStrategyPayload {
     ];
   }
   const tablesFinal = tables ?? [{ name: "Table 1", sortOrder: 0, rules: [] }];
+  const selectedTableIds = Array.isArray(raw.selectedTableIds)
+    ? raw.selectedTableIds
+        .map((v) => Number(v))
+        .filter((v) => Number.isInteger(v) && v > 0)
+    : [];
 
   return {
     name: typeof raw.name === "string" ? raw.name : "",
@@ -41,6 +46,7 @@ function adminStrategyPayloadFromBody(body: unknown): AdminStrategyPayload {
     maxWins,
     lossLimit: Math.max(1, Math.floor(Number(raw.lossLimit) || 700)),
     tables: tablesFinal,
+    selectedTableIds,
   };
 }
 import { setupAuth, requireAuth, requireAdmin } from "./auth";
@@ -73,23 +79,24 @@ export async function registerRoutes(
     return digitsOnly;
   };
 
+  const NUMBERS_PER_ROUND = 5;
   const getStepStake = (step: { betSize: number; recommendedNumbers: unknown }) => {
-    const recCount = Array.isArray(step.recommendedNumbers) ? step.recommendedNumbers.length : 0;
-    return step.betSize * recCount;
+    void step.recommendedNumbers;
+    return step.betSize * NUMBERS_PER_ROUND;
   };
 
   const calculatePlayedOutChips = (status: string | null | undefined, steps: { betSize: number; recommendedNumbers: unknown; isWin: boolean }[]) => {
     if (!steps.length) return 0;
 
     // Requested formula:
-    // (current table stake * 36) - all stakes made before this winning step.
+    // (current bet * 36) - (sum of previous bets * 5).
     let totalPreviousStakes = 0;
     let lastWinResult = 0;
 
     for (const step of steps) {
       const stake = getStepStake(step);
       if (step.isWin) {
-        lastWinResult = (stake * 36) - totalPreviousStakes;
+        lastWinResult = (step.betSize * 36) - totalPreviousStakes;
       }
       totalPreviousStakes += stake;
     }
@@ -655,9 +662,13 @@ export async function registerRoutes(
       let newWinsCount = session.winsCount ?? 0;
 
       if (previousRecommended.length > 0) {
-        const totalStake = betSize * previousRecommended.length;
+        const totalStake = betSize * NUMBERS_PER_ROUND;
         if (isWin) {
-          newBalance += (35 * betSize) - totalStake + betSize;
+          let previousTotalStakes = 0;
+          for (let i = 1; i <= session.stepIndex; i++) {
+            previousTotalStakes += getBetSize(i) * NUMBERS_PER_ROUND;
+          }
+          newBalance += (betSize * 36) - previousTotalStakes;
           newStepIndex = 0;
           newWinsCount += 1;
         } else {
@@ -776,6 +787,66 @@ export async function registerRoutes(
     try {
       const strats = await storage.getAllStrategies();
       res.json(strats);
+    } catch (err) { next(err); }
+  });
+
+  app.get("/api/admin/tables", requireAdmin, async (req, res, next) => {
+    try {
+      const tables = await storage.getAdminRuleTables();
+      res.json(tables);
+    } catch (err) { next(err); }
+  });
+
+  app.post("/api/admin/tables", requireAdmin, async (req, res, next) => {
+    try {
+      const name = typeof req.body?.name === "string" ? req.body.name.trim() : "";
+      const sortOrder = Number(req.body?.sortOrder ?? 0);
+      const rules = Array.isArray(req.body?.rules) ? req.body.rules : [];
+      if (!name) return res.status(400).json({ message: "Table name is required" });
+      const created = await storage.createAdminRuleTable({
+        name,
+        sortOrder: Number.isFinite(sortOrder) ? Math.floor(sortOrder) : 0,
+        rules: rules
+          .map((r: any) => ({
+            lastNumber: Number(r?.lastNumber),
+            recommendedNumbers: Array.isArray(r?.recommendedNumbers)
+              ? r.recommendedNumbers.map((n: unknown) => Number(n)).filter((n: number) => Number.isInteger(n) && n >= 0 && n <= 36)
+              : [],
+          }))
+          .filter((r: { lastNumber: number; recommendedNumbers: number[] }) => Number.isInteger(r.lastNumber) && r.lastNumber >= 0 && r.lastNumber <= 36),
+      });
+      res.json(created);
+    } catch (err) { next(err); }
+  });
+
+  app.put("/api/admin/tables/:id", requireAdmin, async (req, res, next) => {
+    try {
+      const id = parseRouteParamId(req.params.id);
+      const name = typeof req.body?.name === "string" ? req.body.name.trim() : "";
+      const sortOrder = Number(req.body?.sortOrder ?? 0);
+      const rules = Array.isArray(req.body?.rules) ? req.body.rules : [];
+      if (!name) return res.status(400).json({ message: "Table name is required" });
+      const updated = await storage.updateAdminRuleTable(id, {
+        name,
+        sortOrder: Number.isFinite(sortOrder) ? Math.floor(sortOrder) : 0,
+        rules: rules
+          .map((r: any) => ({
+            lastNumber: Number(r?.lastNumber),
+            recommendedNumbers: Array.isArray(r?.recommendedNumbers)
+              ? r.recommendedNumbers.map((n: unknown) => Number(n)).filter((n: number) => Number.isInteger(n) && n >= 0 && n <= 36)
+              : [],
+          }))
+          .filter((r: { lastNumber: number; recommendedNumbers: number[] }) => Number.isInteger(r.lastNumber) && r.lastNumber >= 0 && r.lastNumber <= 36),
+      });
+      res.json(updated);
+    } catch (err) { next(err); }
+  });
+
+  app.delete("/api/admin/tables/:id", requireAdmin, async (req, res, next) => {
+    try {
+      const id = parseRouteParamId(req.params.id);
+      await storage.deleteAdminRuleTable(id);
+      res.json({ message: "Table deleted" });
     } catch (err) { next(err); }
   });
 

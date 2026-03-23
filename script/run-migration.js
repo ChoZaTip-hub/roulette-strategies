@@ -20,6 +20,7 @@ const migrationFiles = [
   "005_add_max_wins.sql",
   "006_add_phone_to_users.sql",
   "007_add_payment_prefs_and_card_stub.sql",
+  "008_add_admin_tables.sql",
 ];
 
 const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });
@@ -32,7 +33,9 @@ try {
     console.log(`Migration ${file} completed successfully.`);
   }
 } catch (err) {
-  console.error("Migration failed:", err.message);
+  console.error("Migration failed:", err?.message ?? String(err));
+  if (err?.stack) console.error(err.stack);
+  if (err?.cause) console.error("Cause:", err.cause);
   process.exit(1);
 } finally {
   await pool.end();
