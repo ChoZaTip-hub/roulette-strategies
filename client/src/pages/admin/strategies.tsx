@@ -488,11 +488,11 @@ export default function AdminStrategies() {
             const v = s.latestVersion;
             return (
               <Card key={s.id} data-testid={`card-admin-strategy-${s.id}`}>
-                <CardContent className="p-4">
+                <CardContent className="relative p-4">
                   <div className="relative flex flex-wrap items-center justify-between gap-4">
-                    <div className="flex-1 min-w-0">
+                    <div className="flex-1 min-w-0 pb-11 md:pb-0">
                       <div className="mb-1">
-                        <h3 className="font-semibold truncate pr-32 md:pr-0">{s.name}</h3>
+                        <h3 className="font-semibold leading-snug whitespace-normal break-words pr-32 md:pr-0">{s.name}</h3>
                         <div className="absolute right-0 top-0 flex flex-col items-end gap-1 text-right md:static md:flex-row md:items-center md:gap-2">
                           <Badge variant="secondary">v{v?.versionNumber ?? 1}</Badge>
                           {s.isActive ? (
@@ -511,7 +511,7 @@ export default function AdminStrategies() {
                         <span>Rec: {v?.recommendedCount ?? 5}</span>
                       </div>
                     </div>
-                    <div className="flex items-center gap-2">
+                    <div className="absolute right-0 bottom-0 flex items-center gap-2 md:static">
                       <Button
                         size="icon"
                         variant="ghost"
