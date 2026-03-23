@@ -146,7 +146,8 @@ async function buildSeoSnapshots() {
   ] as const;
 
   for (const page of pages) {
-    const canonical = `https://spin-strategy.io${page.route}`;
+    const normalizedRoute = page.route === "/" ? "/" : `${page.route.replace(/\/$/, "")}/`;
+    const canonical = `https://spin-strategy.io${normalizedRoute}`;
     const withMeta = baseHtml
       .replace(/<title>[\s\S]*?<\/title>/i, `<title>${page.title}</title>`)
       .replace(/<meta name="description" content="[\s\S]*?" \/>/i, `<meta name="description" content="${page.description}" />`)
