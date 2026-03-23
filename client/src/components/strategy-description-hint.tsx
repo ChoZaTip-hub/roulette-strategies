@@ -7,6 +7,7 @@ import { AlertCircle } from "lucide-react";
 type StrategyDescriptionHintProps = {
   text: string;
   className?: string;
+  size?: "md" | "lg";
 };
 
 type TipPos = { top: number; left: number; width: number; maxHeight: number };
@@ -42,7 +43,7 @@ function computeTipPosition(rect: DOMRect): TipPos {
   return { top, left, width: tw, maxHeight };
 }
 
-export default function StrategyDescriptionHint({ text, className = "" }: StrategyDescriptionHintProps) {
+export default function StrategyDescriptionHint({ text, className = "", size = "md" }: StrategyDescriptionHintProps) {
   const [isHovered, setIsHovered] = useState(false);
   const [isPinned, setIsPinned] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
@@ -124,6 +125,9 @@ export default function StrategyDescriptionHint({ text, className = "" }: Strate
         )
       : null;
 
+  const buttonSizeClass = size === "lg" ? "h-6 w-6" : "h-5 w-5";
+  const iconSizeClass = size === "lg" ? "h-4 w-4" : "h-3.5 w-3.5";
+
   return (
     <div
       ref={rootRef}
@@ -135,14 +139,14 @@ export default function StrategyDescriptionHint({ text, className = "" }: Strate
         ref={buttonRef}
         type="button"
         aria-label="Описание стратегии"
-        className="inline-flex h-5 w-5 items-center justify-center rounded-full border border-border/70 text-muted-foreground hover:text-foreground hover:border-border transition-colors"
+        className={`inline-flex ${buttonSizeClass} items-center justify-center rounded-full border border-border/70 text-muted-foreground hover:text-foreground hover:border-border transition-colors`}
         onClick={(e) => {
           e.preventDefault();
           e.stopPropagation();
           setIsPinned((prev) => !prev);
         }}
       >
-        <AlertCircle className="h-3.5 w-3.5" />
+        <AlertCircle className={iconSizeClass} />
       </button>
 
       {isOpen && isMobile && (
