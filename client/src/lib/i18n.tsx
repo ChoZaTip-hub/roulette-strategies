@@ -420,8 +420,8 @@ const en: TranslationKeys = {
   },
   home: {
     premiumPlatform: "Premium Roulette Analyzer",
-    heroTitle1: "Master the",
-    heroTitle2: "Roulette Wheel",
+    heroTitle1: "Real-time number recommendations.",
+    heroTitle2: "Strategies for professionals.",
     heroDescription: "Access expert-curated strategies with intelligent number recommendations. Elevate your game with data-driven insights and professional bet management.",
     viewStrategies: "View Strategies",
     getStarted: "Get Started",
@@ -770,8 +770,8 @@ const ru: TranslationKeys = {
   },
   home: {
     premiumPlatform: "Премиум анализатор рулетки",
-    heroTitle1: "Освойте",
-    heroTitle2: "Колесо Рулетки",
+    heroTitle1: "Рекомендации номеров в реальном времени.",
+    heroTitle2: "Стратегии для профессионалов.",
     heroDescription: "Получите доступ к экспертным стратегиям с интеллектуальными рекомендациями номеров. Улучшите свою игру с помощью аналитических данных и профессионального управления ставками.",
     viewStrategies: "Смотреть стратегии",
     getStarted: "Начать",
@@ -1120,8 +1120,8 @@ const es: TranslationKeys = {
   },
   home: {
     premiumPlatform: "Analizador premium de ruleta",
-    heroTitle1: "Domina la",
-    heroTitle2: "Rueda de la Ruleta",
+    heroTitle1: "Recomendaciones de números en tiempo real.",
+    heroTitle2: "Estrategias para profesionales.",
     heroDescription: "Accede a estrategias expertas con recomendaciones inteligentes de números. Eleva tu juego con análisis basados en datos y gestión profesional de apuestas.",
     viewStrategies: "Ver estrategias",
     getStarted: "Comenzar",

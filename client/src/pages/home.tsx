@@ -135,7 +135,42 @@ function StatItem({ value, label, icon: Icon, testId }: { value: string; label: 
 
 export default function Home() {
   const { isAuthenticated } = useAuth();
-  const { t } = useI18n();
+  const { t, language } = useI18n();
+  const heroHeadlineByLang: Record<string, { line1: string; line2: string }> = {
+    en: {
+      line1: "Real-time number recommendations.",
+      line2: "Strategies for professionals.",
+    },
+    ru: {
+      line1: "Рекомендации номеров в реальном времени.",
+      line2: "Стратегии для профессионалов.",
+    },
+    es: {
+      line1: "Recomendaciones de números en tiempo real.",
+      line2: "Estrategias para profesionales.",
+    },
+    fr: {
+      line1: "Recommandations de numéros en temps réel.",
+      line2: "Stratégies pour professionnels.",
+    },
+    de: {
+      line1: "Echtzeit-Zahlenempfehlungen.",
+      line2: "Strategien für Profis.",
+    },
+    pt: {
+      line1: "Recomendações de números em tempo real.",
+      line2: "Estratégias para profissionais.",
+    },
+    zh: {
+      line1: "实时号码推荐。",
+      line2: "面向专业玩家的策略。",
+    },
+    id: {
+      line1: "Rekomendasi angka real-time.",
+      line2: "Strategi untuk profesional.",
+    },
+  };
+  const heroHeadline = heroHeadlineByLang[language] ?? heroHeadlineByLang.en;
 
   return (
     <div className="min-h-screen">
@@ -167,9 +202,9 @@ export default function Home() {
             </div>
 
             <h1 className="text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-display font-bold tracking-tight mb-3 sm:mb-4 text-white leading-[1.1]" data-testid="heading-hero">
-              {t.home.heroTitle1}
+              {heroHeadline.line1}
               <br />
-              <span className="casino-gold-text">{t.home.heroTitle2}</span>
+              <span className="casino-gold-text">{heroHeadline.line2}</span>
             </h1>
 
             <div className="casino-divider max-w-[150px] sm:max-w-[200px] my-4 sm:my-6" />
