@@ -33,7 +33,8 @@ export function serveStatic(app: Express) {
     "/legal/disclaimer/",
   ]);
 
-  app.get("/{*splat}", (req, res, next) => {
+  app.use("/{*splat}", (req, res, next) => {
+    if (req.method !== "GET" && req.method !== "HEAD") return next();
     if (req.path.startsWith("/api")) return next();
     if (/\.[a-zA-Z0-9]+$/.test(req.path)) return next();
     const ua = String(req.headers["user-agent"] || "");
@@ -57,7 +58,8 @@ export function serveStatic(app: Express) {
   });
 
   // fall through to index.html for any non-API route (SPA routing)
-  app.get("/{*splat}", (req, res, next) => {
+  app.use("/{*splat}", (req, res, next) => {
+    if (req.method !== "GET" && req.method !== "HEAD") return next();
     if (req.path.startsWith("/api")) {
       return next();
     }
