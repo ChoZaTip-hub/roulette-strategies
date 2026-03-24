@@ -18,6 +18,10 @@ export const translationsId = {
     logOut: "Keluar",
     premium: "Premium",
   },
+  billing: {
+    unitUsdParity:
+      "1 unit = 1 USD. Di halaman pembayaran nominal dalam dolar AS; saldo Anda bertambah sama banyak dalam unit.",
+  },
   auth: {
     signIn: "Masuk",
     register: "Daftar",
@@ -94,7 +98,7 @@ export const translationsId = {
       "Jeda 24 jam antar sesi mencegah permainan impulsif dan mendorong penggunaan strategi yang disiplin.",
     unitBasedEconomy: "Ekonomi berbasis unit",
     unitBasedEconomyDesc:
-      "Beli dan kelola strategi dengan unit internal. Isi dompet Anda dan investasikan pada strategi yang efektif.",
+      "Beli dan kelola strategi dengan unit internal (1 unit = 1 USD). Isi dompet Anda dan investasikan pada strategi yang efektif.",
     readyToElevate: "Siap meningkatkan permainan Anda?",
     ctaDescription:
       "Bergabunglah dengan platform yang dipercaya pemain yang menangani strategi roulette secara serius. Mulai dengan rekomendasi ahli hari ini.",

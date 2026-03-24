@@ -122,11 +122,12 @@ export default function PaymentCheckoutPage() {
           <p className="text-sm text-muted-foreground font-description">{pc.subtitle}</p>
         </CardHeader>
         <CardContent className="space-y-6">
-          <div className="rounded-lg border border-amber-500/20 bg-amber-500/5 px-4 py-3 text-center">
+          <div className="rounded-lg border border-amber-500/20 bg-amber-500/5 px-4 py-3 text-center space-y-1.5">
             <p className="text-xs text-muted-foreground uppercase tracking-wide">{pc.amountLabel}</p>
             <p className="text-2xl font-display font-bold casino-gold-text">
               +{units} {t.topup.units}
             </p>
+            <p className="text-[11px] sm:text-xs text-muted-foreground leading-snug px-1">{t.billing.unitUsdParity}</p>
           </div>
 
           <div>

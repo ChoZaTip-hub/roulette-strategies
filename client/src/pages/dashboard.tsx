@@ -72,6 +72,9 @@ export default function Dashboard() {
                 ) : (
                   <p className="text-lg sm:text-2xl font-display font-bold" data-testid="text-balance">{wallet?.balanceUnits ?? 0}</p>
                 )}
+                {!walletLoading && (
+                  <p className="text-[10px] sm:text-xs text-muted-foreground leading-snug mt-1">{t.billing.unitUsdParity}</p>
+                )}
               </div>
               <div className="hidden sm:flex h-10 w-10 rounded-md bg-amber-500/15 items-center justify-center flex-shrink-0">
                 <Coins className="h-5 w-5 text-amber-500" />

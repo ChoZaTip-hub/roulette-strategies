@@ -35,6 +35,7 @@ export default function TopupPage() {
       <div className="mb-6 sm:mb-8">
         <h1 className="text-xl sm:text-2xl font-display font-bold tracking-wide" data-testid="text-topup-title">{t.topup.title}</h1>
         <p className="text-sm text-muted-foreground">{t.topup.subtitle}</p>
+        <p className="text-xs text-muted-foreground/90 mt-2 max-w-xl leading-relaxed">{t.billing.unitUsdParity}</p>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-6 mb-6 sm:mb-8">
