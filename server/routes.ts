@@ -80,25 +80,25 @@ export async function registerRoutes(
   };
 
   const NUMBERS_PER_ROUND = 5;
-  const getStepStake = (step: { betSize: number; recommendedNumbers: unknown }) => {
-    void step.recommendedNumbers;
-    return step.betSize * NUMBERS_PER_ROUND;
-  };
-
   const calculatePlayedOutChips = (status: string | null | undefined, steps: { betSize: number; recommendedNumbers: unknown; isWin: boolean }[]) => {
     if (!steps.length) return 0;
 
-    // Net chips by step progression with 5 numbers per round:
-    // loss: -bet*5, win: +bet*36 - bet*5.
+    // Reconstruct exactly the same stake flow as in session input logic:
+    // a round has a stake only when there were previous recommended numbers.
+    // The first recorded step is seed-only and must not affect net chips.
     let net = 0;
+    let prevRecommendedCount = 0;
 
     for (const step of steps) {
-      const stake = getStepStake(step);
-      if (step.isWin) {
-        net += (step.betSize * 36) - stake;
-      } else {
-        net -= stake;
+      if (prevRecommendedCount > 0) {
+        const stake = step.betSize * NUMBERS_PER_ROUND;
+        if (step.isWin) {
+          net += (step.betSize * 36) - stake;
+        } else {
+          net -= stake;
+        }
       }
+      prevRecommendedCount = Array.isArray(step.recommendedNumbers) ? step.recommendedNumbers.length : 0;
     }
 
     if (status === "WON") return net;
