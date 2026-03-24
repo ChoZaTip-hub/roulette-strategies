@@ -196,7 +196,7 @@ export default function Home() {
 
   return (
     <div className="min-h-screen">
-      <section className="relative overflow-hidden pt-20 sm:pt-28 md:pt-36 lg:pt-44 pb-12 sm:pb-14 md:pb-16 lg:pb-20 min-h-[22rem] sm:min-h-[30rem] md:min-h-[38rem] lg:min-h-[min(52rem,92vh)]">
+      <section className="relative overflow-hidden pt-16 sm:pt-24 md:pt-32 lg:pt-36 pb-8 sm:pb-10 md:pb-12 lg:pb-16 min-h-[22rem] sm:min-h-[30rem] md:min-h-[38rem] lg:min-h-[min(52rem,92vh)]">
         <div className="absolute inset-0 z-0 casino-hero-gradient" />
 
         <div className="absolute inset-0 overflow-hidden pointer-events-none">
