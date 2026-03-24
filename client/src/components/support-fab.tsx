@@ -39,15 +39,12 @@ export function SupportFab() {
     >
       <Button
         type="button"
-        className="h-12 w-12 md:w-auto md:px-4 rounded-full shadow-lg flex items-center gap-2"
+        className="h-12 w-12 rounded-full shadow-lg p-0"
         onClick={() => toast({ title: t.support.comingSoon })}
         aria-label={t.support.contactSupport}
         title={t.support.contactSupport}
       >
         <MessageCircle className="h-5 w-5" />
-        <span className="hidden md:inline text-sm font-semibold">
-          {t.support.contactSupport}
-        </span>
       </Button>
     </div>
   );

@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 import { Link } from "wouter";
+import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { useAuth } from "@/lib/auth";
@@ -107,29 +108,69 @@ function GoldDivider() {
   return <div className="casino-divider w-full max-w-md mx-auto my-2" />;
 }
 
-function FeatureCard({ icon: Icon, title, description, testId }: { icon: typeof Target; title: string; description: string; testId: string }) {
+function FeatureCard({
+  icon: Icon,
+  title,
+  description,
+  testId,
+  delay = 0,
+}: {
+  icon: typeof Target;
+  title: string;
+  description: string;
+  testId: string;
+  delay?: number;
+}) {
   return (
-    <Card className="casino-border-glow casino-shimmer" data-testid={testId}>
-      <CardContent className="p-5 sm:p-8 text-center">
-        <div className="w-11 h-11 sm:w-14 sm:h-14 rounded-md bg-amber-500/10 border border-amber-500/20 flex items-center justify-center mx-auto mb-3 sm:mb-5">
-          <Icon className="h-5 w-5 sm:h-7 sm:w-7 text-amber-500" />
-        </div>
-        <h3 className="font-display text-base sm:text-lg font-semibold mb-2 sm:mb-3 tracking-wide">{title}</h3>
-        <p className="text-xs sm:text-sm font-description text-muted-foreground leading-relaxed">{description}</p>
-      </CardContent>
-    </Card>
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.25 }}
+      transition={{ duration: 0.45, delay }}
+    >
+      <Card className="casino-border-glow casino-shimmer transition-transform duration-300 hover:-translate-y-1" data-testid={testId}>
+        <CardContent className="p-5 sm:p-8 text-center">
+          <div className="w-11 h-11 sm:w-14 sm:h-14 rounded-md bg-amber-500/10 border border-amber-500/20 flex items-center justify-center mx-auto mb-3 sm:mb-5">
+            <Icon className="h-5 w-5 sm:h-7 sm:w-7 text-amber-500" />
+          </div>
+          <h3 className="font-display text-base sm:text-lg font-semibold mb-2 sm:mb-3 tracking-wide">{title}</h3>
+          <p className="text-xs sm:text-sm font-description text-muted-foreground leading-relaxed">{description}</p>
+        </CardContent>
+      </Card>
+    </motion.div>
   );
 }
 
-function StatItem({ value, label, icon: Icon, testId }: { value: string; label: string; icon: typeof Target; testId: string }) {
+function StatItem({
+  value,
+  label,
+  icon: Icon,
+  testId,
+  delay = 0,
+}: {
+  value: string;
+  label: string;
+  icon: typeof Target;
+  testId: string;
+  delay?: number;
+}) {
   return (
-    <div className="text-center px-1 sm:px-4" data-testid={testId}>
-      <div className="flex items-center justify-center gap-1.5 sm:gap-2 mb-1 sm:mb-2">
+    <motion.div
+      initial={{ opacity: 0, y: 14 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.3 }}
+      transition={{ duration: 0.35, delay }}
+      className="text-center px-1 sm:px-4"
+      data-testid={testId}
+    >
+        <div className="w-11 h-11 sm:w-14 sm:h-14 rounded-md bg-amber-500/10 border border-amber-500/20 flex items-center justify-center mx-auto mb-3 sm:mb-5">
         <Icon className="h-4 w-4 sm:h-5 sm:w-5 text-amber-500" />
+        </div>
+      <div className="flex items-center justify-center gap-1.5 sm:gap-2 mb-1 sm:mb-2">
         <span className="text-2xl sm:text-3xl font-display font-bold casino-gold-text">{value}</span>
       </div>
       <p className="text-[10px] sm:text-sm font-description text-muted-foreground tracking-wide">{label}</p>
-    </div>
+    </motion.div>
   );
 }
 
@@ -256,7 +297,7 @@ export default function Home() {
                     <Button
                       size="lg"
                       variant="outline"
-                      className="text-sm font-semibold border-2 border-amber-500/70 text-amber-300 hover:text-amber-200 hover:border-amber-400 hover:bg-amber-500/10"
+                      className="text-sm font-semibold border-2 border-amber-400 text-amber-200 hover:text-amber-100 hover:border-amber-300 hover:bg-amber-500/10"
                       data-testid="link-login"
                     >
                       {t.home.signIn}
@@ -269,22 +310,34 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="pt-1 pb-2 sm:pt-2 sm:pb-3">
+      <motion.section
+        className="pt-1 pb-2 sm:pt-2 sm:pb-3"
+        initial={{ opacity: 0, y: 16 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.25 }}
+        transition={{ duration: 0.4 }}
+      >
         <div className="max-w-4xl mx-auto px-3 sm:px-4">
           <Card className="casino-border-glow overflow-visible">
             <CardContent className="p-4 sm:p-8">
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
-                <StatItem value="5" label={t.home.numbersCovered} icon={CircleDot} testId="stat-numbers" />
-                <StatItem value="28" label={t.home.progressionSteps} icon={Layers} testId="stat-steps" />
-                <StatItem value="36x" label={profitLabel} icon={Trophy} testId="stat-profit" />
-                <StatItem value="1000+" label={usersLabel} icon={Users} testId="stat-users" />
+                <StatItem value="5" label={t.home.numbersCovered} icon={CircleDot} testId="stat-numbers" delay={0} />
+                <StatItem value="28" label={t.home.progressionSteps} icon={Layers} testId="stat-steps" delay={0.06} />
+                <StatItem value="36x" label={profitLabel} icon={Trophy} testId="stat-profit" delay={0.12} />
+                <StatItem value="1000+" label={usersLabel} icon={Users} testId="stat-users" delay={0.18} />
               </div>
             </CardContent>
           </Card>
         </div>
-      </section>
+      </motion.section>
 
-      <section className="py-6 sm:py-10 md:py-14 px-3 sm:px-6">
+      <motion.section
+        className="py-6 sm:py-10 md:py-14 px-3 sm:px-6"
+        initial={{ opacity: 0, y: 20 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.2 }}
+        transition={{ duration: 0.45 }}
+      >
         <div className="max-w-5xl mx-auto">
           <div className="text-center mb-6 sm:mb-10">
             <div className="inline-flex items-center gap-2 text-amber-500/80 text-lg sm:text-xl md:text-2xl tracking-widest uppercase font-medium mb-3 sm:mb-4">
@@ -307,22 +360,25 @@ export default function Home() {
               title={t.home.chooseStrategy}
               description={t.home.chooseStrategyDesc}
               testId="card-choose-strategy"
+              delay={0}
             />
             <FeatureCard
               icon={Zap}
               title={t.home.enterNumbers}
               description={t.home.enterNumbersDesc}
               testId="card-enter-numbers"
+              delay={0.08}
             />
             <FeatureCard
               icon={BarChart3}
               title={t.home.trackResults}
               description={t.home.trackResultsDesc}
               testId="card-track-results"
+              delay={0.16}
             />
           </div>
         </div>
-      </section>
+      </motion.section>
 
       <section className="py-6 sm:py-10 md:py-12 px-3 sm:px-6">
         <div className="max-w-5xl mx-auto">
