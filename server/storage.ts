@@ -123,6 +123,7 @@ export interface IStorage {
   getSessionSteps(sessionId: number): Promise<GameStep[]>;
   /** Удаляет все шаги активной сессии и сбрасывает баланс/шаг/победы к началу сессии */
   clearActiveSessionRoundHistory(userId: number): Promise<void>;
+  clearPlayedStrategyHistory(userId: number): Promise<void>;
   getUserSessions(userId: number): Promise<(GameSession & { strategyName: string })[]>;
   getLastSessionForStrategyVersion(userId: number, strategyVersionId: number): Promise<GameSession | undefined>;
   resumeGameSession(sessionId: number, userId: number): Promise<GameSession | null>;
@@ -1176,6 +1177,22 @@ class DatabaseStorage implements IStorage {
       stepIndex: 0,
       winsCount: 0,
     });
+  }
+
+  async clearPlayedStrategyHistory(userId: number): Promise<void> {
+    const completedSessions = await db
+      .select({ id: gameSessions.id })
+      .from(gameSessions)
+      .where(
+        and(
+          eq(gameSessions.userId, userId),
+          or(eq(gameSessions.status, "WON"), eq(gameSessions.status, "LOST")),
+        ),
+      );
+    if (completedSessions.length === 0) return;
+    const ids = completedSessions.map((s) => s.id);
+    await db.delete(gameSteps).where(inArray(gameSteps.sessionId, ids));
+    await db.delete(gameSessions).where(inArray(gameSessions.id, ids));
   }
 
   async getUserSessions(userId: number) {

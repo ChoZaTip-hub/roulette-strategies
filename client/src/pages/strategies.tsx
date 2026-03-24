@@ -9,7 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import StrategyDescriptionHint from "@/components/strategy-description-hint";
 import { useToast } from "@/hooks/use-toast";
-import { ShoppingCart, Target, TrendingUp, Loader2, Coins, ChevronRight } from "lucide-react";
+import { ShoppingCart, Target, TrendingUp, Loader2, Coins, ChevronRight, RotateCcw } from "lucide-react";
 import type { Strategy, StrategyVersion, Wallet as WalletType } from "@shared/schema";
 
 type AvailableStrategy = Strategy & {
@@ -99,6 +99,20 @@ export default function StrategiesPage() {
     },
     onError: (error: Error) => {
       toast({ title: t.strategies.purchaseFailed, description: error.message, variant: "destructive" });
+    },
+  });
+
+  const clearPlayedMutation = useMutation({
+    mutationFn: async () => {
+      const res = await apiRequest("POST", "/api/strategies/played/clear", {});
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/strategies/available"] });
+      toast({ title: language === "ru" ? "История очищена" : "History cleared" });
+    },
+    onError: (error: Error) => {
+      toast({ title: t.common.error, description: error.message, variant: "destructive" });
     },
   });
 
@@ -287,9 +301,26 @@ export default function StrategiesPage() {
                 <div className="h-0.5 w-full bg-gradient-to-r from-transparent via-amber-400/35 to-transparent rounded-full" />
               </div>
               <div>
-                <h2 className="text-lg sm:text-xl font-display font-normal text-amber-200/85 mb-3 sm:mb-4 tracking-wide">
-                  {t.strategies.playedStrategiesTitle}
-                </h2>
+                <div className="mb-3 sm:mb-4 flex items-center justify-between gap-2">
+                  <h2 className="text-lg sm:text-xl font-display font-normal text-amber-200/85 tracking-wide">
+                    {t.strategies.playedStrategiesTitle}
+                  </h2>
+                  <button
+                    type="button"
+                    onClick={() => clearPlayedMutation.mutate()}
+                    disabled={clearPlayedMutation.isPending}
+                    className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-amber-500/30 text-amber-300/90 hover:text-amber-200 hover:border-amber-400/50 hover:bg-amber-500/10 transition-colors disabled:opacity-50"
+                    aria-label={language === "ru" ? "Очистить историю отыгранных стратегий" : "Clear played strategies history"}
+                    title={language === "ru" ? "Очистить историю отыгранных стратегий" : "Clear played strategies history"}
+                    data-testid="button-clear-played-history"
+                  >
+                    {clearPlayedMutation.isPending ? (
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                    ) : (
+                      <RotateCcw className="h-4 w-4" />
+                    )}
+                  </button>
+                </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
                   {strategies
                     .filter((s) => s.isPlayedOut)

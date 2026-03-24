@@ -587,6 +587,13 @@ export async function registerRoutes(
     } catch (err) { next(err); }
   });
 
+  app.post("/api/strategies/played/clear", requireAuth, async (req, res, next) => {
+    try {
+      await storage.clearPlayedStrategyHistory(req.user!.id);
+      res.json({ ok: true });
+    } catch (err) { next(err); }
+  });
+
   app.get("/api/purchases", requireAuth, async (req, res, next) => {
     try {
       const purchases = await storage.getUserPurchases(req.user!.id);
