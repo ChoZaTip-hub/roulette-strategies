@@ -106,7 +106,7 @@ export default function StrategiesPage() {
 
   const goPlayButtonDesktop = (
     <Link href="/play">
-      <Button size="lg" className="gap-1.5 shrink-0" data-testid="button-strategies-go-play">
+      <Button size="default" className="gap-1.5 shrink-0 h-9 px-3.5 text-sm font-medium rounded-xl" data-testid="button-strategies-go-play">
         {t.strategies.goToPlay}
         <ChevronRight className="h-4 w-4" />
       </Button>
