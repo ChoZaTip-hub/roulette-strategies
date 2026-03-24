@@ -77,7 +77,7 @@ export default function Dashboard() {
                 <Coins className="h-5 w-5 text-amber-500" />
               </div>
             </div>
-            <Link href="/topup">
+            <Link href="/payment">
               <Button variant="outline" size="sm" className="w-full mt-2 sm:mt-3" data-testid="button-topup">
                 <Plus className="h-3 w-3 mr-1" /> <span className="hidden sm:inline">{t.dashboard.topUp}</span><span className="sm:hidden">+</span>
               </Button>

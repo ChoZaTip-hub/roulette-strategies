@@ -32,7 +32,7 @@ export function AppSidebar() {
     { title: t.nav.account, url: "/account", icon: Settings },
     { title: t.nav.strategies, url: "/strategies", icon: Target },
     { title: t.nav.play, url: "/play", icon: PlayCircle },
-    { title: t.nav.topUp, url: "/topup", icon: Wallet },
+    { title: t.nav.topUp, url: "/payment", icon: Wallet },
   ];
 
   const adminItems = [

@@ -291,11 +291,11 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="pt-1 pb-2 sm:pt-2 sm:pb-3">
-        <div className="max-w-4xl mx-auto px-3 sm:px-4">
+      <section className="pt-1 pb-2 sm:pt-2 sm:pb-3 px-3 sm:px-6">
+        <div className="max-w-5xl mx-auto">
           <Card className="casino-border-glow overflow-visible">
             <CardContent className="p-4 sm:p-8">
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-0 sm:gap-0 divide-x-0 sm:divide-x divide-amber-500/15">
                 <StatItem value="5" label={t.home.numbersCovered} icon={CircleDot} testId="stat-numbers" />
                 <StatItem value="28" label={t.home.progressionSteps} icon={Layers} testId="stat-steps" />
                 <StatItem value="36x" label={profitLabel} icon={Trophy} testId="stat-profit" />
@@ -358,6 +358,11 @@ export default function Home() {
               <span className="casino-gold-text-subtle ml-2">{t.home.builtForTitle2}</span>
             </h2>
             <GoldDivider />
+            <p className="text-muted-foreground font-description max-w-lg mx-auto mt-3 sm:mt-4 text-xs sm:text-sm leading-relaxed">
+              {language === "ru"
+                ? "Стратегии для рулетки, которые более 1000 людей используют, чтобы играть по системе, а не на удачу."
+                : "Roulette strategies used by over 1000 people to play by system, not by luck."}
+            </p>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-6">

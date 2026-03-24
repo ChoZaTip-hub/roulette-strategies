@@ -73,7 +73,7 @@ export default function PaymentCryptoResultPage() {
           </div>
 
           <div className="flex flex-wrap gap-2">
-            <Link href="/topup">
+            <Link href="/payment">
               <Button>{text.backTopup}</Button>
             </Link>
             <Link href="/dashboard">

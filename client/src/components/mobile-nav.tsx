@@ -63,7 +63,7 @@ export function MobileHamburgerMenu() {
     { title: t.nav.dashboard, url: "/dashboard", icon: LayoutDashboard },
     { title: t.nav.account, url: "/account", icon: Settings },
     { title: t.nav.strategies, url: "/strategies", icon: Target },
-    { title: t.nav.topUp, url: "/topup", icon: Wallet },
+    { title: t.nav.topUp, url: "/payment", icon: Wallet },
     { title: info.howTo, url: "/how-to-play", icon: PlayCircle },
     { title: info.rules, url: "/rules", icon: ScrollText },
     { title: info.contacts, url: "/contacts", icon: MessageSquare },

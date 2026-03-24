@@ -1,4 +1,5 @@
 import { Switch, Route, useLocation } from "wouter";
+import { useEffect } from "react";
 import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { useQuery } from "@tanstack/react-query";
@@ -80,6 +81,14 @@ function AdminRoute({ component: Component }: { component: () => JSX.Element }) 
 }
 
 function Router() {
+  const [, navigate] = useLocation();
+
+  useEffect(() => {
+    if (window.location.pathname === "/topup" || window.location.pathname === "/topup/") {
+      navigate("/payment", { replace: true });
+    }
+  }, [navigate]);
+
   return (
     <Switch>
       <Route path="/" component={Home} />
@@ -94,6 +103,9 @@ function Router() {
         <ProtectedRoute component={PlayPage} />
       </Route>
       <Route path="/topup">
+        <ProtectedRoute component={TopupPage} />
+      </Route>
+      <Route path="/payment">
         <ProtectedRoute component={TopupPage} />
       </Route>
       <Route path="/payment/crypto/result">
@@ -148,7 +160,7 @@ function MobileHeader() {
       </Link>
       <div className="flex items-center gap-2">
         {user && wallet && (
-          <Link href="/topup">
+          <Link href="/payment">
             <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-amber-500/10 border border-amber-500/20" data-testid="mobile-balance">
               <Coins className="h-3.5 w-3.5 text-amber-500" />
               <span className="text-xs font-semibold text-amber-400">{wallet.balanceUnits}</span>
