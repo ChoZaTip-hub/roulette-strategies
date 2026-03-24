@@ -25,6 +25,7 @@ import Dashboard from "@/pages/dashboard";
 import StrategiesPage from "@/pages/strategies";
 import PlayPage from "@/pages/play";
 import TopupPage from "@/pages/topup";
+import PaymentCheckoutPage from "@/pages/payment-checkout";
 import PaymentCryptoResultPage from "@/pages/payment-crypto-result";
 import AccountPage from "@/pages/account";
 import PrivacyPage from "@/pages/privacy";
@@ -107,6 +108,9 @@ function Router() {
       </Route>
       <Route path="/payment">
         <ProtectedRoute component={TopupPage} />
+      </Route>
+      <Route path="/payment/checkout">
+        <ProtectedRoute component={PaymentCheckoutPage} />
       </Route>
       <Route path="/payment/crypto/result">
         <ProtectedRoute component={PaymentCryptoResultPage} />

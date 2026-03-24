@@ -1,4 +1,4 @@
-import type { Express } from "express";
+import type { Express, Request, Response, NextFunction } from "express";
 import { createServer, type Server } from "http";
 import passport from "passport";
 import bcrypt from "bcryptjs";
@@ -528,6 +528,77 @@ export async function registerRoutes(
       res.json(topups);
     } catch (err) { next(err); }
   });
+
+  /**
+   * Creates a DV.net payment wallet and returns pay_url.
+   * store_external_id MUST be the logged-in user's id (string) so
+   * /api/dvnet/webhook/success can credit the correct account.
+   * Env: DVNET_API_BASE (e.g. https://myshop.dvnet.cloud), DVNET_API_KEY.
+   * Registered as both /api/payments/dvnet/create and /api/payments/crypto/create.
+   */
+  const createDvnetPaymentWallet = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const baseRaw = process.env.DVNET_API_BASE?.trim().replace(/\/$/, "");
+      const apiKey = process.env.DVNET_API_KEY?.trim();
+      if (!baseRaw || !apiKey) {
+        return res.status(503).json({ message: "DV.net API is not configured (DVNET_API_BASE / DVNET_API_KEY)" });
+      }
+
+      const bodySchema = z.object({
+        amount: z.union([z.string().min(1), z.number()]),
+      });
+      const { amount } = bodySchema.parse(req.body);
+
+      const storeExternalId = String(req.user!.id);
+      const dvRes = await fetch(`${baseRaw}/api/v1/external/wallet`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-api-key": apiKey,
+        },
+        body: JSON.stringify({
+          amount,
+          store_external_id: storeExternalId,
+        }),
+      });
+
+      let dvData: unknown;
+      try {
+        dvData = await dvRes.json();
+      } catch {
+        dvData = null;
+      }
+
+      if (!dvRes.ok) {
+        console.error("[dvnet] wallet create failed", dvRes.status, dvData);
+        return res.status(502).json({
+          message: "DV.net API error",
+          status: dvRes.status,
+          details: dvData,
+        });
+      }
+
+      const record = dvData && typeof dvData === "object" ? (dvData as Record<string, unknown>) : {};
+      const payUrl = typeof record.pay_url === "string" ? record.pay_url : undefined;
+      if (!payUrl) {
+        console.error("[dvnet] missing pay_url in response", dvData);
+        return res.status(502).json({ message: "DV.net response missing pay_url", details: dvData });
+      }
+
+      res.json({
+        payUrl,
+        storeExternalId,
+      });
+    } catch (err) {
+      if (err instanceof z.ZodError) {
+        return res.status(400).json({ message: err.errors[0]?.message ?? "Invalid body" });
+      }
+      next(err);
+    }
+  };
+
+  app.post("/api/payments/dvnet/create", requireAuth, createDvnetPaymentWallet);
+  app.post("/api/payments/crypto/create", requireAuth, createDvnetPaymentWallet);
 
   app.post("/api/dvnet/webhook/mempool", async (req, res, next) => {
     try {
