@@ -253,7 +253,12 @@ export default function Home() {
                     </Button>
                   </Link>
                   <Link href="/auth">
-                    <Button size="lg" variant="outline" className="text-sm font-semibold border-2" data-testid="link-login">
+                    <Button
+                      size="lg"
+                      variant="outline"
+                      className="text-sm font-semibold border-2 border-amber-500/70 text-amber-300 hover:text-amber-200 hover:border-amber-400 hover:bg-amber-500/10"
+                      data-testid="link-login"
+                    >
                       {t.home.signIn}
                     </Button>
                   </Link>
