@@ -11,6 +11,7 @@ import {
   siteSettings,
   wallets,
   unitTopups,
+  dvnetMempoolEvents,
   strategyPurchases,
   gameSessions,
   gameSteps,
@@ -26,6 +27,7 @@ import type {
   SiteSettings,
   Wallet,
   UnitTopup,
+  DvnetMempoolEvent,
   StrategyPurchase,
   GameSession,
   GameStep,
@@ -105,6 +107,22 @@ export interface IStorage {
     from?: Date;
     to?: Date; // exclusive
   }): Promise<{ totalAll: number; totalConfirmed: number; countAll: number; countConfirmed: number }>;
+  upsertDvnetMempoolEvent(data: {
+    txRef: string;
+    userId?: number | null;
+    storeExternalId?: string | null;
+    amountUsd?: number | null;
+    blockchain?: string | null;
+    currency?: string | null;
+    payload?: unknown;
+  }): Promise<DvnetMempoolEvent>;
+  markDvnetMempoolConfirmedByTxRef(txRef: string, topupId?: number): Promise<void>;
+  getAdminDvnetMempoolEvents(filters?: {
+    search?: string;
+    from?: Date;
+    to?: Date;
+    status?: "PENDING_CONFIRMATION" | "CONFIRMED";
+  }): Promise<DvnetMempoolEvent[]>;
 
   purchaseStrategy(userId: number, strategyVersionId: number, priceUnits: number): Promise<StrategyPurchase>;
   getPurchaseByUserAndVersion(userId: number, strategyVersionId: number): Promise<StrategyPurchase | undefined>;
@@ -825,6 +843,86 @@ class DatabaseStorage implements IStorage {
         countConfirmed: 0,
       }
     );
+  }
+
+  async upsertDvnetMempoolEvent(data: {
+    txRef: string;
+    userId?: number | null;
+    storeExternalId?: string | null;
+    amountUsd?: number | null;
+    blockchain?: string | null;
+    currency?: string | null;
+    payload?: unknown;
+  }): Promise<DvnetMempoolEvent> {
+    const txRef = data.txRef.trim();
+    const [existing] = await db.select().from(dvnetMempoolEvents).where(eq(dvnetMempoolEvents.txRef, txRef));
+
+    if (existing) {
+      const [updated] = await db
+        .update(dvnetMempoolEvents)
+        .set({
+          userId: data.userId ?? existing.userId,
+          storeExternalId: data.storeExternalId ?? existing.storeExternalId,
+          amountUsd: data.amountUsd ?? existing.amountUsd,
+          blockchain: data.blockchain ?? existing.blockchain,
+          currency: data.currency ?? existing.currency,
+          payload: (data.payload as any) ?? existing.payload,
+        })
+        .where(eq(dvnetMempoolEvents.id, existing.id))
+        .returning();
+      return updated;
+    }
+
+    const [inserted] = await db
+      .insert(dvnetMempoolEvents)
+      .values({
+        txRef,
+        userId: data.userId ?? null,
+        storeExternalId: data.storeExternalId ?? null,
+        amountUsd: data.amountUsd ?? null,
+        blockchain: data.blockchain ?? null,
+        currency: data.currency ?? null,
+        payload: (data.payload as any) ?? null,
+      })
+      .returning();
+    return inserted;
+  }
+
+  async markDvnetMempoolConfirmedByTxRef(txRef: string, topupId?: number): Promise<void> {
+    await db
+      .update(dvnetMempoolEvents)
+      .set({
+        status: "CONFIRMED",
+        confirmedAt: new Date(),
+        topupId: topupId ?? null,
+      })
+      .where(eq(dvnetMempoolEvents.txRef, txRef.trim()));
+  }
+
+  async getAdminDvnetMempoolEvents(filters?: {
+    search?: string;
+    from?: Date;
+    to?: Date;
+    status?: "PENDING_CONFIRMATION" | "CONFIRMED";
+  }): Promise<DvnetMempoolEvent[]> {
+    const search = filters?.search?.trim();
+    const from = filters?.from;
+    const to = filters?.to;
+    const status = filters?.status;
+    const whereParts = [];
+    if (search) {
+      const pattern = `%${search}%`;
+      whereParts.push(or(ilike(dvnetMempoolEvents.txRef, pattern), ilike(dvnetMempoolEvents.storeExternalId, pattern))!);
+    }
+    if (from) whereParts.push(gte(dvnetMempoolEvents.createdAt, from));
+    if (to) whereParts.push(lt(dvnetMempoolEvents.createdAt, to));
+    if (status) whereParts.push(eq(dvnetMempoolEvents.status, status));
+
+    return db
+      .select()
+      .from(dvnetMempoolEvents)
+      .where(whereParts.length ? and(...(whereParts as any)) : undefined)
+      .orderBy(desc(dvnetMempoolEvents.createdAt));
   }
 
   async purchaseStrategy(userId: number, strategyVersionId: number, priceUnits: number): Promise<StrategyPurchase> {

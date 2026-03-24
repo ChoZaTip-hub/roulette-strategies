@@ -133,6 +133,27 @@ ALTER TABLE site_settings
   } catch (e) {
     console.error("Migration max_wins fields:", e);
   }
+  try {
+    await pool.query(`
+CREATE TABLE IF NOT EXISTS dvnet_mempool_events (
+  id SERIAL PRIMARY KEY,
+  tx_ref TEXT NOT NULL UNIQUE,
+  user_id INTEGER,
+  store_external_id TEXT,
+  amount_usd REAL,
+  blockchain TEXT,
+  currency TEXT,
+  status TEXT NOT NULL DEFAULT 'PENDING_CONFIRMATION',
+  topup_id INTEGER,
+  payload JSONB,
+  created_at TIMESTAMP NOT NULL DEFAULT NOW(),
+  confirmed_at TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS idx_dvnet_mempool_events_created_at ON dvnet_mempool_events(created_at DESC);
+`);
+  } catch (e) {
+    console.error("Migration dvnet_mempool_events:", e);
+  }
   const { seedDatabase } = await import("./seed");
   await registerRoutes(httpServer, app);
   seedDatabase().catch(err => console.error("Seed error:", err));

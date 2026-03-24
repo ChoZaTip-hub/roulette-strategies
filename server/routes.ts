@@ -2,6 +2,7 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import passport from "passport";
 import bcrypt from "bcryptjs";
+import crypto from "crypto";
 import { storage, type IStorage } from "./storage";
 
 type AdminStrategyPayload = Parameters<IStorage["createStrategy"]>[0];
@@ -66,6 +67,33 @@ const dvnetTransactionSchema = z.object({
   tx_hash: z.string().min(1).optional(),
   tx_id: z.string().min(1).optional(),
 });
+const dvnetMempoolTransactionSchema = z.object({
+  unconfirmed_amount: z.string().optional(),
+  unconfirmed_amount_usd: z.string().optional(),
+  unconfirmed_bc_uniq_key: z.string().optional(),
+  unconfirmed_blockchain: z.string().optional(),
+  unconfirmed_created_at: z.string().optional(),
+  unconfirmed_currency: z.string().optional(),
+  unconfirmed_currency_id: z.string().optional(),
+  unconfirmed_tx_hash: z.string().min(1).optional(),
+  unconfirmed_tx_id: z.string().min(1).optional(),
+});
+const dvnetMempoolWebhookSchema = z.object({
+  unconfirmed_amount: z.string().optional(),
+  unconfirmed_created_at: z.string().optional(),
+  unconfirmed_paid_at: z.string().optional(),
+  unconfirmed_status: z.string().optional(),
+  unconfirmed_transactions: z
+    .union([dvnetMempoolTransactionSchema, z.array(dvnetMempoolTransactionSchema)])
+    .optional(),
+  unconfirmed_type: z.string().optional(),
+  unconfirmed_wallet: z
+    .object({
+      unconfirmed_id: z.string().optional(),
+      unconfirmed_store_external_id: z.string().optional(),
+    })
+    .optional(),
+});
 const dvnetSuccessWebhookSchema = z.object({
   amount: z.string().optional(),
   created_at: z.string().optional(),
@@ -100,6 +128,38 @@ export async function registerRoutes(
     const trimmed = input.trim();
     const digitsOnly = trimmed.replace(/[^\d]/g, "");
     return digitsOnly;
+  };
+
+  const safeCompare = (a: string, b: string): boolean => {
+    const aa = Buffer.from(a);
+    const bb = Buffer.from(b);
+    if (aa.length !== bb.length) return false;
+    return crypto.timingSafeEqual(aa, bb);
+  };
+
+  const verifyDvnetWebhook = (req: any): boolean => {
+    const secret = process.env.DVNET_WEBHOOK_SECRET;
+    if (!secret) return true;
+
+    const rawBodyBuffer = Buffer.isBuffer(req.rawBody)
+      ? req.rawBody
+      : Buffer.from(typeof req.rawBody === "string" ? req.rawBody : JSON.stringify(req.body ?? {}));
+
+    const signatureHeader =
+      req.header("x-dvnet-signature") ||
+      req.header("x-signature") ||
+      req.header("x-webhook-signature");
+
+    if (signatureHeader) {
+      const expectedHex = crypto.createHmac("sha256", secret).update(rawBodyBuffer).digest("hex");
+      const expectedPrefixed = `sha256=${expectedHex}`;
+      const candidate = String(signatureHeader).trim();
+      return safeCompare(candidate, expectedHex) || safeCompare(candidate, expectedPrefixed);
+    }
+
+    // Backward-compatible fallback if provider sends only shared secret header.
+    const headerToken = req.header("x-dvnet-secret") || req.header("x-webhook-secret");
+    return !!headerToken && safeCompare(String(headerToken).trim(), secret);
   };
 
   const NUMBERS_PER_ROUND = 5;
@@ -471,32 +531,58 @@ export async function registerRoutes(
 
   app.post("/api/dvnet/webhook/mempool", async (req, res, next) => {
     try {
-      const token = process.env.DVNET_WEBHOOK_SECRET;
-      if (token) {
-        const headerToken = req.header("x-dvnet-secret") || req.header("x-webhook-secret");
-        if (!headerToken || headerToken !== token) {
-          return res.status(401).json({ message: "Invalid webhook secret" });
-        }
+      if (!verifyDvnetWebhook(req)) {
+        return res.status(401).json({ message: "Invalid webhook signature" });
       }
 
-      const payload = req.body && typeof req.body === "object" ? req.body : {};
-      // Mempool event is informational; business confirmation happens in success webhook.
+      const parsed = dvnetMempoolWebhookSchema.parse(req.body ?? {});
+      if (parsed.unconfirmed_type !== "PaymentNotConfirmed" || parsed.unconfirmed_status !== "completed") {
+        return res.json({ ok: true, skipped: true, reason: "event is not completed PaymentNotConfirmed" });
+      }
+
+      const tx = Array.isArray(parsed.unconfirmed_transactions)
+        ? parsed.unconfirmed_transactions[0]
+        : parsed.unconfirmed_transactions;
+      const txHash = tx?.unconfirmed_tx_hash?.trim();
+      const txId = tx?.unconfirmed_tx_id?.trim();
+      const bcUniqKey = tx?.unconfirmed_bc_uniq_key?.trim();
+      const txRef = [txHash, txId, bcUniqKey].filter(Boolean).join(":");
+      const storeExternalId = parsed.unconfirmed_wallet?.unconfirmed_store_external_id?.trim() || null;
+      const userIdParsed = Number(storeExternalId ?? "");
+      const userId = Number.isInteger(userIdParsed) && userIdParsed > 0 ? userIdParsed : null;
+      const amountUsdRaw = tx?.unconfirmed_amount_usd ?? parsed.unconfirmed_amount ?? "";
+      const amountUsdParsed = Number.parseFloat(String(amountUsdRaw).replace(",", "."));
+      const amountUsd = Number.isFinite(amountUsdParsed) ? amountUsdParsed : null;
+
+      if (txRef) {
+        await storage.upsertDvnetMempoolEvent({
+          txRef,
+          userId,
+          storeExternalId,
+          amountUsd,
+          blockchain: tx?.unconfirmed_blockchain ?? null,
+          currency: tx?.unconfirmed_currency ?? null,
+          payload: parsed,
+        });
+      }
+
+      // Informational only: no wallet credit in mempool stage.
       res.json({
         ok: true,
         event: "mempool",
-        transactionId: (payload as any).transactionId ?? (payload as any).txHash ?? null,
+        webhookType: parsed.unconfirmed_type,
+        storeExternalId: parsed.unconfirmed_wallet?.unconfirmed_store_external_id ?? null,
+        txRef: txRef || null,
+        credited: false,
+        message: "Payment is in mempool and waits for confirmations. Credit is applied on PaymentReceived.",
       });
     } catch (err) { next(err); }
   });
 
   app.post("/api/dvnet/webhook/success", async (req, res, next) => {
     try {
-      const token = process.env.DVNET_WEBHOOK_SECRET;
-      if (token) {
-        const headerToken = req.header("x-dvnet-secret") || req.header("x-webhook-secret");
-        if (!headerToken || headerToken !== token) {
-          return res.status(401).json({ message: "Invalid webhook secret" });
-        }
+      if (!verifyDvnetWebhook(req)) {
+        return res.status(401).json({ message: "Invalid webhook signature" });
       }
 
       const parsed = dvnetSuccessWebhookSchema.parse(req.body ?? {});
@@ -529,6 +615,7 @@ export async function registerRoutes(
         const existing = await storage.getTopups(userId);
         const duplicated = existing.find((t) => (t.note || "").includes(`tx:${txRef}`));
         if (duplicated) {
+          await storage.markDvnetMempoolConfirmedByTxRef(txRef, duplicated.id);
           return res.json({ ok: true, duplicate: true, topupId: duplicated.id });
         }
       }
@@ -537,7 +624,31 @@ export async function registerRoutes(
         note,
         paymentMethod: "CRYPTO",
       });
+      if (txRef) {
+        await storage.markDvnetMempoolConfirmedByTxRef(txRef, topup.id);
+      }
       return res.json({ ok: true, topupId: topup.id, userId, unitsAmount });
+    } catch (err) { next(err); }
+  });
+
+  app.get("/api/admin/finances/dvnet-mempool", requireAdmin, async (req, res, next) => {
+    try {
+      const search = typeof req.query.search === "string" ? req.query.search : undefined;
+      const fromStr = typeof req.query.from === "string" ? req.query.from : undefined;
+      const toStr = typeof req.query.to === "string" ? req.query.to : undefined;
+      const statusRaw = typeof req.query.status === "string" ? req.query.status : undefined;
+      const status = statusRaw ? z.enum(["PENDING_CONFIRMATION", "CONFIRMED"]).parse(statusRaw) : undefined;
+
+      let from: Date | undefined = undefined;
+      let to: Date | undefined = undefined;
+      if (fromStr) from = new Date(`${fromStr}T00:00:00.000Z`);
+      if (toStr) {
+        const toDay = new Date(`${toStr}T00:00:00.000Z`);
+        to = new Date(toDay.getTime() + 24 * 60 * 60 * 1000);
+      }
+
+      const rows = await storage.getAdminDvnetMempoolEvents({ search, from, to, status: status as any });
+      res.json({ rows });
     } catch (err) { next(err); }
   });
 

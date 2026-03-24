@@ -7,7 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Coins, Search } from "lucide-react";
+import { Coins, Search, Clock3 } from "lucide-react";
 
 type AdminTopupRow = {
   id: number;
@@ -21,13 +21,37 @@ type AdminTopupRow = {
   confirmedAt: string | null;
   note: string | null;
 };
+type DvnetMempoolRow = {
+  id: number;
+  txRef: string;
+  userId: number | null;
+  storeExternalId: string | null;
+  amountUsd: number | null;
+  blockchain: string | null;
+  currency: string | null;
+  status: "PENDING_CONFIRMATION" | "CONFIRMED" | string;
+  topupId: number | null;
+  createdAt: string;
+  confirmedAt: string | null;
+};
 
 export default function AdminFinances() {
   const { t } = useI18n();
+  const mempoolTitle = t.adminFinances.mempoolTitle ?? "DV.net Mempool";
+  const mempoolStatusAll = t.adminFinances.mempoolStatusAll ?? "All statuses";
+  const mempoolStatusPending = t.adminFinances.mempoolStatusPending ?? "Pending confirmation";
+  const mempoolStatusConfirmed = t.adminFinances.mempoolStatusConfirmed ?? "Confirmed";
+  const mempoolUserPrefix = t.adminFinances.mempoolUserPrefix ?? "user";
+  const mempoolNoUser = t.adminFinances.mempoolNoUser ?? "no user";
+  const mempoolNoEvents = t.adminFinances.mempoolNoEvents ?? "No mempool events for selected period";
+  const mempoolTopupPrefix = t.adminFinances.mempoolTopupPrefix ?? "topup";
+  const receivedSummary = t.adminFinances.receivedSummary ?? "Received";
+  const totalSummary = t.adminFinances.totalSummary ?? "Total";
   const [search, setSearch] = useState("");
   const [method, setMethod] = useState<"ALL" | AdminTopupRow["paymentMethod"]>("ALL");
   const [fromDate, setFromDate] = useState<string>("");
   const [toDate, setToDate] = useState<string>("");
+  const [mempoolStatus, setMempoolStatus] = useState<"ALL" | "PENDING_CONFIRMATION" | "CONFIRMED">("ALL");
 
   type Summary = { totalAll: number; totalConfirmed: number; countAll: number; countConfirmed: number };
 
@@ -42,6 +66,21 @@ export default function AdminFinances() {
       const url = `/api/admin/finances/topups${params.toString() ? `?${params.toString()}` : ""}`;
       const res = await fetch(url, { credentials: "include" });
       if (!res.ok) throw new Error("Failed to fetch finances");
+      return res.json();
+    },
+  });
+
+  const { data: mempoolData, isLoading: mempoolLoading } = useQuery<{ rows: DvnetMempoolRow[] }>({
+    queryKey: ["/api/admin/finances/dvnet-mempool", search, fromDate, toDate, mempoolStatus],
+    queryFn: async () => {
+      const params = new URLSearchParams();
+      if (search.trim()) params.set("search", search.trim());
+      if (fromDate) params.set("from", fromDate);
+      if (toDate) params.set("to", toDate);
+      if (mempoolStatus !== "ALL") params.set("status", mempoolStatus);
+      const url = `/api/admin/finances/dvnet-mempool${params.toString() ? `?${params.toString()}` : ""}`;
+      const res = await fetch(url, { credentials: "include" });
+      if (!res.ok) throw new Error("Failed to fetch DV.net mempool");
       return res.json();
     },
   });
@@ -123,10 +162,10 @@ export default function AdminFinances() {
               <div className="mb-4">
                 <div className="flex flex-wrap gap-2">
                   <Badge variant="secondary" className="text-[10px] sm:text-xs">
-                    Поступило: +{data.summary.totalConfirmed} {t.topup.units}
+                    {receivedSummary}: +{data.summary.totalConfirmed} {t.topup.units}
                   </Badge>
                   <Badge variant="outline" className="text-[10px] sm:text-xs">
-                    Всего: {data.summary.totalAll} {t.topup.units}
+                    {totalSummary}: {data.summary.totalAll} {t.topup.units}
                   </Badge>
                 </div>
               </div>
@@ -170,6 +209,67 @@ export default function AdminFinances() {
             </>
           ) : (
             <p className="text-xs sm:text-sm text-muted-foreground text-center py-6">{t.adminFinances.empty}</p>
+          )}
+        </CardContent>
+      </Card>
+
+      <Card className="mt-4">
+        <CardHeader className="px-3 sm:px-6 pb-2 sm:pb-3">
+          <div className="flex items-center justify-between gap-3">
+            <CardTitle className="text-sm sm:text-base font-serif flex items-center gap-2">
+              <Clock3 className="h-4 w-4" /> {mempoolTitle}
+            </CardTitle>
+            <div className="w-[220px] max-w-full">
+              <Select value={mempoolStatus} onValueChange={(v) => setMempoolStatus(v as any)}>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="ALL">{mempoolStatusAll}</SelectItem>
+                  <SelectItem value="PENDING_CONFIRMATION">{mempoolStatusPending}</SelectItem>
+                  <SelectItem value="CONFIRMED">{mempoolStatusConfirmed}</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+        </CardHeader>
+        <CardContent className="px-3 sm:px-6 pb-3 sm:pb-6">
+          {mempoolLoading ? (
+            <div className="space-y-3">
+              {[1, 2, 3].map((i) => <Skeleton key={i} className="h-12 w-full" />)}
+            </div>
+          ) : mempoolData?.rows?.length ? (
+            <div className="space-y-2">
+              {mempoolData.rows.map((row) => (
+                <div key={row.id} className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-3 p-3 rounded-md bg-muted/40">
+                  <div className="min-w-0">
+                    <div className="text-sm font-medium truncate">{row.txRef}</div>
+                    <div className="text-[11px] text-muted-foreground">
+                      {row.storeExternalId ? `${mempoolUserPrefix}:${row.storeExternalId}` : `${mempoolUserPrefix}:${mempoolNoUser}`}
+                      {row.blockchain ? ` · ${row.blockchain}` : ""}
+                      {row.currency ? ` ${row.currency}` : ""}
+                      {typeof row.amountUsd === "number" ? ` · $${row.amountUsd}` : ""}
+                      {` · ${new Date(row.createdAt).toLocaleString()}`}
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap sm:justify-end">
+                    <Badge
+                      variant={row.status === "CONFIRMED" ? "default" : "secondary"}
+                      className={`text-[10px] sm:text-xs ${row.status === "CONFIRMED" ? "bg-green-700 text-white" : ""}`}
+                    >
+                      {row.status === "CONFIRMED" ? mempoolStatusConfirmed : mempoolStatusPending}
+                    </Badge>
+                    {row.topupId ? (
+                      <Badge variant="outline" className="text-[10px] sm:text-xs">{mempoolTopupPrefix} #{row.topupId}</Badge>
+                    ) : null}
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p className="text-xs sm:text-sm text-muted-foreground text-center py-6">
+              {mempoolNoEvents}
+            </p>
           )}
         </CardContent>
       </Card>

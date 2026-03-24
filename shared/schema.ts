@@ -207,6 +207,23 @@ export const unitTopups = pgTable("unit_topups", {
 
 export type UnitTopup = typeof unitTopups.$inferSelect;
 
+export const dvnetMempoolEvents = pgTable("dvnet_mempool_events", {
+  id: serial("id").primaryKey(),
+  txRef: text("tx_ref").notNull().unique(),
+  userId: integer("user_id"),
+  storeExternalId: text("store_external_id"),
+  amountUsd: real("amount_usd"),
+  blockchain: text("blockchain"),
+  currency: text("currency"),
+  status: text("status").notNull().default("PENDING_CONFIRMATION"),
+  topupId: integer("topup_id"),
+  payload: json("payload"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  confirmedAt: timestamp("confirmed_at"),
+});
+
+export type DvnetMempoolEvent = typeof dvnetMempoolEvents.$inferSelect;
+
 export const strategyPurchases = pgTable("strategy_purchases", {
   id: serial("id").primaryKey(),
   userId: integer("user_id").notNull(),
