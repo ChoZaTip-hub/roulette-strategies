@@ -2,21 +2,8 @@ import express, { type Express } from "express";
 import fs from "fs";
 import path from "path";
 
-const META_TAGS = `
-  <meta name="description" content="Automate your roulette strategy with real-time number recommendations and data-driven insights." />
-  <meta property="og:title" content="SpinStrategy Premium — Professional Roulette Strategy Platform" />
-  <meta property="og:description" content="Automate your roulette strategy with real-time number recommendations and data-driven insights." />
-  <meta property="og:image" content="https://spin-strategy.io/og-image.png" />
-  <meta property="og:url" content="https://spin-strategy.io" />
-  <meta property="og:type" content="website" />
-  <meta property="og:site_name" content="SpinStrategy Premium" />
-  <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="SpinStrategy Premium" />
-  <meta name="twitter:description" content="Automate your roulette strategy with real-time number recommendations and data-driven insights." />
-  <meta name="twitter:image" content="https://spin-strategy.io/og-image.png" />
-`;
-
 export function serveStatic(app: Express) {
+  // Prefer cwd so "npm start" from project root always finds dist/public
   const distPath = path.resolve(process.cwd(), "dist", "public");
   if (!fs.existsSync(distPath)) {
     console.error(
@@ -29,6 +16,39 @@ export function serveStatic(app: Express) {
 
   app.use(express.static(distPath));
 
+  const BOT_UA_RE = /googlebot|bingbot|yandex|duckduckbot|baiduspider|slurp|facebookexternalhit|twitterbot|linkedinbot|applebot|whatsapp/i;
+  const prerenderRoutes = new Set([
+    "/",
+    "/how-to-play",
+    "/how-to-play/",
+    "/rules",
+    "/rules/",
+    "/contacts",
+    "/contacts/",
+    "/legal/privacy",
+    "/legal/privacy/",
+    "/legal/terms",
+    "/legal/terms/",
+    "/legal/disclaimer",
+    "/legal/disclaimer/",
+  ]);
+
+  app.get("/{*splat}", (req, res, next) => {
+    if (req.path.startsWith("/api")) return next();
+    if (/\.[a-zA-Z0-9]+$/.test(req.path)) return next();
+    const ua = String(req.headers["user-agent"] || "");
+    if (!BOT_UA_RE.test(ua)) return next();
+    if (!prerenderRoutes.has(req.path)) return next();
+
+    const normalizedPath = req.path === "/" ? "home" : req.path.replace(/^\/+|\/+$/g, "");
+    const prerenderPath = path.resolve(distPath, "__prerender", normalizedPath, "index.html");
+    if (fs.existsSync(prerenderPath)) {
+      return res.sendFile(prerenderPath);
+    }
+    return next();
+  });
+
+  // Normalize accidental trailing-slash access for static SEO files.
   app.get("/sitemap.xml/", (_req, res) => {
     res.redirect(301, "/sitemap.xml");
   });
@@ -36,19 +56,15 @@ export function serveStatic(app: Express) {
     res.redirect(301, "/robots.txt");
   });
 
+  // fall through to index.html for any non-API route (SPA routing)
   app.get("/{*splat}", (req, res, next) => {
     if (req.path.startsWith("/api")) {
       return next();
     }
+    // Do not return SPA HTML for missing static assets like /og-image.png.
     if (/\.[a-zA-Z0-9]+$/.test(req.path)) {
       return next();
     }
-
-    // Inject meta tags into index.html
-    const indexPath = path.resolve(distPath, "index.html");
-    let html = fs.readFileSync(indexPath, "utf-8");
-    html = html.replace("</head>", `${META_TAGS}</head>`);
-    res.setHeader("Content-Type", "text/html");
-    res.send(html);
+    res.sendFile(path.resolve(distPath, "index.html"));
   });
 }

@@ -6,7 +6,7 @@ import { useAuth } from "@/lib/auth";
 import { useI18n } from "@/lib/i18n";
 import {
   Target, Shield, TrendingUp, Zap, ChevronRight,
-  Crown, Gem, Lock, BarChart3, Star, Sparkles, Trophy, Layers, CircleDot,
+  Crown, Gem, Lock, BarChart3, Star, Sparkles, Trophy, Layers, CircleDot, Users,
 } from "lucide-react";
 
 function RouletteWheelSVG({ className = "", style }: { className?: string; style?: CSSProperties }) {
@@ -138,39 +138,61 @@ export default function Home() {
   const { t, language } = useI18n();
   const heroHeadlineByLang: Record<string, { line1: string; line2: string }> = {
     en: {
-      line1: "Real-time number recommendations.",
+      line1: "Real-time recommendations.",
       line2: "Strategies for professionals.",
     },
     ru: {
-      line1: "Рекомендации номеров в реальном времени.",
+      line1: "Рекомендации в реальном времени.",
       line2: "Стратегии для профессионалов.",
     },
     es: {
-      line1: "Recomendaciones de números en tiempo real.",
+      line1: "Recomendaciones en tiempo real.",
       line2: "Estrategias para profesionales.",
     },
     fr: {
-      line1: "Recommandations de numéros en temps réel.",
+      line1: "Recommandations en temps réel.",
       line2: "Stratégies pour professionnels.",
     },
     de: {
-      line1: "Echtzeit-Zahlenempfehlungen.",
+      line1: "Echtzeit-Empfehlungen.",
       line2: "Strategien für Profis.",
     },
     pt: {
-      line1: "Recomendações de números em tempo real.",
+      line1: "Recomendações em tempo real.",
       line2: "Estratégias para profissionais.",
     },
     zh: {
-      line1: "实时号码推荐。",
+      line1: "实时推荐。",
       line2: "面向专业玩家的策略。",
     },
     id: {
-      line1: "Rekomendasi angka real-time.",
+      line1: "Rekomendasi real-time.",
       line2: "Strategi untuk profesional.",
     },
   };
   const heroHeadline = heroHeadlineByLang[language] ?? heroHeadlineByLang.en;
+  const profitLabelByLang: Record<string, string> = {
+    en: "Profit",
+    ru: "Прибыль",
+    es: "Ganancia",
+    fr: "Profit",
+    de: "Gewinn",
+    pt: "Lucro",
+    zh: "盈利",
+    id: "Keuntungan",
+  };
+  const usersLabelByLang: Record<string, string> = {
+    en: "Users",
+    ru: "Пользователей",
+    es: "Usuarios",
+    fr: "Utilisateurs",
+    de: "Nutzer",
+    pt: "Usuários",
+    zh: "用户",
+    id: "Pengguna",
+  };
+  const profitLabel = profitLabelByLang[language] ?? profitLabelByLang.en;
+  const usersLabel = usersLabelByLang[language] ?? usersLabelByLang.en;
 
   return (
     <div className="min-h-screen">
@@ -225,13 +247,13 @@ export default function Home() {
               ) : (
                 <>
                   <Link href="/auth">
-                    <Button size="lg" data-testid="link-get-started">
+                    <Button size="lg" className="text-sm font-semibold" data-testid="link-get-started">
                       {t.home.getStarted}
                       <ChevronRight className="ml-1 h-4 w-4" />
                     </Button>
                   </Link>
                   <Link href="/auth">
-                    <Button size="lg" variant="outline" data-testid="link-login">
+                    <Button size="lg" variant="outline" className="text-sm font-semibold border-2" data-testid="link-login">
                       {t.home.signIn}
                     </Button>
                   </Link>
@@ -246,10 +268,11 @@ export default function Home() {
         <div className="max-w-4xl mx-auto px-3 sm:px-4">
           <Card className="casino-border-glow overflow-visible">
             <CardContent className="p-4 sm:p-8">
-              <div className="grid grid-cols-3 gap-3 sm:gap-4">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
                 <StatItem value="5" label={t.home.numbersCovered} icon={CircleDot} testId="stat-numbers" />
                 <StatItem value="28" label={t.home.progressionSteps} icon={Layers} testId="stat-steps" />
-                <StatItem value="36x" label={t.home.straightUpPayout} icon={Trophy} testId="stat-payout" />
+                <StatItem value="36x" label={profitLabel} icon={Trophy} testId="stat-profit" />
+                <StatItem value="1000+" label={usersLabel} icon={Users} testId="stat-users" />
               </div>
             </CardContent>
           </Card>
@@ -385,7 +408,7 @@ export default function Home() {
                   </Link>
                 ) : (
                   <Link href="/auth">
-                    <Button size="lg" data-testid="link-cta-register">
+                    <Button size="lg" className="text-sm font-semibold" data-testid="link-cta-register">
                       {t.home.createFreeAccount}
                       <ChevronRight className="ml-1 h-4 w-4" />
                     </Button>

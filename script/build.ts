@@ -81,6 +81,7 @@ async function buildSeoSnapshots() {
   const distPublic = path.resolve(process.cwd(), "dist", "public");
   const indexPath = path.resolve(distPublic, "index.html");
   const baseHtml = await readFile(indexPath, "utf-8");
+  const botRoot = path.resolve(distPublic, "__prerender");
 
   const pages = [
     {
@@ -167,10 +168,21 @@ async function buildSeoSnapshots() {
       '<div id="root"></div>',
       `<div id="root"></div><noscript><main><h1>${page.heading}</h1><p>${page.intro}</p></main></noscript>`,
     );
+    const botHtml = withMeta.replace(
+      "</head>",
+      `    <link rel="canonical" href="${canonical}" />\n    <meta property="og:url" content="${canonical}" />\n  </head>`,
+    ).replace(
+      '<div id="root"></div>',
+      `<div id="root"><main><h1>${page.heading}</h1><p>${page.intro}</p></main></div>`,
+    );
 
     const outDir = page.route === "/" ? distPublic : path.resolve(distPublic, page.route.slice(1));
     await mkdir(outDir, { recursive: true });
     await writeFile(path.resolve(outDir, "index.html"), html, "utf-8");
+
+    const botDir = page.route === "/" ? path.resolve(botRoot, "home") : path.resolve(botRoot, page.route.slice(1));
+    await mkdir(botDir, { recursive: true });
+    await writeFile(path.resolve(botDir, "index.html"), botHtml, "utf-8");
   }
 }
 

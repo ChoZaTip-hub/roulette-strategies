@@ -318,7 +318,7 @@ export default function AccountPage() {
                 type="tel"
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
-                placeholder={t.auth.phonePlaceholder}
+                placeholder=""
                 data-testid="input-phone"
               />
             </div>
