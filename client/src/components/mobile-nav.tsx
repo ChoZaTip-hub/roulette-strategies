@@ -27,6 +27,28 @@ export function MobileHamburgerMenu() {
     id: { contacts: "Kontak", rules: "Aturan", howTo: "Cara menggunakan" },
   };
   const info = infoLabels[language ?? "en"] ?? infoLabels.en;
+  const menuLabelByLang: Record<string, string> = {
+    en: "Menu",
+    ru: "Меню",
+    es: "Menú",
+    fr: "Menu",
+    de: "Menü",
+    pt: "Menu",
+    zh: "菜单",
+    id: "Menu",
+  };
+  const openMenuByLang: Record<string, string> = {
+    en: "Open menu",
+    ru: "Открыть меню",
+    es: "Abrir menú",
+    fr: "Ouvrir le menu",
+    de: "Menü öffnen",
+    pt: "Abrir menu",
+    zh: "打开菜单",
+    id: "Buka menu",
+  };
+  const menuLabel = menuLabelByLang[language ?? "en"] ?? menuLabelByLang.en;
+  const openMenuLabel = openMenuByLang[language ?? "en"] ?? openMenuByLang.en;
 
   const guestItems = [
     { title: t.nav.home, url: "/", icon: Home },
@@ -77,7 +99,7 @@ export function MobileHamburgerMenu() {
           size="icon"
           className="h-9 w-9 border-border/70 bg-card/80 hover:bg-muted/70"
           data-testid="button-mobile-hamburger"
-          aria-label="Open menu"
+          aria-label={openMenuLabel}
         >
           <Menu className="h-5 w-5" />
         </Button>
@@ -86,7 +108,7 @@ export function MobileHamburgerMenu() {
         <SheetHeader className="mb-2">
           <SheetTitle className="flex items-center gap-2">
             {isAdmin ? <Shield className="h-4 w-4 text-amber-500" /> : null}
-            {isAdmin ? `${t.nav.admin} Menu` : "Menu"}
+            {isAdmin ? `${t.nav.admin} ${menuLabel}` : menuLabel}
           </SheetTitle>
         </SheetHeader>
         <div className="mt-4 space-y-1">

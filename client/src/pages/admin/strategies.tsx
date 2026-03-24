@@ -558,12 +558,12 @@ export default function AdminStrategies() {
                         </div>
                       </div>
                       <div className="flex flex-col items-start gap-1 text-sm text-muted-foreground md:flex-row md:flex-wrap md:gap-4">
-                        <span>Price: {s.priceUnits} units</span>
+                        <span>{t.strategies.price}: {s.priceUnits} {t.topup.units}</span>
                         <span>
                           {t.adminStrategies.maxWins}: {v?.maxWins ?? 1}
                         </span>
-                        <span>Reserve: 700</span>
-                        <span>Rec: {v?.recommendedCount ?? 5}</span>
+                        <span>{t.play.recommendedChipReserve}: 700</span>
+                        <span>{t.adminStrategies.recommendedCount}: {v?.recommendedCount ?? 5}</span>
                       </div>
                     </div>
                     <div className="absolute right-0 bottom-0 flex items-center gap-2 md:static">

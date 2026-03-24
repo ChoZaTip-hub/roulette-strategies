@@ -3,6 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { AlertCircle } from "lucide-react";
+import { useI18n } from "@/lib/i18n";
 
 type StrategyDescriptionHintProps = {
   text: string;
@@ -56,6 +57,7 @@ export default function StrategyDescriptionHint({
   size = "md",
   centerInClosestCard = false,
 }: StrategyDescriptionHintProps) {
+  const { language } = useI18n();
   const [isHovered, setIsHovered] = useState(false);
   const [isPinned, setIsPinned] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
@@ -155,6 +157,17 @@ export default function StrategyDescriptionHint({
 
   const buttonSizeClass = size === "xl" ? "h-7 w-7" : size === "lg" ? "h-6 w-6" : "h-5 w-5";
   const iconSizeClass = size === "xl" ? "h-[18px] w-[18px]" : size === "lg" ? "h-4 w-4" : "h-3.5 w-3.5";
+  const descriptionAriaByLang: Record<string, string> = {
+    en: "Strategy description",
+    ru: "Описание стратегии",
+    es: "Descripción de la estrategia",
+    fr: "Description de la stratégie",
+    de: "Strategiebeschreibung",
+    pt: "Descrição da estratégia",
+    zh: "策略说明",
+    id: "Deskripsi strategi",
+  };
+  const descriptionAria = descriptionAriaByLang[language] ?? descriptionAriaByLang.en;
 
   return (
     <div
@@ -166,7 +179,7 @@ export default function StrategyDescriptionHint({
       <button
         ref={buttonRef}
         type="button"
-        aria-label="Описание стратегии"
+        aria-label={descriptionAria}
         className={`inline-flex ${buttonSizeClass} items-center justify-center rounded-full border border-border/70 text-muted-foreground hover:text-foreground hover:border-border transition-colors`}
         onClick={(e) => {
           e.preventDefault();

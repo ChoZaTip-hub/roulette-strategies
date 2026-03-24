@@ -389,7 +389,7 @@ export default function PlayPage() {
           >
             <StopCircle className="mr-1.5 h-3.5 w-3.5 sm:mr-2 sm:h-4 sm:w-4" />
             <span className="hidden sm:inline">{t.play.stopSession}</span>
-            <span className="sm:hidden">Stop</span>
+            <span className="sm:hidden">{t.play.stopSession}</span>
           </Button>
         </div>
 
