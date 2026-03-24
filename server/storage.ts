@@ -90,6 +90,8 @@ export interface IStorage {
     amount: number,
     opts?: string | { note?: string; paymentMethod?: UnitTopup["paymentMethod"]; createdByAdminId?: number | null }
   ): Promise<UnitTopup>;
+  getTopupById(topupId: number): Promise<UnitTopup | undefined>;
+  confirmTopupById(topupId: number, opts?: { note?: string }): Promise<UnitTopup | undefined>;
   getTopups(userId: number): Promise<UnitTopup[]>;
   getAdminTopups(filters?: {
     search?: string;
@@ -703,6 +705,38 @@ class DatabaseStorage implements IStorage {
 
     await this.updateWalletBalance(userId, amount);
     return topup;
+  }
+
+  async getTopupById(topupId: number): Promise<UnitTopup | undefined> {
+    const [row] = await db.select().from(unitTopups).where(eq(unitTopups.id, topupId));
+    return row;
+  }
+
+  async confirmTopupById(
+    topupId: number,
+    opts?: { note?: string },
+  ): Promise<UnitTopup | undefined> {
+    const existing = await this.getTopupById(topupId);
+    if (!existing) return undefined;
+
+    // Idempotent confirm to avoid double-credit on repeated webhook calls.
+    if (existing.status === "CONFIRMED") return existing;
+
+    const [updated] = await db
+      .update(unitTopups)
+      .set({
+        status: "CONFIRMED",
+        confirmedAt: new Date(),
+        note: opts?.note?.trim() || existing.note,
+      })
+      .where(eq(unitTopups.id, topupId))
+      .returning();
+
+    if (updated) {
+      await this.updateWalletBalance(existing.userId, existing.unitsAmount);
+    }
+
+    return updated;
   }
 
   async getTopups(userId: number): Promise<UnitTopup[]> {

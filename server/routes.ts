@@ -55,6 +55,29 @@ import { z } from "zod";
 import { getOnlineUsersCount, getOnlineWindowSeconds } from "./online";
 
 const topupMethodSchema = z.enum(["CARD", "CRYPTO"]);
+const dvnetTransactionSchema = z.object({
+  amount: z.string().optional(),
+  amount_usd: z.string().optional(),
+  bc_uniq_key: z.string().optional(),
+  blockchain: z.string().optional(),
+  created_at: z.string().optional(),
+  currency: z.string().optional(),
+  currency_id: z.string().optional(),
+  tx_hash: z.string().min(1).optional(),
+  tx_id: z.string().min(1).optional(),
+});
+const dvnetSuccessWebhookSchema = z.object({
+  amount: z.string().optional(),
+  created_at: z.string().optional(),
+  paid_at: z.string().optional(),
+  status: z.string().optional(),
+  type: z.string().optional(),
+  transactions: z.union([dvnetTransactionSchema, z.array(dvnetTransactionSchema)]).optional(),
+  wallet: z.object({
+    id: z.string().optional(),
+    store_external_id: z.string().optional(),
+  }).optional(),
+});
 
 const passwordResetStore = new Map<
   string,
@@ -443,6 +466,78 @@ export async function registerRoutes(
     try {
       const topups = await storage.getTopups(req.user!.id);
       res.json(topups);
+    } catch (err) { next(err); }
+  });
+
+  app.post("/api/dvnet/webhook/mempool", async (req, res, next) => {
+    try {
+      const token = process.env.DVNET_WEBHOOK_SECRET;
+      if (token) {
+        const headerToken = req.header("x-dvnet-secret") || req.header("x-webhook-secret");
+        if (!headerToken || headerToken !== token) {
+          return res.status(401).json({ message: "Invalid webhook secret" });
+        }
+      }
+
+      const payload = req.body && typeof req.body === "object" ? req.body : {};
+      // Mempool event is informational; business confirmation happens in success webhook.
+      res.json({
+        ok: true,
+        event: "mempool",
+        transactionId: (payload as any).transactionId ?? (payload as any).txHash ?? null,
+      });
+    } catch (err) { next(err); }
+  });
+
+  app.post("/api/dvnet/webhook/success", async (req, res, next) => {
+    try {
+      const token = process.env.DVNET_WEBHOOK_SECRET;
+      if (token) {
+        const headerToken = req.header("x-dvnet-secret") || req.header("x-webhook-secret");
+        if (!headerToken || headerToken !== token) {
+          return res.status(401).json({ message: "Invalid webhook secret" });
+        }
+      }
+
+      const parsed = dvnetSuccessWebhookSchema.parse(req.body ?? {});
+      if (parsed.type !== "PaymentReceived" || parsed.status !== "completed") {
+        return res.json({ ok: true, skipped: true, reason: "event is not completed PaymentReceived" });
+      }
+
+      const tx = Array.isArray(parsed.transactions) ? parsed.transactions[0] : parsed.transactions;
+      const txHash = tx?.tx_hash?.trim();
+      const txId = tx?.tx_id?.trim();
+      const bcUniqKey = tx?.bc_uniq_key?.trim();
+      const txRef = [txHash, txId, bcUniqKey].filter(Boolean).join(":");
+
+      const userId = Number(parsed.wallet?.store_external_id ?? "");
+      if (!Number.isInteger(userId) || userId <= 0) {
+        return res.status(400).json({ message: "Invalid wallet.store_external_id" });
+      }
+
+      const usdRaw = tx?.amount_usd ?? parsed.amount ?? "0";
+      const amountUsd = Number.parseFloat(String(usdRaw).replace(",", "."));
+      if (!Number.isFinite(amountUsd) || amountUsd <= 0) {
+        return res.status(400).json({ message: "Invalid amount_usd/amount" });
+      }
+      const unitsAmount = Math.max(1, Math.round(amountUsd));
+
+      const note = `DVNET PaymentReceived completed${txRef ? ` tx:${txRef}` : ""} usd:${amountUsd}`;
+
+      // Idempotency: do not create duplicate top-up for the same tx.
+      if (txRef) {
+        const existing = await storage.getTopups(userId);
+        const duplicated = existing.find((t) => (t.note || "").includes(`tx:${txRef}`));
+        if (duplicated) {
+          return res.json({ ok: true, duplicate: true, topupId: duplicated.id });
+        }
+      }
+
+      const topup = await storage.createTopup(userId, unitsAmount, {
+        note,
+        paymentMethod: "CRYPTO",
+      });
+      return res.json({ ok: true, topupId: topup.id, userId, unitsAmount });
     } catch (err) { next(err); }
   });
 
