@@ -125,7 +125,7 @@ function FeatureCard({
           <Icon className="h-5 w-5 sm:h-7 sm:w-7 text-amber-500" />
         </div>
         <h3 className="font-display text-base sm:text-lg font-semibold mb-2 sm:mb-3 tracking-wide">{title}</h3>
-        <p className="text-xs sm:text-sm font-description text-muted-foreground leading-relaxed">{description}</p>
+        <p className="text-base sm:text-sm font-description text-muted-foreground leading-relaxed">{description}</p>
       </CardContent>
     </Card>
   );
@@ -293,23 +293,35 @@ export default function Home() {
 
       <section className="pt-1 pb-2 sm:pt-2 sm:pb-3 px-3 sm:px-6">
         <div className="max-w-5xl mx-auto">
-          <Card className="casino-border-glow overflow-visible">
-            <CardContent className="p-4 sm:p-8">
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-0 sm:gap-0 divide-x-0 sm:divide-x divide-amber-500/15">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+            <Card className="casino-border-glow overflow-visible">
+              <CardContent className="p-3 sm:p-6">
                 <StatItem value="5" label={t.home.numbersCovered} icon={CircleDot} testId="stat-numbers" />
+              </CardContent>
+            </Card>
+            <Card className="casino-border-glow overflow-visible">
+              <CardContent className="p-3 sm:p-6">
                 <StatItem value="28" label={t.home.progressionSteps} icon={Layers} testId="stat-steps" />
+              </CardContent>
+            </Card>
+            <Card className="casino-border-glow overflow-visible">
+              <CardContent className="p-3 sm:p-6">
                 <StatItem value="36x" label={profitLabel} icon={Trophy} testId="stat-profit" />
+              </CardContent>
+            </Card>
+            <Card className="casino-border-glow overflow-visible">
+              <CardContent className="p-3 sm:p-6">
                 <StatItem value="1000+" label={usersLabel} icon={Users} testId="stat-users" />
-              </div>
-            </CardContent>
-          </Card>
+              </CardContent>
+            </Card>
+          </div>
         </div>
       </section>
 
       <section className="py-6 sm:py-10 md:py-14 px-3 sm:px-6">
         <div className="max-w-5xl mx-auto">
           <div className="text-center mb-6 sm:mb-10">
-            <div className="inline-flex items-center gap-2 text-amber-500/80 text-lg sm:text-xl md:text-2xl tracking-widest uppercase font-medium mb-3 sm:mb-4">
+            <div className="inline-flex items-center gap-2 text-amber-500/80 text-lg sm:text-xl md:text-2xl font-display font-bold tracking-tight mb-3 sm:mb-4">
               <Gem className="h-4 w-4 sm:h-5 sm:w-5 shrink-0" />
               <span>{t.home.howItWorks}</span>
             </div>
@@ -349,7 +361,7 @@ export default function Home() {
       <section className="py-6 sm:py-10 md:py-12 px-3 sm:px-6">
         <div className="max-w-5xl mx-auto">
           <div className="text-center mb-6 sm:mb-10">
-            <div className="inline-flex items-center gap-2 text-amber-500/80 text-lg sm:text-xl md:text-2xl tracking-widest uppercase font-medium mb-3 sm:mb-4">
+            <div className="inline-flex items-center gap-2 text-amber-500/80 text-lg sm:text-xl md:text-2xl font-display font-bold tracking-tight mb-3 sm:mb-4">
               <Star className="h-4 w-4 sm:h-5 sm:w-5 shrink-0" />
               <span>{t.home.whyChooseUs}</span>
             </div>
@@ -373,7 +385,7 @@ export default function Home() {
                 </div>
                 <div className="min-w-0">
                   <h3 className="font-display text-base sm:text-lg font-semibold mb-2 sm:mb-3 tracking-wide">{t.home.versionedStrategies}</h3>
-                  <p className="text-xs sm:text-sm font-description text-muted-foreground leading-relaxed">{t.home.versionedStrategiesDesc}</p>
+                  <p className="text-base sm:text-sm font-description text-muted-foreground leading-relaxed">{t.home.versionedStrategiesDesc}</p>
                 </div>
               </CardContent>
             </Card>
@@ -385,7 +397,7 @@ export default function Home() {
                 </div>
                 <div className="min-w-0">
                   <h3 className="font-display text-base sm:text-lg font-semibold mb-2 sm:mb-3 tracking-wide">{t.home.smartProgression}</h3>
-                  <p className="text-xs sm:text-sm font-description text-muted-foreground leading-relaxed">{t.home.smartProgressionDesc}</p>
+                  <p className="text-base sm:text-sm font-description text-muted-foreground leading-relaxed">{t.home.smartProgressionDesc}</p>
                 </div>
               </CardContent>
             </Card>
@@ -397,7 +409,7 @@ export default function Home() {
                 </div>
                 <div className="min-w-0">
                   <h3 className="font-display text-base sm:text-lg font-semibold mb-2 sm:mb-3 tracking-wide">{t.home.cooldownProtection}</h3>
-                  <p className="text-xs sm:text-sm font-description text-muted-foreground leading-relaxed">{t.home.cooldownProtectionDesc}</p>
+                  <p className="text-base sm:text-sm font-description text-muted-foreground leading-relaxed">{t.home.cooldownProtectionDesc}</p>
                 </div>
               </CardContent>
             </Card>
@@ -409,7 +421,7 @@ export default function Home() {
                 </div>
                 <div className="min-w-0">
                   <h3 className="font-display text-base sm:text-lg font-semibold mb-2 sm:mb-3 tracking-wide">{t.home.unitBasedEconomy}</h3>
-                  <p className="text-xs sm:text-sm font-description text-muted-foreground leading-relaxed">{t.home.unitBasedEconomyDesc}</p>
+                  <p className="text-base sm:text-sm font-description text-muted-foreground leading-relaxed">{t.home.unitBasedEconomyDesc}</p>
                 </div>
               </CardContent>
             </Card>
