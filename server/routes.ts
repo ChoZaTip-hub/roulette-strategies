@@ -131,35 +131,87 @@ export async function registerRoutes(
   };
 
   const safeCompare = (a: string, b: string): boolean => {
-    const aa = Buffer.from(a);
-    const bb = Buffer.from(b);
+    const aa = Buffer.from(a, "utf8");
+    const bb = Buffer.from(b, "utf8");
     if (aa.length !== bb.length) return false;
     return crypto.timingSafeEqual(aa, bb);
   };
 
+  const safeCompareHex = (a: string, b: string): boolean => {
+    const na = a.replace(/^sha256=/i, "").trim().toLowerCase();
+    const nb = b.replace(/^sha256=/i, "").trim().toLowerCase();
+    if (na.length !== nb.length || !/^[0-9a-f]+$/i.test(na) || !/^[0-9a-f]+$/i.test(nb)) return false;
+    return safeCompare(na, nb);
+  };
+
+  /**
+   * DV.net: SHA256(raw JSON body + secret), header X-Sign (see https://docs.dv.net/en/integration/webhook-signature-verification.html).
+   * Set DVNET_WEBHOOK_SECRET to the same value as «Секретный ключ для проверки» in DV.net settings.
+   * Additional HMAC/header fallbacks remain for compatibility.
+   */
   const verifyDvnetWebhook = (req: any): boolean => {
-    const secret = process.env.DVNET_WEBHOOK_SECRET;
+    if (/^(1|true|yes)$/i.test(String(process.env.DVNET_WEBHOOK_SKIP_VERIFY ?? "").trim())) {
+      console.warn("[dvnet] webhook: DVNET_WEBHOOK_SKIP_VERIFY is set — verification disabled (not for production)");
+      return true;
+    }
+
+    const secret = process.env.DVNET_WEBHOOK_SECRET?.trim();
     if (!secret) return true;
 
     const rawBodyBuffer = Buffer.isBuffer(req.rawBody)
       ? req.rawBody
-      : Buffer.from(typeof req.rawBody === "string" ? req.rawBody : JSON.stringify(req.body ?? {}));
+      : Buffer.from(typeof req.rawBody === "string" ? req.rawBody : JSON.stringify(req.body ?? {}), "utf8");
 
-    const signatureHeader =
-      req.header("x-dvnet-signature") ||
-      req.header("x-signature") ||
-      req.header("x-webhook-signature");
-
-    if (signatureHeader) {
-      const expectedHex = crypto.createHmac("sha256", secret).update(rawBodyBuffer).digest("hex");
-      const expectedPrefixed = `sha256=${expectedHex}`;
-      const candidate = String(signatureHeader).trim();
-      return safeCompare(candidate, expectedHex) || safeCompare(candidate, expectedPrefixed);
+    const xSign = req.header("x-sign");
+    if (xSign) {
+      const dvExpected = crypto
+        .createHash("sha256")
+        .update(Buffer.concat([rawBodyBuffer, Buffer.from(secret, "utf8")]))
+        .digest("hex");
+      if (safeCompareHex(String(xSign).trim(), dvExpected)) return true;
     }
 
-    // Backward-compatible fallback if provider sends only shared secret header.
-    const headerToken = req.header("x-dvnet-secret") || req.header("x-webhook-secret");
-    return !!headerToken && safeCompare(String(headerToken).trim(), secret);
+    const expectedHex = crypto.createHmac("sha256", secret).update(rawBodyBuffer).digest("hex");
+    const expectedB64 = crypto.createHmac("sha256", secret).update(rawBodyBuffer).digest("base64");
+    const expectedB64Url = expectedB64.replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+
+    const signatureCandidates = [
+      req.header("x-dvnet-signature"),
+      req.header("x-signature"),
+      req.header("x-webhook-signature"),
+      req.header("x-hub-signature-256"),
+    ].filter(Boolean) as string[];
+
+    for (const raw of signatureCandidates) {
+      const candidate = String(raw).trim();
+      // sha256=deadbeef... (GitHub-style)
+      const gh = candidate.replace(/^sha256=/i, "").trim();
+      if (safeCompareHex(candidate, expectedHex) || safeCompareHex(gh, expectedHex)) return true;
+      if (safeCompare(candidate, expectedB64) || safeCompare(candidate, expectedB64Url)) return true;
+      // "v1,<hex>" or comma-separated
+      const parts = candidate.split(/[,;\s]+/).map((p) => p.replace(/^sha256=/i, "").trim());
+      for (const p of parts) {
+        if (p.length >= 32 && safeCompareHex(p, expectedHex)) return true;
+      }
+    }
+
+    const auth = req.header("authorization");
+    if (auth?.startsWith("Bearer ")) {
+      const token = auth.slice(7).trim();
+      if (token && safeCompare(token, secret)) return true;
+    }
+
+    const secretHeaders = [
+      req.header("x-dvnet-secret"),
+      req.header("x-webhook-secret"),
+      req.header("x-dvnet-webhook-secret"),
+      req.header("x-api-secret"),
+    ];
+    for (const h of secretHeaders) {
+      if (h && safeCompare(String(h).trim(), secret)) return true;
+    }
+
+    return false;
   };
 
   const NUMBERS_PER_ROUND = 5;

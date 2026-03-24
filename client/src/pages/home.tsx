@@ -330,7 +330,7 @@ export default function Home() {
               <span className="casino-gold-text-subtle ml-2">{t.home.threeStepsTitle2}</span>
             </h2>
             <GoldDivider />
-            <p className="text-muted-foreground font-description max-w-lg mx-auto mt-3 sm:mt-4 text-xs sm:text-sm leading-relaxed">
+            <p className="text-muted-foreground font-description max-w-lg md:max-w-2xl mx-auto mt-3 sm:mt-4 text-base sm:text-sm md:text-base leading-relaxed">
               {t.home.howItWorksDescription}
             </p>
           </div>
@@ -370,7 +370,7 @@ export default function Home() {
               <span className="casino-gold-text-subtle ml-2">{t.home.builtForTitle2}</span>
             </h2>
             <GoldDivider />
-            <p className="text-muted-foreground font-description max-w-lg mx-auto mt-3 sm:mt-4 text-xs sm:text-sm leading-relaxed">
+            <p className="text-muted-foreground font-description max-w-lg md:max-w-2xl mx-auto mt-3 sm:mt-4 text-base sm:text-sm md:text-base leading-relaxed">
               {language === "ru"
                 ? "Стратегии для рулетки, которые более 1000 людей используют, чтобы играть по системе, а не на удачу."
                 : "Roulette strategies used by over 1000 people to play by system, not by luck."}
