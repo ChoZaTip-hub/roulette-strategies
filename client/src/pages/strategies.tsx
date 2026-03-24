@@ -19,6 +19,8 @@ type AvailableStrategy = Strategy & {
   canBuyNow: boolean;
   purchaseExpiresAt: string | null;
   chipsResult: number | null;
+  playedSessionId?: number;
+  playedAt?: string | null;
 };
 
 function formatRemainingTime(expiryIso: string | null, nowTs: number) {
@@ -42,7 +44,28 @@ const cardIcon = "h-4 w-4 sm:h-5 sm:w-5 flex-shrink-0";
 
 export default function StrategiesPage() {
   const { toast } = useToast();
-  const { t } = useI18n();
+  const { t, language } = useI18n();
+  const formatPlayedDate = (iso?: string | null) => {
+    if (!iso) return null;
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return null;
+    return new Intl.DateTimeFormat(
+      language === "ru" ? "ru-RU" : language === "es" ? "es-ES" : language === "fr" ? "fr-FR" : language === "de" ? "de-DE" : language === "pt" ? "pt-PT" : language === "zh" ? "zh-CN" : language === "id" ? "id-ID" : "en-GB",
+      { day: "2-digit", month: "2-digit", year: "numeric" },
+    ).format(d);
+  };
+  const playedOnLabelByLang: Record<string, string> = {
+    en: "Played on",
+    ru: "Дата",
+    es: "Fecha",
+    fr: "Date",
+    de: "Datum",
+    pt: "Data",
+    zh: "日期",
+    id: "Tanggal",
+  };
+  const playedOnLabel = playedOnLabelByLang[language] ?? playedOnLabelByLang.en;
+
   const [selected, setSelected] = useState<Set<number>>(new Set());
   const [nowTs, setNowTs] = useState(() => Date.now());
 
@@ -268,11 +291,18 @@ export default function StrategiesPage() {
                   {t.strategies.playedStrategiesTitle}
                 </h2>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
-                  {strategies.filter((s) => s.isPlayedOut).map((s) => {
+                  {strategies
+                    .filter((s) => s.isPlayedOut)
+                    .sort((a, b) => {
+                      const at = a.playedAt ? new Date(a.playedAt).getTime() : 0;
+                      const bt = b.playedAt ? new Date(b.playedAt).getTime() : 0;
+                      return bt - at;
+                    })
+                    .map((s) => {
                     const v = s.latestVersion;
                     return (
                       <Card
-                        key={`played-${s.id}`}
+                        key={`played-${s.playedSessionId ?? s.id}-${v.id}`}
                         className="transition-colors casino-shimmer opacity-90"
                         data-testid={`card-played-strategy-${s.id}`}
                       >
@@ -326,6 +356,11 @@ export default function StrategiesPage() {
                               {(s.chipsResult ?? 0) >= 0 ? "+" : ""}{s.chipsResult ?? 0}
                             </span>
                           </p>
+                          {formatPlayedDate(s.playedAt) ? (
+                            <p className="mt-1 text-[11px] sm:text-xs text-muted-foreground/90">
+                              {playedOnLabel}: {formatPlayedDate(s.playedAt)}
+                            </p>
+                          ) : null}
                           <div className="absolute right-3 bottom-3 sm:right-4 sm:bottom-4 z-10">
                             <StrategyDescriptionHint
                               text={v.descriptionSnapshot || t.strategies.infoDescription}

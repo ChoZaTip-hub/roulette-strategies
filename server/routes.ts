@@ -490,7 +490,7 @@ export async function registerRoutes(
   app.get("/api/strategies/available", requireAuth, async (req, res, next) => {
     try {
       const strats = await storage.getActiveStrategies();
-      const result = [];
+      const result: any[] = [];
       for (const s of strats) {
         const lastPurchase = await storage.getLastPurchaseForStrategy(req.user!.id, s.id);
         const purchaseExpiresAt = lastPurchase?.expiresAt ?? null;
@@ -521,6 +521,32 @@ export async function registerRoutes(
           canBuyNow,
           chipsResult,
           purchaseExpiresAt: purchaseExpiresAt ? purchaseExpiresAt.toISOString() : null,
+        });
+      }
+
+      // Persistent played history: keep all completed runs (including repeated runs of same strategy).
+      // This is used only for the "Played-out strategies" section.
+      const sessions = await storage.getUserSessions(req.user!.id);
+      for (const session of sessions) {
+        if (!(session.status === "WON" || session.status === "LOST")) continue;
+        const version = await storage.getStrategyVersion(session.strategyVersionId);
+        if (!version) continue;
+        const baseStrategy = strats.find((x) => x.id === version.strategyId);
+        if (!baseStrategy) continue;
+        const steps = await storage.getSessionSteps(session.id);
+        const chipsResult = calculatePlayedOutChips(session.status, steps);
+        const playedAt = session.endedAt ?? session.startedAt ?? null;
+
+        result.push({
+          ...baseStrategy,
+          latestVersion: version,
+          isPurchased: false,
+          isPlayedOut: true,
+          canBuyNow: false,
+          chipsResult,
+          purchaseExpiresAt: null,
+          playedSessionId: session.id,
+          playedAt: playedAt ? new Date(playedAt).toISOString() : null,
         });
       }
       res.json(result);
