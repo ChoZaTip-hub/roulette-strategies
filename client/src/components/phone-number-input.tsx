@@ -85,9 +85,15 @@ export default function PhoneNumberInput({
       return;
     }
 
-    // Fallback: keep digits as-is if parsing fails.
-    setLocalDigits(v.replace(/[^\d]/g, ""));
-  }, [value, defaultCountry]);
+    // Fallback:
+    // When user types a partial number, `parsePhoneNumberFromString` may fail.
+    // In that case, we still want to display ONLY the national part (digits user typed),
+    // not the calling code prefix (e.g. don't show leading `7` for Russia).
+    const digitsOnly = v.replace(/[^\d]/g, "");
+    const codeDigits = String(getCountryCallingCode(country));
+    const withoutCallingCode = digitsOnly.startsWith(codeDigits) ? digitsOnly.slice(codeDigits.length) : digitsOnly;
+    setLocalDigits(withoutCallingCode);
+  }, [value, defaultCountry, country]);
 
   const callingCode = getCountryCallingCode(country);
 
@@ -99,6 +105,16 @@ export default function PhoneNumberInput({
     },
     [callingCode, onChange],
   );
+
+  const countriesSorted = React.useMemo(() => {
+    const locale = localeForDisplayNames(language);
+    const nameOf = (c: CountryCode) => displayNames?.of(c) ?? c;
+    return COUNTRIES.slice().sort((a, b) => {
+      const na = nameOf(a as CountryCode);
+      const nb = nameOf(b as CountryCode);
+      return na.localeCompare(nb, locale, { sensitivity: "base" });
+    });
+  }, [language, displayNames]);
 
   return (
     <div className={cn("flex items-center gap-2", className)}>
@@ -120,7 +136,7 @@ export default function PhoneNumberInput({
           />
         </SelectTrigger>
         <SelectContent>
-          {COUNTRIES.map((c) => {
+          {countriesSorted.map((c) => {
             const name = displayNames?.of(c) ?? c;
             const code = getCountryCallingCode(c);
             return (
