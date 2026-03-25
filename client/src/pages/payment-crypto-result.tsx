@@ -10,8 +10,10 @@ const PAYMENT_CRYPTO_RESULT: Record<
     title: string;
     successTitle: string;
     failedTitle: string;
+    cancelledTitle: string;
     successHint: string;
     failedHint: string;
+    cancelledHint: string;
     backTopup: string;
     backDashboard: string;
   }
@@ -20,8 +22,10 @@ const PAYMENT_CRYPTO_RESULT: Record<
     title: "Crypto Payment Result",
     successTitle: "Payment processed successfully",
     failedTitle: "Payment failed",
+    cancelledTitle: "Payment cancelled",
     successHint: "Balance will be updated after transaction confirmation.",
     failedHint: "Please try again or choose another payment method.",
+    cancelledHint: "You returned from the payment page without completing the transfer.",
     backTopup: "Back to top-up",
     backDashboard: "Go to dashboard",
   },
@@ -29,8 +33,10 @@ const PAYMENT_CRYPTO_RESULT: Record<
     title: "Результат крипто-платежа",
     successTitle: "Платеж успешно обработан",
     failedTitle: "Платеж не прошел",
+    cancelledTitle: "Оплата отменена",
     successHint: "Баланс будет обновлен после подтверждения транзакции.",
     failedHint: "Попробуйте снова или выберите другой способ оплаты.",
+    cancelledHint: "Вы вернулись со страницы оплаты, не завершив перевод.",
     backTopup: "Вернуться к пополнению",
     backDashboard: "На панель",
   },
@@ -38,8 +44,10 @@ const PAYMENT_CRYPTO_RESULT: Record<
     title: "Hasil pembayaran kripto",
     successTitle: "Pembayaran berhasil diproses",
     failedTitle: "Pembayaran gagal",
+    cancelledTitle: "Pembayaran dibatalkan",
     successHint: "Saldo akan diperbarui setelah transaksi dikonfirmasi.",
     failedHint: "Coba lagi atau pilih metode pembayaran lain.",
+    cancelledHint: "Anda kembali dari halaman pembayaran tanpa menyelesaikan transfer.",
     backTopup: "Kembali ke isi saldo",
     backDashboard: "Ke dasbor",
   },
@@ -50,8 +58,12 @@ export default function PaymentCryptoResultPage() {
   const params = new URLSearchParams(window.location.search);
   const status = params.get("status");
   const ok = status === "success";
+  const cancelled = status === "cancelled" || status === "canceled";
 
   const text = PAYMENT_CRYPTO_RESULT[language] ?? PAYMENT_CRYPTO_RESULT.en;
+
+  const titleMsg = ok ? text.successTitle : cancelled ? text.cancelledTitle : text.failedTitle;
+  const hintMsg = ok ? text.successHint : cancelled ? text.cancelledHint : text.failedHint;
 
   return (
     <div className="max-w-xl mx-auto px-4 py-8">
@@ -63,12 +75,14 @@ export default function PaymentCryptoResultPage() {
           <div className="flex items-start gap-3">
             {ok ? (
               <CheckCircle2 className="h-6 w-6 text-green-500 mt-0.5" />
+            ) : cancelled ? (
+              <XCircle className="h-6 w-6 text-amber-500 mt-0.5" />
             ) : (
               <XCircle className="h-6 w-6 text-red-500 mt-0.5" />
             )}
             <div>
-              <p className="text-base font-semibold">{ok ? text.successTitle : text.failedTitle}</p>
-              <p className="text-sm text-muted-foreground mt-1">{ok ? text.successHint : text.failedHint}</p>
+              <p className="text-base font-semibold">{titleMsg}</p>
+              <p className="text-sm text-muted-foreground mt-1">{hintMsg}</p>
             </div>
           </div>
 

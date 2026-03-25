@@ -214,6 +214,26 @@ export async function registerRoutes(
     return false;
   };
 
+  /** Public site origin for DV.net return redirects (success / cancel). */
+  const resolvePublicAppOrigin = (): string | null => {
+    const raw =
+      process.env.APP_PUBLIC_URL?.trim() ||
+      process.env.PUBLIC_APP_URL?.trim() ||
+      process.env.RENDER_EXTERNAL_URL?.trim();
+    if (!raw) return null;
+    try {
+      const u = new URL(/^https?:\/\//i.test(raw) ? raw : `https://${raw}`);
+      return u.origin;
+    } catch {
+      return null;
+    }
+  };
+
+  const buildCryptoReturnUrls = (origin: string) => ({
+    success: `${origin}/payment/crypto/result?status=success`,
+    cancel: `${origin}/payment/crypto/result?status=cancelled`,
+  });
+
   const NUMBERS_PER_ROUND = 5;
   const calculatePlayedOutChips = (status: string | null | undefined, steps: { betSize: number; recommendedNumbers: unknown; isWin: boolean }[]) => {
     if (!steps.length) return 0;
@@ -585,33 +605,68 @@ export async function registerRoutes(
    * Creates a DV.net payment wallet and returns pay_url.
    * store_external_id MUST be the logged-in user's id (string) so
    * /api/dvnet/webhook/success can credit the correct account.
-   * Env: DVNET_API_BASE (e.g. https://myshop.dvnet.cloud), DVNET_API_KEY.
+   *
+   * Two modes:
+   * - Form without API: set DVNET_PAY_STORE_PREFIX to the URL through the store UUID, e.g.
+   *   https://cloud.dv.net/pay/store/f05f5a40-288e-4b5e-95cb-5bb33fa5cd69
+   *   (no trailing slash). payUrl becomes PREFIX/{userId} per DV.net docs.
+   * - API: DVNET_API_BASE + DVNET_API_KEY → POST /api/v1/external/wallet
+   *
+   * Return URLs for DV.net redirects: success → /payment/crypto/result?status=success,
+   * cancel → …?status=cancelled. Set APP_PUBLIC_URL or rely on RENDER_EXTERNAL_URL on Render.
+   *
    * Registered as both /api/payments/dvnet/create and /api/payments/crypto/create.
    */
   const createDvnetPaymentWallet = async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const baseRaw = process.env.DVNET_API_BASE?.trim().replace(/\/$/, "");
-      const apiKey = process.env.DVNET_API_KEY?.trim();
-      if (!baseRaw || !apiKey) {
-        return res.status(503).json({ message: "DV.net API is not configured (DVNET_API_BASE / DVNET_API_KEY)" });
-      }
-
       const bodySchema = z.object({
         amount: z.union([z.string().min(1), z.number()]),
       });
-      const { amount } = bodySchema.parse(req.body);
-
+      const parsedBody = bodySchema.parse(req.body);
       const storeExternalId = String(req.user!.id);
+
+      const payStorePrefix = process.env.DVNET_PAY_STORE_PREFIX?.trim().replace(/\/$/, "");
+      if (payStorePrefix) {
+        const u = new URL(`${payStorePrefix}/${encodeURIComponent(storeExternalId)}`);
+        const origin = resolvePublicAppOrigin();
+        if (origin) {
+          const { success, cancel } = buildCryptoReturnUrls(origin);
+          u.searchParams.set("success_url", success);
+          u.searchParams.set("cancel_url", cancel);
+          u.searchParams.set("return_url", success);
+        }
+        res.json({ payUrl: u.toString(), storeExternalId, mode: "pay_store_form" as const });
+        return;
+      }
+
+      const baseRaw = process.env.DVNET_API_BASE?.trim().replace(/\/$/, "");
+      const apiKey = process.env.DVNET_API_KEY?.trim();
+      if (!baseRaw || !apiKey) {
+        return res.status(503).json({
+          message:
+            "DV.net crypto is not configured: set DVNET_PAY_STORE_PREFIX (form without API) or DVNET_API_BASE and DVNET_API_KEY",
+        });
+      }
+
+      const origin = resolvePublicAppOrigin();
+      const returnUrls = origin ? buildCryptoReturnUrls(origin) : null;
+      const walletPayload: Record<string, unknown> = {
+        amount: parsedBody.amount,
+        store_external_id: storeExternalId,
+      };
+      if (returnUrls) {
+        walletPayload.success_url = returnUrls.success;
+        walletPayload.cancel_url = returnUrls.cancel;
+        walletPayload.return_url = returnUrls.success;
+      }
+
       const dvRes = await fetch(`${baseRaw}/api/v1/external/wallet`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
           "x-api-key": apiKey,
         },
-        body: JSON.stringify({
-          amount,
-          store_external_id: storeExternalId,
-        }),
+        body: JSON.stringify(walletPayload),
       });
 
       let dvData: unknown;
@@ -631,10 +686,24 @@ export async function registerRoutes(
       }
 
       const record = dvData && typeof dvData === "object" ? (dvData as Record<string, unknown>) : {};
-      const payUrl = typeof record.pay_url === "string" ? record.pay_url : undefined;
+      let payUrl = typeof record.pay_url === "string" ? record.pay_url : undefined;
       if (!payUrl) {
         console.error("[dvnet] missing pay_url in response", dvData);
         return res.status(502).json({ message: "DV.net response missing pay_url", details: dvData });
+      }
+
+      if (returnUrls) {
+        try {
+          const u = new URL(payUrl);
+          if (!u.searchParams.get("success_url") && !u.searchParams.get("return_url")) {
+            u.searchParams.set("success_url", returnUrls.success);
+            u.searchParams.set("cancel_url", returnUrls.cancel);
+            u.searchParams.set("return_url", returnUrls.success);
+            payUrl = u.toString();
+          }
+        } catch {
+          /* keep payUrl from API */
+        }
       }
 
       res.json({

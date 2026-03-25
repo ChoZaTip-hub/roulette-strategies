@@ -179,7 +179,7 @@ export const translationsId = {
     cryptoHint: "Anda akan diarahkan ke halaman pembayaran DV.net.",
     configRequiredTitle: "Pembayaran kripto tidak tersedia",
     configRequiredBody:
-      "Server harus memiliki DVNET_API_BASE dan DVNET_API_KEY (dan webhook). Minta admin mengatur variabel lingkungan di host (mis. Render).",
+      "Atur DVNET_PAY_STORE_PREFIX (tautan tanpa API di dasbor DV.net) atau DVNET_API_BASE + DVNET_API_KEY, serta webhook (mis. di Render).",
     dvnetError: "Tidak dapat membuat pembayaran kripto",
     back: "Kembali",
     invalidAmount: "Jumlah tidak valid. Minimum 10 unit.",
