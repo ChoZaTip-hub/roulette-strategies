@@ -834,7 +834,7 @@ const ru: TranslationKeys = {
     passwordTooShort: "Пароль слишком короткий",
     passwordsMismatch: "Пароли не совпадают",
     phone: "Телефон",
-    phonePlaceholder: "+…",
+    phonePlaceholder: "999 123-45-67",
   },
   home: {
     premiumPlatform: "Премиум анализатор рулетки",

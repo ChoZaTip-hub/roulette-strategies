@@ -194,7 +194,7 @@ function LoginForm() {
                   <PhoneNumberInput
                     value={resetContact}
                     onChange={setResetContact}
-                    placeholder={t.auth.phonePlaceholder}
+                    placeholder={undefined}
                     inputTestId="input-reset-contact-phone"
                     language={language}
                     defaultCountry={language === "ru" ? "RU" : "US"}
@@ -372,7 +372,7 @@ function RegisterForm() {
                     <PhoneNumberInput
                       value={field.value ?? ""}
                       onChange={field.onChange}
-                      placeholder={t.auth.phonePlaceholder}
+                      placeholder={undefined}
                       inputTestId="input-register-phone"
                       language={language}
                       defaultCountry={language === "ru" ? "RU" : "US"}

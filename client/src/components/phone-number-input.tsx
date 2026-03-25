@@ -131,18 +131,17 @@ export default function PhoneNumberInput({
         </SelectContent>
       </Select>
 
-      <div className="flex items-center gap-2 border border-input rounded-md px-2 py-1.5 h-9 flex-1 min-w-0">
-        <span className="text-sm text-muted-foreground font-mono whitespace-nowrap">+{callingCode}</span>
-        <Input
-          type="tel"
-          inputMode="numeric"
-          className="flex-1 border-0 bg-transparent px-0 py-0 text-sm md:text-base"
-          placeholder={inputPlaceholder}
-          value={localDigits}
-          onChange={(e) => emitChange(e.target.value)}
-          data-testid={inputTestId}
-        />
-      </div>
+        <div className="flex items-center gap-2 border border-input rounded-md px-2 py-1.5 h-9 flex-1 min-w-0">
+          <Input
+            type="tel"
+            inputMode="numeric"
+            className="flex-1 border-0 bg-transparent px-0 py-0 text-sm md:text-base"
+            placeholder={inputPlaceholder}
+            value={localDigits}
+            onChange={(e) => emitChange(e.target.value)}
+            data-testid={inputTestId}
+          />
+        </div>
     </div>
   );
 }

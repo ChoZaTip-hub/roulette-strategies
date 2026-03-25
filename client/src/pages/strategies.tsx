@@ -125,13 +125,14 @@ export default function StrategiesPage() {
     });
   };
 
-  const totalCost = strategies
-    ?.filter((s) => selected.has(s.id))
-    .reduce((sum, s) => {
-      const raw = s.latestVersion?.priceUnitsSnapshot ?? 0;
-      const n = typeof raw === "number" ? raw : Number(raw);
-      return sum + (Number.isFinite(n) ? n : 0);
-    }, 0) ?? 0;
+  // Important: API returns both "active" strategies and "played-out" entries.
+  // Both can share the same `strategyId`, so we must sum only the active one per selected id.
+  const totalCost = Array.from(selected).reduce((sum, strategyId) => {
+    const entry = strategies?.find((s) => s.id === strategyId && !s.isPlayedOut) ?? null;
+    const raw = entry?.latestVersion?.priceUnitsSnapshot ?? 0;
+    const n = typeof raw === "number" ? raw : Number(raw);
+    return sum + (Number.isFinite(n) ? n : 0);
+  }, 0);
 
   const handlePurchase = () => {
     if (selected.size === 0) return;
