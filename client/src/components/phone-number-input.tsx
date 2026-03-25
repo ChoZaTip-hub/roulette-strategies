@@ -79,20 +79,18 @@ export default function PhoneNumberInput({
     }
 
     const parsed = parsePhoneNumberFromString(v);
-    if (parsed && parsed.country && parsed.nationalNumber != null) {
-      setCountry(parsed.country ?? defaultCountry);
-      setLocalDigits(String(parsed.nationalNumber));
-      return;
-    }
-
-    // Fallback:
-    // When user types a partial number, `parsePhoneNumberFromString` may fail.
-    // In that case, we still want to display ONLY the national part (digits user typed),
-    // not the calling code prefix (e.g. don't show leading `7` for Russia).
     const digitsOnly = v.replace(/[^\d]/g, "");
-    const codeDigits = String(getCountryCallingCode(country));
+
+    const inferredCountry: CountryCode | null = parsed?.country ? (parsed.country as CountryCode) : null;
+    const countryToUse = inferredCountry ?? country ?? defaultCountry;
+    const codeDigits = String(getCountryCallingCode(countryToUse));
+
+    // Always remove the calling code digits from what we display as "national/local digits".
+    // This prevents the UI from "injecting" the country code back into the editable field.
     const withoutCallingCode = digitsOnly.startsWith(codeDigits) ? digitsOnly.slice(codeDigits.length) : digitsOnly;
     setLocalDigits(withoutCallingCode);
+
+    if (inferredCountry && inferredCountry !== country) setCountry(inferredCountry);
   }, [value, defaultCountry, country]);
 
   const callingCode = getCountryCallingCode(country);
