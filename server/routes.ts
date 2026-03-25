@@ -279,7 +279,32 @@ export async function registerRoutes(
       if (email) existing = await storage.getUserByEmail(email);
       else if (phone) existing = await storage.getUserByPhone(phone);
 
-      if (existing) return res.status(400).json({ message: "User already registered" });
+      if (existing) {
+        // If user exists but is not verified yet (signup by email), resend verification code
+        // and keep the user unlogged until verification completes.
+        if (email && !existing.isEmailVerified) {
+          const code = String(Math.floor(100000 + Math.random() * 900000));
+          emailSignupVerificationStore.set(String(existing.id), { code, expiresAt: Date.now() + 15 * 60 * 1000 });
+
+          try {
+            await sendOtpEmail(email, code, "email_change");
+          } catch (e: any) {
+            return res.status(503).json({ message: e?.message ?? "Failed to send verification email" });
+          }
+
+          const { passwordHash: _, ...safeUser } = existing;
+          return req.login(safeUser as Express.User, (err) => {
+            if (err) return next(err);
+            return res.json({
+              ...safeUser,
+              emailVerificationRequired: true,
+              emailVerificationDebugCode: process.env.OTP_DEBUG === "1" ? code : undefined,
+            });
+          });
+        }
+
+        return res.status(400).json({ message: "User already registered" });
+      }
 
       const passwordHash = await bcrypt.hash(data.password, 10);
       const user = await storage.createUser({
@@ -309,7 +334,13 @@ export async function registerRoutes(
         try {
           await sendOtpEmail(email, emailVerificationCode, "email_change");
         } catch (e: any) {
-          // Registration must clearly fail if we can't send verification email.
+          // Don't leave a half-registered user behind when verification email fails.
+          emailSignupVerificationStore.delete(String(user.id));
+          try {
+            await storage.deleteUser(user.id);
+          } catch {
+            // Ignore deletion failures (best-effort cleanup).
+          }
           return res.status(503).json({ message: e?.message ?? "Failed to send verification email" });
         }
       }
