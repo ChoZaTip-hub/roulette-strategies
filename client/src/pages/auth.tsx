@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import PhoneNumberInput from "@/components/phone-number-input";
 import {
   Form,
   FormControl,
@@ -29,7 +30,7 @@ function LoginForm() {
   const [, navigate] = useLocation();
   const { refetch } = useAuth();
   const { toast } = useToast();
-  const { t } = useI18n();
+  const { t, language } = useI18n();
 
   const form = useForm<z.infer<typeof loginSchema>>({
     resolver: zodResolver(loginSchema),
@@ -190,12 +191,14 @@ function LoginForm() {
                   />
                 </TabsContent>
                 <TabsContent value="phone">
-                  <Input
-                    type="tel"
+                  <PhoneNumberInput
                     value={resetContact}
-                    onChange={(e) => setResetContact(e.target.value)}
+                    onChange={setResetContact}
                     placeholder={t.auth.phonePlaceholder}
-                    data-testid="input-reset-contact-phone"
+                    inputTestId="input-reset-contact-phone"
+                    language={language}
+                    defaultCountry={language === "ru" ? "RU" : "US"}
+                    className="w-full"
                   />
                 </TabsContent>
               </Tabs>
@@ -290,7 +293,7 @@ function RegisterForm() {
   const [, navigate] = useLocation();
   const { refetch } = useAuth();
   const { toast } = useToast();
-  const { t } = useI18n();
+  const { t, language } = useI18n();
 
   const [contactMethod, setContactMethod] = useState<"email" | "phone">("email");
 
@@ -366,7 +369,15 @@ function RegisterForm() {
                 <FormItem>
                   <FormLabel>{t.auth.phone}</FormLabel>
                   <FormControl>
-                    <Input type="tel" placeholder={t.auth.phonePlaceholder} data-testid="input-register-phone" {...field} />
+                    <PhoneNumberInput
+                      value={field.value ?? ""}
+                      onChange={field.onChange}
+                      placeholder={t.auth.phonePlaceholder}
+                      inputTestId="input-register-phone"
+                      language={language}
+                      defaultCountry={language === "ru" ? "RU" : "US"}
+                      className="w-full"
+                    />
                   </FormControl>
                   <FormMessage />
                 </FormItem>

@@ -127,7 +127,11 @@ export default function StrategiesPage() {
 
   const totalCost = strategies
     ?.filter((s) => selected.has(s.id))
-    .reduce((sum, s) => sum + s.latestVersion.priceUnitsSnapshot, 0) ?? 0;
+    .reduce((sum, s) => {
+      const raw = s.latestVersion?.priceUnitsSnapshot ?? 0;
+      const n = typeof raw === "number" ? raw : Number(raw);
+      return sum + (Number.isFinite(n) ? n : 0);
+    }, 0) ?? 0;
 
   const handlePurchase = () => {
     if (selected.size === 0) return;
