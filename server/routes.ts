@@ -113,6 +113,13 @@ const passwordResetStore = new Map<
   { code: string; expiresAt: number }
 >();
 
+// Email verification for signup: in-memory stub.
+// Keyed by userId (as string).
+const emailSignupVerificationStore = new Map<
+  string,
+  { code: string; expiresAt: number }
+>();
+
 /** Pending email/phone change per user (in-memory stub; use SMS/email service in production) */
 const accountContactChangeStore = new Map<
   string,
@@ -283,14 +290,71 @@ export async function registerRoutes(
       });
 
       const { passwordHash: _, ...safeUser } = user;
+
+      // If user registered with email, require email verification.
+      // (Phone verification is not implemented yet.)
+      let emailVerificationRequired = false;
+      let emailVerificationCode: string | undefined;
+
+      if (email) {
+        emailVerificationRequired = true;
+        emailVerificationCode = String(Math.floor(100000 + Math.random() * 900000));
+
+        // Save code for confirm endpoint (stub in-memory storage).
+        emailSignupVerificationStore.set(String(user.id), {
+          code: emailVerificationCode,
+          expiresAt: Date.now() + 15 * 60 * 1000,
+        });
+
+        try {
+          await sendOtpEmail(email, emailVerificationCode, "email_change");
+        } catch (e: any) {
+          // Registration must clearly fail if we can't send verification email.
+          return res.status(503).json({ message: e?.message ?? "Failed to send verification email" });
+        }
+      }
+
       req.login(safeUser as Express.User, (err) => {
         if (err) return next(err);
-        return res.json(safeUser);
+        return res.json({
+          ...safeUser,
+          emailVerificationRequired,
+          emailVerificationDebugCode:
+            process.env.OTP_DEBUG === "1" ? emailVerificationCode : undefined,
+        });
       });
     } catch (err: any) {
       if (err instanceof z.ZodError) {
         return res.status(400).json({ message: err.errors[0].message });
       }
+      next(err);
+    }
+  });
+
+  // Confirm email verification after signup.
+  // In this project it uses in-memory store (stub) keyed by userId.
+  app.post("/api/auth/email-verify/confirm", requireAuth, async (req, res, next) => {
+    try {
+      const bodySchema = z.object({
+        code: z.string().min(1),
+      });
+      const body = bodySchema.parse(req.body);
+
+      const userId = req.user!.id;
+      const key = String(userId);
+      const entry = emailSignupVerificationStore.get(key);
+
+      if (!entry) return res.status(400).json({ message: "No pending email verification. Request a new one." });
+      if (Date.now() > entry.expiresAt) {
+        emailSignupVerificationStore.delete(key);
+        return res.status(400).json({ message: "Code expired. Request a new one." });
+      }
+      if (entry.code !== body.code.trim()) return res.status(400).json({ message: "Invalid code" });
+
+      await storage.updateUser(userId, { isEmailVerified: true });
+      emailSignupVerificationStore.delete(key);
+      return res.json({ message: "Email verified" });
+    } catch (err) {
       next(err);
     }
   });

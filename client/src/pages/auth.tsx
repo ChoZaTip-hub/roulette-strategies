@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import PhoneNumberInput from "@/components/phone-number-input";
 import {
   Form,
@@ -297,6 +298,11 @@ function RegisterForm() {
 
   const [contactMethod, setContactMethod] = useState<"email" | "phone">("email");
 
+  // Email verification after signup (code sent to email).
+  const [emailVerifyOpen, setEmailVerifyOpen] = useState(false);
+  const [emailVerifyCode, setEmailVerifyCode] = useState("");
+  const [emailVerifyDebugCode, setEmailVerifyDebugCode] = useState<string | null>(null);
+
   const form = useForm<z.infer<typeof registerSchema>>({
     resolver: zodResolver(registerSchema),
     defaultValues: { email: "", phone: "", password: "", acceptedLegal: false },
@@ -307,13 +313,38 @@ function RegisterForm() {
       const res = await apiRequest("POST", "/api/auth/register", data);
       return res.json();
     },
+    onSuccess: (data) => {
+      queryClient.invalidateQueries({ queryKey: ["/api/auth/me"] });
+      refetch();
+      if (data?.emailVerificationRequired) {
+        setEmailVerifyDebugCode(data?.emailVerificationDebugCode ?? null);
+        setEmailVerifyCode("");
+        setEmailVerifyOpen(true);
+        return;
+      }
+      navigate("/");
+    },
+    onError: (error: Error) => {
+      toast({ title: t.auth.registrationFailed, description: error.message, variant: "destructive" });
+    },
+  });
+
+  const confirmEmailVerifyMutation = useMutation({
+    mutationFn: async () => {
+      const res = await apiRequest("POST", "/api/auth/email-verify/confirm", { code: emailVerifyCode.trim() });
+      return res.json();
+    },
     onSuccess: () => {
+      setEmailVerifyOpen(false);
+      setEmailVerifyCode("");
+      setEmailVerifyDebugCode(null);
+      toast({ title: t.accountPage.emailSaved });
       queryClient.invalidateQueries({ queryKey: ["/api/auth/me"] });
       refetch();
       navigate("/");
     },
     onError: (error: Error) => {
-      toast({ title: t.auth.registrationFailed, description: error.message, variant: "destructive" });
+      toast({ title: t.common.error, description: error.message, variant: "destructive" });
     },
   });
 
@@ -439,6 +470,58 @@ function RegisterForm() {
           {t.auth.createAccount}
         </Button>
       </form>
+
+      <Dialog
+        open={emailVerifyOpen}
+        onOpenChange={(open) => {
+          setEmailVerifyOpen(open);
+          if (!open) {
+            setEmailVerifyCode("");
+            setEmailVerifyDebugCode(null);
+          }
+        }}
+      >
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>{t.accountPage.contactVerifyTitle}</DialogTitle>
+            <DialogDescription>{t.accountPage.contactVerifyHint}</DialogDescription>
+          </DialogHeader>
+          <div className="space-y-3 py-2">
+            <Input
+              value={emailVerifyCode}
+              onChange={(e) => setEmailVerifyCode(e.target.value)}
+              placeholder={t.accountPage.verificationCodePlaceholder}
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              data-testid="input-email-verify-code"
+            />
+            {emailVerifyDebugCode ? (
+              <p className="text-xs text-muted-foreground">
+                {t.auth.testResetCode}: <span className="font-mono font-medium">{emailVerifyDebugCode}</span>
+              </p>
+            ) : null}
+          </div>
+          <DialogFooter className="gap-2 sm:gap-0">
+            <Button
+              variant="outline"
+              type="button"
+              onClick={() => setEmailVerifyOpen(false)}
+              disabled={confirmEmailVerifyMutation.isPending}
+            >
+              {t.adminUsers.cancel}
+            </Button>
+            <Button
+              type="button"
+              disabled={confirmEmailVerifyMutation.isPending || !emailVerifyCode.trim()}
+              onClick={() => confirmEmailVerifyMutation.mutate()}
+              data-testid="button-confirm-email-verify"
+            >
+              {confirmEmailVerifyMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
+              {t.accountPage.confirmWithCode}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </Form>
   );
 }

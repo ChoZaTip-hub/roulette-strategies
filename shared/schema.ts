@@ -60,9 +60,11 @@ export const registerSchema = z.object({
   email: z
     .preprocess(
       (v) => (typeof v === "string" && v.trim() === "" ? undefined : v),
-      z.string().email("Invalid email address")
-    )
-    .optional(),
+      // Important: make the inner string optional.
+      // `optional()` outside `preprocess()` does not protect against preprocess()
+      // converting "" into undefined.
+      z.string().email("Invalid email address").optional(),
+    ),
   phone: z
     .preprocess(
       (v) => (typeof v === "string" && v.trim() === "" ? undefined : v),
@@ -70,8 +72,8 @@ export const registerSchema = z.object({
         .trim()
         // Accept common formatting: +, spaces, hyphens, parentheses.
         .regex(/^\+?[0-9][0-9\s\-\(\)]{6,24}$/, "Invalid phone number")
-    )
-    .optional(),
+        .optional(),
+    ),
   password: z
     .string()
     .min(6, "Password must be at least 6 characters")
