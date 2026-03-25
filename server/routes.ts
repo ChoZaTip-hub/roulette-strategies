@@ -4,6 +4,7 @@ import passport from "passport";
 import bcrypt from "bcryptjs";
 import crypto from "crypto";
 import { storage, type IStorage } from "./storage";
+import sgMail from "@sendgrid/mail";
 
 type AdminStrategyPayload = Parameters<IStorage["createStrategy"]>[0];
 
@@ -338,12 +339,18 @@ export async function registerRoutes(
       // For stub mode: code only exists in server memory. If user doesn't exist, we still return success.
       const code = user ? String(Math.floor(100000 + Math.random() * 900000)) : undefined;
       if (code) {
+        // Send via SendGrid when method is email.
+        // Phone reset remains stubbed for now.
+        if (body.method === "email") {
+          await sendOtpEmail(normalizedContact, code, "password_reset");
+        }
+
         passwordResetStore.set(key, { code, expiresAt: Date.now() + 15 * 60 * 1000 });
       }
 
       res.json({
-        message: "If the account exists, the code has been sent",
-        debugCode: code,
+        message: body.method === "email" ? "If the account exists, the code has been sent" : "If the account exists, the code has been sent",
+        debugCode: process.env.OTP_DEBUG === "1" ? code : undefined,
       });
     } catch (err) { next(err); }
   });
@@ -429,6 +436,49 @@ export async function registerRoutes(
 
   const contactFieldSchema = z.enum(["email", "phone"]);
 
+  const sendOtpEmail = async (toEmail: string, code: string, purpose: "password_reset" | "email_change"): Promise<void> => {
+    const apiKey = process.env.SENDGRID_API_KEY?.trim();
+    const fromEmail = process.env.SENDGRID_FROM_EMAIL?.trim();
+    if (!apiKey || !fromEmail) {
+      throw new Error("SendGrid is not configured: set SENDGRID_API_KEY and SENDGRID_FROM_EMAIL");
+    }
+
+    sgMail.setApiKey(apiKey);
+
+    // Only needed for EU data resident / EU-pinned subusers.
+    if (String(process.env.SENDGRID_DATA_RESIDENCY ?? "").trim().toLowerCase() === "eu") {
+      // Types in @sendgrid/mail may not expose setDataResidency depending on version.
+      // At runtime this is still available for the EU data residency flow.
+      (sgMail as any).setDataResidency?.("eu");
+    }
+
+    const appOrigin = resolvePublicAppOrigin() ?? "";
+    const subject = purpose === "password_reset" ? "Your password reset code" : "Your verification code";
+
+    const text = [
+      `Your verification code is: ${code}`,
+      "",
+      "This code will expire in 15 minutes.",
+      appOrigin ? `If you did not request this, you can ignore this email. (${appOrigin})` : "If you did not request this, you can ignore this email.",
+    ].join("\n");
+
+    const html = `
+      <div>
+        <p>Your verification code is:</p>
+        <p style="font-size: 22px; font-weight: 700; letter-spacing: 0.1em;">${code}</p>
+        <p>This code will expire in 15 minutes.</p>
+      </div>
+    `;
+
+    await sgMail.send({
+      to: toEmail,
+      from: fromEmail,
+      subject,
+      text,
+      html,
+    });
+  };
+
   app.post("/api/account/contact-change/request", requireAuth, async (req, res, next) => {
     try {
       const bodySchema = z.object({
@@ -471,6 +521,12 @@ export async function registerRoutes(
 
       const code = String(Math.floor(100000 + Math.random() * 900000));
       const key = `${userId}:${body.field}`;
+
+      // For email: send code via SendGrid; for phone we keep current stub behavior for now.
+      if (body.field === "email") {
+        await sendOtpEmail(normalizedValue, code, "email_change");
+      }
+
       accountContactChangeStore.set(key, {
         code,
         expiresAt: Date.now() + 15 * 60 * 1000,
@@ -478,8 +534,8 @@ export async function registerRoutes(
       });
 
       res.json({
-        message: "Verification code sent (stub — check debugCode in development)",
-        debugCode: code,
+        message: "Verification code sent",
+        debugCode: process.env.OTP_DEBUG === "1" ? code : undefined,
       });
     } catch (err) {
       if (err instanceof z.ZodError) {

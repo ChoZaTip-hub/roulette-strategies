@@ -323,12 +323,15 @@ function RegisterForm() {
         onSubmit={form.handleSubmit(
           (d) => mutation.mutate(d),
           (errors) => {
-            const firstError = Object.values(errors)[0] as any;
-            const message =
-              firstError?.message ||
-              firstError?.root?.message ||
-              "Check the form fields.";
-            toast({ title: t.auth.registrationFailed, description: message, variant: "destructive" });
+            const parts = Object.entries(errors).map(([name, err]) => {
+              const e: any = err;
+              return `${name}: ${e?.message || e?.root?.message || "Invalid"}`;
+            });
+            toast({
+              title: t.auth.registrationFailed,
+              description: parts.join("; ") || "Check the form fields.",
+              variant: "destructive",
+            });
           },
         )}
         className="space-y-4"
