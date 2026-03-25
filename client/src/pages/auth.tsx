@@ -302,6 +302,10 @@ function RegisterForm() {
   const [emailVerifyOpen, setEmailVerifyOpen] = useState(false);
   const [emailVerifyCode, setEmailVerifyCode] = useState("");
   const [emailVerifyDebugCode, setEmailVerifyDebugCode] = useState<string | null>(null);
+  const [phoneVerifyOpen, setPhoneVerifyOpen] = useState(false);
+  const [phoneVerifyCode, setPhoneVerifyCode] = useState("");
+  const [phoneVerifyValue, setPhoneVerifyValue] = useState("");
+  const [phoneVerifyDebugCode, setPhoneVerifyDebugCode] = useState<string | null>(null);
 
   const form = useForm<z.infer<typeof registerSchema>>({
     resolver: zodResolver(registerSchema),
@@ -322,6 +326,13 @@ function RegisterForm() {
         setEmailVerifyOpen(true);
         return;
       }
+      if (data?.phoneVerificationRequired) {
+        setPhoneVerifyValue(typeof data?.phone === "string" ? data.phone : "");
+        setPhoneVerifyDebugCode(data?.phoneVerificationDebugCode ?? null);
+        setPhoneVerifyCode("");
+        setPhoneVerifyOpen(true);
+        return;
+      }
       navigate("/");
     },
     onError: (error: Error) => {
@@ -339,6 +350,28 @@ function RegisterForm() {
       setEmailVerifyCode("");
       setEmailVerifyDebugCode(null);
       toast({ title: t.accountPage.emailSaved });
+      queryClient.invalidateQueries({ queryKey: ["/api/auth/me"] });
+      refetch();
+      navigate("/");
+    },
+    onError: (error: Error) => {
+      toast({ title: t.common.error, description: error.message, variant: "destructive" });
+    },
+  });
+
+  const confirmPhoneVerifyMutation = useMutation({
+    mutationFn: async () => {
+      const res = await apiRequest("POST", "/api/auth/phone-verify/confirm", {
+        phone: phoneVerifyValue,
+        code: phoneVerifyCode.trim(),
+      });
+      return res.json();
+    },
+    onSuccess: () => {
+      setPhoneVerifyOpen(false);
+      setPhoneVerifyCode("");
+      setPhoneVerifyDebugCode(null);
+      setPhoneVerifyValue("");
       queryClient.invalidateQueries({ queryKey: ["/api/auth/me"] });
       refetch();
       navigate("/");
@@ -517,6 +550,58 @@ function RegisterForm() {
               data-testid="button-confirm-email-verify"
             >
               {confirmEmailVerifyMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
+              {t.accountPage.confirmWithCode}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog
+        open={phoneVerifyOpen}
+        onOpenChange={(open) => {
+          setPhoneVerifyOpen(open);
+          if (!open) {
+            setPhoneVerifyCode("");
+            setPhoneVerifyDebugCode(null);
+          }
+        }}
+      >
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>{t.accountPage.contactVerifyTitle}</DialogTitle>
+            <DialogDescription>{t.accountPage.contactVerifyHint}</DialogDescription>
+          </DialogHeader>
+          <div className="space-y-3 py-2">
+            <Input
+              value={phoneVerifyCode}
+              onChange={(e) => setPhoneVerifyCode(e.target.value)}
+              placeholder={t.accountPage.verificationCodePlaceholder}
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              data-testid="input-phone-verify-code"
+            />
+            {phoneVerifyDebugCode ? (
+              <p className="text-xs text-muted-foreground">
+                {t.auth.testResetCode}: <span className="font-mono font-medium">{phoneVerifyDebugCode}</span>
+              </p>
+            ) : null}
+          </div>
+          <DialogFooter className="gap-2 sm:gap-0">
+            <Button
+              variant="outline"
+              type="button"
+              onClick={() => setPhoneVerifyOpen(false)}
+              disabled={confirmPhoneVerifyMutation.isPending}
+            >
+              {t.adminUsers.cancel}
+            </Button>
+            <Button
+              type="button"
+              disabled={confirmPhoneVerifyMutation.isPending || !phoneVerifyCode.trim()}
+              onClick={() => confirmPhoneVerifyMutation.mutate()}
+              data-testid="button-confirm-phone-verify"
+            >
+              {confirmPhoneVerifyMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
               {t.accountPage.confirmWithCode}
             </Button>
           </DialogFooter>

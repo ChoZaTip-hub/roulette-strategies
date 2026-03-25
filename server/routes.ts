@@ -5,6 +5,7 @@ import bcrypt from "bcryptjs";
 import crypto from "crypto";
 import { storage, type IStorage } from "./storage";
 import sgMail from "@sendgrid/mail";
+import twilio from "twilio";
 
 type AdminStrategyPayload = Parameters<IStorage["createStrategy"]>[0];
 
@@ -113,6 +114,13 @@ const passwordResetStore = new Map<
   { code: string; expiresAt: number }
 >();
 
+// Phone verification for signup (in-memory pending registrations).
+// Keyed by normalized digits-only phone.
+const phoneSignupVerificationStore = new Map<
+  string,
+  { code: string; expiresAt: number; passwordHash: string }
+>();
+
 // Email verification for signup: in-memory stub.
 // Keyed by userId (as string).
 const emailSignupVerificationStore = new Map<
@@ -136,6 +144,11 @@ export async function registerRoutes(
     const trimmed = input.trim();
     const digitsOnly = trimmed.replace(/[^\d]/g, "");
     return digitsOnly;
+  };
+
+  const toE164Phone = (input: string): string => {
+    const digits = normalizePhone(input);
+    return digits ? `+${digits}` : "";
   };
 
   const safeCompare = (a: string, b: string): boolean => {
@@ -307,6 +320,30 @@ export async function registerRoutes(
       }
 
       const passwordHash = await bcrypt.hash(data.password, 10);
+
+      // Phone signup flow: send/verify SMS first, create account on confirm.
+      if (phone && !email) {
+        const smsCode = String(Math.floor(100000 + Math.random() * 900000));
+        phoneSignupVerificationStore.set(phone, {
+          code: smsCode,
+          expiresAt: Date.now() + 15 * 60 * 1000,
+          passwordHash,
+        });
+
+        try {
+          await sendOtpSms(phone, smsCode);
+        } catch (e: any) {
+          phoneSignupVerificationStore.delete(phone);
+          return res.status(503).json({ message: e?.message ?? "Failed to send verification SMS" });
+        }
+
+        return res.json({
+          phoneVerificationRequired: true,
+          phone,
+          phoneVerificationDebugCode: process.env.OTP_DEBUG === "1" ? smsCode : undefined,
+        });
+      }
+
       const user = await storage.createUser({
         email: email ?? null,
         phone: phone ?? null,
@@ -385,6 +422,52 @@ export async function registerRoutes(
       await storage.updateUser(userId, { isEmailVerified: true });
       emailSignupVerificationStore.delete(key);
       return res.json({ message: "Email verified" });
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  app.post("/api/auth/phone-verify/confirm", async (req, res, next) => {
+    try {
+      const bodySchema = z.object({
+        phone: z.string().min(1),
+        code: z.string().min(1),
+      });
+      const body = bodySchema.parse(req.body);
+      const normalizedPhone = normalizePhone(body.phone);
+      if (!normalizedPhone) return res.status(400).json({ message: "Invalid phone number" });
+
+      const entry = phoneSignupVerificationStore.get(normalizedPhone);
+      if (!entry) {
+        return res.status(400).json({ message: "No pending phone verification. Register again." });
+      }
+      if (Date.now() > entry.expiresAt) {
+        phoneSignupVerificationStore.delete(normalizedPhone);
+        return res.status(400).json({ message: "Code expired. Register again." });
+      }
+      if (entry.code !== body.code.trim()) {
+        return res.status(400).json({ message: "Invalid code" });
+      }
+
+      const exists = await storage.getUserByPhone(normalizedPhone);
+      if (exists) {
+        phoneSignupVerificationStore.delete(normalizedPhone);
+        return res.status(400).json({ message: "User already registered" });
+      }
+
+      const user = await storage.createUser({
+        email: null,
+        phone: normalizedPhone,
+        passwordHash: entry.passwordHash,
+        role: "CLIENT",
+      });
+      phoneSignupVerificationStore.delete(normalizedPhone);
+
+      const { passwordHash: _, ...safeUser } = user;
+      req.login(safeUser as Express.User, (err) => {
+        if (err) return next(err);
+        return res.json(safeUser);
+      });
     } catch (err) {
       next(err);
     }
@@ -590,6 +673,24 @@ export async function registerRoutes(
       console.error("[sendgrid] otp email failed", { to: toEmail, from: fromEmail, purpose, details });
       throw err;
     }
+  };
+
+  const sendOtpSms = async (toPhoneRaw: string, code: string): Promise<void> => {
+    const accountSid = process.env.TWILIO_ACCOUNT_SID?.trim();
+    const authToken = process.env.TWILIO_AUTH_TOKEN?.trim();
+    const verifyServiceSid = process.env.TWILIO_VERIFY_SERVICE_SID?.trim();
+    if (!accountSid || !authToken || !verifyServiceSid) {
+      throw new Error("Twilio is not configured: set TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, TWILIO_VERIFY_SERVICE_SID");
+    }
+
+    const to = toE164Phone(toPhoneRaw);
+    if (!to) throw new Error("Invalid phone number");
+
+    const client = twilio(accountSid, authToken);
+    await client.verify.v2.services(verifyServiceSid).verifications.create({
+      to,
+      channel: "sms",
+    });
   };
 
   app.post("/api/account/contact-change/request", requireAuth, async (req, res, next) => {
