@@ -68,7 +68,8 @@ export const registerSchema = z.object({
       (v) => (typeof v === "string" && v.trim() === "" ? undefined : v),
       z.string()
         .trim()
-        .regex(/^\+?[0-9][0-9\s\-]{6,20}$/, "Invalid phone number")
+        // Accept common formatting: +, spaces, hyphens, parentheses.
+        .regex(/^\+?[0-9][0-9\s\-\(\)]{6,24}$/, "Invalid phone number")
     )
     .optional(),
   password: z

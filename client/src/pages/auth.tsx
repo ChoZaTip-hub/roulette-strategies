@@ -316,7 +316,20 @@ function RegisterForm() {
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit((d) => mutation.mutate(d))} className="space-y-4">
+      <form
+        onSubmit={form.handleSubmit(
+          (d) => mutation.mutate(d),
+          (errors) => {
+            const firstError = Object.values(errors)[0] as any;
+            const message =
+              firstError?.message ||
+              firstError?.root?.message ||
+              "Check the form fields.";
+            toast({ title: t.auth.registrationFailed, description: message, variant: "destructive" });
+          },
+        )}
+        className="space-y-4"
+      >
         <Tabs
           value={contactMethod}
           onValueChange={(v) => {
