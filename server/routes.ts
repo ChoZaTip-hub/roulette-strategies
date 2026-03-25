@@ -565,13 +565,31 @@ export async function registerRoutes(
       </div>
     `;
 
-    await sgMail.send({
-      to: toEmail,
-      from: fromEmail,
-      subject,
-      text,
-      html,
-    });
+    try {
+      const msg = {
+        to: toEmail,
+        from: fromEmail,
+        subject,
+        text,
+        html,
+      };
+      const [result] = await sgMail.send(msg);
+      console.log("[sendgrid] otp email sent", {
+        to: toEmail,
+        from: fromEmail,
+        purpose,
+        messageId: (result as any)?.messageId,
+      });
+    } catch (err: any) {
+      // SendGrid errors often have response body with details; log it for Render troubleshooting.
+      const details =
+        err?.response?.body ??
+        err?.response ??
+        err?.message ??
+        String(err);
+      console.error("[sendgrid] otp email failed", { to: toEmail, from: fromEmail, purpose, details });
+      throw err;
+    }
   };
 
   app.post("/api/account/contact-change/request", requireAuth, async (req, res, next) => {
