@@ -118,7 +118,7 @@ const passwordResetStore = new Map<
 // Keyed by normalized digits-only phone.
 const phoneSignupVerificationStore = new Map<
   string,
-  { code: string; expiresAt: number; passwordHash: string }
+  { expiresAt: number; passwordHash: string }
 >();
 
 // Email verification for signup: in-memory stub.
@@ -323,24 +323,28 @@ export async function registerRoutes(
 
       // Phone signup flow: send/verify SMS first, create account on confirm.
       if (phone && !email) {
-        const smsCode = String(Math.floor(100000 + Math.random() * 900000));
         phoneSignupVerificationStore.set(phone, {
-          code: smsCode,
           expiresAt: Date.now() + 15 * 60 * 1000,
           passwordHash,
         });
 
         try {
-          await sendOtpSms(phone, smsCode);
+          await sendOtpSms(phone);
         } catch (e: any) {
           phoneSignupVerificationStore.delete(phone);
-          return res.status(503).json({ message: e?.message ?? "Failed to send verification SMS" });
+          const friendly = twilioSmsBlockedUserMessage(e);
+          console.error("[twilio] signup verification SMS failed", {
+            code: e?.code,
+            message: e?.message,
+          });
+          return res.status(503).json({
+            message: friendly ?? e?.message ?? "Failed to send verification SMS",
+          });
         }
 
         return res.json({
           phoneVerificationRequired: true,
           phone,
-          phoneVerificationDebugCode: process.env.OTP_DEBUG === "1" ? smsCode : undefined,
         });
       }
 
@@ -445,7 +449,14 @@ export async function registerRoutes(
         phoneSignupVerificationStore.delete(normalizedPhone);
         return res.status(400).json({ message: "Code expired. Register again." });
       }
-      if (entry.code !== body.code.trim()) {
+
+      let twilioApproved = false;
+      try {
+        twilioApproved = await checkTwilioVerifyCode(normalizedPhone, body.code);
+      } catch (e: any) {
+        return res.status(503).json({ message: e?.message ?? "SMS verification service error" });
+      }
+      if (!twilioApproved) {
         return res.status(400).json({ message: "Invalid code" });
       }
 
@@ -675,22 +686,53 @@ export async function registerRoutes(
     }
   };
 
-  const sendOtpSms = async (toPhoneRaw: string, code: string): Promise<void> => {
+  const getTwilioVerifyClient = () => {
     const accountSid = process.env.TWILIO_ACCOUNT_SID?.trim();
     const authToken = process.env.TWILIO_AUTH_TOKEN?.trim();
     const verifyServiceSid = process.env.TWILIO_VERIFY_SERVICE_SID?.trim();
     if (!accountSid || !authToken || !verifyServiceSid) {
       throw new Error("Twilio is not configured: set TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, TWILIO_VERIFY_SERVICE_SID");
     }
+    return {
+      client: twilio(accountSid, authToken),
+      verifyServiceSid,
+    };
+  };
 
+  /** User-facing text when Twilio trial blocks SMS to an unverified destination. */
+  const twilioSmsBlockedUserMessage = (err: unknown): string | null => {
+    const msg = String((err as any)?.message ?? err ?? "");
+    if (/unverified|Trial accounts cannot send/i.test(msg)) {
+      return (
+        "SMS с кодом не отправлен: на trial-аккаунте Twilio разрешены только номера из списка Verified Caller IDs " +
+        "(twilio.com → Account → Phone numbers → Verified caller IDs). Добавьте туда свой номер или подключите платный аккаунт."
+      );
+    }
+    return null;
+  };
+
+  /** Twilio Verify sends its own OTP; code is checked via verificationChecks, not locally. */
+  const sendOtpSms = async (toPhoneRaw: string): Promise<void> => {
     const to = toE164Phone(toPhoneRaw);
     if (!to) throw new Error("Invalid phone number");
 
-    const client = twilio(accountSid, authToken);
+    const { client, verifyServiceSid } = getTwilioVerifyClient();
     await client.verify.v2.services(verifyServiceSid).verifications.create({
       to,
       channel: "sms",
     });
+  };
+
+  const checkTwilioVerifyCode = async (toPhoneRaw: string, code: string): Promise<boolean> => {
+    const to = toE164Phone(toPhoneRaw);
+    if (!to) throw new Error("Invalid phone number");
+
+    const { client, verifyServiceSid } = getTwilioVerifyClient();
+    const check = await client.verify.v2.services(verifyServiceSid).verificationChecks.create({
+      to,
+      code: code.trim(),
+    });
+    return check.status === "approved";
   };
 
   app.post("/api/account/contact-change/request", requireAuth, async (req, res, next) => {
