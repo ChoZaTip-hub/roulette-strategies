@@ -25,9 +25,7 @@ import { useI18n } from "@/lib/i18n";
 const settingsFormSchema = z.object({
   ethPerUnit: z.coerce.number().min(0.0001),
   minUnitsPurchase: z.coerce.number().int().min(1),
-  availableStrategiesPercent: z.coerce.number().int().min(1).max(100),
   dailyResetTimeUtc: z.string(),
-  treasuryEthAddress: z.string(),
 });
 
 type SettingsForm = z.infer<typeof settingsFormSchema>;
@@ -45,9 +43,7 @@ export default function AdminSettings() {
     defaultValues: {
       ethPerUnit: 0.001,
       minUnitsPurchase: 10,
-      availableStrategiesPercent: 50,
       dailyResetTimeUtc: "00:00",
-      treasuryEthAddress: "",
     },
   });
 
@@ -56,9 +52,7 @@ export default function AdminSettings() {
       form.reset({
         ethPerUnit: settings.ethPerUnit,
         minUnitsPurchase: settings.minUnitsPurchase,
-        availableStrategiesPercent: settings.availableStrategiesPercent,
         dailyResetTimeUtc: settings.dailyResetTimeUtc,
-        treasuryEthAddress: settings.treasuryEthAddress,
       });
     }
   }, [settings]);
@@ -127,39 +121,12 @@ export default function AdminSettings() {
                 />
                 <FormField
                   control={form.control}
-                  name="availableStrategiesPercent"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>{t.adminSettings.availableStrategiesPercent}</FormLabel>
-                      <FormControl>
-                        <Input type="number" min="1" max="100" data-testid="input-available-percent" {...field} />
-                      </FormControl>
-                      <FormDescription>{t.adminSettings.availableStrategiesPercentDesc}</FormDescription>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={form.control}
                   name="dailyResetTimeUtc"
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>{t.adminSettings.dailyResetTimeUtc}</FormLabel>
                       <FormControl>
                         <Input type="time" data-testid="input-reset-time" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={form.control}
-                  name="treasuryEthAddress"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>{t.adminSettings.treasuryEthAddress}</FormLabel>
-                      <FormControl>
-                        <Input placeholder="0x..." data-testid="input-treasury-address" {...field} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>

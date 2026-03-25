@@ -628,6 +628,10 @@ export async function registerRoutes(
       const payStorePrefix = process.env.DVNET_PAY_STORE_PREFIX?.trim().replace(/\/$/, "");
       if (payStorePrefix) {
         const u = new URL(`${payStorePrefix}/${encodeURIComponent(storeExternalId)}`);
+        // DV.net "form without API" demo passes the payment amount via URL query params.
+        // We set it so that user's chosen units == amount in USD (1:1).
+        u.searchParams.set("amount", String(parsedBody.amount));
+        u.searchParams.set("store_external_id", storeExternalId);
         const origin = resolvePublicAppOrigin();
         if (origin) {
           const { success, cancel } = buildCryptoReturnUrls(origin);

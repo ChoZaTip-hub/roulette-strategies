@@ -321,8 +321,8 @@ export const translationsId = {
   },
   adminSettings: {
     title: "Pengaturan situs",
-    ethPerUnit: "ETH per unit",
-    ethPerUnitDesc: "Nilai tukar untuk pembelian unit",
+    ethPerUnit: "$ per unit",
+    ethPerUnitDesc: "Harga 1 unit dalam USD",
     minUnitsPurchase: "Pembelian unit minimum",
     availableStrategiesPercent: "Strategi tersedia %",
     availableStrategiesPercentDesc: "Persentase strategi yang tersedia setiap hari",
