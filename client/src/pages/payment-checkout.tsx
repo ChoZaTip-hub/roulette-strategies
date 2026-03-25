@@ -1,19 +1,17 @@
 import { useMemo, useState } from "react";
 import { Link, useLocation } from "wouter";
-import { useMutation } from "@tanstack/react-query";
-import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useI18n } from "@/lib/i18n";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { useToast } from "@/hooks/use-toast";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { ArrowLeft, CreditCard, Loader2, Wallet } from "lucide-react";
 
 export default function PaymentCheckoutPage() {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
   const { toast } = useToast();
   const [, navigate] = useLocation();
   const pc = t.paymentCheckout;
@@ -27,10 +25,9 @@ export default function PaymentCheckoutPage() {
   }, [loc]);
 
   const [method, setMethod] = useState<"CARD" | "CRYPTO">("CARD");
-  const [cardBrand, setCardBrand] = useState("");
-  const [cardLast4, setCardLast4] = useState("");
   const [cryptoError, setCryptoError] = useState<string | null>(null);
   const [configHint, setConfigHint] = useState(false);
+  const [cardStubOpen, setCardStubOpen] = useState(false);
 
   if (!Number.isFinite(units) || units < 10) {
     return (
@@ -42,27 +39,6 @@ export default function PaymentCheckoutPage() {
       </div>
     );
   }
-
-  const cardMutation = useMutation({
-    mutationFn: async () => {
-      const res = await apiRequest("POST", "/api/topups", {
-        unitsAmount: units,
-        paymentMethod: "CARD",
-        cardBrand,
-        cardLast4,
-      });
-      return res.json();
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/wallet"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/topups"] });
-      toast({ title: t.topup.unitsAdded });
-      navigate("/payment");
-    },
-    onError: (error: Error) => {
-      toast({ title: t.topup.topupFailed, description: error.message, variant: "destructive" });
-    },
-  });
 
   const startCrypto = async () => {
     setCryptoError(null);
@@ -152,23 +128,14 @@ export default function PaymentCheckoutPage() {
 
           {method === "CARD" && (
             <div className="space-y-3">
-              <Label className="text-xs text-muted-foreground">{t.topup.cardBindingStub}</Label>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div className="space-y-2">
-                  <Label>{t.topup.cardBrandLabel}</Label>
-                  <Input value={cardBrand} onChange={(e) => setCardBrand(e.target.value)} placeholder="Visa/Mastercard" />
-                </div>
-                <div className="space-y-2">
-                  <Label>{t.topup.cardLast4Label}</Label>
-                  <Input value={cardLast4} onChange={(e) => setCardLast4(e.target.value)} placeholder="1234" inputMode="numeric" />
-                </div>
-              </div>
+              <Label className="text-xs text-muted-foreground">
+                {language === "ru" ? "Оплата картой временно недоступна." : "Card payment is temporarily unavailable."}
+              </Label>
               <Button
                 className="w-full"
-                disabled={cardMutation.isPending}
-                onClick={() => cardMutation.mutate()}
+                onClick={() => setCardStubOpen(true)}
               >
-                {cardMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : pc.confirmCard}
+                {language === "ru" ? "Продолжить" : "Continue"}
               </Button>
             </div>
           )}
@@ -195,6 +162,22 @@ export default function PaymentCheckoutPage() {
           )}
         </CardContent>
       </Card>
+
+      <Dialog open={cardStubOpen} onOpenChange={setCardStubOpen}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>{language === "ru" ? "Оплата картой" : "Card payment"}</DialogTitle>
+            <DialogDescription>
+              {language === "ru" ? "В данный момент в разработке" : "Currently in development"}
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button type="button" onClick={() => setCardStubOpen(false)}>
+              {language === "ru" ? "Понятно" : "OK"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
