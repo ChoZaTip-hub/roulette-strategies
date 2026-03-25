@@ -107,8 +107,9 @@ export default function PhoneNumberInput({
         onValueChange={(next) => {
           const nextCountry = next as CountryCode;
           setCountry(nextCountry);
-          // Re-emit with the new prefix, but keep the same local digits.
-          onChange(localDigits ? `+${getCountryCallingCode(nextCountry)}${localDigits}` : "");
+          // Important:
+          // - Do NOT emit `+<code>` into the form on country change.
+          // - Only emit when user types digits in the input, so the input stays "local digits only".
         }}
       >
         <SelectTrigger className="w-[140px]">
