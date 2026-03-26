@@ -911,7 +911,7 @@ const ru: TranslationKeys = {
     infoDescription: "Стратегия показывает рекомендованные номера и шаг ставки после каждого ввода. Следуйте последовательности и фиксируйте каждый результат для корректной работы прогрессии.",
     goToPlay: "К стратегиям",
     playedStrategiesTitle: "Отыгранные стратегии",
-    strategyActive: "Активно",
+    strategyActive: "Купить",
     maxWinsShort: "Максимум побед",
     chipsWonShort: "Выиграно фишек",
     availableUntilBuy: "До покупки",

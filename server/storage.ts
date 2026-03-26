@@ -1313,7 +1313,7 @@ class DatabaseStorage implements IStorage {
 
   async clearPlayedStrategyHistory(userId: number): Promise<void> {
     const completedSessions = await db
-      .select({ id: gameSessions.id })
+      .select({ id: gameSessions.id, endedAt: gameSessions.endedAt, startedAt: gameSessions.startedAt })
       .from(gameSessions)
       .where(
         and(
@@ -1322,9 +1322,25 @@ class DatabaseStorage implements IStorage {
         ),
       );
     if (completedSessions.length === 0) return;
-    const ids = completedSessions.map((s) => s.id);
-    await db.delete(gameSteps).where(inArray(gameSteps.sessionId, ids));
-    await db.delete(gameSessions).where(inArray(gameSessions.id, ids));
+
+    const H24_MS = 24 * 60 * 60 * 1000;
+    const now = Date.now();
+
+    // Keep recent completed sessions within the 24h cooldown window.
+    // Otherwise, the strategy becomes playable again after "clear history",
+    // which breaks the cooldown expectation.
+    const idsToDelete: number[] = [];
+    for (const s of completedSessions) {
+      const playedAt = (s.endedAt ?? s.startedAt) as Date | null;
+      const playedAtTs = playedAt ? new Date(playedAt).getTime() : 0;
+      const keep = playedAtTs > 0 && playedAtTs + H24_MS > now;
+      if (!keep) idsToDelete.push(s.id);
+    }
+
+    if (idsToDelete.length === 0) return;
+
+    await db.delete(gameSteps).where(inArray(gameSteps.sessionId, idsToDelete));
+    await db.delete(gameSessions).where(inArray(gameSessions.id, idsToDelete));
   }
 
   async getUserSessions(userId: number) {
