@@ -150,7 +150,7 @@ function StatItem({
       <div className="flex items-center justify-center gap-1.5 sm:gap-2 mb-1 sm:mb-2">
         <span className="text-2xl sm:text-3xl font-display font-bold casino-gold-text">{value}</span>
       </div>
-      <p className="text-[10px] sm:text-sm font-description text-muted-foreground tracking-wide">{label}</p>
+      <p className="text-base sm:text-sm font-description text-muted-foreground tracking-wide">{label}</p>
     </div>
   );
 }
