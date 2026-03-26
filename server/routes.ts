@@ -47,7 +47,7 @@ function adminStrategyPayloadFromBody(body: unknown): AdminStrategyPayload {
     recommendedCount: Math.max(1, Math.floor(Number(raw.recommendedCount) || 5)),
     winLimit: Math.max(1, Math.floor(Number(raw.winLimit) || 50)),
     maxWins,
-    lossLimit: Math.max(1, Math.floor(Number(raw.lossLimit) || 700)),
+    lossLimit: Math.max(1, Math.floor(Number(raw.lossLimit) || 980)),
     tables: tablesFinal,
     selectedTableIds,
   };

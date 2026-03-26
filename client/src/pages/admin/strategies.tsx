@@ -112,7 +112,7 @@ function StrategyForm({
         recommendedCount,
         winLimit,
         maxWins,
-        lossLimit: 700,
+        lossLimit: 980,
         selectedTableIds,
         tables: [],
       };
@@ -562,7 +562,7 @@ export default function AdminStrategies() {
                         <span>
                           {t.adminStrategies.maxWins}: {v?.maxWins ?? 1}
                         </span>
-                        <span>{t.play.recommendedChipReserve}: 700</span>
+                        <span>{t.play.recommendedChipReserve}: 980</span>
                         <span>{t.adminStrategies.recommendedCount}: {v?.recommendedCount ?? 5}</span>
                       </div>
                     </div>

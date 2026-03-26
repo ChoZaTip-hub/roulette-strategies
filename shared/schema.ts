@@ -100,7 +100,7 @@ export const strategies = pgTable("strategies", {
   priceUnits: integer("price_units").notNull().default(10),
   recommendedCountDefault: integer("recommended_count_default").notNull().default(5),
   winLimitDefault: integer("win_limit_default").notNull().default(50),
-  lossLimitDefault: integer("loss_limit_default").notNull().default(700),
+  lossLimitDefault: integer("loss_limit_default").notNull().default(980),
   isActive: boolean("is_active").notNull().default(true),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
@@ -123,7 +123,7 @@ export const strategyVersions = pgTable("strategy_versions", {
   recommendedCount: integer("recommended_count").notNull().default(5),
   winLimit: integer("win_limit").notNull().default(50),
   maxWins: integer("max_wins").notNull().default(1),
-  lossLimit: integer("loss_limit").notNull().default(700),
+  lossLimit: integer("loss_limit").notNull().default(980),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 
@@ -277,9 +277,9 @@ export const gameSteps = pgTable("game_steps", {
 
 export type GameStep = typeof gameSteps.$inferSelect;
 
-// Step 1–4: 1 chip, 5–8: 2, 9–10: 3, 11–12: 4, then 5,6,7,8,10,12,14,16,18,20,24,28,32,40,45,50
+// Step 1-4: 1 chip, 5-8: 2, 9-10: 3, 11-12: 4, then 5,6,7,8,10,12,14,16,18,20,25,30
 const BET_SIZE_SEQUENCE = [
-  1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 4, 4, 5, 6, 7, 8, 10, 12, 14, 16, 18, 20, 24, 28, 32, 40, 45, 50,
+  1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 4, 4, 5, 6, 7, 8, 10, 12, 14, 16, 18, 20, 25, 30,
 ];
 
 export const BET_SIZE_TABLE: Record<number, number> = Object.fromEntries(

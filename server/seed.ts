@@ -26,7 +26,7 @@ function generateNumbers(lastNumber: number, count: number, seed: number): numbe
 
 async function seedStrategiesViaSQL() {
   const strategyDefs = [
-    { name: "Conservative Classic", price: 15, recCount: 5, winLimit: 50, lossLimit: 700 },
+    { name: "Conservative Classic", price: 15, recCount: 5, winLimit: 50, lossLimit: 980 },
     { name: "Aggressive Spread", price: 25, recCount: 8, winLimit: 100, lossLimit: 500 },
     { name: "Balanced Sectors", price: 20, recCount: 6, winLimit: 75, lossLimit: 600 },
     { name: "Neighbor Tracker", price: 30, recCount: 5, winLimit: 80, lossLimit: 650 },

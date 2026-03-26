@@ -281,7 +281,7 @@ export default function StrategiesPage() {
                     </div>
                   </div>
                   <p className={cardFootnote}>
-                    {t.play.recommendedChipReserve}: 700
+                    {t.play.recommendedChipReserve}: 980
                   </p>
                   <div className="absolute right-3 bottom-3 sm:right-4 sm:bottom-4 z-10">
                     <StrategyDescriptionHint

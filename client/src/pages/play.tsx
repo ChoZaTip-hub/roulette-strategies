@@ -414,7 +414,7 @@ export default function PlayPage() {
                 <p className="text-[10px] sm:text-xs text-muted-foreground font-medium tracking-wide uppercase">{t.play.recommendedChipReserve}</p>
               </div>
               <p className="text-lg sm:text-2xl font-display font-bold text-green-500" data-testid="text-win-limit">
-                700
+                980
               </p>
             </CardContent>
           </Card>
