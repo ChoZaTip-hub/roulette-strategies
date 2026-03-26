@@ -1,10 +1,11 @@
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { useLocation } from "wouter";
 import { Link } from "wouter";
 import { z } from "zod";
+import { parsePhoneNumberFromString } from "libphonenumber-js";
 import { registerSchema, loginSchema } from "@shared/schema";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useAuth } from "@/lib/auth";
@@ -312,6 +313,23 @@ function RegisterForm() {
     defaultValues: { email: "", phone: "", password: "", acceptedLegal: false },
   });
 
+  const { data: phonePolicy } = useQuery<{ restricted: boolean; allowedCountries: string[] }>({
+    queryKey: ["/api/auth/phone-registration-policy"],
+  });
+
+  const phoneValue = form.watch("phone");
+  const phoneCountryIso = (() => {
+    const raw = String(phoneValue ?? "").trim();
+    if (!raw) return "";
+    const parsed = parsePhoneNumberFromString(raw);
+    return parsed?.country ? String(parsed.country).toUpperCase() : "";
+  })();
+  const phoneCountryNotSupported =
+    contactMethod === "phone" &&
+    !!phoneValue &&
+    !!phonePolicy?.restricted &&
+    (!!phoneCountryIso ? !phonePolicy.allowedCountries.includes(phoneCountryIso) : true);
+
   const mutation = useMutation({
     mutationFn: async (data: z.infer<typeof registerSchema>) => {
       const res = await apiRequest("POST", "/api/auth/register", data);
@@ -446,6 +464,13 @@ function RegisterForm() {
                       className="w-full"
                     />
                   </FormControl>
+                  {phoneCountryNotSupported ? (
+                    <p className="text-xs text-amber-300">
+                      {language === "ru"
+                        ? "В вашей стране регистрация по телефону недоступна. Используйте регистрацию по почте."
+                        : "Phone registration is not available in your country. Please use email registration."}
+                    </p>
+                  ) : null}
                   <FormMessage />
                 </FormItem>
               )}
@@ -498,7 +523,12 @@ function RegisterForm() {
             </FormItem>
           )}
         />
-        <Button type="submit" className="w-full" disabled={mutation.isPending} data-testid="button-register-submit">
+        <Button
+          type="submit"
+          className="w-full"
+          disabled={mutation.isPending || phoneCountryNotSupported}
+          data-testid="button-register-submit"
+        >
           {mutation.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
           {t.auth.createAccount}
         </Button>

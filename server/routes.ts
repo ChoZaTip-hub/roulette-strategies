@@ -6,6 +6,7 @@ import crypto from "crypto";
 import { storage, type IStorage } from "./storage";
 import sgMail from "@sendgrid/mail";
 import twilio from "twilio";
+import { parsePhoneNumberFromString } from "libphonenumber-js";
 
 type AdminStrategyPayload = Parameters<IStorage["createStrategy"]>[0];
 
@@ -149,6 +150,30 @@ export async function registerRoutes(
   const toE164Phone = (input: string): string => {
     const digits = normalizePhone(input);
     return digits ? `+${digits}` : "";
+  };
+
+  // Country policy for phone registration.
+  // Set PHONE_REG_ALLOWED_COUNTRIES to comma-separated ISO2 list (e.g. "RU,UA,KZ").
+  // Empty/unset means phone registration is allowed for all countries.
+  const allowedPhoneRegistrationCountries = new Set(
+    String(process.env.PHONE_REG_ALLOWED_COUNTRIES ?? "")
+      .split(",")
+      .map((s) => s.trim().toUpperCase())
+      .filter(Boolean),
+  );
+
+  const getPhoneCountryIso = (input: string): string | null => {
+    const e164 = toE164Phone(input);
+    if (!e164) return null;
+    const parsed = parsePhoneNumberFromString(e164);
+    return parsed?.country ? String(parsed.country).toUpperCase() : null;
+  };
+
+  const isPhoneRegistrationCountryAllowed = (input: string): boolean => {
+    if (allowedPhoneRegistrationCountries.size === 0) return true;
+    const country = getPhoneCountryIso(input);
+    if (!country) return false;
+    return allowedPhoneRegistrationCountries.has(country);
   };
 
   const safeCompare = (a: string, b: string): boolean => {
@@ -323,6 +348,12 @@ export async function registerRoutes(
 
       // Phone signup flow: send/verify SMS first, create account on confirm.
       if (phone && !email) {
+        if (!isPhoneRegistrationCountryAllowed(phone)) {
+          return res.status(400).json({
+            code: "PHONE_COUNTRY_NOT_SUPPORTED",
+            message: "Phone registration is not available in your country. Please use email registration.",
+          });
+        }
         phoneSignupVerificationStore.set(phone, {
           expiresAt: Date.now() + 15 * 60 * 1000,
           passwordHash,
@@ -440,6 +471,12 @@ export async function registerRoutes(
       const body = bodySchema.parse(req.body);
       const normalizedPhone = normalizePhone(body.phone);
       if (!normalizedPhone) return res.status(400).json({ message: "Invalid phone number" });
+      if (!isPhoneRegistrationCountryAllowed(normalizedPhone)) {
+        return res.status(400).json({
+          code: "PHONE_COUNTRY_NOT_SUPPORTED",
+          message: "Phone registration is not available in your country. Please use email registration.",
+        });
+      }
 
       const entry = phoneSignupVerificationStore.get(normalizedPhone);
       if (!entry) {
@@ -505,6 +542,14 @@ export async function registerRoutes(
   app.get("/api/auth/me", (req, res) => {
     if (!req.isAuthenticated()) return res.status(401).json({ message: "Not authenticated" });
     res.json(req.user);
+  });
+
+  app.get("/api/auth/phone-registration-policy", (_req, res) => {
+    const countries = Array.from(allowedPhoneRegistrationCountries.values());
+    return res.json({
+      restricted: countries.length > 0,
+      allowedCountries: countries,
+    });
   });
 
   app.post("/api/auth/password-reset/request", async (req, res, next) => {
