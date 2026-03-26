@@ -235,6 +235,7 @@ export const strategyPurchases = pgTable("strategy_purchases", {
   priceUnits: integer("price_units").notNull(),
   purchasedAt: timestamp("purchased_at").notNull().defaultNow(),
   expiresAt: timestamp("expires_at"),
+  consumedAt: timestamp("consumed_at"),
 });
 
 export type StrategyPurchase = typeof strategyPurchases.$inferSelect;

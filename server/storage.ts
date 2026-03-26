@@ -1,4 +1,4 @@
-import { eq, desc, asc, and, or, sql, ilike, inArray, gte, lt } from "drizzle-orm";
+import { eq, desc, asc, and, or, sql, ilike, inArray, gte, lt, isNull, lte } from "drizzle-orm";
 import { db } from "./db";
 import {
   users,
@@ -129,7 +129,9 @@ export interface IStorage {
   getRecommendedNumbersForPurchase(userId: number, strategyVersionId: number, lastNumber: number): Promise<number[]>;
   getUserPurchases(userId: number): Promise<(StrategyPurchase & { strategyName: string })[]>;
   hasUserPurchasedStrategy(userId: number, strategyId: number): Promise<boolean>;
+  hasUnconsumedPurchaseForStrategy(userId: number, strategyId: number): Promise<boolean>;
   getUserPlayableStrategies(userId: number): Promise<any[]>;
+  consumePurchaseForSessionComplete(userId: number, strategyVersionId: number, sessionStartedAt: Date): Promise<void>;
   getLastValidPurchaseExpiryForStrategy(userId: number, strategyId: number): Promise<Date | null>;
   getLastPurchaseForStrategy(userId: number, strategyId: number): Promise<{ strategyVersionId: number; purchasedAt: Date; expiresAt: Date } | null>;
   getLastValidPurchaseForStrategy(userId: number, strategyId: number): Promise<{ strategyVersionId: number; purchasedAt: Date; expiresAt: Date } | null>;
@@ -937,10 +939,10 @@ class DatabaseStorage implements IStorage {
     return purchase;
   }
 
-  private purchaseStillValid(p: { expiresAt: Date | null; purchasedAt: Date }): boolean {
-    const now = Date.now();
-    if (p.expiresAt) return new Date(p.expiresAt).getTime() > now;
-    return new Date(p.purchasedAt).getTime() + 24 * 60 * 60 * 1000 > now;
+  // A purchase is valid until it's consumed by a completed run.
+  // expiresAt is used as a "next purchase allowed at" cooldown marker, not as validity.
+  private purchaseStillValid(p: { consumedAt?: Date | null }): boolean {
+    return !p.consumedAt;
   }
 
   private getPurchaseExpiryDate(p: { expiresAt: Date | null; purchasedAt: Date }): Date {
@@ -1160,42 +1162,62 @@ class DatabaseStorage implements IStorage {
       .where(eq(strategyPurchases.userId, userId))
       .orderBy(desc(strategyPurchases.purchasedAt));
 
-    const latestByStrategy = new Map<number, { purchase: typeof purchases[number]; version: StrategyVersion }>();
+    const result = [];
     for (const p of purchases) {
+      if (!this.purchaseStillValid(p as any)) continue;
       const version = await this.getStrategyVersion(p.strategyVersionId);
       if (!version) continue;
-      if (latestByStrategy.has(version.strategyId)) continue;
-      latestByStrategy.set(version.strategyId, { purchase: p, version });
-    }
-
-    const result = [];
-    const entries = Array.from(latestByStrategy.values());
-    for (const { purchase: p, version } of entries) {
-      const lastSession = await this.getLastSessionForStrategyVersion(userId, p.strategyVersionId);
-      const linkedToCurrentPurchase =
-        !!lastSession &&
-        !!lastSession.startedAt &&
-        new Date(lastSession.startedAt).getTime() >= new Date(p.purchasedAt).getTime();
-      const playedOut =
-        linkedToCurrentPurchase &&
-        (lastSession.status === "WON" || lastSession.status === "LOST") &&
-        !!lastSession;
-      if (playedOut) continue;
-
-      const linkedSession = linkedToCurrentPurchase ? lastSession : null;
-
       result.push({
         ...p,
         strategyName: version.nameSnapshot,
         strategyVersion: version,
-        cooldownUntil: linkedSession?.cooldownUntil ?? null,
-        lastSession: linkedSession
-          ? { id: linkedSession.id, status: linkedSession.status, winsCount: linkedSession.winsCount, maxWins: linkedSession.maxWins }
-          : null,
+        cooldownUntil: null,
+        lastSession: null,
         purchaseExpiresAt: this.getPurchaseExpiryDate(p).toISOString(),
       });
     }
     return result;
+  }
+
+  async hasUnconsumedPurchaseForStrategy(userId: number, strategyId: number): Promise<boolean> {
+    const versions = await db
+      .select({ id: strategyVersions.id })
+      .from(strategyVersions)
+      .where(eq(strategyVersions.strategyId, strategyId));
+    if (versions.length === 0) return false;
+    const versionIds = versions.map((v) => v.id);
+    const [row] = await db
+      .select({ id: strategyPurchases.id })
+      .from(strategyPurchases)
+      .where(
+        and(
+          eq(strategyPurchases.userId, userId),
+          inArray(strategyPurchases.strategyVersionId, versionIds),
+          isNull(strategyPurchases.consumedAt),
+        ),
+      )
+      .limit(1);
+    return !!row;
+  }
+
+  async consumePurchaseForSessionComplete(userId: number, strategyVersionId: number, sessionStartedAt: Date): Promise<void> {
+    // Consume the most recent unconsumed purchase created before (or at) session start.
+    const rows = await db
+      .select()
+      .from(strategyPurchases)
+      .where(
+        and(
+          eq(strategyPurchases.userId, userId),
+          eq(strategyPurchases.strategyVersionId, strategyVersionId),
+          isNull(strategyPurchases.consumedAt),
+          lte(strategyPurchases.purchasedAt, sessionStartedAt),
+        ),
+      )
+      .orderBy(desc(strategyPurchases.purchasedAt))
+      .limit(1);
+    const purchase = rows[0];
+    if (!purchase) return;
+    await db.update(strategyPurchases).set({ consumedAt: new Date() }).where(eq(strategyPurchases.id, purchase.id));
   }
 
   async createGameSession(userId: number, strategyVersionId: number, winLimit: number, maxWins: number, lossLimit: number): Promise<GameSession> {

@@ -135,6 +135,14 @@ ALTER TABLE site_settings
   }
   try {
     await pool.query(`
+ALTER TABLE strategy_purchases
+  ADD COLUMN IF NOT EXISTS consumed_at TIMESTAMP;
+`);
+  } catch (e) {
+    console.error("Migration strategy_purchases consumed_at:", e);
+  }
+  try {
+    await pool.query(`
 CREATE TABLE IF NOT EXISTS dvnet_mempool_events (
   id SERIAL PRIMARY KEY,
   tx_ref TEXT NOT NULL UNIQUE,

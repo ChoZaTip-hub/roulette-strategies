@@ -1208,25 +1208,11 @@ export async function registerRoutes(
       for (const s of strats) {
         const lastPurchase = await storage.getLastPurchaseForStrategy(req.user!.id, s.id);
         const purchaseExpiresAt = lastPurchase?.expiresAt ?? null;
-        const lastSession = lastPurchase
-          ? await storage.getLastSessionForStrategyVersion(req.user!.id, lastPurchase.strategyVersionId)
-          : undefined;
-
-        const isPlayedOut =
-          !!lastPurchase &&
-          !!lastSession &&
-          (lastSession.status === "WON" || lastSession.status === "LOST") &&
-          !!lastSession.startedAt &&
-          new Date(lastSession.startedAt).getTime() >= new Date(lastPurchase.purchasedAt).getTime();
-
-        const isOwnedNow = !!lastPurchase && !isPlayedOut;
+        const isOwnedNow = await storage.hasUnconsumedPurchaseForStrategy(req.user!.id, s.id);
         const canBuyNow = !lastPurchase || new Date(lastPurchase.expiresAt).getTime() <= Date.now();
 
         let chipsResult: number | null = null;
-        if (isPlayedOut && lastSession) {
-          const steps = await storage.getSessionSteps(lastSession.id);
-          chipsResult = calculatePlayedOutChips(lastSession.status, steps);
-        }
+        const isPlayedOut = false;
 
         result.push({
           ...s,
@@ -1279,8 +1265,9 @@ export async function registerRoutes(
       const toPurchase: { strategyId: number; versionId: number; price: number }[] = [];
 
       for (const id of strategyIds) {
-        const isPurchased = await storage.hasUserPurchasedStrategy(req.user!.id, id);
-        if (isPurchased) continue;
+        const lastPurchase = await storage.getLastPurchaseForStrategy(req.user!.id, id);
+        const canBuyNow = !lastPurchase || new Date(lastPurchase.expiresAt).getTime() <= Date.now();
+        if (!canBuyNow) continue;
 
         const version = await storage.getLatestVersionForStrategy(id);
         if (!version) continue;
@@ -1334,26 +1321,12 @@ export async function registerRoutes(
         return res.status(404).json({ message: "Strategy version not found" });
       }
 
-      const lastPurchase = await storage.getLastPurchaseForStrategy(req.user!.id, version.strategyId);
-      if (!lastPurchase) {
-        return res.status(403).json({ message: "You have not purchased this strategy" });
-      }
-      if (lastPurchase.strategyVersionId !== strategyVersionId) {
-        return res.status(400).json({ message: "Please start the latest purchased version of this strategy." });
-      }
+      const purchase = await storage.getPurchaseByUserAndVersion(req.user!.id, strategyVersionId);
+      if (!purchase) return res.status(403).json({ message: "You have not purchased this strategy" });
 
       const existing = await storage.getActiveSession(req.user!.id);
       if (existing) {
         return res.status(400).json({ message: "You already have an active session. Stop it first." });
-      }
-
-      const lastSession = await storage.getLastSessionForStrategyVersion(req.user!.id, strategyVersionId);
-      if (
-        (lastSession?.status === "WON" || lastSession?.status === "LOST") &&
-        lastSession?.startedAt &&
-        new Date(lastSession.startedAt).getTime() >= new Date(lastPurchase.purchasedAt).getTime()
-      ) {
-        return res.status(400).json({ message: "This strategy session has already finished. Buy this strategy again to start a new run." });
       }
 
       const session = await storage.createGameSession(
@@ -1457,6 +1430,14 @@ export async function registerRoutes(
             }
           : {}),
       });
+
+      if (sessionEnded) {
+        try {
+          await storage.consumePurchaseForSessionComplete(req.user!.id, session.strategyVersionId, new Date(session.startedAt as any));
+        } catch (e) {
+          console.error("[purchase] failed to consume purchase for completed session", e);
+        }
+      }
 
       // Purchase cooldown (24h) is handled by expiresAt on the purchase.
       // We do NOT invalidate the purchase when a session ends; instead,
