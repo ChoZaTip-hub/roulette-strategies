@@ -92,7 +92,7 @@ export const translationsId = {
       "Setiap pembaruan strategi membuat versi baru. Versi yang Anda beli tetap tidak berubah dan dapat dimainkan.",
     smartProgression: "Progresi cerdas",
     smartProgressionDesc:
-      "Sistem progresi 24 langkah dengan batas menang dan berhenti yang dapat dikonfigurasi untuk melindungi saldo Anda.",
+      "Sistem progresi 27 langkah dengan batas menang dan berhenti yang dapat dikonfigurasi untuk melindungi saldo Anda.",
     cooldownProtection: "Perlindungan jeda",
     cooldownProtectionDesc:
       "Jeda 24 jam antar sesi mencegah permainan impulsif dan mendorong penggunaan strategi yang disiplin.",

@@ -282,7 +282,7 @@ export default function PlayPage() {
         toast(
           data.status === "WON"
             ? { title: t.play.youWon }
-            : { title: t.play.sessionEnded, description: t.play.lossLimitReached },
+            : { title: t.play.sessionEnded },
         );
       }
     },

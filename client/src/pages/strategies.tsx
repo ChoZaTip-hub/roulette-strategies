@@ -328,14 +328,28 @@ export default function StrategiesPage() {
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
                   {strategies
-                    .filter((s) => s.isPlayedOut)
+                    // For "played-out strategies" we keep only entries that already have "playedAt"
+                    // (these come from the persistent played sessions list and contain the date).
+                    // This removes duplicates where the same run appears once with a cooldown timer
+                    // (derived from purchase) and once with the correct played date.
+                    .filter((s) => s.isPlayedOut && !!s.playedAt)
                     .sort((a, b) => {
+                      const H24_MS = 24 * 60 * 60 * 1000;
                       const at = a.playedAt ? new Date(a.playedAt).getTime() : 0;
                       const bt = b.playedAt ? new Date(b.playedAt).getTime() : 0;
+                      const aHasTimer = at > 0 && at + H24_MS > nowTs;
+                      const bHasTimer = bt > 0 && bt + H24_MS > nowTs;
+
+                      // Put entries with an active timer on top (so the countdown is visible),
+                      // and keep "latest played" ordering inside groups.
+                      if (aHasTimer !== bHasTimer) return aHasTimer ? -1 : 1;
                       return bt - at;
                     })
                     .map((s) => {
                     const v = s.latestVersion;
+                    const playedAtTs = s.playedAt ? new Date(s.playedAt).getTime() : null;
+                    const timerUntilTs = playedAtTs != null ? playedAtTs + 24 * 60 * 60 * 1000 : null;
+                    const hasActiveTimer = timerUntilTs != null && timerUntilTs > nowTs;
                     return (
                       <Card
                         key={`played-${s.playedSessionId ?? s.id}-${v.id}`}
@@ -354,12 +368,10 @@ export default function StrategiesPage() {
                               <Badge variant="secondary" className="bg-muted text-foreground">
                                 {t.strategies.inactive}
                               </Badge>
-                              {s.purchaseExpiresAt && (
-                                new Date(s.purchaseExpiresAt).getTime() > nowTs && (
-                                  <span className="text-xs sm:text-sm text-amber-300/90">
-                                    {t.strategies.availableUntilBuy}: {formatRemainingTime(s.purchaseExpiresAt, nowTs)}
-                                  </span>
-                                )
+                              {hasActiveTimer && (
+                                <span className="text-xs sm:text-sm text-amber-300/90">
+                                  {t.strategies.availableUntilBuy}: {formatRemainingTime(new Date(timerUntilTs!).toISOString(), nowTs)}
+                                </span>
                               )}
                             </div>
                           </div>
