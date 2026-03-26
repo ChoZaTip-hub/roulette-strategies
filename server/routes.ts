@@ -53,7 +53,7 @@ function adminStrategyPayloadFromBody(body: unknown): AdminStrategyPayload {
   };
 }
 import { setupAuth, requireAuth, requireAdmin } from "./auth";
-import { registerSchema, loginSchema, getBetSize } from "@shared/schema";
+import { registerSchema, loginSchema, getBetSize, MAX_BET_STEP } from "@shared/schema";
 import { z } from "zod";
 import { getOnlineUsersCount, getOnlineWindowSeconds } from "./online";
 
@@ -1433,11 +1433,14 @@ export async function registerRoutes(
 
       let sessionEnded = false;
       let finalStatus = "ACTIVE";
+      const playedFinalProgressionStep = previousRecommended.length > 0 && (session.stepIndex + 1) >= MAX_BET_STEP;
 
       if (newWinsCount >= (session.maxWins ?? 1)) {
         sessionEnded = true;
         finalStatus = "WON";
-      } else if (newBalance <= -session.lossLimit) {
+      } else if (playedFinalProgressionStep && !isWin) {
+        // End only when the final progression step is missed.
+        // If it wins and maxWins is not reached, progression resets to step 1.
         sessionEnded = true;
         finalStatus = "LOST";
       }

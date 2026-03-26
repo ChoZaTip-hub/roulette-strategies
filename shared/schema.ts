@@ -282,6 +282,8 @@ const BET_SIZE_SEQUENCE = [
   1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 4, 4, 5, 6, 7, 8, 10, 12, 14, 16, 18, 20, 25, 30,
 ];
 
+export const MAX_BET_STEP = BET_SIZE_SEQUENCE.length;
+
 export const BET_SIZE_TABLE: Record<number, number> = Object.fromEntries(
   BET_SIZE_SEQUENCE.map((chips, i) => [i + 1, chips])
 );
