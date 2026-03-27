@@ -3,7 +3,16 @@ import { QueryClient, QueryFunction } from "@tanstack/react-query";
 async function throwIfResNotOk(res: Response) {
   if (!res.ok) {
     const text = (await res.text()) || res.statusText;
-    throw new Error(`${res.status}: ${text}`);
+    let parsed: { message?: string } | null = null;
+    try {
+      parsed = JSON.parse(text) as { message?: string };
+    } catch {
+      parsed = null;
+    }
+    if (parsed && typeof parsed.message === "string" && parsed.message.trim()) {
+      throw new Error(parsed.message);
+    }
+    throw new Error(text.trim() || res.statusText);
   }
 }
 

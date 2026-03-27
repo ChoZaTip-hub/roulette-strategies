@@ -176,6 +176,17 @@ export async function registerRoutes(
     return allowedPhoneRegistrationCountries.has(country);
   };
 
+  /** Same copy as the phone-country hint on the registration form (RU / EN). */
+  const getPhoneRegistrationUnavailableMessage = (req: Request): string => {
+    const al = String(req.headers["accept-language"] ?? "");
+    const first = al.split(",")[0]?.trim() ?? "";
+    const prefersRu = /^ru\b/i.test(first) || /^ru\b/i.test(al);
+    if (prefersRu) {
+      return "В вашей стране регистрация по телефону недоступна. Используйте регистрацию по почте.";
+    }
+    return "Phone registration is not available in your country. Please use email registration.";
+  };
+
   const safeCompare = (a: string, b: string): boolean => {
     const aa = Buffer.from(a, "utf8");
     const bb = Buffer.from(b, "utf8");
@@ -363,13 +374,19 @@ export async function registerRoutes(
           await sendOtpSms(phone);
         } catch (e: any) {
           phoneSignupVerificationStore.delete(phone);
-          const friendly = twilioSmsBlockedUserMessage(e);
           console.error("[twilio] signup verification SMS failed", {
             code: e?.code,
             message: e?.message,
           });
+          if (isTwilioVerifyGeoBlockedError(e)) {
+            return res.status(400).json({
+              code: "PHONE_COUNTRY_NOT_SUPPORTED",
+              message: getPhoneRegistrationUnavailableMessage(req),
+            });
+          }
+          const trialMsg = twilioTrialSmsUserMessage(e);
           return res.status(503).json({
-            message: friendly ?? e?.message ?? "Failed to send verification SMS",
+            message: trialMsg ?? e?.message ?? "Failed to send verification SMS",
           });
         }
 
@@ -744,8 +761,14 @@ export async function registerRoutes(
     };
   };
 
+  /** Twilio Verify geo / permission blocks (e.g. Geo permissions). */
+  const isTwilioVerifyGeoBlockedError = (err: unknown): boolean => {
+    const msg = String((err as any)?.message ?? err ?? "");
+    return /blocked by twilio|verification creation attempt blocked/i.test(msg);
+  };
+
   /** User-facing text when Twilio trial blocks SMS to an unverified destination. */
-  const twilioSmsBlockedUserMessage = (err: unknown): string | null => {
+  const twilioTrialSmsUserMessage = (err: unknown): string | null => {
     const msg = String((err as any)?.message ?? err ?? "");
     if (/unverified|Trial accounts cannot send/i.test(msg)) {
       return (
