@@ -7,7 +7,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Label } from "@/components/ui/label";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import {
   Dialog,
   DialogContent,
@@ -18,14 +17,11 @@ import {
 } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Coins, KeyRound, Mail, CreditCard, Smartphone, Loader2 } from "lucide-react";
+import { KeyRound, Mail, Smartphone, Loader2 } from "lucide-react";
 
 type AccountData = {
   email: string | null;
   phone: string | null;
-  preferredPaymentMethod: "CARD" | "CRYPTO";
-  cardBrand: string | null;
-  cardLast4: string | null;
 };
 
 type ContactField = "email" | "phone";
@@ -122,36 +118,6 @@ export default function AccountPage() {
       setPendingContactValue("");
       setContactCode("");
       setContactDebugCode(null);
-      queryClient.invalidateQueries({ queryKey: ["/api/account"] });
-    },
-    onError: (error: Error) => {
-      toast({ title: t.common.error, description: error.message, variant: "destructive" });
-    },
-  });
-
-  const [preferredPaymentMethod, setPreferredPaymentMethod] = useState<"CARD" | "CRYPTO">("CARD");
-  useEffect(() => {
-    if (!account) return;
-    setPreferredPaymentMethod(account.preferredPaymentMethod);
-  }, [account]);
-
-  const [cardBrand, setCardBrand] = useState("");
-  const [cardLast4, setCardLast4] = useState("");
-  useEffect(() => {
-    setCardBrand(account?.cardBrand ?? "");
-    setCardLast4(account?.cardLast4 ?? "");
-  }, [account]);
-
-  const updatePaymentMethodMutation = useMutation({
-    mutationFn: async () => {
-      const res = await apiRequest("PUT", "/api/account/payment-method", {
-        preferredPaymentMethod,
-        ...(preferredPaymentMethod === "CARD" ? { cardBrand, cardLast4 } : {}),
-      });
-      return res.json();
-    },
-    onSuccess: () => {
-      toast({ title: a.paymentUpdated });
       queryClient.invalidateQueries({ queryKey: ["/api/account"] });
     },
     onError: (error: Error) => {
@@ -338,62 +304,6 @@ export default function AccountPage() {
           </CardContent>
         </Card>
 
-        <Card>
-          <CardContent className="p-4 sm:p-6 space-y-4">
-            <div className="flex items-center gap-2">
-              <Coins className="h-4 w-4 text-primary" />
-              <h2 className="font-semibold">{a.paymentSection}</h2>
-            </div>
-
-            <div className="space-y-2">
-              <Label>{a.preferredMethod}</Label>
-              <RadioGroup value={preferredPaymentMethod} onValueChange={(v) => setPreferredPaymentMethod(v as "CARD" | "CRYPTO")}>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  <label className="flex items-center gap-2 rounded-md border border-border/60 bg-muted/30 px-3 py-2 cursor-pointer">
-                    <RadioGroupItem value="CARD" />
-                    <span className="text-sm">{a.methodCardShort}</span>
-                  </label>
-                  <label className="flex items-center gap-2 rounded-md border border-border/60 bg-muted/30 px-3 py-2 cursor-pointer">
-                    <RadioGroupItem value="CRYPTO" />
-                    <span className="text-sm">{a.methodCryptoShort}</span>
-                  </label>
-                </div>
-              </RadioGroup>
-            </div>
-
-            {preferredPaymentMethod === "CARD" && (
-              <div className="space-y-2">
-                <div className="flex items-center gap-2">
-                  <CreditCard className="h-4 w-4 text-primary" />
-                  <Label>{a.cardBindingStub}</Label>
-                </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div className="space-y-2">
-                    <Label>{a.cardBrandLabel}</Label>
-                    <Input value={cardBrand} onChange={(e) => setCardBrand(e.target.value)} placeholder="Visa/Mastercard" />
-                  </div>
-                  <div className="space-y-2">
-                    <Label>{a.cardLast4Label}</Label>
-                    <Input value={cardLast4} onChange={(e) => setCardLast4(e.target.value)} placeholder="1234" />
-                  </div>
-                </div>
-
-                <p className="text-xs text-muted-foreground">
-                  {a.currentValue}: {account.cardBrand && account.cardLast4 ? `${account.cardBrand} •••• ${account.cardLast4}` : "—"}
-                </p>
-              </div>
-            )}
-
-            <Button
-              className="w-full sm:w-auto"
-              onClick={() => updatePaymentMethodMutation.mutate()}
-              disabled={updatePaymentMethodMutation.isPending}
-              data-testid="button-save-payment-method"
-            >
-              {updatePaymentMethodMutation.isPending ? "..." : a.save}
-            </Button>
-          </CardContent>
-        </Card>
       </div>
 
       <Dialog open={verifyOpen} onOpenChange={(open) => {
