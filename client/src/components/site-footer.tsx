@@ -53,7 +53,7 @@ export function SiteFooter() {
             </div>
             <a
               href={`mailto:${SITE_CONTACT_EMAIL}`}
-              className="text-xs text-muted-foreground hover:text-amber-500/90 underline underline-offset-2 break-all"
+              className="text-xs casino-gold-text underline underline-offset-2 break-all"
             >
               {SITE_CONTACT_EMAIL}
             </a>
