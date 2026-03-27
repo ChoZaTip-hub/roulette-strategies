@@ -307,3 +307,15 @@ export function getNumberColor(num: number): "red" | "black" | "green" {
   if (RED_NUMBERS.includes(num)) return "red";
   return "black";
 }
+
+/** Public contact address (footer, default recipient for the contact form). Override with CONTACT_FORM_TO_EMAIL on the server. */
+export const SITE_CONTACT_EMAIL = "info@spin-strategy.io";
+
+export const contactFormSchema = z.object({
+  name: z.string().min(1).max(200),
+  email: z.string().email(),
+  phone: z.string().max(80).optional(),
+  message: z.string().min(1).max(10000),
+});
+
+export type ContactFormInput = z.infer<typeof contactFormSchema>;

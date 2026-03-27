@@ -1,6 +1,7 @@
 import { CircleDot } from "lucide-react";
 import { Link } from "wouter";
 import { useI18n } from "@/lib/i18n";
+import { SITE_CONTACT_EMAIL } from "@shared/schema";
 
 const FOOTER_TEXT: Record<string, string> = {
   en: "This is not a game or financial product and not a call to gamble or visit casinos. Recommendations are informational only. Gambling is 18+ and must be done responsibly.",
@@ -36,18 +37,26 @@ export function SiteFooter() {
     <footer id="site-footer" className="py-8 px-4 border-t border-border/30 mt-8">
       <div className="max-w-5xl mx-auto space-y-4">
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div className="flex items-center gap-3" data-testid="footer-branding">
-            <div className="w-8 h-8 rounded-md bg-red-700 flex items-center justify-center">
-              <CircleDot className="h-4 w-4 text-white" />
+          <div className="flex flex-col items-center sm:items-start gap-1.5" data-testid="footer-branding">
+            <div className="flex items-center gap-3">
+              <div className="w-8 h-8 rounded-md bg-red-700 flex items-center justify-center">
+                <CircleDot className="h-4 w-4 text-white" />
+              </div>
+              <div>
+                <span className="font-display text-sm font-semibold tracking-wider">
+                  SpinStrategy
+                </span>
+                <span className="text-amber-500/60 text-[10px] uppercase tracking-widest ml-1.5">
+                  Premium
+                </span>
+              </div>
             </div>
-            <div>
-              <span className="font-display text-sm font-semibold tracking-wider">
-                SpinStrategy
-              </span>
-              <span className="text-amber-500/60 text-[10px] uppercase tracking-widest ml-1.5">
-                Premium
-              </span>
-            </div>
+            <a
+              href={`mailto:${SITE_CONTACT_EMAIL}`}
+              className="text-xs text-muted-foreground hover:text-amber-500/90 underline underline-offset-2 break-all"
+            >
+              {SITE_CONTACT_EMAIL}
+            </a>
           </div>
           <p className="text-xs tracking-wide text-center sm:text-right max-w-xl text-muted-foreground">
             <span className="inline-flex items-start gap-1.5 text-left sm:text-right">

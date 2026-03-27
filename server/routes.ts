@@ -54,7 +54,14 @@ function adminStrategyPayloadFromBody(body: unknown): AdminStrategyPayload {
   };
 }
 import { setupAuth, requireAuth, requireAdmin } from "./auth";
-import { registerSchema, loginSchema, getBetSize, MAX_BET_STEP } from "@shared/schema";
+import {
+  registerSchema,
+  loginSchema,
+  getBetSize,
+  MAX_BET_STEP,
+  contactFormSchema,
+  SITE_CONTACT_EMAIL,
+} from "@shared/schema";
 import { z } from "zod";
 import { getOnlineUsersCount, getOnlineWindowSeconds } from "./online";
 
@@ -747,6 +754,92 @@ export async function registerRoutes(
       throw err;
     }
   };
+
+  const sendContactInquiryEmail = async (payload: {
+    name: string;
+    email: string;
+    phone: string;
+    message: string;
+  }): Promise<void> => {
+    const apiKey = process.env.SENDGRID_API_KEY?.trim();
+    const fromEmail = process.env.SENDGRID_FROM_EMAIL?.trim();
+    const toEmail = process.env.CONTACT_FORM_TO_EMAIL?.trim() || SITE_CONTACT_EMAIL;
+    if (!apiKey || !fromEmail) {
+      throw new Error("SendGrid is not configured: set SENDGRID_API_KEY and SENDGRID_FROM_EMAIL");
+    }
+
+    sgMail.setApiKey(apiKey);
+    if (String(process.env.SENDGRID_DATA_RESIDENCY ?? "").trim().toLowerCase() === "eu") {
+      (sgMail as any).setDataResidency?.("eu");
+    }
+
+    const esc = (s: string) =>
+      s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    const { name, email, phone, message } = payload;
+    const subject = `[SpinStrategy] Contact: ${name}`.slice(0, 998);
+    const text = [
+      `Name: ${name}`,
+      `Email: ${email}`,
+      `Phone: ${phone || "(not provided)"}`,
+      "",
+      message,
+    ].join("\n");
+
+    const html = `
+      <div style="font-family: system-ui, sans-serif; line-height: 1.5;">
+        <p><strong>Name:</strong> ${esc(name)}</p>
+        <p><strong>Email:</strong> ${esc(email)}</p>
+        <p><strong>Phone:</strong> ${esc(phone || "(not provided)")}</p>
+        <hr />
+        <pre style="white-space: pre-wrap; font-family: inherit;">${esc(message)}</pre>
+      </div>
+    `;
+
+    try {
+      const msg = {
+        to: toEmail,
+        from: fromEmail,
+        replyTo: email,
+        subject,
+        text,
+        html,
+      };
+      const [result] = await sgMail.send(msg);
+      console.log("[sendgrid] contact form sent", {
+        to: toEmail,
+        from: fromEmail,
+        replyTo: email,
+        messageId: (result as any)?.messageId,
+      });
+    } catch (err: any) {
+      const details = err?.response?.body ?? err?.response ?? err?.message ?? String(err);
+      console.error("[sendgrid] contact form failed", { to: toEmail, from: fromEmail, details });
+      throw err;
+    }
+  };
+
+  app.post("/api/contact", async (req, res, next) => {
+    try {
+      const body = contactFormSchema.parse(req.body);
+      await sendContactInquiryEmail({
+        name: body.name.trim(),
+        email: body.email.trim().toLowerCase(),
+        phone: (body.phone ?? "").trim(),
+        message: body.message.trim(),
+      });
+      res.json({ ok: true });
+    } catch (err: any) {
+      if (err?.name === "ZodError") {
+        return res.status(400).json({ message: "Invalid form data" });
+      }
+      const msg = String(err?.message ?? err);
+      if (msg.includes("SendGrid is not configured")) {
+        return res.status(503).json({ message: "Email is not configured on the server." });
+      }
+      console.error("[contact] send failed", err);
+      return res.status(503).json({ message: "Failed to send message. Please try again later." });
+    }
+  });
 
   const getTwilioVerifyClient = () => {
     const accountSid = process.env.TWILIO_ACCOUNT_SID?.trim();

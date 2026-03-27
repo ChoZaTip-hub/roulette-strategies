@@ -1,11 +1,15 @@
 import { useState } from "react";
+import { useMutation } from "@tanstack/react-query";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { useI18n } from "@/lib/i18n";
-import { Mail, MessageSquare } from "lucide-react";
+import { apiRequest } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
+import { SITE_CONTACT_EMAIL } from "@shared/schema";
+import { Mail, MessageSquare, Loader2 } from "lucide-react";
 
 const CONTACTS_I18N: Record<
   string,
@@ -19,6 +23,7 @@ const CONTACTS_I18N: Record<
     questionPlaceholder: string;
     send: string;
     success: string;
+    sendFailed: string;
   }
 > = {
   en: {
@@ -31,6 +36,7 @@ const CONTACTS_I18N: Record<
     questionPlaceholder: "Your question",
     send: "Send",
     success: "Thank you! We'll contact you soon.",
+    sendFailed: "Could not send. Please try again or email us directly.",
   },
   ru: {
     title: "Контакты",
@@ -42,6 +48,7 @@ const CONTACTS_I18N: Record<
     questionPlaceholder: "Ваш вопрос",
     send: "Отправить",
     success: "Спасибо! Мы свяжемся с вами в ближайшее время.",
+    sendFailed: "Не удалось отправить. Попробуйте позже или напишите на почту.",
   },
   es: {
     title: "Contacto",
@@ -53,6 +60,7 @@ const CONTACTS_I18N: Record<
     questionPlaceholder: "Tu pregunta",
     send: "Enviar",
     success: "¡Gracias! Te contactaremos pronto.",
+    sendFailed: "No se pudo enviar. Inténtalo de nuevo o escríbenos por correo.",
   },
   fr: {
     title: "Contact",
@@ -64,6 +72,7 @@ const CONTACTS_I18N: Record<
     questionPlaceholder: "Votre question",
     send: "Envoyer",
     success: "Merci ! Nous vous contacterons bientôt.",
+    sendFailed: "Envoi impossible. Réessayez ou écrivez-nous par e-mail.",
   },
   de: {
     title: "Kontakt",
@@ -75,6 +84,7 @@ const CONTACTS_I18N: Record<
     questionPlaceholder: "Ihre Frage",
     send: "Senden",
     success: "Danke! Wir melden uns bald.",
+    sendFailed: "Senden fehlgeschlagen. Bitte erneut versuchen oder uns per E-Mail schreiben.",
   },
   pt: {
     title: "Contactos",
@@ -86,6 +96,7 @@ const CONTACTS_I18N: Record<
     questionPlaceholder: "A sua pergunta",
     send: "Enviar",
     success: "Obrigado! Entraremos em contacto em breve.",
+    sendFailed: "Não foi possível enviar. Tente novamente ou envie um e-mail.",
   },
   zh: {
     title: "联系我们",
@@ -97,6 +108,7 @@ const CONTACTS_I18N: Record<
     questionPlaceholder: "您的问题",
     send: "发送",
     success: "谢谢！我们会尽快与您联系。",
+    sendFailed: "发送失败，请重试或直接发送邮件。",
   },
   id: {
     title: "Kontak",
@@ -108,11 +120,13 @@ const CONTACTS_I18N: Record<
     questionPlaceholder: "Pertanyaan Anda",
     send: "Kirim",
     success: "Terima kasih! Kami akan segera menghubungi Anda.",
+    sendFailed: "Tidak dapat mengirim. Coba lagi atau kirim email langsung.",
   },
 };
 
 export default function ContactsPage() {
   const { language } = useI18n();
+  const { toast } = useToast();
   const t = CONTACTS_I18N[language] ?? CONTACTS_I18N.en;
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -120,9 +134,29 @@ export default function ContactsPage() {
   const [question, setQuestion] = useState("");
   const [sent, setSent] = useState(false);
 
+  const sendMutation = useMutation({
+    mutationFn: async () => {
+      const res = await apiRequest("POST", "/api/contact", {
+        name: name.trim(),
+        email: email.trim(),
+        phone: phone.trim(),
+        message: question.trim(),
+      });
+      return res.json();
+    },
+    onSuccess: () => setSent(true),
+    onError: (error: Error) => {
+      toast({
+        title: t.sendFailed,
+        description: error.message || t.sendFailed,
+        variant: "destructive",
+      });
+    },
+  });
+
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    setSent(true);
+    sendMutation.mutate();
   }
 
   return (
@@ -191,11 +225,21 @@ export default function ContactsPage() {
                   onChange={(e) => setQuestion(e.target.value)}
                   placeholder={t.questionPlaceholder}
                   rows={4}
+                  required
                   className="font-description resize-y min-h-[100px]"
                 />
               </div>
-              <Button type="submit" className="w-full mt-4" size="lg">
-                <Mail className="mr-2 h-4 w-4" />
+              <Button
+                type="submit"
+                className="w-full mt-4"
+                size="lg"
+                disabled={sendMutation.isPending}
+              >
+                {sendMutation.isPending ? (
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                ) : (
+                  <Mail className="mr-2 h-4 w-4" />
+                )}
                 {t.send}
               </Button>
             </form>
