@@ -146,7 +146,7 @@ export const translationsId = {
     strategyActive: "Aktif",
     maxWinsShort: "Maks. menang",
     chipsWonShort: "Chip dimenangkan",
-    availableUntilBuy: "Tersedia dibeli dalam",
+    availableUntilBuy: "Tersedia dalam",
   },
   topup: {
     title: "Isi saldo unit",
