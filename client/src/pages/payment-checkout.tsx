@@ -5,15 +5,12 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { useToast } from "@/hooks/use-toast";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { ArrowLeft, CreditCard, Loader2, Wallet } from "lucide-react";
 
 export default function PaymentCheckoutPage() {
   const { t, language } = useI18n();
-  const { toast } = useToast();
-  const [, navigate] = useLocation();
   const pc = t.paymentCheckout;
 
   const [loc] = useLocation();
@@ -40,7 +37,15 @@ export default function PaymentCheckoutPage() {
     );
   }
 
-  const startCrypto = async () => {
+  const closePayWindow = (w: Window | null) => {
+    try {
+      w?.close();
+    } catch {
+      /* ignore */
+    }
+  };
+
+  const startCrypto = async (payWindow: Window | null) => {
     setCryptoError(null);
     setConfigHint(false);
     try {
@@ -52,22 +57,31 @@ export default function PaymentCheckoutPage() {
       });
       const data = await res.json().catch(() => ({}));
       if (res.status === 503) {
+        closePayWindow(payWindow);
         setConfigHint(true);
         setCryptoError(typeof data.message === "string" ? data.message : pc.configRequiredTitle);
         return;
       }
       if (!res.ok) {
+        closePayWindow(payWindow);
         setCryptoError(
           typeof data.message === "string" ? data.message : pc.dvnetError,
         );
         return;
       }
       if (data.payUrl && typeof data.payUrl === "string") {
-        window.location.href = data.payUrl;
+        if (payWindow && !payWindow.closed) {
+          payWindow.location.href = data.payUrl;
+        } else {
+          const w = window.open(data.payUrl, "_blank", "noopener,noreferrer");
+          if (!w) window.location.href = data.payUrl;
+        }
         return;
       }
+      closePayWindow(payWindow);
       setCryptoError(pc.dvnetError);
     } catch {
+      closePayWindow(payWindow);
       setCryptoError(pc.dvnetError);
     }
   };
@@ -76,8 +90,9 @@ export default function PaymentCheckoutPage() {
 
   const handleCryptoClick = async () => {
     setCryptoLoading(true);
+    const payWindow = window.open("about:blank", "_blank", "noopener,noreferrer");
     try {
-      await startCrypto();
+      await startCrypto(payWindow);
     } finally {
       setCryptoLoading(false);
     }

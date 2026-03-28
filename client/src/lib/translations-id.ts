@@ -130,7 +130,7 @@ export const translationsId = {
     recNumbersCount: "Jml. nomor rek.",
     winLimit: "Batas menang",
     owned: "Dibeli",
-    availableIn: "Tersedia dalam",
+    availableIn: "Hingga pembelian berikutnya",
     remainingTime: "Sisa waktu",
     inactive: "Tidak aktif",
     buy: "Beli",
@@ -146,7 +146,7 @@ export const translationsId = {
     strategyActive: "Aktif",
     maxWinsShort: "Maks. menang",
     chipsWonShort: "Chip dimenangkan",
-    availableUntilBuy: "Tersedia dalam",
+    availableUntilBuy: "Hingga pembelian berikutnya",
   },
   topup: {
     title: "Isi saldo unit",
@@ -176,7 +176,7 @@ export const translationsId = {
     payCrypto: "Kripto",
     continueCrypto: "Lanjut ke pembayaran kripto",
     confirmCard: "Isi saldo",
-    cryptoHint: "Anda akan diarahkan ke halaman pembayaran DV.net.",
+    cryptoHint: "DV.net dibuka di tab baru; halaman ini bisa tetap terbuka.",
     configRequiredTitle: "Pembayaran kripto tidak tersedia",
     configRequiredBody:
       "Atur DVNET_PAY_STORE_PREFIX (tautan tanpa API di dasbor DV.net) atau DVNET_API_BASE + DVNET_API_KEY, serta webhook (mis. di Render).",
