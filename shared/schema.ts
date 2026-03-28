@@ -315,6 +315,8 @@ export const contactFormSchema = z.object({
   email: z.string().email(),
   phone: z.string().max(80).optional(),
   message: z.string().min(1).max(10000),
+  /** When set, email subject is tagged for support inbox routing */
+  source: z.enum(["contact_page", "support_chat"]).optional(),
 });
 
 export type ContactFormInput = z.infer<typeof contactFormSchema>;

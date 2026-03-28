@@ -10,7 +10,6 @@ import { AppSidebar } from "@/components/app-sidebar";
 import { SiteFooter } from "@/components/site-footer";
 import { CookieConsent } from "@/components/cookie-consent";
 import { MobileHamburgerMenu } from "@/components/mobile-nav";
-import { SupportFab } from "@/components/support-fab";
 import { AuthProvider, useAuth } from "@/lib/auth";
 import { ThemeProvider } from "@/components/theme-provider";
 import { I18nProvider } from "@/lib/i18n";
@@ -208,7 +207,6 @@ function AppLayout() {
           </main>
         </div>
       </div>
-      <SupportFab />
     </SidebarProvider>
   );
 }

@@ -1345,14 +1345,10 @@ class DatabaseStorage implements IStorage {
     });
   }
 
+  /** Removes all completed game sessions (WON/LOST) for the user — clears the whole "played strategies" list. Purchase cooldown is tied to purchases, not sessions. */
   async clearPlayedStrategyHistory(userId: number): Promise<void> {
     const completedSessions = await db
-      .select({
-        id: gameSessions.id,
-        endedAt: gameSessions.endedAt,
-        startedAt: gameSessions.startedAt,
-        strategyVersionId: gameSessions.strategyVersionId,
-      })
+      .select({ id: gameSessions.id })
       .from(gameSessions)
       .where(
         and(
@@ -1362,46 +1358,7 @@ class DatabaseStorage implements IStorage {
       );
     if (completedSessions.length === 0) return;
 
-    const now = Date.now();
-    const versionIds = Array.from(new Set(completedSessions.map((s) => s.strategyVersionId)));
-    const versions =
-      versionIds.length > 0
-        ? await db
-            .select({ id: strategyVersions.id, strategyId: strategyVersions.strategyId })
-            .from(strategyVersions)
-            .where(inArray(strategyVersions.id, versionIds))
-        : [];
-    const stratIds = Array.from(new Set(versions.map((v) => v.strategyId)));
-    const stratRows =
-      stratIds.length > 0
-        ? await db
-            .select({ id: strategies.id, repurchaseCooldownHours: strategies.repurchaseCooldownHours })
-            .from(strategies)
-            .where(inArray(strategies.id, stratIds))
-        : [];
-    const stratHours = new Map<number, number>();
-    for (const r of stratRows) {
-      const h = Number.isFinite(r.repurchaseCooldownHours) ? Math.min(8760, Math.max(0, Math.floor(r.repurchaseCooldownHours))) : 24;
-      stratHours.set(r.id, h);
-    }
-    const versionCooldownMs = new Map<number, number>();
-    for (const v of versions) {
-      const h = stratHours.get(v.strategyId) ?? 24;
-      versionCooldownMs.set(v.id, h * 60 * 60 * 1000);
-    }
-
-    // Keep recent completed sessions within this strategy's repurchase cooldown window.
-    const idsToDelete: number[] = [];
-    for (const s of completedSessions) {
-      const playedAt = (s.endedAt ?? s.startedAt) as Date | null;
-      const playedAtTs = playedAt ? new Date(playedAt).getTime() : 0;
-      const ms = versionCooldownMs.get(s.strategyVersionId) ?? 24 * 60 * 60 * 1000;
-      const keep = playedAtTs > 0 && playedAtTs + ms > now;
-      if (!keep) idsToDelete.push(s.id);
-    }
-
-    if (idsToDelete.length === 0) return;
-
+    const idsToDelete = completedSessions.map((s) => s.id);
     await db.delete(gameSteps).where(inArray(gameSteps.sessionId, idsToDelete));
     await db.delete(gameSessions).where(inArray(gameSessions.id, idsToDelete));
   }

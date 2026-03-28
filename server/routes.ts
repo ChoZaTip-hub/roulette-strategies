@@ -3,10 +3,12 @@ import { createServer, type Server } from "http";
 import passport from "passport";
 import bcrypt from "bcryptjs";
 import crypto from "crypto";
+import rateLimit from "express-rate-limit";
 import { storage, type IStorage } from "./storage";
 import sgMail from "@sendgrid/mail";
 import twilio from "twilio";
 import { parsePhoneNumberFromString } from "libphonenumber-js";
+import { runSupportChat, type SupportChatMessage } from "./supportChat";
 
 type AdminStrategyPayload = Parameters<IStorage["createStrategy"]>[0];
 
@@ -798,6 +800,7 @@ export async function registerRoutes(
     email: string;
     phone: string;
     message: string;
+    source?: "contact_page" | "support_chat";
   }): Promise<void> => {
     const apiKey = process.env.SENDGRID_API_KEY?.trim();
     const fromEmail = process.env.SENDGRID_FROM_EMAIL?.trim();
@@ -813,8 +816,10 @@ export async function registerRoutes(
 
     const esc = (s: string) =>
       s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-    const { name, email, phone, message } = payload;
-    const subject = `[SpinStrategy] Contact: ${name}`.slice(0, 998);
+    const { name, email, phone, message, source } = payload;
+    const subjectBase =
+      source === "support_chat" ? `[SpinStrategy] Support chat: ${name}` : `[SpinStrategy] Contact: ${name}`;
+    const subject = subjectBase.slice(0, 998);
     const text = [
       `Name: ${name}`,
       `Email: ${email}`,
@@ -856,6 +861,39 @@ export async function registerRoutes(
     }
   };
 
+  const supportChatLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    max: 40,
+    standardHeaders: true,
+    legacyHeaders: false,
+  });
+
+  const supportChatSchema = z.object({
+    messages: z
+      .array(
+        z.object({
+          role: z.enum(["user", "assistant"]),
+          content: z.string().min(1).max(8000),
+        }),
+      )
+      .min(1)
+      .max(28),
+    locale: z.string().max(24).optional(),
+  });
+
+  app.post("/api/support/chat", supportChatLimiter, async (req, res, next) => {
+    try {
+      const body = supportChatSchema.parse(req.body);
+      const result = await runSupportChat(body.messages as SupportChatMessage[], body.locale ?? "en");
+      res.json(result);
+    } catch (err: any) {
+      if (err?.name === "ZodError") {
+        return res.status(400).json({ message: "Invalid chat payload" });
+      }
+      next(err);
+    }
+  });
+
   app.post("/api/contact", async (req, res, next) => {
     try {
       const body = contactFormSchema.parse(req.body);
@@ -864,6 +902,7 @@ export async function registerRoutes(
         email: body.email.trim().toLowerCase(),
         phone: (body.phone ?? "").trim(),
         message: body.message.trim(),
+        source: body.source,
       });
       res.json({ ok: true });
     } catch (err: any) {

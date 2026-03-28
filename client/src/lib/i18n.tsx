@@ -270,6 +270,21 @@ export type TranslationKeys = {
   support: {
     contactSupport: string;
     comingSoon: string;
+    chatIntro: string;
+    chatPlaceholder: string;
+    send: string;
+    writing: string;
+    writeToSupport: string;
+    contactFormHint: string;
+    yourName: string;
+    yourEmail: string;
+    yourMessage: string;
+    phoneOptional: string;
+    submitToTeam: string;
+    messageSent: string;
+    aiUnavailable: string;
+    chatError: string;
+    suggestedContact: string;
   };
   adminFinances: {
     title: string;
@@ -654,6 +669,23 @@ const en: TranslationKeys = {
   support: {
     contactSupport: "Contact support",
     comingSoon: "Support is coming soon",
+    chatIntro:
+      "Ask about the platform, units, strategies, or how sessions work. For payment issues or complex requests, use the form below — we reply at info@spin-strategy.io.",
+    chatPlaceholder: "Type your question…",
+    send: "Send",
+    writing: "Thinking…",
+    writeToSupport: "Write to support",
+    contactFormHint: "We’ll email your message to our team. You can edit the text below.",
+    yourName: "Name",
+    yourEmail: "Email",
+    yourMessage: "Message",
+    phoneOptional: "Phone (optional)",
+    submitToTeam: "Send message",
+    messageSent: "Message sent. We’ll get back to you soon.",
+    aiUnavailable:
+      "The assistant is not configured on this server. Please use the form below — we’ll respond by email.",
+    chatError: "Could not get a reply. Try again or use the form below.",
+    suggestedContact: "If this doesn’t help, contact us using the form.",
   },
   adminFinances: {
     title: "Finances",
@@ -1039,6 +1071,23 @@ const ru: TranslationKeys = {
   support: {
     contactSupport: "Поддержка",
     comingSoon: "Поддержка скоро появится",
+    chatIntro:
+      "Спросите о платформе, единицах, стратегиях или сессиях. По проблемам с оплатой или сложным вопросам — форма ниже, ответ придёт на info@spin-strategy.io.",
+    chatPlaceholder: "Введите вопрос…",
+    send: "Отправить",
+    writing: "Думаю…",
+    writeToSupport: "Написать в поддержку",
+    contactFormHint: "Отправим письмо команде. Текст ниже можно изменить.",
+    yourName: "Имя",
+    yourEmail: "Email",
+    yourMessage: "Сообщение",
+    phoneOptional: "Телефон (необязательно)",
+    submitToTeam: "Отправить",
+    messageSent: "Сообщение отправлено. Скоро ответим.",
+    aiUnavailable:
+      "Помощник на сервере не настроен. Напишите через форму ниже — ответим на почту.",
+    chatError: "Не удалось получить ответ. Повторите попытку или используйте форму.",
+    suggestedContact: "Если ответа нет — напишите через форму ниже.",
   },
   adminFinances: {
     title: "Финансы",
@@ -1423,6 +1472,23 @@ const es: TranslationKeys = {
   support: {
     contactSupport: "Soporte",
     comingSoon: "El soporte estará disponible pronto",
+    chatIntro:
+      "Pregunta sobre la plataforma, unidades, estrategias o sesiones. Para pagos o casos complejos, usa el formulario — respondemos en info@spin-strategy.io.",
+    chatPlaceholder: "Escribe tu pregunta…",
+    send: "Enviar",
+    writing: "Pensando…",
+    writeToSupport: "Escribir a soporte",
+    contactFormHint: "Enviaremos tu mensaje al equipo. Puedes editar el texto.",
+    yourName: "Nombre",
+    yourEmail: "Correo",
+    yourMessage: "Mensaje",
+    phoneOptional: "Teléfono (opcional)",
+    submitToTeam: "Enviar mensaje",
+    messageSent: "Mensaje enviado. Te responderemos pronto.",
+    aiUnavailable:
+      "El asistente no está configurado en el servidor. Usa el formulario — responderemos por correo.",
+    chatError: "No se pudo obtener respuesta. Reintenta o usa el formulario.",
+    suggestedContact: "Si no ayuda, contáctanos con el formulario.",
   },
   adminFinances: {
     title: "Finanzas",
@@ -1565,7 +1631,27 @@ const fr: TranslationKeys = {
   paymentCheckout: { title: "Paiement", subtitle: "Carte bancaire ou cryptomonnaie", amountLabel: "Montant de recharge", chooseMethod: "Moyen de paiement", payCard: "Carte bancaire", payCrypto: "Cryptomonnaie", continueCrypto: "Continuer vers le paiement crypto", confirmCard: "Recharger le solde", cryptoHint: "DV.net s’ouvre dans un nouvel onglet ; vous pouvez garder cette page ouverte.", configRequiredTitle: "Paiement crypto indisponible", configRequiredBody: "Configurer DVNET_PAY_STORE_PREFIX (lien sans API dans le tableau DV.net) ou DVNET_API_BASE + DVNET_API_KEY, et les webhooks (ex. Render).", dvnetError: "Impossible de créer le paiement crypto", back: "Retour", invalidAmount: "Montant invalide. Minimum 10 unités.", continueHint: "Saisissez le montant et appuyez sur + pour choisir carte ou crypto à l’étape suivante." },
   play: { title: "Utiliser une stratégie", subtitle: "Sélectionnez une stratégie achetée pour démarrer une session", step: "Étape", betSize: "Taille de mise", chipsPerNumber: "jetons par numéro", stopSession: "Arrêter la session", balance: "Solde", chipsReceived: "Jetons obtenus", winLimit: "Limite de gain", recommendedNumbers: "Numéros recommandés", betEach: "jeton(s) chacun", total: "Total", chips: "jetons", enterWinningNumber: "Entrez le numéro gagnant", highlightedRecommended: "Les numéros en surbrillance sont des mises recommandées", roundHistory: "Historique des tours", clearRoundHistory: "Effacer l'historique des tours", roundHistoryCleared: "Historique des tours effacé", nums: "numéros", win: "Gagné", miss: "Raté", startSession: "Démarrer la session", resumeSession: "Reprendre la session", cooldownActive: "Refroidissement actif", noStrategiesAvailable: "Aucune stratégie disponible", purchaseFirst: "Achetez d'abord une stratégie pour commencer à l'utiliser.", cannotStartSession: "Impossible de démarrer la session", sessionStopped: "Session arrêtée", youWon: "Vous avez gagné !", sessionEnded: "Session terminée", congratsWinLimit: "Félicitations ! Le solde a atteint la limite de gain.", winsProgressLabel: "Victoires", ofWord: "sur", recommendedChipReserve: "Réserve de jetons recommandée", rouletteFirst12: "1re douzaine", rouletteSecond12: "2e douzaine", rouletteThird12: "3e douzaine", rouletteLow: "1-18", rouletteEven: "PAIR", rouletteOdd: "IMP", rouletteHigh: "19-36", error: "Erreur" },
   accountPage: { subtitle: "Gérez le compte, le mot de passe et le paiement", passwordSection: "Changer le mot de passe", currentPassword: "Mot de passe actuel", newPassword: "Nouveau mot de passe", confirmPassword: "Confirmer le mot de passe", save: "Enregistrer", emailSaved: "E-mail enregistré", paymentUpdated: "Moyen de paiement mis à jour", emailSet: "renseigné", emailNotSet: "non renseigné", emailFieldLabel: "E-mail", saveEmail: "Enregistrer l'e-mail", phoneFieldLabel: "Téléphone", paymentSection: "Moyen de paiement", preferredMethod: "Méthode préférée", methodCardShort: "Carte", methodCryptoShort: "Crypto", cardBindingStub: "Liaison de carte (stub)", cardBrandLabel: "Marque", cardLast4Label: "4 derniers chiffres", currentValue: "Actuel", fillAllFields: "Remplissez tous les champs", passwordsMismatch: "Les mots de passe ne correspondent pas", passwordUpdated: "Mot de passe mis à jour", phoneSet: "renseigné", phoneNotSet: "non renseigné", savePhone: "Enregistrer le téléphone", phoneSaved: "Téléphone mis à jour", contactVerifyTitle: "Confirmer le changement", contactVerifyHint: "Un code de vérification a été envoyé. Saisissez-le ci-dessous. En démo, le code est aussi dans la réponse serveur.", verificationCodePlaceholder: "Code à 6 chiffres", confirmWithCode: "Confirmer", codeSentToast: "Code envoyé — saisissez-le dans la fenêtre" },
-  support: { contactSupport: "Support", comingSoon: "Le support arrive bientôt" },
+  support: {
+    contactSupport: "Support",
+    comingSoon: "Le support arrive bientôt",
+    chatIntro:
+      "Posez vos questions sur la plateforme, les unités, les stratégies ou les sessions. Pour les paiements ou cas complexes, utilisez le formulaire — info@spin-strategy.io.",
+    chatPlaceholder: "Votre question…",
+    send: "Envoyer",
+    writing: "Réflexion…",
+    writeToSupport: "Écrire au support",
+    contactFormHint: "Nous enverrons votre message à l’équipe. Vous pouvez modifier le texte.",
+    yourName: "Nom",
+    yourEmail: "E-mail",
+    yourMessage: "Message",
+    phoneOptional: "Téléphone (facultatif)",
+    submitToTeam: "Envoyer le message",
+    messageSent: "Message envoyé. Nous revenons vers vous bientôt.",
+    aiUnavailable:
+      "L’assistant n’est pas configuré sur ce serveur. Utilisez le formulaire — réponse par e-mail.",
+    chatError: "Impossible d’obtenir une réponse. Réessayez ou utilisez le formulaire.",
+    suggestedContact: "Sinon, contactez-nous via le formulaire.",
+  },
   adminFinances: { title: "Finances", subtitle: "Suivi des recharges et crédits", search: "Recherche", searchPlaceholder: "Rechercher par e‑mail ou téléphone...", method: "Moyen", methodAll: "Tous", dateFrom: "Du", dateTo: "Au", topups: "Recharges", empty: "Aucune transaction pour le moment", receivedSummary: "Reçu", totalSummary: "Total", mempoolTitle: "DV.net Mempool", mempoolStatusAll: "Tous les statuts", mempoolStatusPending: "En attente de confirmation", mempoolStatusConfirmed: "Confirmé", mempoolUserPrefix: "utilisateur", mempoolNoUser: "sans utilisateur", mempoolNoEvents: "Aucun événement mempool pour la période sélectionnée", mempoolTopupPrefix: "recharge" },
   adminUsers: { delete: "Supprimer", block: "Bloquer", unblock: "Débloquer", addUnits: "Ajouter des unités", addUnitsTo: "Ajouter des unités à", currentBalance: "Solde actuel", amountLabel: "Montant", add: "Ajouter", searchPlaceholder: "Rechercher par e‑mail...", balanceLabel: "Solde", joinedLabel: "Inscription", noUsersTitle: "Aucun utilisateur trouvé", noUsersMatch: "Aucun utilisateur ne correspond à votre recherche.", noUsersYet: "Aucun utilisateur enregistré pour le moment.", onlineNow: "En ligne", onlineWindow: (seconds) => `dernières ${seconds}s`, blockDialogTitle: "Bloquer l'utilisateur", blockDialogHint: "sélectionnez la durée du blocage :", durationLabel: "Durée", duration1d: "1 jour", duration3d: "3 jours", duration1w: "1 semaine", duration1m: "1 mois", durationForever: "Définitivement", blockSubmit: "Bloquer", deleteConfirmTitle: "Supprimer l'utilisateur ?", deleteConfirmMessage: "Êtes-vous sûr de vouloir supprimer cet utilisateur ? Toutes les données seront définitivement supprimées.", cancel: "Annuler", blockedUntil: "Bloqué jusqu'au", userDeleted: "Utilisateur supprimé", userBlocked: "Utilisateur bloqué", userUnblocked: "Utilisateur débloqué", unitsAdded: "Unités ajoutées", error: "Erreur" },
   adminSettings: { title: "Paramètres du site", ethPerUnit: "$ par unité", ethPerUnitDesc: "Prix de 1 unité en USD", minUnitsPurchase: "Achat minimum d'unités", availableStrategiesPercent: "Stratégies disponibles %", availableStrategiesPercentDesc: "Pourcentage de stratégies disponibles quotidiennement", dailyResetTimeUtc: "Heure de réinitialisation quotidienne (UTC)", freeStrategyWinLimit: "Limite de gain de la stratégie gratuite", maxWinsPerStrategy: "Nombre max de victoires par stratégie", maxWinsPerStrategyDesc: "Combien de victoires sont autorisées avant la fermeture automatique de la session", treasuryEthAddress: "Adresse ETH du trésor", save: "Enregistrer", saved: "Paramètres enregistrés", error: "Erreur" },
@@ -1587,7 +1673,26 @@ const de: TranslationKeys = {
   paymentCheckout: { title: "Zahlung", subtitle: "Bankkarte oder Kryptowährung", amountLabel: "Aufladebetrag", chooseMethod: "Zahlungsmethode", payCard: "Bankkarte", payCrypto: "Kryptowährung", continueCrypto: "Weiter zur Krypto-Zahlung", confirmCard: "Guthaben aufladen", cryptoHint: "DV.net öffnet sich in einem neuen Tab; diese Seite kann offen bleiben.", configRequiredTitle: "Krypto-Zahlung nicht verfügbar", configRequiredBody: "DVNET_PAY_STORE_PREFIX (Zahlungslink ohne API im DV.net-Dashboard) oder DVNET_API_BASE + DVNET_API_KEY und Webhooks setzen (z. B. auf Render).", dvnetError: "Krypto-Zahlung konnte nicht erstellt werden", back: "Zurück", invalidAmount: "Ungültiger Betrag. Mindestens 10 Einheiten.", continueHint: "Betrag eingeben und + tippen – im nächsten Schritt Karte oder Krypto wählen." },
   play: { title: "Strategie nutzen", subtitle: "Wähle eine gekaufte Strategie, um eine Sitzung zu starten", step: "Schritt", betSize: "Einsatzgröße", chipsPerNumber: "Chips pro Zahl", stopSession: "Sitzung beenden", balance: "Guthaben", chipsReceived: "Chips erhalten", winLimit: "Gewinnlimit", recommendedNumbers: "Empfohlene Zahlen", betEach: "Chip(s) je", total: "Gesamt", chips: "Chips", enterWinningNumber: "Gewinnzahl eingeben", highlightedRecommended: "Hervorgehobene Zahlen sind empfohlene Wetten", roundHistory: "Rundenhistorie", clearRoundHistory: "Rundenhistorie leeren", roundHistoryCleared: "Rundenhistorie geleert", nums: "Zahlen", win: "Gewonnen", miss: "Verfehlt", startSession: "Sitzung starten", resumeSession: "Sitzung fortsetzen", cooldownActive: "Abkühlung aktiv", noStrategiesAvailable: "Keine Strategien verfügbar", purchaseFirst: "Kaufe zuerst eine Strategie, um sie zu nutzen.", cannotStartSession: "Sitzung kann nicht gestartet werden", sessionStopped: "Sitzung beendet", youWon: "Du hast gewonnen!", sessionEnded: "Sitzung beendet", congratsWinLimit: "Glückwunsch! Guthaben hat Gewinnlimit erreicht.", winsProgressLabel: "Gewinne", ofWord: "von", recommendedChipReserve: "Empfohlener Chip-Vorrat", rouletteFirst12: "1. Dutzend", rouletteSecond12: "2. Dutzend", rouletteThird12: "3. Dutzend", rouletteLow: "1-18", rouletteEven: "GERADE", rouletteOdd: "UNGERADE", rouletteHigh: "19-36", error: "Fehler" },
   accountPage: { subtitle: "Konto, Passwort und Zahlung verwalten", passwordSection: "Passwort ändern", currentPassword: "Aktuelles Passwort", newPassword: "Neues Passwort", confirmPassword: "Passwort bestätigen", save: "Speichern", emailSaved: "E-Mail gespeichert", paymentUpdated: "Zahlungsmethode aktualisiert", emailSet: "hinterlegt", emailNotSet: "nicht hinterlegt", emailFieldLabel: "E-Mail", saveEmail: "E-Mail speichern", phoneFieldLabel: "Telefon", paymentSection: "Zahlungsmethode", preferredMethod: "Bevorzugte Methode", methodCardShort: "Karte", methodCryptoShort: "Krypto", cardBindingStub: "Kartenbindung (Stub)", cardBrandLabel: "Marke", cardLast4Label: "Letzte 4 Ziffern", currentValue: "Aktuell", fillAllFields: "Alle Felder ausfüllen", passwordsMismatch: "Passwörter stimmen nicht überein", passwordUpdated: "Passwort aktualisiert", phoneSet: "hinterlegt", phoneNotSet: "nicht hinterlegt", savePhone: "Telefon speichern", phoneSaved: "Telefon aktualisiert", contactVerifyTitle: "Änderung bestätigen", contactVerifyHint: "Wir haben einen Bestätigungscode gesendet. Geben Sie ihn unten ein. Im Demo-Modus steht der Code auch in der Serverantwort.", verificationCodePlaceholder: "6-stelliger Code", confirmWithCode: "Bestätigen", codeSentToast: "Code gesendet — bitte im Dialog eingeben" },
-  support: { contactSupport: "Support", comingSoon: "Support kommt bald" },
+  support: {
+    contactSupport: "Support",
+    comingSoon: "Support kommt bald",
+    chatIntro:
+      "Fragen zu Plattform, Einheiten, Strategien oder Sessions. Bei Zahlungen oder komplexen Fällen bitte Formular — info@spin-strategy.io.",
+    chatPlaceholder: "Ihre Frage…",
+    send: "Senden",
+    writing: "Denke nach…",
+    writeToSupport: "Support schreiben",
+    contactFormHint: "Wir mailen Ihre Nachricht ans Team. Text unten anpassbar.",
+    yourName: "Name",
+    yourEmail: "E-Mail",
+    yourMessage: "Nachricht",
+    phoneOptional: "Telefon (optional)",
+    submitToTeam: "Nachricht senden",
+    messageSent: "Gesendet. Wir melden uns bald.",
+    aiUnavailable: "Assistent auf dem Server nicht konfiguriert. Bitte Formular nutzen.",
+    chatError: "Keine Antwort. Erneut versuchen oder Formular nutzen.",
+    suggestedContact: "Sonst Kontakt über das Formular.",
+  },
   adminFinances: { title: "Finanzen", subtitle: "Aufladungen und Gutschriften verfolgen", search: "Suche", searchPlaceholder: "Nach E‑Mail oder Telefon suchen...", method: "Methode", methodAll: "Alle", dateFrom: "Von", dateTo: "Bis", topups: "Aufladungen", empty: "Noch keine Transaktionen", receivedSummary: "Eingegangen", totalSummary: "Gesamt", mempoolTitle: "DV.net Mempool", mempoolStatusAll: "Alle Status", mempoolStatusPending: "Wartet auf Bestätigung", mempoolStatusConfirmed: "Bestätigt", mempoolUserPrefix: "benutzer", mempoolNoUser: "ohne benutzer", mempoolNoEvents: "Keine Mempool-Ereignisse im gewählten Zeitraum", mempoolTopupPrefix: "aufladung" },
   adminUsers: { delete: "Löschen", block: "Sperren", unblock: "Entsperren", addUnits: "Einheiten hinzufügen", addUnitsTo: "Einheiten hinzufügen für", currentBalance: "Aktuelles Guthaben", amountLabel: "Betrag", add: "Hinzufügen", searchPlaceholder: "Nach E‑Mail suchen...", balanceLabel: "Guthaben", joinedLabel: "Registriert", noUsersTitle: "Keine Benutzer gefunden", noUsersMatch: "Keine Benutzer entsprechen Ihrer Suche.", noUsersYet: "Noch keine registrierten Benutzer.", onlineNow: "Jetzt online", onlineWindow: (seconds) => `letzte ${seconds}s`, blockDialogTitle: "Benutzer sperren", blockDialogHint: "Sperrdauer wählen:", durationLabel: "Dauer", duration1d: "1 Tag", duration3d: "3 Tage", duration1w: "1 Woche", duration1m: "1 Monat", durationForever: "Dauerhaft", blockSubmit: "Sperren", deleteConfirmTitle: "Benutzer löschen?", deleteConfirmMessage: "Sind Sie sicher, dass Sie diesen Benutzer löschen möchten? Alle Daten werden dauerhaft entfernt.", cancel: "Abbrechen", blockedUntil: "Gesperrt bis", userDeleted: "Benutzer gelöscht", userBlocked: "Benutzer gesperrt", userUnblocked: "Benutzer entsperrt", unitsAdded: "Einheiten hinzugefügt", error: "Fehler" },
   adminSettings: { title: "Seiteneinstellungen", ethPerUnit: "$ pro Einheit", ethPerUnitDesc: "Preis von 1 Einheit in USD", minUnitsPurchase: "Mindestkauf von Einheiten", availableStrategiesPercent: "Verfügbare Strategien %", availableStrategiesPercentDesc: "Prozentsatz der täglich verfügbaren Strategien", dailyResetTimeUtc: "Tägliche Reset-Zeit (UTC)", freeStrategyWinLimit: "Gewinnlimit der Gratis-Strategie", maxWinsPerStrategy: "Maximale Gewinne pro Strategie", maxWinsPerStrategyDesc: "Wie viele Gewinne erlaubt sind, bevor die Sitzung automatisch beendet wird", treasuryEthAddress: "Treasury-ETH-Adresse", save: "Einstellungen speichern", saved: "Einstellungen gespeichert", error: "Fehler" },
@@ -1609,7 +1714,26 @@ const pt: TranslationKeys = {
   paymentCheckout: { title: "Pagamento", subtitle: "Cartão bancário ou criptomoeda", amountLabel: "Valor da recarga", chooseMethod: "Método de pagamento", payCard: "Cartão bancário", payCrypto: "Criptomoeda", continueCrypto: "Continuar para pagamento em cripto", confirmCard: "Recarregar saldo", cryptoHint: "O DV.net abre num novo separador; pode manter esta página aberta.", configRequiredTitle: "Pagamento em cripto indisponível", configRequiredBody: "Defina DVNET_PAY_STORE_PREFIX (link sem API no painel DV.net) ou DVNET_API_BASE + DVNET_API_KEY e webhooks (ex.: Render).", dvnetError: "Não foi possível criar o pagamento em cripto", back: "Voltar", invalidAmount: "Valor inválido. Mínimo 10 unidades.", continueHint: "Digite o valor e toque em + para escolher cartão ou cripto no próximo passo." },
   play: { title: "Usar estratégia", subtitle: "Selecione uma estratégia comprada para iniciar uma sessão", step: "Passo", betSize: "Tamanho da aposta", chipsPerNumber: "fichas por número", stopSession: "Parar sessão", balance: "Saldo", chipsReceived: "Fichas recebidas", winLimit: "Limite de ganho", recommendedNumbers: "Números recomendados", betEach: "ficha(s) cada", total: "Total", chips: "fichas", enterWinningNumber: "Insira o número vencedor", highlightedRecommended: "Os números destacados são apostas recomendadas", roundHistory: "Histórico de rodadas", clearRoundHistory: "Limpar histórico de rodadas", roundHistoryCleared: "Histórico de rodadas limpo", nums: "núms", win: "Vitória", miss: "Falhou", startSession: "Iniciar sessão", resumeSession: "Retomar sessão", cooldownActive: "Resfriamento ativo", noStrategiesAvailable: "Nenhuma estratégia disponível", purchaseFirst: "Compre uma estratégia primeiro para começar a usá-la.", cannotStartSession: "Não é possível iniciar a sessão", sessionStopped: "Sessão parada", youWon: "Você ganhou!", sessionEnded: "Sessão encerrada", congratsWinLimit: "Parabéns! O saldo atingiu o limite de ganho.", winsProgressLabel: "Vitórias", ofWord: "de", recommendedChipReserve: "Reserva de fichas recomendada", rouletteFirst12: "1.ª dúzia", rouletteSecond12: "2.ª dúzia", rouletteThird12: "3.ª dúzia", rouletteLow: "1-18", rouletteEven: "PAR", rouletteOdd: "ÍMPAR", rouletteHigh: "19-36", error: "Erro" },
   accountPage: { subtitle: "Gerir conta, senha e pagamento", passwordSection: "Alterar senha", currentPassword: "Senha atual", newPassword: "Nova senha", confirmPassword: "Confirmar senha", save: "Guardar", emailSaved: "E-mail guardado", paymentUpdated: "Método de pagamento atualizado", emailSet: "definido", emailNotSet: "não definido", emailFieldLabel: "E-mail", saveEmail: "Guardar e-mail", phoneFieldLabel: "Telefone", paymentSection: "Método de pagamento", preferredMethod: "Método preferido", methodCardShort: "Cartão", methodCryptoShort: "Cripto", cardBindingStub: "Vinculação de cartão (stub)", cardBrandLabel: "Marca", cardLast4Label: "Últimos 4 dígitos", currentValue: "Atual", fillAllFields: "Preencha todos os campos", passwordsMismatch: "As senhas não coincidem", passwordUpdated: "Senha atualizada", phoneSet: "definido", phoneNotSet: "não definido", savePhone: "Guardar telefone", phoneSaved: "Telefone atualizado", contactVerifyTitle: "Confirmar alteração", contactVerifyHint: "Enviámos um código. Introduza-o abaixo. Em modo demo o código também vem na resposta do servidor.", verificationCodePlaceholder: "Código de 6 dígitos", confirmWithCode: "Confirmar", codeSentToast: "Código enviado — introduza na janela" },
-  support: { contactSupport: "Suporte", comingSoon: "O suporte estará disponível em breve" },
+  support: {
+    contactSupport: "Suporte",
+    comingSoon: "O suporte estará disponível em breve",
+    chatIntro:
+      "Pergunte sobre a plataforma, unidades, estratégias ou sessões. Para pagamentos ou casos complexos, use o formulário — info@spin-strategy.io.",
+    chatPlaceholder: "A sua pergunta…",
+    send: "Enviar",
+    writing: "A pensar…",
+    writeToSupport: "Escrever ao suporte",
+    contactFormHint: "Enviaremos a mensagem à equipa. Pode editar o texto.",
+    yourName: "Nome",
+    yourEmail: "E-mail",
+    yourMessage: "Mensagem",
+    phoneOptional: "Telefone (opcional)",
+    submitToTeam: "Enviar mensagem",
+    messageSent: "Mensagem enviada. Responderemos em breve.",
+    aiUnavailable: "Assistente não configurado no servidor. Use o formulário.",
+    chatError: "Sem resposta. Tente de novo ou use o formulário.",
+    suggestedContact: "Se não ajudar, contacte-nos pelo formulário.",
+  },
   adminFinances: { title: "Finanças", subtitle: "Acompanhe recargas e créditos", search: "Buscar", searchPlaceholder: "Buscar por e‑mail ou telefone...", method: "Método", methodAll: "Todos", dateFrom: "De", dateTo: "Até", topups: "Recargas", empty: "Ainda não há transações", receivedSummary: "Recebido", totalSummary: "Total", mempoolTitle: "DV.net Mempool", mempoolStatusAll: "Todos os status", mempoolStatusPending: "Aguardando confirmação", mempoolStatusConfirmed: "Confirmado", mempoolUserPrefix: "usuário", mempoolNoUser: "sem usuário", mempoolNoEvents: "Sem eventos mempool no período selecionado", mempoolTopupPrefix: "recarga" },
   adminUsers: { delete: "Excluir", block: "Bloquear", unblock: "Desbloquear", addUnits: "Adicionar unidades", addUnitsTo: "Adicionar unidades para", currentBalance: "Saldo atual", amountLabel: "Quantidade", add: "Adicionar", searchPlaceholder: "Pesquisar por e‑mail...", balanceLabel: "Saldo", joinedLabel: "Cadastro", noUsersTitle: "Nenhum usuário encontrado", noUsersMatch: "Nenhum usuário corresponde à sua pesquisa.", noUsersYet: "Ainda não há usuários registrados.", onlineNow: "Online agora", onlineWindow: (seconds) => `últimos ${seconds}s`, blockDialogTitle: "Bloquear usuário", blockDialogHint: "selecione a duração do bloqueio:", durationLabel: "Duração", duration1d: "1 dia", duration3d: "3 dias", duration1w: "1 semana", duration1m: "1 mês", durationForever: "Para sempre", blockSubmit: "Bloquear", deleteConfirmTitle: "Excluir usuário?", deleteConfirmMessage: "Tem certeza que deseja excluir este usuário? Todos os dados serão removidos permanentemente.", cancel: "Cancelar", blockedUntil: "Bloqueado até", userDeleted: "Usuário excluído", userBlocked: "Usuário bloqueado", userUnblocked: "Usuário desbloqueado", unitsAdded: "Unidades adicionadas", error: "Erro" },
   adminSettings: { title: "Configurações do site", ethPerUnit: "$ por unidade", ethPerUnitDesc: "Preço de 1 unidade em USD", minUnitsPurchase: "Compra mínima de unidades", availableStrategiesPercent: "Estratégias disponíveis %", availableStrategiesPercentDesc: "Percentual de estratégias disponíveis diariamente", dailyResetTimeUtc: "Hora de reset diário (UTC)", freeStrategyWinLimit: "Limite de ganho da estratégia grátis", maxWinsPerStrategy: "Máximo de vitórias por estratégia", maxWinsPerStrategyDesc: "Quantas vitórias são permitidas antes de encerrar automaticamente a sessão", treasuryEthAddress: "Endereço ETH do tesouro", save: "Salvar configurações", saved: "Configurações salvas", error: "Erro" },
@@ -1630,7 +1754,26 @@ const zh: TranslationKeys = {
   paymentCheckout: { title: "付款", subtitle: "银行卡或加密货币", amountLabel: "充值金额", chooseMethod: "支付方式", payCard: "银行卡", payCrypto: "加密货币", continueCrypto: "前往加密货币付款", confirmCard: "充值余额", cryptoHint: "DV.net 将在新标签页打开，本页可保持打开。", configRequiredTitle: "暂不支持加密货币付款", configRequiredBody: "请配置 DVNET_PAY_STORE_PREFIX（DV.net 后台「无 API」付款链接）或 DVNET_API_BASE + DVNET_API_KEY，以及 webhook（如 Render）。", dvnetError: "无法创建加密货币付款", back: "返回", invalidAmount: "金额无效，最少 10 单位。", continueHint: "输入金额并点 +，下一步选择银行卡或加密货币。" },
   play: { title: "使用策略", subtitle: "选择已购策略开始会话", step: "步骤", betSize: "投注大小", chipsPerNumber: "每号码筹码", stopSession: "停止会话", balance: "余额", chipsReceived: "已获得筹码", winLimit: "盈利限制", recommendedNumbers: "推荐号码", betEach: "筹码/每个", total: "总计", chips: "筹码", enterWinningNumber: "输入中奖号码", highlightedRecommended: "高亮号码为推荐投注", roundHistory: "回合历史", clearRoundHistory: "清空回合历史", roundHistoryCleared: "回合历史已清空", nums: "号码", win: "赢", miss: "未中", startSession: "开始会话", resumeSession: "继续会话", cooldownActive: "冷却中", noStrategiesAvailable: "暂无可用策略", purchaseFirst: "请先购买策略后再使用。", cannotStartSession: "无法开始会话", sessionStopped: "会话已停止", youWon: "您赢了！", sessionEnded: "会话结束", congratsWinLimit: "恭喜！余额达到盈利限制。", winsProgressLabel: "胜场", ofWord: "/", recommendedChipReserve: "建议筹码储备", rouletteFirst12: "第一打", rouletteSecond12: "第二打", rouletteThird12: "第三打", rouletteLow: "1-18", rouletteEven: "双", rouletteOdd: "单", rouletteHigh: "19-36", error: "错误" },
   accountPage: { subtitle: "管理账户、密码与支付方式", passwordSection: "修改密码", currentPassword: "当前密码", newPassword: "新密码", confirmPassword: "确认密码", save: "保存", emailSaved: "邮箱已保存", paymentUpdated: "支付方式已更新", emailSet: "已填写", emailNotSet: "未填写", emailFieldLabel: "邮箱", saveEmail: "保存邮箱", phoneFieldLabel: "手机", paymentSection: "支付方式", preferredMethod: "首选方式", methodCardShort: "银行卡", methodCryptoShort: "加密货币", cardBindingStub: "绑定银行卡（演示）", cardBrandLabel: "卡品牌", cardLast4Label: "卡号后4位", currentValue: "当前", fillAllFields: "请填写所有字段", passwordsMismatch: "两次密码不一致", passwordUpdated: "密码已更新", phoneSet: "已填写", phoneNotSet: "未填写", savePhone: "保存手机", phoneSaved: "手机已更新", contactVerifyTitle: "确认更改", contactVerifyHint: "已发送验证码，请在下方输入。演示模式下服务器响应中也会包含验证码。", verificationCodePlaceholder: "6 位验证码", confirmWithCode: "确认", codeSentToast: "验证码已发送 — 请在对话框中输入" },
-  support: { contactSupport: "客服支持", comingSoon: "客服支持即将上线" },
+  support: {
+    contactSupport: "客服支持",
+    comingSoon: "客服支持即将上线",
+    chatIntro:
+      "可询问平台、单位、策略或会话。支付或复杂问题请用下方表单，我们将回复至 info@spin-strategy.io。",
+    chatPlaceholder: "输入您的问题…",
+    send: "发送",
+    writing: "思考中…",
+    writeToSupport: "联系客服",
+    contactFormHint: "我们将把消息发给团队，可编辑下方内容。",
+    yourName: "姓名",
+    yourEmail: "邮箱",
+    yourMessage: "留言",
+    phoneOptional: "手机（选填）",
+    submitToTeam: "发送留言",
+    messageSent: "已发送，我们会尽快回复。",
+    aiUnavailable: "服务器未配置智能助手，请使用下方表单。",
+    chatError: "无法获取回复，请重试或使用表单。",
+    suggestedContact: "若未解决，请通过表单联系我们。",
+  },
   adminFinances: { title: "财务", subtitle: "查看充值与入账", search: "搜索", searchPlaceholder: "按邮箱或手机号搜索...", method: "方式", methodAll: "全部", dateFrom: "从", dateTo: "到", topups: "充值记录", empty: "暂无交易", receivedSummary: "已入账", totalSummary: "总计", mempoolTitle: "DV.net Mempool", mempoolStatusAll: "全部状态", mempoolStatusPending: "待确认", mempoolStatusConfirmed: "已确认", mempoolUserPrefix: "用户", mempoolNoUser: "无用户", mempoolNoEvents: "所选时间段暂无 mempool 事件", mempoolTopupPrefix: "充值" },
   adminUsers: { delete: "删除", block: "封禁", unblock: "解除封禁", addUnits: "添加单位", addUnitsTo: "为以下用户添加单位：", currentBalance: "当前余额", amountLabel: "数量", add: "添加", searchPlaceholder: "按邮箱搜索...", balanceLabel: "余额", joinedLabel: "注册日期", noUsersTitle: "未找到用户", noUsersMatch: "没有符合搜索条件的用户。", noUsersYet: "暂无已注册用户。", onlineNow: "当前在线", onlineWindow: (seconds) => `最近 ${seconds} 秒`, blockDialogTitle: "封禁用户", blockDialogHint: "选择封禁时长：", durationLabel: "时长", duration1d: "1天", duration3d: "3天", duration1w: "1周", duration1m: "1个月", durationForever: "永久", blockSubmit: "封禁", deleteConfirmTitle: "删除用户？", deleteConfirmMessage: "确定要删除此用户吗？所有数据将被永久删除。", cancel: "取消", blockedUntil: "封禁至", userDeleted: "用户已删除", userBlocked: "用户已封禁", userUnblocked: "用户已解除封禁", unitsAdded: "单位已添加", error: "错误" },
   adminSettings: { title: "网站设置", ethPerUnit: "每单位 $（USD）", ethPerUnitDesc: "1 个单位的 USD 价格", minUnitsPurchase: "最小购买单位数", availableStrategiesPercent: "可用策略百分比", availableStrategiesPercentDesc: "每日可用策略占比", dailyResetTimeUtc: "每日重置时间（UTC）", freeStrategyWinLimit: "免费策略盈利上限", maxWinsPerStrategy: "每个策略最大胜场", maxWinsPerStrategyDesc: "达到该胜场后自动结束策略会话", treasuryEthAddress: "金库 ETH 地址", save: "保存设置", saved: "设置已保存", error: "错误" },

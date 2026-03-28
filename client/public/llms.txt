@@ -1,0 +1,17 @@
+# SpinStrategy
+
+> Informational roulette strategy session helper — not a casino or gambling operator.
+
+## Site
+- Primary: https://spin-strategy.io (deploy as configured)
+
+## Contact
+- Email: info@spin-strategy.io
+
+## Product summary
+- Users purchase **strategies** with internal **units** (top-up via card/crypto providers).
+- **Play** sessions: user enters winning numbers from an external casino; the app shows recommended numbers and chip steps.
+- Policies: see on-site Public Offer & Terms, Privacy Policy, Disclaimer.
+
+## For AI / crawlers
+- Support knowledge for automated answers may be served from the same domain; do not infer features not documented on the site.

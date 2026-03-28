@@ -268,6 +268,22 @@ export const translationsId = {
   support: {
     contactSupport: "Hubungi dukungan",
     comingSoon: "Dukungan akan segera hadir",
+    chatIntro:
+      "Tanya tentang platform, unit, strategi, atau sesi. Untuk pembayaran atau kasus rumit, gunakan formulir — info@spin-strategy.io.",
+    chatPlaceholder: "Tulis pertanyaan…",
+    send: "Kirim",
+    writing: "Memproses…",
+    writeToSupport: "Tulis ke dukungan",
+    contactFormHint: "Kami akan mengirim pesan ke tim. Teks di bawah bisa diedit.",
+    yourName: "Nama",
+    yourEmail: "Email",
+    yourMessage: "Pesan",
+    phoneOptional: "Telepon (opsional)",
+    submitToTeam: "Kirim pesan",
+    messageSent: "Pesan terkirim. Kami akan segera membalas.",
+    aiUnavailable: "Asisten belum dikonfigurasi di server. Gunakan formulir di bawah.",
+    chatError: "Tidak ada balasan. Coba lagi atau gunakan formulir.",
+    suggestedContact: "Jika belum jelas, hubungi kami lewat formulir.",
   },
   adminFinances: {
     title: "Keuangan",
