@@ -35,14 +35,6 @@ function formatRemainingTime(expiryIso: string | null, nowTs: number) {
   return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
 }
 
-function repurchaseCooldownMs(s: { repurchaseCooldownHours?: number | null }): number {
-  const h =
-    typeof s.repurchaseCooldownHours === "number" && Number.isFinite(s.repurchaseCooldownHours)
-      ? Math.max(0, Math.floor(s.repurchaseCooldownHours))
-      : 24;
-  return h * 60 * 60 * 1000;
-}
-
 /** Card body typography: larger than before; strategy title (h3) unchanged */
 const cardMetaVersion = "text-sm sm:text-base text-muted-foreground";
 const cardFieldLabel = "text-xs sm:text-sm text-muted-foreground";
@@ -337,26 +329,15 @@ export default function StrategiesPage() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
                   {strategies
                     // For "played-out strategies" we keep only entries that already have "playedAt"
-                    // (these come from the persistent played sessions list and contain the date).
-                    // This removes duplicates where the same run appears once with a cooldown timer
-                    // (derived from purchase) and once with the correct played date.
+                    // (persistent played sessions list). Cooldown countdown lives on purchased cards above.
                     .filter((s) => s.isPlayedOut && !!s.playedAt)
                     .sort((a, b) => {
                       const at = a.playedAt ? new Date(a.playedAt).getTime() : 0;
                       const bt = b.playedAt ? new Date(b.playedAt).getTime() : 0;
-                      const aHasTimer = at > 0 && at + repurchaseCooldownMs(a) > nowTs;
-                      const bHasTimer = bt > 0 && bt + repurchaseCooldownMs(b) > nowTs;
-
-                      // Put entries with an active timer on top (so the countdown is visible),
-                      // and keep "latest played" ordering inside groups.
-                      if (aHasTimer !== bHasTimer) return aHasTimer ? -1 : 1;
                       return bt - at;
                     })
                     .map((s) => {
                     const v = s.latestVersion;
-                    const playedAtTs = s.playedAt ? new Date(s.playedAt).getTime() : null;
-                    const timerUntilTs = playedAtTs != null ? playedAtTs + repurchaseCooldownMs(s) : null;
-                    const hasActiveTimer = timerUntilTs != null && timerUntilTs > nowTs;
                     return (
                       <Card
                         key={`played-${s.playedSessionId ?? s.id}-${v.id}`}
@@ -375,11 +356,6 @@ export default function StrategiesPage() {
                               <Badge variant="secondary" className="bg-muted text-foreground">
                                 {t.strategies.inactive}
                               </Badge>
-                              {hasActiveTimer && (
-                                <span className="text-xs sm:text-sm text-amber-300/90">
-                                  {t.strategies.availableUntilBuy}: {formatRemainingTime(new Date(timerUntilTs!).toISOString(), nowTs)}
-                                </span>
-                              )}
                             </div>
                           </div>
                           <div className="grid grid-cols-2 gap-2 sm:gap-3">
