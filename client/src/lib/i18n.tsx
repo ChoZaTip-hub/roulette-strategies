@@ -910,7 +910,7 @@ const ru: TranslationKeys = {
     purchasedSuccessfully: "Стратегии успешно куплены",
     purchaseFailed: "Ошибка покупки",
     infoDescription: "Стратегия показывает рекомендованные номера и шаг ставки после каждого ввода. Следуйте последовательности и фиксируйте каждый результат для корректной работы прогрессии.",
-    goToPlay: "Использовать",
+    goToPlay: "К стратегиям",
     playedStrategiesTitle: "Отыгранные стратегии",
     strategyActive: "Купить",
     maxWinsShort: "Максимум побед",
