@@ -99,6 +99,9 @@ function StrategyForm({
   );
   const [winLimit, setWinLimit] = useState(strategy?.latestVersion?.winLimit ?? 50);
   const [maxWins, setMaxWins] = useState(strategy?.latestVersion?.maxWins ?? 1);
+  const [repurchaseCooldownHours, setRepurchaseCooldownHours] = useState(
+    strategy?.repurchaseCooldownHours ?? 24,
+  );
   const [tables, setTables] = useState<RuleTable[]>(initialTables);
   const [selectedTableIds, setSelectedTableIds] = useState<number[]>(initialSelectedTableIds);
   const [selectedPreviewTableId, setSelectedPreviewTableId] = useState<string>(String(initialSelectedTableIds[0] ?? ""));
@@ -112,7 +115,7 @@ function StrategyForm({
         recommendedCount,
         winLimit,
         maxWins,
-        lossLimit: 980,
+        repurchaseCooldownHours: Math.min(8760, Math.max(0, Math.floor(repurchaseCooldownHours) || 0)),
         selectedTableIds,
         tables: [],
       };
@@ -246,6 +249,18 @@ function StrategyForm({
             onChange={(e) => setMaxWins(Math.max(1, parseInt(e.target.value) || 1))}
             data-testid="input-strategy-max-wins"
           />
+        </div>
+        <div className="space-y-2 md:col-span-2">
+          <Label>{t.adminStrategies.repurchaseCooldownHours}</Label>
+          <Input
+            type="number"
+            min={0}
+            max={8760}
+            value={repurchaseCooldownHours}
+            onChange={(e) => setRepurchaseCooldownHours(parseInt(e.target.value, 10) || 0)}
+            data-testid="input-strategy-repurchase-cooldown-hours"
+          />
+          <p className="text-xs text-muted-foreground">{t.adminStrategies.repurchaseCooldownHoursHint}</p>
         </div>
       </div>
 

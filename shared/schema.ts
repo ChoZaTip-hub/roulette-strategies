@@ -100,7 +100,8 @@ export const strategies = pgTable("strategies", {
   priceUnits: integer("price_units").notNull().default(10),
   recommendedCountDefault: integer("recommended_count_default").notNull().default(5),
   winLimitDefault: integer("win_limit_default").notNull().default(50),
-  lossLimitDefault: integer("loss_limit_default").notNull().default(980),
+  /** Hours until the user can buy this strategy again after a purchase (next-buy cooldown). */
+  repurchaseCooldownHours: integer("repurchase_cooldown_hours").notNull().default(24),
   isActive: boolean("is_active").notNull().default(true),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
@@ -123,7 +124,6 @@ export const strategyVersions = pgTable("strategy_versions", {
   recommendedCount: integer("recommended_count").notNull().default(5),
   winLimit: integer("win_limit").notNull().default(50),
   maxWins: integer("max_wins").notNull().default(1),
-  lossLimit: integer("loss_limit").notNull().default(980),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 
@@ -257,7 +257,6 @@ export const gameSessions = pgTable("game_sessions", {
   winLimit: integer("win_limit").notNull(),
   maxWins: integer("max_wins").notNull().default(1),
   winsCount: integer("wins_count").notNull().default(0),
-  lossLimit: integer("loss_limit").notNull(),
   startedAt: timestamp("started_at").notNull().defaultNow(),
   endedAt: timestamp("ended_at"),
   cooldownUntil: timestamp("cooldown_until"),

@@ -35,6 +35,14 @@ function formatRemainingTime(expiryIso: string | null, nowTs: number) {
   return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
 }
 
+function repurchaseCooldownMs(s: { repurchaseCooldownHours?: number | null }): number {
+  const h =
+    typeof s.repurchaseCooldownHours === "number" && Number.isFinite(s.repurchaseCooldownHours)
+      ? Math.max(0, Math.floor(s.repurchaseCooldownHours))
+      : 24;
+  return h * 60 * 60 * 1000;
+}
+
 /** Card body typography: larger than before; strategy title (h3) unchanged */
 const cardMetaVersion = "text-sm sm:text-base text-muted-foreground";
 const cardFieldLabel = "text-xs sm:text-sm text-muted-foreground";
@@ -334,11 +342,10 @@ export default function StrategiesPage() {
                     // (derived from purchase) and once with the correct played date.
                     .filter((s) => s.isPlayedOut && !!s.playedAt)
                     .sort((a, b) => {
-                      const H24_MS = 24 * 60 * 60 * 1000;
                       const at = a.playedAt ? new Date(a.playedAt).getTime() : 0;
                       const bt = b.playedAt ? new Date(b.playedAt).getTime() : 0;
-                      const aHasTimer = at > 0 && at + H24_MS > nowTs;
-                      const bHasTimer = bt > 0 && bt + H24_MS > nowTs;
+                      const aHasTimer = at > 0 && at + repurchaseCooldownMs(a) > nowTs;
+                      const bHasTimer = bt > 0 && bt + repurchaseCooldownMs(b) > nowTs;
 
                       // Put entries with an active timer on top (so the countdown is visible),
                       // and keep "latest played" ordering inside groups.
@@ -348,7 +355,7 @@ export default function StrategiesPage() {
                     .map((s) => {
                     const v = s.latestVersion;
                     const playedAtTs = s.playedAt ? new Date(s.playedAt).getTime() : null;
-                    const timerUntilTs = playedAtTs != null ? playedAtTs + 24 * 60 * 60 * 1000 : null;
+                    const timerUntilTs = playedAtTs != null ? playedAtTs + repurchaseCooldownMs(s) : null;
                     const hasActiveTimer = timerUntilTs != null && timerUntilTs > nowTs;
                     return (
                       <Card

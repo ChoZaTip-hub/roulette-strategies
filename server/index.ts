@@ -143,6 +143,23 @@ ALTER TABLE strategy_purchases
   }
   try {
     await pool.query(`
+ALTER TABLE strategies
+  ADD COLUMN IF NOT EXISTS repurchase_cooldown_hours integer NOT NULL DEFAULT 24;
+`);
+  } catch (e) {
+    console.error("Migration strategies repurchase_cooldown_hours:", e);
+  }
+  try {
+    await pool.query(`
+ALTER TABLE game_sessions DROP COLUMN IF EXISTS loss_limit;
+ALTER TABLE strategy_versions DROP COLUMN IF EXISTS loss_limit;
+ALTER TABLE strategies DROP COLUMN IF EXISTS loss_limit_default;
+`);
+  } catch (e) {
+    console.error("Migration drop loss_limit columns:", e);
+  }
+  try {
+    await pool.query(`
 CREATE TABLE IF NOT EXISTS dvnet_mempool_events (
   id SERIAL PRIMARY KEY,
   tx_ref TEXT NOT NULL UNIQUE,

@@ -41,6 +41,11 @@ function adminStrategyPayloadFromBody(body: unknown): AdminStrategyPayload {
         .filter((v) => Number.isInteger(v) && v > 0)
     : [];
 
+  const parsedCooldown = Number(raw.repurchaseCooldownHours);
+  const repurchaseCooldownHours = Number.isFinite(parsedCooldown)
+    ? Math.min(8760, Math.max(0, Math.floor(parsedCooldown)))
+    : 24;
+
   return {
     name: typeof raw.name === "string" ? raw.name : "",
     description,
@@ -48,7 +53,7 @@ function adminStrategyPayloadFromBody(body: unknown): AdminStrategyPayload {
     recommendedCount: Math.max(1, Math.floor(Number(raw.recommendedCount) || 5)),
     winLimit: Math.max(1, Math.floor(Number(raw.winLimit) || 50)),
     maxWins,
-    lossLimit: Math.max(1, Math.floor(Number(raw.lossLimit) || 980)),
+    repurchaseCooldownHours,
     tables: tablesFinal,
     selectedTableIds,
   };
@@ -1528,7 +1533,6 @@ export async function registerRoutes(
         strategyVersionId,
         version.winLimit,
         version.maxWins,
-        version.lossLimit
       );
 
       res.json(session);

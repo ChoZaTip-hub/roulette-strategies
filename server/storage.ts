@@ -52,7 +52,7 @@ export interface IStorage {
     recommendedCount: number;
     winLimit: number;
     maxWins: number;
-    lossLimit: number;
+    repurchaseCooldownHours: number;
     tables: { name: string; sortOrder: number; rules: { lastNumber: number; recommendedNumbers: number[] }[] }[];
     selectedTableIds?: number[];
   }): Promise<Strategy>;
@@ -64,7 +64,7 @@ export interface IStorage {
     recommendedCount: number;
     winLimit: number;
     maxWins: number;
-    lossLimit: number;
+    repurchaseCooldownHours: number;
     tables: { name: string; sortOrder: number; rules: { lastNumber: number; recommendedNumbers: number[] }[] }[];
     selectedTableIds?: number[];
   }): Promise<Strategy>;
@@ -138,7 +138,7 @@ export interface IStorage {
   invalidateUserStrategyPurchase(userId: number, strategyVersionId: number): Promise<void>;
   invalidateUserStrategyPurchasesByStrategy(userId: number, strategyId: number): Promise<void>;
 
-  createGameSession(userId: number, strategyVersionId: number, winLimit: number, maxWins: number, lossLimit: number): Promise<GameSession>;
+  createGameSession(userId: number, strategyVersionId: number, winLimit: number, maxWins: number): Promise<GameSession>;
   getActiveSession(userId: number): Promise<(GameSession & { strategyName: string; strategyDescription: string; steps: GameStep[]; recommendedNumbers: number[] }) | null>;
   updateGameSession(id: number, data: Partial<GameSession>): Promise<void>;
   addGameStep(data: { sessionId: number; inputNumber: number; recommendedNumbers: number[]; betSize: number; isWin: boolean; balanceAfter: number }): Promise<GameStep>;
@@ -375,7 +375,7 @@ class DatabaseStorage implements IStorage {
     recommendedCount: number;
     winLimit: number;
     maxWins: number;
-    lossLimit: number;
+    repurchaseCooldownHours: number;
     tables: { name: string; sortOrder: number; rules: { lastNumber: number; recommendedNumbers: number[] }[] }[];
     selectedTableIds?: number[];
   }): Promise<Strategy> {
@@ -386,7 +386,7 @@ class DatabaseStorage implements IStorage {
         priceUnits: data.priceUnits,
         recommendedCountDefault: data.recommendedCount,
         winLimitDefault: data.winLimit,
-        lossLimitDefault: data.lossLimit,
+        repurchaseCooldownHours: data.repurchaseCooldownHours,
       })
       .returning();
 
@@ -401,7 +401,6 @@ class DatabaseStorage implements IStorage {
         recommendedCount: data.recommendedCount,
         winLimit: data.winLimit,
         maxWins: data.maxWins,
-        lossLimit: data.lossLimit,
       })
       .returning();
 
@@ -451,7 +450,7 @@ class DatabaseStorage implements IStorage {
     recommendedCount: number;
     winLimit: number;
     maxWins: number;
-    lossLimit: number;
+    repurchaseCooldownHours: number;
     tables: { name: string; sortOrder: number; rules: { lastNumber: number; recommendedNumbers: number[] }[] }[];
     selectedTableIds?: number[];
   }): Promise<Strategy> {
@@ -462,7 +461,7 @@ class DatabaseStorage implements IStorage {
         priceUnits: data.priceUnits,
         recommendedCountDefault: data.recommendedCount,
         winLimitDefault: data.winLimit,
-        lossLimitDefault: data.lossLimit,
+        repurchaseCooldownHours: data.repurchaseCooldownHours,
       })
       .where(eq(strategies.id, id))
       .returning();
@@ -481,7 +480,6 @@ class DatabaseStorage implements IStorage {
         recommendedCount: data.recommendedCount,
         winLimit: data.winLimit,
         maxWins: data.maxWins,
-        lossLimit: data.lossLimit,
       })
       .returning();
 
@@ -928,7 +926,21 @@ class DatabaseStorage implements IStorage {
   }
 
   async purchaseStrategy(userId: number, strategyVersionId: number, priceUnits: number): Promise<StrategyPurchase> {
-    const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000);
+    const [ver] = await db
+      .select({ strategyId: strategyVersions.strategyId })
+      .from(strategyVersions)
+      .where(eq(strategyVersions.id, strategyVersionId))
+      .limit(1);
+    let cooldownHours = 24;
+    if (ver?.strategyId != null) {
+      const [st] = await db
+        .select({ h: strategies.repurchaseCooldownHours })
+        .from(strategies)
+        .where(eq(strategies.id, ver.strategyId))
+        .limit(1);
+      if (st && Number.isFinite(st.h)) cooldownHours = Math.min(8760, Math.max(0, Math.floor(Number(st.h))));
+    }
+    const expiresAt = new Date(Date.now() + cooldownHours * 60 * 60 * 1000);
     const [purchase] = await db
       .insert(strategyPurchases)
       .values({ userId, strategyVersionId, priceUnits, expiresAt })
@@ -1220,7 +1232,7 @@ class DatabaseStorage implements IStorage {
     await db.update(strategyPurchases).set({ consumedAt: new Date() }).where(eq(strategyPurchases.id, purchase.id));
   }
 
-  async createGameSession(userId: number, strategyVersionId: number, winLimit: number, maxWins: number, lossLimit: number): Promise<GameSession> {
+  async createGameSession(userId: number, strategyVersionId: number, winLimit: number, maxWins: number): Promise<GameSession> {
     // Randomly choose one of selected strategy tables for this run.
     // This table selection is applied at session start so each run may use a different table.
     const purchase = await this.getPurchaseByUserAndVersion(userId, strategyVersionId);
@@ -1242,7 +1254,7 @@ class DatabaseStorage implements IStorage {
 
     const [session] = await db
       .insert(gameSessions)
-      .values({ userId, strategyVersionId, winLimit, maxWins, winsCount: 0, lossLimit })
+      .values({ userId, strategyVersionId, winLimit, maxWins, winsCount: 0 })
       .returning();
     return session;
   }
@@ -1335,7 +1347,12 @@ class DatabaseStorage implements IStorage {
 
   async clearPlayedStrategyHistory(userId: number): Promise<void> {
     const completedSessions = await db
-      .select({ id: gameSessions.id, endedAt: gameSessions.endedAt, startedAt: gameSessions.startedAt })
+      .select({
+        id: gameSessions.id,
+        endedAt: gameSessions.endedAt,
+        startedAt: gameSessions.startedAt,
+        strategyVersionId: gameSessions.strategyVersionId,
+      })
       .from(gameSessions)
       .where(
         and(
@@ -1345,17 +1362,41 @@ class DatabaseStorage implements IStorage {
       );
     if (completedSessions.length === 0) return;
 
-    const H24_MS = 24 * 60 * 60 * 1000;
     const now = Date.now();
+    const versionIds = Array.from(new Set(completedSessions.map((s) => s.strategyVersionId)));
+    const versions =
+      versionIds.length > 0
+        ? await db
+            .select({ id: strategyVersions.id, strategyId: strategyVersions.strategyId })
+            .from(strategyVersions)
+            .where(inArray(strategyVersions.id, versionIds))
+        : [];
+    const stratIds = Array.from(new Set(versions.map((v) => v.strategyId)));
+    const stratRows =
+      stratIds.length > 0
+        ? await db
+            .select({ id: strategies.id, repurchaseCooldownHours: strategies.repurchaseCooldownHours })
+            .from(strategies)
+            .where(inArray(strategies.id, stratIds))
+        : [];
+    const stratHours = new Map<number, number>();
+    for (const r of stratRows) {
+      const h = Number.isFinite(r.repurchaseCooldownHours) ? Math.min(8760, Math.max(0, Math.floor(r.repurchaseCooldownHours))) : 24;
+      stratHours.set(r.id, h);
+    }
+    const versionCooldownMs = new Map<number, number>();
+    for (const v of versions) {
+      const h = stratHours.get(v.strategyId) ?? 24;
+      versionCooldownMs.set(v.id, h * 60 * 60 * 1000);
+    }
 
-    // Keep recent completed sessions within the 24h cooldown window.
-    // Otherwise, the strategy becomes playable again after "clear history",
-    // which breaks the cooldown expectation.
+    // Keep recent completed sessions within this strategy's repurchase cooldown window.
     const idsToDelete: number[] = [];
     for (const s of completedSessions) {
       const playedAt = (s.endedAt ?? s.startedAt) as Date | null;
       const playedAtTs = playedAt ? new Date(playedAt).getTime() : 0;
-      const keep = playedAtTs > 0 && playedAtTs + H24_MS > now;
+      const ms = versionCooldownMs.get(s.strategyVersionId) ?? 24 * 60 * 60 * 1000;
+      const keep = playedAtTs > 0 && playedAtTs + ms > now;
       if (!keep) idsToDelete.push(s.id);
     }
 
