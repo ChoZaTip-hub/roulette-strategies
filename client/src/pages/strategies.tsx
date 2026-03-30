@@ -108,8 +108,10 @@ export default function StrategiesPage() {
       return res.json();
     },
     onSuccess: async () => {
-      // default staleTime is Infinity — invalidate alone may not refetch; force fresh list
-      await queryClient.refetchQueries({ queryKey: ["/api/strategies/available"] });
+      // staleTime is Infinity — refetchQueries may skip the network; write fresh data into cache
+      const res = await apiRequest("GET", "/api/strategies/available");
+      const data = (await res.json()) as AvailableStrategy[];
+      queryClient.setQueryData(["/api/strategies/available"], data);
       toast({ title: language === "ru" ? "История очищена" : "History cleared" });
     },
     onError: (error: Error) => {

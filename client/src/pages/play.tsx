@@ -325,8 +325,14 @@ export default function PlayPage() {
       return res.json();
     },
     onSuccess: async () => {
-      await queryClient.refetchQueries({ queryKey: ["/api/sessions/active"] });
-      await queryClient.refetchQueries({ queryKey: ["/api/sessions"] });
+      const [activeRes, sessionsRes] = await Promise.all([
+        apiRequest("GET", "/api/sessions/active"),
+        apiRequest("GET", "/api/sessions"),
+      ]);
+      const active = (await activeRes.json()) as ActiveSession | null;
+      const sessions = (await sessionsRes.json()) as (GameSession & { strategyName: string })[];
+      queryClient.setQueryData(["/api/sessions/active"], active);
+      queryClient.setQueryData(["/api/sessions"], sessions);
       toast({ title: t.play.roundHistoryCleared });
     },
     onError: (error: Error) => {
