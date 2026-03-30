@@ -1,5 +1,12 @@
+import { useState } from "react";
 import { useI18n } from "@/lib/i18n";
 import { PlayCircle } from "lucide-react";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 
 type HowToSection = {
   title: string;
@@ -11,6 +18,10 @@ type HowToPlayLang = {
   title: string;
   intro: string;
   sections: HowToSection[];
+  sessionImageAlt: string;
+  sessionImageCaption: string;
+  tableImageAlt: string;
+  tableImageCaption: string;
 };
 
 const HOW_TO_PLAY: Record<string, HowToPlayLang> = {
@@ -63,6 +74,12 @@ const HOW_TO_PLAY: Record<string, HowToPlayLang> = {
         ],
       },
     ],
+    sessionImageAlt: "Экран запуска сессии с выбором стратегии и лимитов",
+    sessionImageCaption:
+      "Иллюстрация: выбор стратегии, лимита выигрыша и лимита остановки перед стартом сессии.",
+    tableImageAlt: "Зелёный рулеточный стол с подсвеченными рекомендуемыми номерами",
+    tableImageCaption:
+      "Иллюстрация: зелёный стол, где вы вводите выигрышные номера и видите подсвеченные рекомендации.",
   },
   en: {
     title: "How to Use the Platform",
@@ -113,6 +130,12 @@ const HOW_TO_PLAY: Record<string, HowToPlayLang> = {
         ],
       },
     ],
+    sessionImageAlt: "Session start screen with strategy and limit selection",
+    sessionImageCaption:
+      "Illustration: choosing a strategy, win limit, and stop limit before starting a session.",
+    tableImageAlt: "Green roulette table with highlighted recommended numbers",
+    tableImageCaption:
+      "Illustration: the green table where you enter winning numbers and see highlighted recommendations.",
   },
   es: {
     title: "Cómo usar la plataforma",
@@ -164,6 +187,12 @@ const HOW_TO_PLAY: Record<string, HowToPlayLang> = {
         ],
       },
     ],
+    sessionImageAlt: "Pantalla de inicio de sesión con elección de estrategia y límites",
+    sessionImageCaption:
+      "Ilustración: elección de estrategia, límite de ganancia y límite de parada antes de iniciar la sesión.",
+    tableImageAlt: "Mesa de ruleta verde con números recomendados resaltados",
+    tableImageCaption:
+      "Ilustración: la mesa verde donde introduces los números ganadores y ves las recomendaciones resaltadas.",
   },
   fr: {
     title: "Comment utiliser la plateforme",
@@ -215,6 +244,12 @@ const HOW_TO_PLAY: Record<string, HowToPlayLang> = {
         ],
       },
     ],
+    sessionImageAlt: "Écran de démarrage de session avec choix de stratégie et limites",
+    sessionImageCaption:
+      "Illustration : choix de la stratégie, du plafond de gain et de la limite d’arrêt avant de lancer la session.",
+    tableImageAlt: "Table de roulette verte avec numéros recommandés surlignés",
+    tableImageCaption:
+      "Illustration : la table verte où vous saisissez les numéros gagnants et voyez les recommandations surlignées.",
   },
   de: {
     title: "Wie man die Plattform nutzt",
@@ -266,6 +301,12 @@ const HOW_TO_PLAY: Record<string, HowToPlayLang> = {
         ],
       },
     ],
+    sessionImageAlt: "Sitzungsstart mit Strategie- und Limitauswahl",
+    sessionImageCaption:
+      "Illustration: Auswahl von Strategie, Gewinnlimit und Stopplimit vor Sitzungsbeginn.",
+    tableImageAlt: "Grüner Roulette-Tisch mit hervorgehobenen empfohlenen Zahlen",
+    tableImageCaption:
+      "Illustration: der grüne Tisch, auf dem Sie Gewinnzahlen eingeben und hervorgehobene Empfehlungen sehen.",
   },
   pt: {
     title: "Como usar a plataforma",
@@ -317,6 +358,12 @@ const HOW_TO_PLAY: Record<string, HowToPlayLang> = {
         ],
       },
     ],
+    sessionImageAlt: "Ecrã de início de sessão com escolha de estratégia e limites",
+    sessionImageCaption:
+      "Ilustração: escolha da estratégia, limite de ganho e limite de paragem antes de iniciar a sessão.",
+    tableImageAlt: "Mesa de roleta verde com números recomendados destacados",
+    tableImageCaption:
+      "Ilustração: a mesa verde onde introduz os números vencedores e vê as recomendações destacadas.",
   },
   zh: {
     title: "如何使用该平台",
@@ -368,6 +415,10 @@ const HOW_TO_PLAY: Record<string, HowToPlayLang> = {
         ],
       },
     ],
+    sessionImageAlt: "启动会话界面：选择策略与限额",
+    sessionImageCaption: "示意图：开始会话前选择策略、盈利上限与停止上限。",
+    tableImageAlt: "绿色轮盘桌与高亮推荐号码",
+    tableImageCaption: "示意图：在绿色牌桌上输入中奖号码并查看高亮推荐。",
   },
   id: {
     title: "Cara menggunakan platform",
@@ -418,6 +469,12 @@ const HOW_TO_PLAY: Record<string, HowToPlayLang> = {
         ],
       },
     ],
+    sessionImageAlt: "Layar mulai sesi dengan pemilihan strategi dan batas",
+    sessionImageCaption:
+      "Ilustrasi: memilih strategi, batas menang, dan batas berhenti sebelum memulai sesi.",
+    tableImageAlt: "Meja roulette hijau dengan nomor yang direkomendasikan disorot",
+    tableImageCaption:
+      "Ilustrasi: meja hijau tempat Anda memasukkan nomor pemenang dan melihat rekomendasi yang disorot.",
   },
 };
 
@@ -444,6 +501,7 @@ function HowToSectionBlock({ section }: { section: HowToSection }) {
 export default function HowToPlayPage() {
   const { language } = useI18n();
   const t = HOW_TO_PLAY[language] ?? HOW_TO_PLAY.en;
+  const [lightbox, setLightbox] = useState<{ src: string; alt: string } | null>(null);
 
   return (
     <div className="max-w-4xl mx-auto px-4 py-8 space-y-6">
@@ -465,13 +523,20 @@ export default function HowToPlayPage() {
           <HowToSectionBlock section={t.sections[1]} />
         </div>
         <div className="space-y-3">
-          <img
-            src="/how-to-play-session.svg"
-            alt="Экран запуска сессии с выбором стратегии и лимитов"
-            className="w-full max-w-md mx-auto rounded-xl border border-border/40 shadow-sm"
-          />
+          <button
+            type="button"
+            className="block w-full max-w-md mx-auto rounded-xl border border-border/40 shadow-sm overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background cursor-zoom-in"
+            onClick={() => setLightbox({ src: "/how-to-play-session.svg", alt: t.sessionImageAlt })}
+            aria-label={t.sessionImageAlt}
+          >
+            <img
+              src="/how-to-play-session.svg"
+              alt=""
+              className="w-full h-auto block hover:opacity-95 transition-opacity"
+            />
+          </button>
           <p className="text-xs text-muted-foreground text-center font-description">
-            Иллюстрация: выбор стратегии, лимита выигрыша и лимита остановки перед стартом сессии.
+            {t.sessionImageCaption}
           </p>
         </div>
       </div>
@@ -482,16 +547,38 @@ export default function HowToPlayPage() {
           <HowToSectionBlock section={t.sections[3]} />
         </div>
         <div className="space-y-3">
-          <img
-            src="/how-to-play-table.svg"
-            alt="Рулеточный стол с подсвеченными рекомендуемыми номерами"
-            className="w-full max-w-md mx-auto rounded-xl border border-border/40 shadow-sm"
-          />
+          <button
+            type="button"
+            className="block w-full max-w-md mx-auto rounded-xl border border-border/40 shadow-sm overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background cursor-zoom-in"
+            onClick={() => setLightbox({ src: "/how-to-play-green-table.png", alt: t.tableImageAlt })}
+            aria-label={t.tableImageAlt}
+          >
+            <img
+              src="/how-to-play-green-table.png"
+              alt=""
+              className="w-full h-auto block hover:opacity-95 transition-opacity"
+            />
+          </button>
           <p className="text-xs text-muted-foreground text-center font-description">
-            Иллюстрация: зелёный стол, где вы вводите выигрышные номера и видите подсвеченные рекомендации.
+            {t.tableImageCaption}
           </p>
         </div>
       </div>
+
+      <Dialog open={!!lightbox} onOpenChange={(open) => !open && setLightbox(null)}>
+        <DialogContent className="max-w-[min(96vw,56rem)] max-h-[90vh] overflow-y-auto p-3 sm:p-6">
+          <DialogHeader className="sr-only">
+            <DialogTitle>{lightbox?.alt ?? ""}</DialogTitle>
+          </DialogHeader>
+          {lightbox ? (
+            <img
+              src={lightbox.src}
+              alt={lightbox.alt}
+              className="w-full h-auto rounded-md border border-border/30"
+            />
+          ) : null}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

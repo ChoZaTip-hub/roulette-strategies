@@ -5,6 +5,7 @@ import { useI18n } from "@/lib/i18n";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/password-input";
 import { Badge } from "@/components/ui/badge";
 import { Label } from "@/components/ui/label";
 import {
@@ -30,6 +31,7 @@ export default function AccountPage() {
   const { toast } = useToast();
   const { t } = useI18n();
   const a = t.accountPage;
+  const pw = { show: t.auth.showPassword, hide: t.auth.hidePassword };
 
   const { data: account, isLoading } = useQuery<AccountData>({
     queryKey: ["/api/account"],
@@ -180,29 +182,35 @@ export default function AccountPage() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="space-y-2">
                 <Label>{a.currentPassword}</Label>
-                <Input
-                  type="password"
+                <PasswordInput
                   value={currentPassword}
                   onChange={(e) => setCurrentPassword(e.target.value)}
                   data-testid="input-current-password"
+                  showLabel={pw.show}
+                  hideLabel={pw.hide}
+                  autoComplete="current-password"
                 />
               </div>
               <div className="space-y-2">
                 <Label>{a.newPassword}</Label>
-                <Input
-                  type="password"
+                <PasswordInput
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
                   data-testid="input-new-password"
+                  showLabel={pw.show}
+                  hideLabel={pw.hide}
+                  autoComplete="new-password"
                 />
               </div>
               <div className="space-y-2 sm:col-span-2">
                 <Label>{a.confirmPassword}</Label>
-                <Input
-                  type="password"
+                <PasswordInput
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   data-testid="input-confirm-password"
+                  showLabel={pw.show}
+                  hideLabel={pw.hide}
+                  autoComplete="new-password"
                 />
               </div>
             </div>

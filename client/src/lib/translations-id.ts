@@ -57,6 +57,8 @@ export const translationsId = {
     passwordsMismatch: "Kata sandi tidak cocok",
     phone: "Telepon",
     phonePlaceholder: "+62…",
+    showPassword: "Tampilkan kata sandi",
+    hidePassword: "Sembunyikan kata sandi",
   },
   home: {
     premiumPlatform: "Penganalisis roulette premium",

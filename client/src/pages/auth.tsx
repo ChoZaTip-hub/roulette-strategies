@@ -11,6 +11,7 @@ import { useAuth } from "@/lib/auth";
 import { useI18n } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/password-input";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -137,7 +138,13 @@ function LoginForm() {
             <FormItem>
               <FormLabel>{t.auth.password}</FormLabel>
               <FormControl>
-                <Input type="password" placeholder={t.auth.passwordPlaceholder} data-testid="input-login-password" {...field} />
+                <PasswordInput
+                  placeholder={t.auth.passwordPlaceholder}
+                  data-testid="input-login-password"
+                  showLabel={t.auth.showPassword}
+                  hideLabel={t.auth.hidePassword}
+                  {...field}
+                />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -244,19 +251,23 @@ function LoginForm() {
 
           {resetStep === "newPassword" && (
             <>
-              <Input
-                type="password"
+              <PasswordInput
                 value={resetNewPassword}
                 onChange={(e) => setResetNewPassword(e.target.value)}
                 placeholder={t.auth.passwordRegisterPlaceholder}
                 data-testid="input-reset-new-password"
+                showLabel={t.auth.showPassword}
+                hideLabel={t.auth.hidePassword}
+                autoComplete="new-password"
               />
-              <Input
-                type="password"
+              <PasswordInput
                 value={resetConfirmPassword}
                 onChange={(e) => setResetConfirmPassword(e.target.value)}
                 placeholder={t.auth.confirmPasswordLabel}
                 data-testid="input-reset-confirm-password"
+                showLabel={t.auth.showPassword}
+                hideLabel={t.auth.hidePassword}
+                autoComplete="new-password"
               />
               <Button
                 type="button"
@@ -459,7 +470,14 @@ function RegisterForm() {
             <FormItem>
               <FormLabel>{t.auth.password}</FormLabel>
               <FormControl>
-                <Input type="password" placeholder={t.auth.passwordRegisterPlaceholder} data-testid="input-register-password" {...field} />
+                <PasswordInput
+                  placeholder={t.auth.passwordRegisterPlaceholder}
+                  data-testid="input-register-password"
+                  showLabel={t.auth.showPassword}
+                  hideLabel={t.auth.hidePassword}
+                  autoComplete="new-password"
+                  {...field}
+                />
               </FormControl>
               <FormMessage />
             </FormItem>
