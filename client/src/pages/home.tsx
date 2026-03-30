@@ -361,7 +361,10 @@ export default function Home() {
               <img
                 src="/how-to-play-green-table.png"
                 alt=""
-                className="w-full h-auto block"
+                width={1024}
+                height={569}
+                decoding="async"
+                className="w-full h-auto max-w-[1024px] mx-auto block [image-rendering:high-quality]"
               />
             </div>
             <p className="text-xs text-muted-foreground text-center font-description">

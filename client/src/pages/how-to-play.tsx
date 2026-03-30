@@ -8,6 +8,15 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 
+/** Intrinsic size of screenshots in /public (avoids upscaling past source; helps layout). Files are JPEG data, 1024px wide. */
+const IMG_SESSION_W = 1024;
+const IMG_SESSION_H = 555;
+const IMG_TABLE_W = 1024;
+const IMG_TABLE_H = 569;
+
+const screenshotImgClass =
+  "w-full h-auto max-w-[1024px] block [image-rendering:high-quality]";
+
 type HowToSection = {
   title: string;
   body: string;
@@ -497,7 +506,7 @@ export default function HowToPlayPage() {
   const [lightbox, setLightbox] = useState<{ src: string; alt: string } | null>(null);
 
   return (
-    <div className="max-w-4xl mx-auto px-4 py-8 space-y-6">
+    <div className="max-w-6xl mx-auto px-4 py-8 space-y-6">
       <div className="flex items-center gap-3 mb-6">
         <div className="w-10 h-10 rounded-md bg-amber-500/10 border border-amber-500/20 flex items-center justify-center shrink-0">
           <PlayCircle className="h-5 w-5 text-amber-500" />
@@ -518,14 +527,17 @@ export default function HowToPlayPage() {
         <div className="space-y-3">
           <button
             type="button"
-            className="block w-full max-w-md mx-auto rounded-xl border border-border/40 shadow-sm overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background cursor-zoom-in"
+            className="block w-full rounded-xl border border-border/40 shadow-sm overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background cursor-zoom-in"
             onClick={() => setLightbox({ src: "/how-to-play-strategies.png", alt: t.sessionImageAlt })}
             aria-label={t.sessionImageAlt}
           >
             <img
               src="/how-to-play-strategies.png"
               alt=""
-              className="w-full h-auto block hover:opacity-95 transition-opacity"
+              width={IMG_SESSION_W}
+              height={IMG_SESSION_H}
+              decoding="async"
+              className={screenshotImgClass}
             />
           </button>
           <p className="text-xs text-muted-foreground text-center font-description">
@@ -542,14 +554,17 @@ export default function HowToPlayPage() {
         <div className="space-y-3 sm:col-start-2 sm:row-start-1 sm:row-span-2">
           <button
             type="button"
-            className="block w-full max-w-md mx-auto rounded-xl border border-border/40 shadow-sm overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background cursor-zoom-in"
+            className="block w-full rounded-xl border border-border/40 shadow-sm overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background cursor-zoom-in"
             onClick={() => setLightbox({ src: "/how-to-play-green-table.png", alt: t.tableImageAlt })}
             aria-label={t.tableImageAlt}
           >
             <img
               src="/how-to-play-green-table.png"
               alt=""
-              className="w-full h-auto block hover:opacity-95 transition-opacity"
+              width={IMG_TABLE_W}
+              height={IMG_TABLE_H}
+              decoding="async"
+              className={screenshotImgClass}
             />
           </button>
           <p className="text-xs text-muted-foreground text-center font-description">
@@ -570,7 +585,7 @@ export default function HowToPlayPage() {
             <img
               src={lightbox.src}
               alt={lightbox.alt}
-              className="w-full h-auto rounded-md border border-border/30"
+              className="w-full max-w-full h-auto rounded-md border border-border/30 [image-rendering:high-quality]"
             />
           ) : null}
         </DialogContent>
