@@ -324,9 +324,9 @@ export default function PlayPage() {
       const res = await apiRequest("POST", "/api/sessions/clear-history", {});
       return res.json();
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/sessions/active"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/sessions"] });
+    onSuccess: async () => {
+      await queryClient.refetchQueries({ queryKey: ["/api/sessions/active"] });
+      await queryClient.refetchQueries({ queryKey: ["/api/sessions"] });
       toast({ title: t.play.roundHistoryCleared });
     },
     onError: (error: Error) => {

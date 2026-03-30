@@ -534,12 +534,12 @@ export default function HowToPlayPage() {
         </div>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] items-start">
-        <div className="space-y-4">
+      {/* Mobile: section 3 → green table → section 4. sm+: two columns with image spanning both text rows. */}
+      <div className="grid gap-4 grid-cols-1 sm:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] sm:items-start">
+        <div className="min-w-0 sm:col-start-1 sm:row-start-1">
           <HowToSectionBlock section={t.sections[2]} />
-          <HowToSectionBlock section={t.sections[3]} />
         </div>
-        <div className="space-y-3">
+        <div className="space-y-3 sm:col-start-2 sm:row-start-1 sm:row-span-2">
           <button
             type="button"
             className="block w-full max-w-md mx-auto rounded-xl border border-border/40 shadow-sm overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background cursor-zoom-in"
@@ -555,6 +555,9 @@ export default function HowToPlayPage() {
           <p className="text-xs text-muted-foreground text-center font-description">
             {t.tableImageCaption}
           </p>
+        </div>
+        <div className="min-w-0 sm:col-start-1 sm:row-start-2">
+          <HowToSectionBlock section={t.sections[3]} />
         </div>
       </div>
 

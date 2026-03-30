@@ -107,8 +107,9 @@ export default function StrategiesPage() {
       const res = await apiRequest("POST", "/api/strategies/played/clear", {});
       return res.json();
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/strategies/available"] });
+    onSuccess: async () => {
+      // default staleTime is Infinity — invalidate alone may not refetch; force fresh list
+      await queryClient.refetchQueries({ queryKey: ["/api/strategies/available"] });
       toast({ title: language === "ru" ? "История очищена" : "History cleared" });
     },
     onError: (error: Error) => {

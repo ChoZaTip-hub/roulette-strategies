@@ -355,6 +355,19 @@ export default function Home() {
               testId="card-track-results"
             />
           </div>
+
+          <div className="mt-8 sm:mt-10 space-y-3">
+            <div className="rounded-xl border border-border/40 shadow-sm overflow-hidden">
+              <img
+                src="/how-to-play-green-table.png"
+                alt=""
+                className="w-full h-auto block"
+              />
+            </div>
+            <p className="text-xs text-muted-foreground text-center font-description">
+              {t.home.howItWorksIllustrationCaption}
+            </p>
+          </div>
         </div>
       </section>
 

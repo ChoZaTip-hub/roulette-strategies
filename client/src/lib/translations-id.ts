@@ -77,6 +77,8 @@ export const translationsId = {
     threeStepsTitle2: "Permainan lebih cerdas",
     howItWorksDescription:
       "Platform kami memberikan rekomendasi berbasis strategi dari hasil roulette nyata, membantu Anda mengambil keputusan dengan percaya diri.",
+    howItWorksIllustrationCaption:
+      "Ilustrasi: meja hijau tempat Anda memasukkan nomor pemenang dan melihat rekomendasi yang disorot.",
     chooseStrategy: "Pilih strategi",
     chooseStrategyDesc:
       "Jelajahi strategi kurasi ahli, masing-masing menawarkan rekomendasi nomor unik untuk setiap hasil roulette.",
