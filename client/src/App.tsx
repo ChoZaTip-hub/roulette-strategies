@@ -12,7 +12,7 @@ import { CookieConsent } from "@/components/cookie-consent";
 import { MobileHamburgerMenu } from "@/components/mobile-nav";
 import { AuthProvider, useAuth } from "@/lib/auth";
 import { ThemeProvider } from "@/components/theme-provider";
-import { I18nProvider } from "@/lib/i18n";
+import { I18nProvider, useI18n } from "@/lib/i18n";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { Loader2, Coins, CircleDot } from "lucide-react";
 import { Link } from "wouter";
@@ -145,6 +145,7 @@ function Router() {
 
 function MobileHeader() {
   const { user } = useAuth();
+  const { t } = useI18n();
 
   const { data: wallet } = useQuery<Wallet>({
     queryKey: ["/api/wallet"],
@@ -155,10 +156,13 @@ function MobileHeader() {
     <header className="flex items-center justify-between gap-2 px-3 py-2 border-b border-border/50 sticky top-0 z-50 bg-background/95 backdrop-blur-md lg:hidden" data-testid="mobile-header">
       <Link href="/">
         <div className="flex items-center gap-2" data-testid="mobile-logo">
-          <div className="h-7 w-7 rounded-md bg-red-700 flex items-center justify-center">
+          <div className="h-7 w-7 rounded-md bg-red-700 flex items-center justify-center shrink-0">
             <CircleDot className="h-4 w-4 text-amber-400" />
           </div>
-          <span className="font-display font-bold text-sm tracking-wide">SpinStrategy</span>
+          <div className="min-w-0 flex flex-col leading-tight">
+            <span className="font-display font-bold text-sm tracking-wide truncate">SpinStrategy</span>
+            <span className="font-display text-[9px] font-semibold text-amber-500/75 tracking-wide truncate">{t.nav.premium}</span>
+          </div>
         </div>
       </Link>
       <div className="flex items-center gap-2">

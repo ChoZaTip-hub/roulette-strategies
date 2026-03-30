@@ -240,8 +240,8 @@ export default function Home() {
 
         <div className="relative max-w-5xl mx-auto px-4 sm:px-6 z-10">
           <div className="max-w-3xl">
-            <div className="inline-flex items-center gap-2 px-3 sm:px-4 py-1.5 rounded-full border border-amber-500/25 bg-amber-500/5 text-amber-400/90 text-[10px] sm:text-xs font-medium mb-4 sm:mb-8 tracking-widest uppercase" data-testid="badge-premium">
-              <Crown className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
+            <div className="inline-flex items-center gap-2 px-3 sm:px-4 py-1.5 rounded-full border border-amber-500/25 bg-amber-500/5 text-amber-400/90 text-xs sm:text-sm font-display font-semibold tracking-wide mb-4 sm:mb-8" data-testid="badge-premium">
+              <Crown className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0" />
               <span>{t.home.premiumPlatform}</span>
             </div>
 
