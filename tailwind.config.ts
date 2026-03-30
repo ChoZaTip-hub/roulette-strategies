@@ -86,6 +86,7 @@ export default {
         sans: ["var(--font-sans)"],
         serif: ["var(--font-serif)"],
         display: ["var(--font-display)"],
+        classic: ["var(--font-ui-classic)"],
         mono: ["var(--font-mono)"],
       },
       keyframes: {

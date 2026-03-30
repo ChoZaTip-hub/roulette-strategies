@@ -1,4 +1,3 @@
-import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "wouter";
 import { useAuth } from "@/lib/auth";
@@ -13,12 +12,6 @@ import type { Wallet as WalletType, StrategyPurchase, GameSession } from "@share
 export default function Dashboard() {
   const { user } = useAuth();
   const { t } = useI18n();
-  const [nowTs, setNowTs] = useState(() => Date.now());
-
-  useEffect(() => {
-    const id = window.setInterval(() => setNowTs(Date.now()), 1000);
-    return () => window.clearInterval(id);
-  }, []);
 
   const { data: wallet, isLoading: walletLoading } = useQuery<WalletType>({
     queryKey: ["/api/wallet"],
@@ -31,26 +24,6 @@ export default function Dashboard() {
   const { data: sessions, isLoading: sessionsLoading } = useQuery<(GameSession & { strategyName: string })[]>({
     queryKey: ["/api/sessions"],
   });
-
-  const formatRemainingTime = (expiry: unknown) => {
-    if (!expiry) return "";
-    const expiryTs = new Date(expiry as any).getTime();
-    const diffMs = expiryTs - nowTs;
-    if (!Number.isFinite(diffMs) || diffMs <= 0) return "00:00:00";
-    const totalSeconds = Math.floor(diffMs / 1000);
-    const h = Math.floor(totalSeconds / 3600);
-    const m = Math.floor((totalSeconds % 3600) / 60);
-    const s = totalSeconds % 60;
-    return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
-  };
-
-  const getPurchaseExpiry = (p: StrategyPurchase) => {
-    if (p.expiresAt) return p.expiresAt;
-    if (p.purchasedAt) {
-      return new Date(new Date(p.purchasedAt as any).getTime() + 24 * 60 * 60 * 1000).toISOString();
-    }
-    return null;
-  };
 
   return (
     <div className="max-w-5xl mx-auto px-3 sm:px-4 py-4 sm:py-8">
@@ -158,14 +131,7 @@ export default function Dashboard() {
                       <TrendingUp className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-muted-foreground flex-shrink-0" />
                       <span className="text-xs sm:text-sm font-medium truncate">{p.strategyName}</span>
                     </div>
-                    <div className="flex flex-col items-end gap-1 flex-shrink-0">
-                      <Badge variant="secondary" className="text-[10px] sm:text-xs">{p.priceUnits} {t.dashboard.units}</Badge>
-                      {getPurchaseExpiry(p) && (
-                        <span className="text-[10px] sm:text-xs text-amber-300/90">
-                          {t.strategies.remainingTime} {formatRemainingTime(getPurchaseExpiry(p))}
-                        </span>
-                      )}
-                    </div>
+                    <Badge variant="secondary" className="text-[10px] sm:text-xs flex-shrink-0">{p.priceUnits} {t.dashboard.units}</Badge>
                   </div>
                 ))}
               </div>
