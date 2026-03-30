@@ -119,15 +119,15 @@ export function MobileHamburgerMenu() {
                 <Link href={item.url}>
                   <button
                     type="button"
-                    className={`flex w-full items-center gap-3 rounded-md px-3 py-2.5 text-left text-sm font-semibold font-classic tracking-wider uppercase transition-colors ${
+                    className={`flex w-full items-center gap-3 rounded-md px-3 py-2.5 text-left text-sm font-normal font-description tracking-wider uppercase transition-colors ${
                       isActive
-                        ? "bg-amber-500/10 text-amber-500"
-                        : "text-foreground hover:bg-muted/60"
+                        ? "bg-amber-500/10 text-muted-foreground hover:bg-amber-500/15"
+                        : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"
                     }`}
                     data-testid={`mobile-menu-${item.url.replace(/\//g, "-") || "home"}`}
                   >
-                    <item.icon className="h-4 w-4 shrink-0" />
-                    <span>{item.title}</span>
+                    <item.icon className={`h-4 w-4 shrink-0 ${isActive ? "text-amber-400" : ""}`} />
+                    <span className={isActive ? "font-display font-bold casino-gold-text" : ""}>{item.title}</span>
                   </button>
                 </Link>
               </SheetClose>
@@ -145,15 +145,15 @@ export function MobileHamburgerMenu() {
                     <Link href={item.url}>
                       <button
                         type="button"
-                        className={`flex w-full items-center gap-3 rounded-md px-3 py-2.5 text-left text-sm font-semibold font-classic tracking-wider uppercase transition-colors ${
+                        className={`flex w-full items-center gap-3 rounded-md px-3 py-2.5 text-left text-sm font-normal font-description tracking-wider uppercase transition-colors ${
                           isActive
-                            ? "bg-amber-500/10 text-amber-500"
-                            : "text-foreground hover:bg-muted/60"
+                            ? "bg-amber-500/10 text-muted-foreground hover:bg-amber-500/15"
+                            : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"
                         }`}
                         data-testid={`mobile-menu-admin-client-${item.url.replace(/\//g, "-") || "home"}`}
                       >
-                        <item.icon className="h-4 w-4 shrink-0" />
-                        <span>{item.title}</span>
+                        <item.icon className={`h-4 w-4 shrink-0 ${isActive ? "text-amber-400" : ""}`} />
+                        <span className={isActive ? "font-display font-bold casino-gold-text" : ""}>{item.title}</span>
                       </button>
                     </Link>
                   </SheetClose>
