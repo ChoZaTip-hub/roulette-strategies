@@ -305,6 +305,11 @@ export async function registerRoutes(
     success: `${origin}/payment/crypto/result?status=success`,
     cancel: `${origin}/payment/crypto/result?status=cancelled`,
   });
+  const resolveRequestOrigin = (req: Request): string | null => {
+    const host = req.get("host");
+    if (!host) return null;
+    return `${req.protocol}://${host}`;
+  };
 
   const NUMBERS_PER_ROUND = 5;
   const calculatePlayedOutChips = (status: string | null | undefined, steps: { betSize: number; recommendedNumbers: unknown; isWin: boolean }[]) => {
@@ -1182,7 +1187,7 @@ export async function registerRoutes(
         // We set it so that user's chosen units == amount in USD (1:1).
         u.searchParams.set("amount", String(parsedBody.amount));
         u.searchParams.set("store_external_id", storeExternalId);
-        const origin = resolvePublicAppOrigin();
+        const origin = resolvePublicAppOrigin() ?? resolveRequestOrigin(req);
         if (origin) {
           const { success, cancel } = buildCryptoReturnUrls(origin);
           u.searchParams.set("success_url", success);
@@ -1202,7 +1207,7 @@ export async function registerRoutes(
         });
       }
 
-      const origin = resolvePublicAppOrigin();
+      const origin = resolvePublicAppOrigin() ?? resolveRequestOrigin(req);
       const returnUrls = origin ? buildCryptoReturnUrls(origin) : null;
       const walletPayload: Record<string, unknown> = {
         amount: parsedBody.amount,

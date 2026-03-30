@@ -37,15 +37,7 @@ export default function PaymentCheckoutPage() {
     );
   }
 
-  const closePayWindow = (w: Window | null) => {
-    try {
-      w?.close();
-    } catch {
-      /* ignore */
-    }
-  };
-
-  const startCrypto = async (payWindow: Window | null) => {
+  const startCrypto = async () => {
     setCryptoError(null);
     setConfigHint(false);
     try {
@@ -57,31 +49,23 @@ export default function PaymentCheckoutPage() {
       });
       const data = await res.json().catch(() => ({}));
       if (res.status === 503) {
-        closePayWindow(payWindow);
         setConfigHint(true);
         setCryptoError(typeof data.message === "string" ? data.message : pc.configRequiredTitle);
         return;
       }
       if (!res.ok) {
-        closePayWindow(payWindow);
         setCryptoError(
           typeof data.message === "string" ? data.message : pc.dvnetError,
         );
         return;
       }
       if (data.payUrl && typeof data.payUrl === "string") {
-        if (payWindow && !payWindow.closed) {
-          payWindow.location.href = data.payUrl;
-        } else {
-          const w = window.open(data.payUrl, "_blank", "noopener,noreferrer");
-          if (!w) window.location.href = data.payUrl;
-        }
+        // Keep payment flow in the same tab.
+        window.location.href = data.payUrl;
         return;
       }
-      closePayWindow(payWindow);
       setCryptoError(pc.dvnetError);
     } catch {
-      closePayWindow(payWindow);
       setCryptoError(pc.dvnetError);
     }
   };
@@ -90,9 +74,8 @@ export default function PaymentCheckoutPage() {
 
   const handleCryptoClick = async () => {
     setCryptoLoading(true);
-    const payWindow = window.open("about:blank", "_blank", "noopener,noreferrer");
     try {
-      await startCrypto(payWindow);
+      await startCrypto();
     } finally {
       setCryptoLoading(false);
     }

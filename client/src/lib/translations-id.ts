@@ -178,7 +178,8 @@ export const translationsId = {
     payCrypto: "Kripto",
     continueCrypto: "Lanjut ke pembayaran kripto",
     confirmCard: "Isi saldo",
-    cryptoHint: "DV.net dibuka di tab baru; halaman ini bisa tetap terbuka.",
+    cryptoHint:
+      "Anda akan diarahkan ke DV.net untuk menyelesaikan pembayaran, lalu kembali ke situs ini.",
     configRequiredTitle: "Pembayaran kripto tidak tersedia",
     configRequiredBody:
       "Atur DVNET_PAY_STORE_PREFIX (tautan tanpa API di dasbor DV.net) atau DVNET_API_BASE + DVNET_API_KEY, serta webhook (mis. di Render).",
