@@ -74,9 +74,8 @@ const HOW_TO_PLAY: Record<string, HowToPlayLang> = {
         ],
       },
     ],
-    sessionImageAlt: "Экран запуска сессии с выбором стратегии и лимитов",
-    sessionImageCaption:
-      "Иллюстрация: выбор стратегии, лимита выигрыша и лимита остановки перед стартом сессии.",
+    sessionImageAlt: "Экран выбора стратегии перед стартом сессии",
+    sessionImageCaption: "Иллюстрация: выбор стратегии перед стартом сессии.",
     tableImageAlt: "Зелёный рулеточный стол с подсвеченными рекомендуемыми номерами",
     tableImageCaption:
       "Иллюстрация: зелёный стол, где вы вводите выигрышные номера и видите подсвеченные рекомендации.",
@@ -130,9 +129,8 @@ const HOW_TO_PLAY: Record<string, HowToPlayLang> = {
         ],
       },
     ],
-    sessionImageAlt: "Session start screen with strategy and limit selection",
-    sessionImageCaption:
-      "Illustration: choosing a strategy, win limit, and stop limit before starting a session.",
+    sessionImageAlt: "Available strategies — choosing a strategy before starting a session",
+    sessionImageCaption: "Illustration: choosing a strategy before starting a session.",
     tableImageAlt: "Green roulette table with highlighted recommended numbers",
     tableImageCaption:
       "Illustration: the green table where you enter winning numbers and see highlighted recommendations.",
@@ -187,9 +185,8 @@ const HOW_TO_PLAY: Record<string, HowToPlayLang> = {
         ],
       },
     ],
-    sessionImageAlt: "Pantalla de inicio de sesión con elección de estrategia y límites",
-    sessionImageCaption:
-      "Ilustración: elección de estrategia, límite de ganancia y límite de parada antes de iniciar la sesión.",
+    sessionImageAlt: "Estrategias disponibles: elección antes de iniciar la sesión",
+    sessionImageCaption: "Ilustración: elección de la estrategia antes de iniciar la sesión.",
     tableImageAlt: "Mesa de ruleta verde con números recomendados resaltados",
     tableImageCaption:
       "Ilustración: la mesa verde donde introduces los números ganadores y ves las recomendaciones resaltadas.",
@@ -244,9 +241,8 @@ const HOW_TO_PLAY: Record<string, HowToPlayLang> = {
         ],
       },
     ],
-    sessionImageAlt: "Écran de démarrage de session avec choix de stratégie et limites",
-    sessionImageCaption:
-      "Illustration : choix de la stratégie, du plafond de gain et de la limite d’arrêt avant de lancer la session.",
+    sessionImageAlt: "Écran des stratégies disponibles avant de lancer la session",
+    sessionImageCaption: "Illustration : choix de la stratégie avant de lancer la session.",
     tableImageAlt: "Table de roulette verte avec numéros recommandés surlignés",
     tableImageCaption:
       "Illustration : la table verte où vous saisissez les numéros gagnants et voyez les recommandations surlignées.",
@@ -301,9 +297,8 @@ const HOW_TO_PLAY: Record<string, HowToPlayLang> = {
         ],
       },
     ],
-    sessionImageAlt: "Sitzungsstart mit Strategie- und Limitauswahl",
-    sessionImageCaption:
-      "Illustration: Auswahl von Strategie, Gewinnlimit und Stopplimit vor Sitzungsbeginn.",
+    sessionImageAlt: "Bildschirm „Verfügbare Strategien“ vor Sitzungsbeginn",
+    sessionImageCaption: "Illustration: Auswahl der Strategie vor Sitzungsbeginn.",
     tableImageAlt: "Grüner Roulette-Tisch mit hervorgehobenen empfohlenen Zahlen",
     tableImageCaption:
       "Illustration: der grüne Tisch, auf dem Sie Gewinnzahlen eingeben und hervorgehobene Empfehlungen sehen.",
@@ -358,9 +353,8 @@ const HOW_TO_PLAY: Record<string, HowToPlayLang> = {
         ],
       },
     ],
-    sessionImageAlt: "Ecrã de início de sessão com escolha de estratégia e limites",
-    sessionImageCaption:
-      "Ilustração: escolha da estratégia, limite de ganho e limite de paragem antes de iniciar a sessão.",
+    sessionImageAlt: "Ecrã de estratégias disponíveis antes de iniciar a sessão",
+    sessionImageCaption: "Ilustração: escolha da estratégia antes de iniciar a sessão.",
     tableImageAlt: "Mesa de roleta verde com números recomendados destacados",
     tableImageCaption:
       "Ilustração: a mesa verde onde introduz os números vencedores e vê as recomendações destacadas.",
@@ -415,8 +409,8 @@ const HOW_TO_PLAY: Record<string, HowToPlayLang> = {
         ],
       },
     ],
-    sessionImageAlt: "启动会话界面：选择策略与限额",
-    sessionImageCaption: "示意图：开始会话前选择策略、盈利上限与停止上限。",
+    sessionImageAlt: "可用策略界面——开始会话前选择策略",
+    sessionImageCaption: "示意图：开始会话前选择策略。",
     tableImageAlt: "绿色轮盘桌与高亮推荐号码",
     tableImageCaption: "示意图：在绿色牌桌上输入中奖号码并查看高亮推荐。",
   },
@@ -469,9 +463,8 @@ const HOW_TO_PLAY: Record<string, HowToPlayLang> = {
         ],
       },
     ],
-    sessionImageAlt: "Layar mulai sesi dengan pemilihan strategi dan batas",
-    sessionImageCaption:
-      "Ilustrasi: memilih strategi, batas menang, dan batas berhenti sebelum memulai sesi.",
+    sessionImageAlt: "Layar strategi tersedia sebelum memulai sesi",
+    sessionImageCaption: "Ilustrasi: memilih strategi sebelum memulai sesi.",
     tableImageAlt: "Meja roulette hijau dengan nomor yang direkomendasikan disorot",
     tableImageCaption:
       "Ilustrasi: meja hijau tempat Anda memasukkan nomor pemenang dan melihat rekomendasi yang disorot.",
@@ -526,11 +519,11 @@ export default function HowToPlayPage() {
           <button
             type="button"
             className="block w-full max-w-md mx-auto rounded-xl border border-border/40 shadow-sm overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background cursor-zoom-in"
-            onClick={() => setLightbox({ src: "/how-to-play-session.svg", alt: t.sessionImageAlt })}
+            onClick={() => setLightbox({ src: "/how-to-play-strategies.png", alt: t.sessionImageAlt })}
             aria-label={t.sessionImageAlt}
           >
             <img
-              src="/how-to-play-session.svg"
+              src="/how-to-play-strategies.png"
               alt=""
               className="w-full h-auto block hover:opacity-95 transition-opacity"
             />
