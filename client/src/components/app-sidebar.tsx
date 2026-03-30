@@ -120,7 +120,9 @@ export function AppSidebar() {
 
         {user && (
           <SidebarGroup>
-            <SidebarGroupLabel>{t.nav.account}</SidebarGroupLabel>
+            <SidebarGroupLabel className="font-bold casino-gold-text">
+              {t.nav.account}
+            </SidebarGroupLabel>
             <SidebarGroupContent>
               <SidebarMenu>
                 {clientItems.map((item) => (
@@ -140,9 +142,9 @@ export function AppSidebar() {
 
         {isAdmin && (
           <SidebarGroup>
-            <SidebarGroupLabel>
+            <SidebarGroupLabel className="font-bold casino-gold-text [&_svg]:text-amber-400">
               <div className="flex items-center gap-1">
-                <Shield className="h-3 w-3" /> {t.nav.admin}
+                <Shield className="h-3 w-3 shrink-0" /> {t.nav.admin}
               </div>
             </SidebarGroupLabel>
             <SidebarGroupContent>

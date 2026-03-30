@@ -106,8 +106,14 @@ export function MobileHamburgerMenu() {
       </SheetTrigger>
       <SheetContent side="right" className="w-[86vw] max-w-sm p-4 overflow-y-auto">
         <SheetHeader className="mb-2">
-          <SheetTitle className="flex items-center gap-2 font-classic font-semibold tracking-wide">
-            {isAdmin ? <Shield className="h-4 w-4 text-amber-500" /> : null}
+          <SheetTitle
+            className={
+              isAdmin
+                ? "flex items-center gap-2 font-display font-bold casino-gold-text tracking-wide [&_svg]:text-amber-400"
+                : "flex items-center gap-2 font-classic font-semibold tracking-wide"
+            }
+          >
+            {isAdmin ? <Shield className="h-4 w-4 shrink-0" /> : null}
             {isAdmin ? `${t.nav.admin} ${menuLabel}` : menuLabel}
           </SheetTitle>
         </SheetHeader>
@@ -121,8 +127,8 @@ export function MobileHamburgerMenu() {
                     type="button"
                     className={`flex w-full items-center gap-3 rounded-md px-3 py-2.5 text-left text-sm font-normal font-description tracking-wider uppercase transition-colors ${
                       isActive
-                        ? "bg-amber-500/10 text-muted-foreground hover:bg-amber-500/15"
-                        : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"
+                        ? "bg-amber-500/10 text-foreground hover:bg-amber-500/15"
+                        : "text-foreground hover:bg-muted/60 hover:text-foreground"
                     }`}
                     data-testid={`mobile-menu-${item.url.replace(/\//g, "-") || "home"}`}
                   >
@@ -135,7 +141,7 @@ export function MobileHamburgerMenu() {
           })}
           {user && isAdmin ? (
             <>
-              <div className="px-3 pt-3 pb-1 text-[11px] uppercase tracking-wide text-muted-foreground">
+              <div className="px-3 pt-3 pb-1 text-[11px] font-bold uppercase tracking-wide casino-gold-text">
                 {t.nav.account}
               </div>
               {adminAccountItems.map((item) => {
@@ -147,8 +153,8 @@ export function MobileHamburgerMenu() {
                         type="button"
                         className={`flex w-full items-center gap-3 rounded-md px-3 py-2.5 text-left text-sm font-normal font-description tracking-wider uppercase transition-colors ${
                           isActive
-                            ? "bg-amber-500/10 text-muted-foreground hover:bg-amber-500/15"
-                            : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"
+                            ? "bg-amber-500/10 text-foreground hover:bg-amber-500/15"
+                            : "text-foreground hover:bg-muted/60 hover:text-foreground"
                         }`}
                         data-testid={`mobile-menu-admin-client-${item.url.replace(/\//g, "-") || "home"}`}
                       >
