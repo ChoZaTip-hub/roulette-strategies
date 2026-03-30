@@ -161,7 +161,7 @@ function MobileHeader() {
           </div>
           <div className="min-w-0 flex flex-col leading-tight">
             <span className="font-display font-bold text-sm tracking-wide truncate">SpinStrategy</span>
-            <span className="font-display text-[9px] font-semibold text-amber-500/75 tracking-wide truncate">{t.nav.premium}</span>
+            <span className="font-display text-[10px] font-bold text-amber-500/80 tracking-widest uppercase truncate">{t.nav.premium}</span>
           </div>
         </div>
       </Link>
