@@ -47,7 +47,7 @@ export function SiteFooter() {
                   SpinStrategy
                 </span>
                 <span className="text-amber-500/60 text-[10px] uppercase tracking-widest ml-1.5">
-                  Premium
+                  PREMIUM
                 </span>
               </div>
             </div>

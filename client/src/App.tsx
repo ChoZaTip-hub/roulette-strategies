@@ -12,7 +12,7 @@ import { CookieConsent } from "@/components/cookie-consent";
 import { MobileHamburgerMenu } from "@/components/mobile-nav";
 import { AuthProvider, useAuth } from "@/lib/auth";
 import { ThemeProvider } from "@/components/theme-provider";
-import { I18nProvider, useI18n } from "@/lib/i18n";
+import { I18nProvider } from "@/lib/i18n";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { Loader2, Coins, CircleDot } from "lucide-react";
 import { Link } from "wouter";
@@ -145,7 +145,6 @@ function Router() {
 
 function MobileHeader() {
   const { user } = useAuth();
-  const { t } = useI18n();
 
   const { data: wallet } = useQuery<Wallet>({
     queryKey: ["/api/wallet"],
@@ -161,7 +160,7 @@ function MobileHeader() {
           </div>
           <div className="min-w-0 flex flex-col leading-tight">
             <span className="font-display font-bold text-sm tracking-wide truncate">SpinStrategy</span>
-            <span className="font-display text-[10px] font-bold text-amber-500/80 tracking-widest uppercase truncate">{t.nav.premium}</span>
+            <span className="text-amber-500/60 text-[10px] uppercase tracking-widest truncate">PREMIUM</span>
           </div>
         </div>
       </Link>

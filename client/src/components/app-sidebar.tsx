@@ -80,7 +80,7 @@ export function AppSidebar() {
             </div>
             <div>
               <span className="font-display font-bold text-base leading-tight block">SpinStrategy</span>
-              <span className="font-display text-[10px] sm:text-xs font-bold text-amber-500/80 tracking-widest uppercase leading-tight block mt-0.5">{t.nav.premium}</span>
+              <span className="text-amber-500/60 text-[10px] uppercase tracking-widest leading-tight block mt-0.5">PREMIUM</span>
             </div>
           </div>
         </Link>
