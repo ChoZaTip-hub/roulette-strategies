@@ -3,15 +3,39 @@ import { Link } from "wouter";
 import { useI18n } from "@/lib/i18n";
 import { SITE_CONTACT_EMAIL } from "@shared/schema";
 
-const FOOTER_TEXT: Record<string, string> = {
-  en: "This is not a game or financial product and not a call to gamble or visit casinos. Recommendations are informational only. Gambling is 18+ and must be done responsibly.",
-  ru: "Это не игра и не финансовый продукт, и не является призывом к ставкам или посещению казино. Рекомендации носят исключительно информационный характер. Азартные игры — только 18+ и должны быть осознанными.",
-  es: "Esto no es un juego ni un producto financiero y no es un llamado a apostar ni a visitar casinos. Las recomendaciones son solo informativas. El juego es para mayores de 18 años y debe hacerse de forma responsable.",
-  fr: "Ce n’est ni un jeu ni un produit financier et ne constitue pas un appel à parier ou à visiter des casinos. Les recommandations sont purement informatives. Les jeux d’argent sont réservés aux 18+ et doivent rester responsables.",
-  de: "Dies ist weder ein Spiel noch ein Finanzprodukt und keine Aufforderung zum Spielen oder zum Besuch von Casinos. Die Empfehlungen dienen ausschließlich Informationszwecken. Glücksspiel ist ab 18+ und sollte verantwortungsvoll betrieben werden.",
-  pt: "Isto não é um jogo nem um produto financeiro e não é um convite para apostar ou visitar casinos. As recomendações são apenas informativas. Jogos de azar são para maiores de 18 anos e devem ser praticados com responsabilidade.",
-  zh: "本平台不是游戏或金融产品，也不是鼓励赌博或前往赌场。所有建议仅供参考。赌博仅限18岁以上且必须理性进行。",
-  id: "Ini bukan permainan atau produk keuangan dan bukan ajakan untuk berjudi atau mengunjungi kasino. Rekomendasi hanya bersifat informasi. Perjudian hanya untuk 18+ dan harus dilakukan secara bertanggung jawab.",
+const FOOTER_TEXT: Record<string, { main: string; ageNote: string }> = {
+  en: {
+    main: "This is not a game or financial product and not a call to gamble or visit casinos. Recommendations are informational only.",
+    ageNote: "Only 18+ and must be conscious.",
+  },
+  ru: {
+    main: "Это не игра и не финансовый продукт, и не является призывом к ставкам или посещению казино. Рекомендации носят исключительно информационный характер.",
+    ageNote: "Только 18+ и должно быть осознанным.",
+  },
+  es: {
+    main: "Esto no es un juego ni un producto financiero y no es un llamado a apostar ni a visitar casinos. Las recomendaciones son solo informativas.",
+    ageNote: "Solo 18+ y debe ser consciente.",
+  },
+  fr: {
+    main: "Ce n’est ni un jeu ni un produit financier et ne constitue pas un appel à parier ou à visiter des casinos. Les recommandations sont purement informatives.",
+    ageNote: "18+ uniquement et usage conscient.",
+  },
+  de: {
+    main: "Dies ist weder ein Spiel noch ein Finanzprodukt und keine Aufforderung zum Spielen oder zum Besuch von Casinos. Die Empfehlungen dienen ausschließlich Informationszwecken.",
+    ageNote: "Nur 18+ und bewusst nutzen.",
+  },
+  pt: {
+    main: "Isto não é um jogo nem um produto financeiro e não é um convite para apostar ou visitar casinos. As recomendações são apenas informativas.",
+    ageNote: "Apenas 18+ e de forma consciente.",
+  },
+  zh: {
+    main: "本平台不是游戏或金融产品，也不是鼓励赌博或前往赌场。所有建议仅供参考。",
+    ageNote: "仅限18+，请理性对待。",
+  },
+  id: {
+    main: "Ini bukan permainan atau produk keuangan dan bukan ajakan untuk berjudi atau mengunjungi kasino. Rekomendasi hanya bersifat informasi.",
+    ageNote: "Hanya 18+ dan harus disadari.",
+  },
 };
 
 const LEGAL_LINKS: Record<
@@ -30,7 +54,7 @@ const LEGAL_LINKS: Record<
 
 export function SiteFooter() {
   const { language } = useI18n();
-  const text = FOOTER_TEXT[language] ?? FOOTER_TEXT.en;
+  const footerCopy = FOOTER_TEXT[language] ?? FOOTER_TEXT.en;
   const links = LEGAL_LINKS[language] ?? LEGAL_LINKS.en;
 
   return (
@@ -66,7 +90,12 @@ export function SiteFooter() {
               >
                 !
               </span>
-              <span>{text}</span>
+              <span className="space-y-2">
+                <span className="block">{footerCopy.main}</span>
+                <span className="block text-base sm:text-sm font-description text-muted-foreground leading-relaxed">
+                  {footerCopy.ageNote}
+                </span>
+              </span>
             </span>
           </p>
         </div>
