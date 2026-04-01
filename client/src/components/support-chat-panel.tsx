@@ -236,7 +236,7 @@ export function SupportChatPanel({
               onChange={(e) => setDraft(e.target.value)}
               placeholder={s.chatPlaceholder}
               rows={2}
-              className="min-h-[44px] resize-none text-sm"
+              className="min-h-[44px] resize-none text-sm bg-card text-foreground border-border/70 placeholder:text-muted-foreground"
               disabled={loading}
               onKeyDown={(e) => {
                 if (e.key === "Enter" && !e.shiftKey) {

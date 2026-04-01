@@ -14,6 +14,7 @@ import { AuthProvider, useAuth } from "@/lib/auth";
 import { ThemeProvider } from "@/components/theme-provider";
 import { I18nProvider } from "@/lib/i18n";
 import { LanguageSwitcher } from "@/components/language-switcher";
+import { TidioChat } from "@/components/tidio-chat";
 import { Loader2, Coins, CircleDot } from "lucide-react";
 import { Link } from "wouter";
 import type { Wallet } from "@shared/schema";
@@ -222,6 +223,7 @@ function App() {
           <TooltipProvider>
             <AuthProvider>
               <AppLayout />
+              <TidioChat />
               <CookieConsent />
             </AuthProvider>
             <Toaster />

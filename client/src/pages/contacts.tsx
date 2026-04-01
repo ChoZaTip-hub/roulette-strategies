@@ -162,12 +162,9 @@ export default function ContactsPage() {
   return (
     <div className="max-w-xl mx-auto px-4 py-8">
       <div className="text-center mb-8">
-        <div className="inline-flex items-center gap-2 text-amber-500/80 text-xs tracking-widest uppercase font-medium mb-3">
-          <MessageSquare className="h-4 w-4" />
+        <h1 className="inline-flex items-center gap-2 text-2xl sm:text-3xl font-display font-bold tracking-tight mb-2 text-amber-500/80">
+          <MessageSquare className="h-5 w-5 sm:h-6 sm:w-6" />
           <span>{t.title}</span>
-        </div>
-        <h1 className="text-2xl sm:text-3xl font-display font-bold tracking-tight mb-2">
-          {t.title}
         </h1>
         <p className="font-description text-muted-foreground text-sm">
           {t.subtitle}
