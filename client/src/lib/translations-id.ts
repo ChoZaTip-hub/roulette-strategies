@@ -60,7 +60,7 @@ export const translationsId = {
     showPassword: "Tampilkan kata sandi",
     hidePassword: "Sembunyikan kata sandi",
     referralCodeOptional: "Kode referral (opsional)",
-    referralCodePlaceholder: "10 karakter A–Z, 0–9",
+    referralCodePlaceholder: "Opsional — 10 huruf atau angka",
   },
   home: {
     premiumPlatform: "Penganalisis roulette premium",

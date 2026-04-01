@@ -559,7 +559,6 @@ function RegisterForm() {
                   placeholder={t.auth.referralCodePlaceholder}
                   maxLength={10}
                   autoComplete="off"
-                  className="font-mono uppercase tracking-wider"
                   data-testid="input-register-referral"
                   onChange={(e) => field.onChange(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""))}
                 />
