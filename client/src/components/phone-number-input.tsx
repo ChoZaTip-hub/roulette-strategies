@@ -48,6 +48,28 @@ function getNationalPlaceholder(placeholder?: string) {
   return placeholder.replace(/^\s*\+\s*\d+\s*/, "");
 }
 
+function countryLabel(language?: string): string {
+  switch (language) {
+    case "ru":
+      return "Страна";
+    case "es":
+      return "País";
+    case "fr":
+      return "Pays";
+    case "de":
+      return "Land";
+    case "pt":
+      return "País";
+    case "zh":
+      return "国家";
+    case "id":
+      return "Negara";
+    case "en":
+    default:
+      return "Country";
+  }
+}
+
 export default function PhoneNumberInput({
   value,
   onChange,
@@ -61,6 +83,7 @@ export default function PhoneNumberInput({
   const [localDigits, setLocalDigits] = React.useState<string>("");
 
   const inputPlaceholder = getNationalPlaceholder(placeholder);
+  const localizedCountryLabel = countryLabel(language);
 
   const displayNames = React.useMemo(() => {
     try {
@@ -128,8 +151,8 @@ export default function PhoneNumberInput({
       >
         <SelectTrigger className="w-[140px]">
           <SelectValue
-            placeholder="Country"
-            aria-label="Country"
+            placeholder={localizedCountryLabel}
+            aria-label={localizedCountryLabel}
             // Radix uses children internally; this prop is just for accessibility fallback.
           />
         </SelectTrigger>

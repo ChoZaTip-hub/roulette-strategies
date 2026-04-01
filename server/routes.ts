@@ -191,15 +191,126 @@ export async function registerRoutes(
   };
   const allowedPhoneCountriesList = () => Array.from(allowedPhoneRegistrationCountries.values());
 
+  const getUiLang = (req: Request): string => {
+    const al = String(req.headers["accept-language"] ?? "").toLowerCase();
+    if (al.startsWith("ru")) return "ru";
+    if (al.startsWith("es")) return "es";
+    if (al.startsWith("fr")) return "fr";
+    if (al.startsWith("de")) return "de";
+    if (al.startsWith("pt")) return "pt";
+    if (al.startsWith("zh")) return "zh";
+    if (al.startsWith("id")) return "id";
+    return "en";
+  };
+
+  const phoneRegCopy = (req: Request) => {
+    const lang = getUiLang(req);
+    const copy: Record<string, {
+      unavailable: string;
+      invalidPhone: string;
+      pendingAgain: string;
+      codeExpiredAgain: string;
+      invalidCode: string;
+      smsServiceError: string;
+      smsSendFailed: string;
+      trialRestriction: string;
+      twilioNotConfigured: string;
+    }> = {
+      en: {
+        unavailable: "Phone registration is not available in your country. Please use email registration.",
+        invalidPhone: "Invalid phone number.",
+        pendingAgain: "No pending phone verification. Register again.",
+        codeExpiredAgain: "Code expired. Register again.",
+        invalidCode: "Invalid code.",
+        smsServiceError: "SMS verification service error.",
+        smsSendFailed: "Failed to send verification SMS. Please try again later or use email registration.",
+        trialRestriction: "SMS code was not sent: your Twilio trial account can send messages only to numbers in Verified Caller IDs.",
+        twilioNotConfigured: "SMS verification is temporarily unavailable.",
+      },
+      ru: {
+        unavailable: "В вашей стране регистрация по телефону недоступна. Используйте регистрацию по почте.",
+        invalidPhone: "Некорректный номер телефона.",
+        pendingAgain: "Нет ожидающей проверки телефона. Повторите регистрацию.",
+        codeExpiredAgain: "Срок действия кода истёк. Повторите регистрацию.",
+        invalidCode: "Неверный код.",
+        smsServiceError: "Ошибка сервиса SMS-подтверждения.",
+        smsSendFailed: "Не удалось отправить SMS-код. Попробуйте позже или используйте регистрацию по почте.",
+        trialRestriction: "SMS с кодом не отправлен: на trial-аккаунте Twilio разрешены только номера из списка Verified Caller IDs.",
+        twilioNotConfigured: "SMS-подтверждение временно недоступно.",
+      },
+      es: {
+        unavailable: "El registro por teléfono no está disponible en tu país. Usa el registro por correo.",
+        invalidPhone: "Número de teléfono no válido.",
+        pendingAgain: "No hay verificación de teléfono pendiente. Regístrate de nuevo.",
+        codeExpiredAgain: "El código caducó. Regístrate de nuevo.",
+        invalidCode: "Código inválido.",
+        smsServiceError: "Error del servicio de verificación por SMS.",
+        smsSendFailed: "No se pudo enviar el SMS con el código. Inténtalo más tarde o usa el registro por correo.",
+        trialRestriction: "No se envió el SMS: la cuenta de prueba de Twilio solo puede enviar a números de Verified Caller IDs.",
+        twilioNotConfigured: "La verificación por SMS no está disponible temporalmente.",
+      },
+      fr: {
+        unavailable: "L'inscription par téléphone n'est pas disponible dans votre pays. Utilisez l'inscription par e-mail.",
+        invalidPhone: "Numéro de téléphone invalide.",
+        pendingAgain: "Aucune vérification de téléphone en attente. Recommencez l'inscription.",
+        codeExpiredAgain: "Le code a expiré. Recommencez l'inscription.",
+        invalidCode: "Code invalide.",
+        smsServiceError: "Erreur du service de vérification SMS.",
+        smsSendFailed: "Impossible d'envoyer le SMS de vérification. Réessayez plus tard ou utilisez l'inscription par e-mail.",
+        trialRestriction: "Le SMS n'a pas été envoyé : le compte d'essai Twilio ne peut envoyer qu'aux numéros des Verified Caller IDs.",
+        twilioNotConfigured: "La vérification SMS est temporairement indisponible.",
+      },
+      de: {
+        unavailable: "Die Registrierung per Telefon ist in Ihrem Land nicht verfügbar. Bitte nutzen Sie die E-Mail-Registrierung.",
+        invalidPhone: "Ungültige Telefonnummer.",
+        pendingAgain: "Keine ausstehende Telefonverifizierung. Bitte erneut registrieren.",
+        codeExpiredAgain: "Code abgelaufen. Bitte erneut registrieren.",
+        invalidCode: "Ungültiger Code.",
+        smsServiceError: "Fehler beim SMS-Verifizierungsdienst.",
+        smsSendFailed: "SMS-Code konnte nicht gesendet werden. Bitte später erneut versuchen oder E-Mail-Registrierung nutzen.",
+        trialRestriction: "SMS wurde nicht gesendet: Beim Twilio-Testkonto sind nur Nummern in Verified Caller IDs erlaubt.",
+        twilioNotConfigured: "SMS-Verifizierung ist vorübergehend nicht verfügbar.",
+      },
+      pt: {
+        unavailable: "O registo por telefone não está disponível no seu país. Use o registo por e-mail.",
+        invalidPhone: "Número de telefone inválido.",
+        pendingAgain: "Não há verificação de telefone pendente. Faça o registo novamente.",
+        codeExpiredAgain: "O código expirou. Faça o registo novamente.",
+        invalidCode: "Código inválido.",
+        smsServiceError: "Erro no serviço de verificação por SMS.",
+        smsSendFailed: "Não foi possível enviar o SMS de verificação. Tente mais tarde ou use o registo por e-mail.",
+        trialRestriction: "SMS não enviado: a conta de teste Twilio só pode enviar para números em Verified Caller IDs.",
+        twilioNotConfigured: "A verificação por SMS está temporariamente indisponível.",
+      },
+      zh: {
+        unavailable: "您所在国家/地区暂不支持手机号注册。请使用邮箱注册。",
+        invalidPhone: "手机号无效。",
+        pendingAgain: "没有待处理的手机号验证，请重新注册。",
+        codeExpiredAgain: "验证码已过期，请重新注册。",
+        invalidCode: "验证码无效。",
+        smsServiceError: "短信验证服务错误。",
+        smsSendFailed: "无法发送短信验证码，请稍后重试或使用邮箱注册。",
+        trialRestriction: "短信未发送：Twilio 试用账号只能向 Verified Caller IDs 中的号码发送短信。",
+        twilioNotConfigured: "短信验证暂时不可用。",
+      },
+      id: {
+        unavailable: "Pendaftaran lewat telepon tidak tersedia di negara Anda. Gunakan pendaftaran email.",
+        invalidPhone: "Nomor telepon tidak valid.",
+        pendingAgain: "Tidak ada verifikasi telepon yang tertunda. Daftar ulang.",
+        codeExpiredAgain: "Kode kedaluwarsa. Daftar ulang.",
+        invalidCode: "Kode tidak valid.",
+        smsServiceError: "Kesalahan layanan verifikasi SMS.",
+        smsSendFailed: "Gagal mengirim kode verifikasi SMS. Coba lagi nanti atau gunakan pendaftaran email.",
+        trialRestriction: "SMS tidak terkirim: akun trial Twilio hanya bisa mengirim ke nomor di Verified Caller IDs.",
+        twilioNotConfigured: "Verifikasi SMS sedang tidak tersedia.",
+      },
+    };
+    return copy[lang] ?? copy.en;
+  };
+
   /** Same copy as the phone-country hint on the registration form (RU / EN). */
   const getPhoneRegistrationUnavailableMessage = (req: Request): string => {
-    const al = String(req.headers["accept-language"] ?? "");
-    const first = al.split(",")[0]?.trim() ?? "";
-    const prefersRu = /^ru\b/i.test(first) || /^ru\b/i.test(al);
-    if (prefersRu) {
-      return "В вашей стране регистрация по телефону недоступна. Используйте регистрацию по почте.";
-    }
-    return "Phone registration is not available in your country. Please use email registration.";
+    return phoneRegCopy(req).unavailable;
   };
 
   const safeCompare = (a: string, b: string): boolean => {
@@ -340,6 +451,7 @@ export async function registerRoutes(
 
   app.post("/api/auth/register", async (req, res, next) => {
     try {
+      const copy = phoneRegCopy(req);
       const data = registerSchema.parse(req.body);
       const email = typeof data.email === "string" ? data.email.trim().toLowerCase() : undefined;
       const phone = typeof data.phone === "string" ? normalizePhone(data.phone) : undefined;
@@ -423,9 +535,11 @@ export async function registerRoutes(
               message: getPhoneRegistrationUnavailableMessage(req),
             });
           }
-          const trialMsg = twilioTrialSmsUserMessage(e);
+          const trialMsg = twilioTrialSmsUserMessage(req, e);
+          const msg = String(e?.message ?? "").toLowerCase();
+          const notConfigured = msg.includes("twilio is not configured");
           return res.status(503).json({
-            message: trialMsg ?? e?.message ?? "Failed to send verification SMS",
+            message: trialMsg ?? (notConfigured ? copy.twilioNotConfigured : copy.smsSendFailed),
           });
         }
 
@@ -520,13 +634,14 @@ export async function registerRoutes(
 
   app.post("/api/auth/phone-verify/confirm", async (req, res, next) => {
     try {
+      const copy = phoneRegCopy(req);
       const bodySchema = z.object({
         phone: z.string().min(1),
         code: z.string().min(1),
       });
       const body = bodySchema.parse(req.body);
       const normalizedPhone = normalizePhone(body.phone);
-      if (!normalizedPhone) return res.status(400).json({ message: "Invalid phone number" });
+      if (!normalizedPhone) return res.status(400).json({ message: copy.invalidPhone });
       const countryIso = getPhoneCountryIso(normalizedPhone);
       const allowedCountries = allowedPhoneCountriesList();
       console.log("[auth:phone-verify:confirm] country-check", {
@@ -549,21 +664,25 @@ export async function registerRoutes(
 
       const entry = phoneSignupVerificationStore.get(normalizedPhone);
       if (!entry) {
-        return res.status(400).json({ message: "No pending phone verification. Register again." });
+        return res.status(400).json({ message: copy.pendingAgain });
       }
       if (Date.now() > entry.expiresAt) {
         phoneSignupVerificationStore.delete(normalizedPhone);
-        return res.status(400).json({ message: "Code expired. Register again." });
+        return res.status(400).json({ message: copy.codeExpiredAgain });
       }
 
       let twilioApproved = false;
       try {
         twilioApproved = await checkTwilioVerifyCode(normalizedPhone, body.code);
       } catch (e: any) {
-        return res.status(503).json({ message: e?.message ?? "SMS verification service error" });
+        const msg = String(e?.message ?? "").toLowerCase();
+        if (msg.includes("twilio is not configured")) {
+          return res.status(503).json({ message: copy.twilioNotConfigured });
+        }
+        return res.status(503).json({ message: copy.smsServiceError });
       }
       if (!twilioApproved) {
-        return res.status(400).json({ message: "Invalid code" });
+        return res.status(400).json({ message: copy.invalidCode });
       }
 
       const exists = await storage.getUserByPhone(normalizedPhone);
@@ -943,13 +1062,10 @@ export async function registerRoutes(
   };
 
   /** User-facing text when Twilio trial blocks SMS to an unverified destination. */
-  const twilioTrialSmsUserMessage = (err: unknown): string | null => {
+  const twilioTrialSmsUserMessage = (req: Request, err: unknown): string | null => {
     const msg = String((err as any)?.message ?? err ?? "");
     if (/unverified|Trial accounts cannot send/i.test(msg)) {
-      return (
-        "SMS с кодом не отправлен: на trial-аккаунте Twilio разрешены только номера из списка Verified Caller IDs " +
-        "(twilio.com → Account → Phone numbers → Verified caller IDs). Добавьте туда свой номер или подключите платный аккаунт."
-      );
+      return phoneRegCopy(req).trialRestriction;
     }
     return null;
   };

@@ -28,6 +28,61 @@ import { useToast } from "@/hooks/use-toast";
 import { Loader2, CircleDot, ArrowLeft, X } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
 
+function localizePhoneRegistrationError(message: string, language: string): string {
+  const m = (message || "").toLowerCase();
+  const dict: Record<string, { unavailable: string; sendFailed: string }> = {
+    en: {
+      unavailable: "Phone registration is not available in your country. Please use email registration.",
+      sendFailed: "Could not send SMS verification code. Please try again later or use email registration.",
+    },
+    ru: {
+      unavailable: "В вашей стране регистрация по телефону недоступна. Используйте регистрацию по почте.",
+      sendFailed: "Не удалось отправить SMS-код. Попробуйте позже или используйте регистрацию по почте.",
+    },
+    es: {
+      unavailable: "El registro por teléfono no está disponible en tu país. Usa el registro por correo.",
+      sendFailed: "No se pudo enviar el código SMS. Inténtalo más tarde o usa el registro por correo.",
+    },
+    fr: {
+      unavailable: "L'inscription par téléphone n'est pas disponible dans votre pays. Utilisez l'inscription par e-mail.",
+      sendFailed: "Impossible d'envoyer le code SMS. Réessayez plus tard ou utilisez l'inscription par e-mail.",
+    },
+    de: {
+      unavailable: "Die Registrierung per Telefon ist in Ihrem Land nicht verfügbar. Bitte nutzen Sie die E-Mail-Registrierung.",
+      sendFailed: "SMS-Code konnte nicht gesendet werden. Bitte später erneut versuchen oder E-Mail-Registrierung verwenden.",
+    },
+    pt: {
+      unavailable: "O registo por telefone não está disponível no seu país. Use o registo por e-mail.",
+      sendFailed: "Não foi possível enviar o código SMS. Tente novamente mais tarde ou use o registo por e-mail.",
+    },
+    zh: {
+      unavailable: "您所在国家/地区暂不支持手机号注册。请使用邮箱注册。",
+      sendFailed: "无法发送短信验证码。请稍后再试，或使用邮箱注册。",
+    },
+    id: {
+      unavailable: "Pendaftaran lewat telepon tidak tersedia di negara Anda. Gunakan pendaftaran email.",
+      sendFailed: "Gagal mengirim kode verifikasi SMS. Coba lagi nanti atau gunakan pendaftaran email.",
+    },
+  };
+  const copy = dict[language] ?? dict.en;
+  if (
+    m.includes("phone registration is not available") ||
+    m.includes("phone_country_not_supported") ||
+    m.includes("вашей стране регистрация")
+  ) {
+    return copy.unavailable;
+  }
+  if (
+    m.includes("failed to send verification sms") ||
+    m.includes("sms verification service error") ||
+    m.includes("twilio is not configured") ||
+    m.includes("trial-аккаунте twilio")
+  ) {
+    return copy.sendFailed;
+  }
+  return message;
+}
+
 function LoginForm() {
   const [, navigate] = useLocation();
   const { refetch } = useAuth();
@@ -347,7 +402,11 @@ function RegisterForm() {
       navigate("/");
     },
     onError: (error: Error) => {
-      toast({ title: t.auth.registrationFailed, description: error.message, variant: "destructive" });
+      toast({
+        title: t.auth.registrationFailed,
+        description: localizePhoneRegistrationError(error.message, language),
+        variant: "destructive",
+      });
     },
   });
 
@@ -366,7 +425,11 @@ function RegisterForm() {
       navigate("/");
     },
     onError: (error: Error) => {
-      toast({ title: t.common.error, description: error.message, variant: "destructive" });
+      toast({
+        title: t.common.error,
+        description: localizePhoneRegistrationError(error.message, language),
+        variant: "destructive",
+      });
     },
   });
 
