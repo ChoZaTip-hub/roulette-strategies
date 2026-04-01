@@ -504,17 +504,7 @@ export async function registerRoutes(
           restricted: allowedCountries.length > 0,
           allowedCountries,
         });
-        if (!isPhoneRegistrationCountryAllowed(phone)) {
-          console.warn("[auth:register:phone] blocked by app country policy", {
-            phonePreview: phone.slice(0, 4) + "***",
-            countryIso,
-            allowedCountries,
-          });
-          return res.status(400).json({
-            code: "PHONE_COUNTRY_NOT_SUPPORTED",
-            message: "Phone registration is not available in your country. Please use email registration.",
-          });
-        }
+        // Do not hard-block signups by country at API level; rely on provider validation only.
         phoneSignupVerificationStore.set(phone, {
           expiresAt: Date.now() + 15 * 60 * 1000,
           passwordHash,
@@ -529,15 +519,11 @@ export async function registerRoutes(
             message: e?.message,
           });
           if (isTwilioVerifyGeoBlockedError(e)) {
-            console.warn("[auth:register:phone] blocked by Twilio Verify geo/permissions", {
+            console.warn("[auth:register:phone] Twilio Verify geo/permissions issue", {
               phonePreview: phone.slice(0, 4) + "***",
               countryIso,
               twilioCode: e?.code,
               twilioMessage: e?.message,
-            });
-            return res.status(400).json({
-              code: "PHONE_COUNTRY_NOT_SUPPORTED",
-              message: getPhoneRegistrationUnavailableMessage(req),
             });
           }
           const trialMsg = twilioTrialSmsUserMessage(req, e);
@@ -655,17 +641,7 @@ export async function registerRoutes(
         restricted: allowedCountries.length > 0,
         allowedCountries,
       });
-      if (!isPhoneRegistrationCountryAllowed(normalizedPhone)) {
-        console.warn("[auth:phone-verify:confirm] blocked by app country policy", {
-          phonePreview: normalizedPhone.slice(0, 4) + "***",
-          countryIso,
-          allowedCountries,
-        });
-        return res.status(400).json({
-          code: "PHONE_COUNTRY_NOT_SUPPORTED",
-          message: "Phone registration is not available in your country. Please use email registration.",
-        });
-      }
+      // Do not hard-block verification by country at API level; rely on provider validation only.
 
       const entry = phoneSignupVerificationStore.get(normalizedPhone);
       if (!entry) {
