@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useI18n, chipsWordRu } from "@/lib/i18n";
@@ -14,7 +14,7 @@ import {
   Loader2, RotateCcw, CircleDot, Flame, Coins, Smartphone,
 } from "lucide-react";
 import { getNumberColor, getBetSize, ROULETTE_NUMBERS } from "@shared/schema";
-import { playChipsSound, playChipScatterSound } from "@/lib/sounds";
+import { playChipsSound } from "@/lib/sounds";
 import type { GameSession, GameStep, StrategyPurchase, StrategyVersion } from "@shared/schema";
 
 type PurchasedStrategy = StrategyPurchase & {
@@ -187,16 +187,6 @@ function BetChip({ amount, size = "sm" }: { amount: number; size?: "xs" | "sm" }
   );
 }
 
-type ChipRollParticle = {
-  key: string;
-  sx: number;
-  sy: number;
-  dx: number;
-  dy: number;
-  turns: number;
-  delayMs: number;
-};
-
 function RouletteNumberGrid({
   onSelect,
   disabled,
@@ -222,17 +212,6 @@ function RouletteNumberGrid({
     high: string;
   };
 }) {
-  const cellRefs = useRef<Map<number, HTMLButtonElement>>(new Map());
-  const chipLayerRef = useRef<HTMLDivElement>(null);
-  const rollClearRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const [chipRoll, setChipRoll] = useState<ChipRollParticle[] | null>(null);
-
-  useEffect(() => {
-    return () => {
-      if (rollClearRef.current) clearTimeout(rollClearRef.current);
-    };
-  }, []);
-
   const redNumbers = [1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36];
 
   const row3 = [3,6,9,12,15,18,21,24,27,30,33,36];
@@ -246,68 +225,12 @@ function RouletteNumberGrid({
 
   const isRecommended = (num: number) => recommendedNumbers.includes(num);
 
-  const triggerChipRollFrom = (fromNum: number) => {
-    const targets = recommendedNumbers;
-    if (targets.length === 0 || disabled) return;
-
-    const layer = chipLayerRef.current;
-    const origin = cellRefs.current.get(fromNum);
-    if (!layer || !origin) return;
-
-    const lr = layer.getBoundingClientRect();
-    const or = origin.getBoundingClientRect();
-    const sx = or.left + or.width / 2 - lr.left;
-    const sy = or.top + or.height / 2 - lr.top;
-
-    const particles: ChipRollParticle[] = [];
-    const t0 = Date.now();
-    targets.forEach((targetNum, i) => {
-      const tel = cellRefs.current.get(targetNum);
-      if (!tel) return;
-      const tr = tel.getBoundingClientRect();
-      const tx = tr.left + tr.width / 2 - lr.left;
-      const ty = tr.top + tr.height / 2 - lr.top;
-      particles.push({
-        key: `${t0}-chip-${i}-${targetNum}`,
-        sx,
-        sy,
-        dx: tx - sx,
-        dy: ty - sy,
-        turns: 2 + Math.random() * 2.2,
-        delayMs: i * 48,
-      });
-    });
-
-    if (particles.length === 0) return;
-
-    playChipScatterSound(particles.length);
-    setChipRoll(particles);
-    if (rollClearRef.current) clearTimeout(rollClearRef.current);
-    rollClearRef.current = setTimeout(() => {
-      setChipRoll(null);
-      rollClearRef.current = null;
-    }, 1020);
-  };
-
-  const handleCellClick = (num: number) => {
-    if (!disabled) {
-      triggerChipRollFrom(num);
-    }
-    onSelect(num);
-  };
-
   const renderCell = (num: number, extraClass = "") => (
     <button
       key={num}
-      type="button"
-      ref={(el) => {
-        const m = cellRefs.current;
-        if (el) m.set(num, el);
-        else m.delete(num);
-      }}
-      onClick={() => handleCellClick(num)}
+      onClick={() => onSelect(num)}
       disabled={disabled}
-      className={`roulette-cell ${getCellColor(num)} ${isRecommended(num) ? "roulette-cell-recommended" : ""} ${lastInputNumber === num ? "roulette-cell-flash" : ""} ${extraClass} flex flex-col items-center justify-center gap-0.5 text-white font-bold text-sm sm:text-base select-none disabled:opacity-50 disabled:cursor-not-allowed relative z-[1]`}
+      className={`roulette-cell ${getCellColor(num)} ${isRecommended(num) ? "roulette-cell-recommended" : ""} ${lastInputNumber === num ? "roulette-cell-flash" : ""} ${extraClass} flex flex-col items-center justify-center gap-0.5 text-white font-bold text-sm sm:text-base select-none disabled:opacity-50 disabled:cursor-not-allowed relative`}
       data-testid={`button-input-${num}`}
     >
       <span className="relative z-[1] drop-shadow-[0_1px_2px_rgba(0,0,0,0.5)]">{num}</span>
@@ -318,46 +241,10 @@ function RouletteNumberGrid({
   );
 
   return (
-    <div className="roulette-table-border rounded-md overflow-visible" data-testid="roulette-table">
-      <div ref={chipLayerRef} className="roulette-table rounded-sm p-2 sm:p-4 relative overflow-visible">
-        {chipRoll && chipRoll.length > 0 && (
-          <div className="pointer-events-none absolute inset-0 z-20 overflow-visible" aria-hidden>
-            {chipRoll.map((p) => (
-              <div
-                key={p.key}
-                className="absolute left-0 top-0"
-                style={{
-                  transform: `translate(${p.sx}px, ${p.sy}px) translate(-50%, -50%)`,
-                }}
-              >
-                <div
-                  className="animate-chip-roll-move drop-shadow-[0_3px_6px_rgba(0,0,0,0.45)]"
-                  style={
-                    {
-                      ["--dx" as string]: `${p.dx}px`,
-                      ["--dy" as string]: `${p.dy}px`,
-                      animationDelay: `${p.delayMs}ms`,
-                    } as CSSProperties
-                  }
-                >
-                  <div
-                    className="animate-chip-roll-spin"
-                    style={
-                      {
-                        ["--chip-turns" as string]: String(p.turns),
-                        animationDelay: `${p.delayMs}ms`,
-                      } as CSSProperties
-                    }
-                  >
-                    <BetChip amount={chipsPerNumber} size="sm" />
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
+    <div className="roulette-table-border rounded-md" data-testid="roulette-table">
+      <div className="roulette-table rounded-sm p-2 sm:p-4">
         <div
-          className="grid relative z-[1]"
+          className="grid"
           style={{
             gridTemplateColumns: "minmax(1.8rem, 2.5rem) repeat(12, 1fr)",
             gridTemplateRows: "repeat(3, minmax(2.8rem, 1fr))",

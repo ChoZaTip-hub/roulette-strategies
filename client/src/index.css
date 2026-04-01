@@ -513,52 +513,6 @@ html {
   transform-origin: center center;
 }
 
-@keyframes chip-roll-move {
-  0% {
-    transform: translate(0, 0) scale(1.08);
-    opacity: 0.93;
-  }
-  16% {
-    transform: translate(calc(var(--dx) * 0.2), calc(var(--dy) * 0.12)) scale(1.12);
-  }
-  34% {
-    transform: translate(calc(var(--dx) * 0.46), calc(var(--dy) * 0.34)) scale(1.06);
-  }
-  52% {
-    transform: translate(calc(var(--dx) * 0.72), calc(var(--dy) * 0.58)) scale(1.03);
-  }
-  70% {
-    transform: translate(calc(var(--dx) * 0.92), calc(var(--dy) * 0.82)) scale(1.02);
-  }
-  86% {
-    transform: translate(calc(var(--dx) * 1.05), calc(var(--dy) * 0.98)) scale(1.05);
-  }
-  94% {
-    transform: translate(calc(var(--dx) * 0.99), calc(var(--dy) * 1.01)) scale(0.96);
-  }
-  100% {
-    transform: translate(var(--dx), var(--dy)) scale(1);
-    opacity: 1;
-  }
-}
-
-.animate-chip-roll-move {
-  animation: chip-roll-move 0.92s cubic-bezier(0.22, 0.65, 0.32, 1) forwards;
-}
-
-@keyframes chip-roll-spin {
-  0% {
-    transform: rotate(0deg);
-  }
-  100% {
-    transform: rotate(calc(var(--chip-turns) * 1turn));
-  }
-}
-
-.animate-chip-roll-spin {
-  animation: chip-roll-spin 0.92s cubic-bezier(0.33, 0.06, 0.2, 1) forwards;
-}
-
 /* Tidio widget readability fallback:
    if widget elements are rendered in page DOM (not inside cross-origin iframe),
    ensure message input is opaque and text remains readable. */
