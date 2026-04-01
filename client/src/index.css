@@ -495,3 +495,16 @@ html {
 .animate-win-firework {
   animation: win-firework-burst 1.8s ease-out forwards;
 }
+
+/* Tidio widget readability fallback:
+   if widget elements are rendered in page DOM (not inside cross-origin iframe),
+   ensure message input is opaque and text remains readable. */
+[id*="tidio"] input,
+[id*="tidio"] textarea,
+[class*="tidio"] input,
+[class*="tidio"] textarea {
+  background-color: hsl(var(--background)) !important;
+  color: hsl(var(--foreground)) !important;
+  border-color: hsl(var(--border)) !important;
+  opacity: 1 !important;
+}

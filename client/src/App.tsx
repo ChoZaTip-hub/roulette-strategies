@@ -12,7 +12,7 @@ import { CookieConsent } from "@/components/cookie-consent";
 import { MobileHamburgerMenu } from "@/components/mobile-nav";
 import { AuthProvider, useAuth } from "@/lib/auth";
 import { ThemeProvider } from "@/components/theme-provider";
-import { I18nProvider } from "@/lib/i18n";
+import { I18nProvider, useI18n } from "@/lib/i18n";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { TidioChat } from "@/components/tidio-chat";
 import { Loader2, Coins, CircleDot } from "lucide-react";
@@ -40,6 +40,47 @@ import AdminTables from "@/pages/admin/tables";
 import AdminUsers from "@/pages/admin/users";
 import AdminFinances from "@/pages/admin/finances";
 import NotFound from "@/pages/not-found";
+
+const TIDIO_PUBLIC_KEY = "htylklymlb1yt5k2pvyyaxlqtx1tv0fo";
+
+function TidioWidgetManager() {
+  const { language } = useI18n();
+
+  useEffect(() => {
+    const scriptSrc = `https://code.tidio.co/${TIDIO_PUBLIC_KEY}.js`;
+
+    // Tidio reads this value before boot; reload widget on language changes.
+    (document as Document & { tidioChatLang?: string }).tidioChatLang = language;
+
+    const removeExistingTidio = () => {
+      const existingScript = document.querySelector(`script[src="${scriptSrc}"]`);
+      existingScript?.remove();
+
+      document
+        .querySelectorAll(
+          'iframe[src*="tidio"], iframe[id*="tidio"], [id*="tidio-chat"], [class*="tidio-chat"], [class*="tidio"]',
+        )
+        .forEach((el) => {
+          if (el instanceof HTMLElement && el.id !== "root") el.remove();
+        });
+
+      delete (window as Window & { tidioChatApi?: unknown }).tidioChatApi;
+    };
+
+    removeExistingTidio();
+
+    const script = document.createElement("script");
+    script.src = scriptSrc;
+    script.async = true;
+    document.body.appendChild(script);
+
+    return () => {
+      // Keep widget across route changes; it reloads only on language updates/unmount.
+    };
+  }, [language]);
+
+  return null;
+}
 
 function ProtectedRoute({ component: Component }: { component: () => JSX.Element }) {
   const { isAuthenticated, isLoading } = useAuth();
@@ -220,6 +261,7 @@ function App() {
     <QueryClientProvider client={queryClient}>
       <ThemeProvider>
         <I18nProvider>
+          <TidioWidgetManager />
           <TooltipProvider>
             <AuthProvider>
               <AppLayout />
