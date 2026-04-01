@@ -1179,12 +1179,24 @@ class DatabaseStorage implements IStorage {
       if (!this.purchaseStillValid(p as any)) continue;
       const version = await this.getStrategyVersion(p.strategyVersionId);
       if (!version) continue;
+
+      let lastSession: { id: number; status: string; winsCount: number; maxWins: number } | null = null;
+      const last = await this.getLastSessionForStrategyVersion(userId, p.strategyVersionId);
+      if (last?.status === "STOPPED") {
+        lastSession = {
+          id: last.id,
+          status: last.status,
+          winsCount: last.winsCount ?? 0,
+          maxWins: last.maxWins ?? 1,
+        };
+      }
+
       result.push({
         ...p,
         strategyName: version.nameSnapshot,
         strategyVersion: version,
         cooldownUntil: null,
-        lastSession: null,
+        lastSession,
         purchaseExpiresAt: this.getPurchaseExpiryDate(p).toISOString(),
       });
     }

@@ -1756,6 +1756,13 @@ export async function registerRoutes(
         return res.status(400).json({ message: "You already have an active session. Stop it first." });
       }
 
+      const lastForVersion = await storage.getLastSessionForStrategyVersion(req.user!.id, strategyVersionId);
+      if (lastForVersion?.status === "STOPPED") {
+        return res.status(400).json({
+          message: "You have a stopped session for this strategy. Continue it instead of starting a new one.",
+        });
+      }
+
       const session = await storage.createGameSession(
         req.user!.id,
         strategyVersionId,
