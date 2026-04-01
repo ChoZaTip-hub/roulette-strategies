@@ -173,7 +173,7 @@ function LoginForm() {
           name="identifier"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>{t.auth.email}</FormLabel>
+              <FormLabel className="font-description">{t.auth.email}</FormLabel>
               <FormControl>
                 <Input
                   type="text"
@@ -191,7 +191,7 @@ function LoginForm() {
           name="password"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>{t.auth.password}</FormLabel>
+              <FormLabel className="font-description">{t.auth.password}</FormLabel>
               <FormControl>
                 <PasswordInput
                   placeholder={t.auth.passwordPlaceholder}
@@ -493,7 +493,7 @@ function RegisterForm() {
               name="email"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>{t.auth.email}</FormLabel>
+                  <FormLabel className="font-description">{t.auth.email}</FormLabel>
                   <FormControl>
                     <Input type="email" placeholder={t.auth.emailPlaceholder} data-testid="input-register-email" {...field} />
                   </FormControl>
@@ -508,7 +508,7 @@ function RegisterForm() {
               name="phone"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>{t.auth.phone}</FormLabel>
+                  <FormLabel className="font-description">{t.auth.phone}</FormLabel>
                   <FormControl>
                     <PhoneNumberInput
                       value={field.value ?? ""}
@@ -531,7 +531,7 @@ function RegisterForm() {
           name="password"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>{t.auth.password}</FormLabel>
+              <FormLabel className="font-description">{t.auth.password}</FormLabel>
               <FormControl>
                 <PasswordInput
                   placeholder={t.auth.passwordRegisterPlaceholder}
@@ -559,7 +559,7 @@ function RegisterForm() {
                     data-testid="checkbox-register-accepted-legal"
                   />
                 </FormControl>
-                <FormLabel className="text-xs sm:text-sm leading-5 font-normal">
+                <FormLabel className="font-description text-xs sm:text-sm leading-5 font-normal">
                   {t.auth.acceptLegalPrefix}{" "}
                   <Link href="/legal/privacy" className="font-medium text-primary underline underline-offset-2 hover:text-primary/80">
                     {t.auth.privacyPolicy}
@@ -602,8 +602,8 @@ function RegisterForm() {
       >
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>{t.accountPage.contactVerifyTitle}</DialogTitle>
-            <DialogDescription>{t.accountPage.contactVerifyHint}</DialogDescription>
+            <DialogTitle className="font-description">{t.accountPage.contactVerifyTitle}</DialogTitle>
+            <DialogDescription className="font-description">{t.accountPage.contactVerifyHint}</DialogDescription>
           </DialogHeader>
           <div className="space-y-3 py-2">
             <Input
@@ -654,8 +654,8 @@ function RegisterForm() {
       >
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>{t.accountPage.contactVerifyTitle}</DialogTitle>
-            <DialogDescription>{t.accountPage.contactVerifyHint}</DialogDescription>
+            <DialogTitle className="font-description">{t.accountPage.contactVerifyTitle}</DialogTitle>
+            <DialogDescription className="font-description">{t.accountPage.contactVerifyHint}</DialogDescription>
           </DialogHeader>
           <div className="space-y-3 py-2">
             <Input
@@ -757,7 +757,7 @@ export default function AuthPage() {
           </Tabs>
         </Card>
 
-        <p className="text-center text-[10px] sm:text-xs text-muted-foreground mt-4 sm:mt-6">
+        <p className="font-description text-center text-[10px] sm:text-xs text-muted-foreground mt-4 sm:mt-6">
           {t.auth.disclaimer}
         </p>
       </div>
