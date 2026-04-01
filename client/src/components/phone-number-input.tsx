@@ -149,19 +149,19 @@ export default function PhoneNumberInput({
           // - Only emit when user types digits in the input, so the input stays "local digits only".
         }}
       >
-        <SelectTrigger className="w-[170px] text-base md:text-lg uppercase tracking-wide">
+        <SelectTrigger className="w-[160px] text-sm md:text-base uppercase tracking-wide">
           <SelectValue
             placeholder={localizedCountryLabel}
             aria-label={localizedCountryLabel}
             // Radix uses children internally; this prop is just for accessibility fallback.
           />
         </SelectTrigger>
-        <SelectContent className="text-base md:text-lg uppercase tracking-wide">
+        <SelectContent className="text-sm md:text-base uppercase tracking-wide">
           {countriesSorted.map((c) => {
             const name = displayNames?.of(c) ?? c;
             const code = getCountryCallingCode(c);
             return (
-              <SelectItem key={c} value={c} className="text-base md:text-lg uppercase tracking-wide">
+              <SelectItem key={c} value={c} className="text-sm md:text-base uppercase tracking-wide">
                 {name} (+{code})
               </SelectItem>
             );
