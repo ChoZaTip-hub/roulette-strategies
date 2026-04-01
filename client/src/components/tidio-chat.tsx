@@ -3,7 +3,6 @@ import { useI18n, type Language } from "@/lib/i18n";
 
 const TIDIO_PUBLIC_KEY = "htylklymlb1yt5k2pvyyaxlqtx1tv0fo";
 const TIDIO_SCRIPT_SRC = `https://code.tidio.co/${TIDIO_PUBLIC_KEY}.js`;
-const TIDIO_LIGHT_PALETTE = "#f0c968";
 
 function mapLanguageToTidio(lang: Language): string {
   switch (lang) {
@@ -65,24 +64,7 @@ export function TidioChat() {
       document.body.appendChild(script);
     }
 
-    // Keep widget controls readable on devices/browsers that force dark form fields.
-    const applyWidgetPalette = () => {
-      const api = (window as Window & { tidioChatApi?: { setColorPalette?: (color: string) => void } }).tidioChatApi;
-      api?.setColorPalette?.(TIDIO_LIGHT_PALETTE);
-    };
-    const onReady = () => applyWidgetPalette();
-
-    if ((window as Window & { tidioChatApi?: unknown }).tidioChatApi) {
-      onReady();
-    } else {
-      document.addEventListener("tidioChat-ready", onReady, { once: true });
-    }
-
     prevLangRef.current = targetLang;
-
-    return () => {
-      document.removeEventListener("tidioChat-ready", onReady);
-    };
   }, [language]);
 
   return null;
