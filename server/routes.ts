@@ -175,6 +175,9 @@ export async function registerRoutes(
       .map((s) => s.trim().toUpperCase())
       .filter(Boolean),
   );
+  // By default, do NOT enforce app-level country blocking (avoid false negatives by parsing/policy drift).
+  // Enable only when explicitly needed via PHONE_REG_ENFORCE_COUNTRY_POLICY=1.
+  const enforcePhoneCountryPolicy = String(process.env.PHONE_REG_ENFORCE_COUNTRY_POLICY ?? "").trim() === "1";
 
   const getPhoneCountryIso = (input: string): string | null => {
     const e164 = toE164Phone(input);
@@ -184,9 +187,11 @@ export async function registerRoutes(
   };
 
   const isPhoneRegistrationCountryAllowed = (input: string): boolean => {
+    if (!enforcePhoneCountryPolicy) return true;
     if (allowedPhoneRegistrationCountries.size === 0) return true;
     const country = getPhoneCountryIso(input);
-    if (!country) return false;
+    // If country cannot be inferred, do not hard-block registration.
+    if (!country) return true;
     return allowedPhoneRegistrationCountries.has(country);
   };
   const allowedPhoneCountriesList = () => Array.from(allowedPhoneRegistrationCountries.values());
