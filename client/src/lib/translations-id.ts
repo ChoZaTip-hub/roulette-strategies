@@ -228,6 +228,7 @@ export const translationsId = {
     recommendedChipReserve: "Cadangan chip yang disarankan",
     landscapeHint:
       "Putar ponsel ke posisi mendatar agar meja dan kombinasi taruhan terlihat lebih jelas.",
+    landscapePromptClose: "Tutup",
     rouletteFirst12: "Lusin 1",
     rouletteSecond12: "Lusin 2",
     rouletteThird12: "Lusin 3",

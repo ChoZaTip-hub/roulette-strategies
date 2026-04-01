@@ -496,6 +496,23 @@ html {
   animation: win-firework-burst 1.8s ease-out forwards;
 }
 
+@keyframes play-phone-rotate-hint {
+  0%, 10% {
+    transform: rotate(0deg);
+  }
+  38%, 58% {
+    transform: rotate(-90deg);
+  }
+  86%, 100% {
+    transform: rotate(0deg);
+  }
+}
+
+.animate-play-phone-rotate {
+  animation: play-phone-rotate-hint 4.2s ease-in-out infinite;
+  transform-origin: center center;
+}
+
 /* Tidio widget readability fallback:
    if widget elements are rendered in page DOM (not inside cross-origin iframe),
    ensure message input is opaque and text remains readable. */

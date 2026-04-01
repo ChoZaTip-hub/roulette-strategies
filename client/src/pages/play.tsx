@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useI18n, chipsWordRu } from "@/lib/i18n";
@@ -32,6 +32,78 @@ type ActiveSession = GameSession & {
 };
 
 const WIN_FIREWORK_COLORS = ["#fbbf24", "#f59e0b", "#fcd34d", "#ef4444", "#22c55e", "#ffffff", "#fde047"];
+
+function useIsMobilePortrait() {
+  const [v, setV] = useState(() => {
+    if (typeof window === "undefined") return false;
+    return (
+      window.matchMedia("(max-width: 1023px)").matches &&
+      window.matchMedia("(orientation: portrait)").matches
+    );
+  });
+  useEffect(() => {
+    const q = () => {
+      setV(
+        window.matchMedia("(max-width: 1023px)").matches &&
+          window.matchMedia("(orientation: portrait)").matches,
+      );
+    };
+    const m1 = window.matchMedia("(max-width: 1023px)");
+    const m2 = window.matchMedia("(orientation: portrait)");
+    m1.addEventListener("change", q);
+    m2.addEventListener("change", q);
+    return () => {
+      m1.removeEventListener("change", q);
+      m2.removeEventListener("change", q);
+    };
+  }, []);
+  return v;
+}
+
+function LandscapeIntroOverlay({
+  hint,
+  closeLabel,
+  onClose,
+}: {
+  hint: string;
+  closeLabel: string;
+  onClose: () => void;
+}) {
+  return (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="landscape-intro-hint"
+      className="fixed inset-0 z-[60] flex flex-col items-center justify-center gap-6 px-5 py-8 bg-background/75 backdrop-blur-md"
+      data-testid="overlay-landscape-intro"
+    >
+      <div className="flex flex-col items-center gap-5 max-w-sm w-full text-center">
+        <div className="flex h-44 w-44 flex-shrink-0 items-center justify-center overflow-visible" aria-hidden>
+          <div className="animate-play-phone-rotate flex items-center justify-center">
+            <div className="flex h-[8.75rem] w-[4.75rem] flex-col items-center gap-1 rounded-[1.35rem] border-[3px] border-amber-500/75 bg-card/95 px-2 pb-2 pt-2 shadow-xl">
+              <div className="h-2 w-10 rounded-full bg-muted-foreground/25" />
+              <div className="min-h-0 flex-1 w-full rounded-lg bg-gradient-to-b from-muted/90 to-muted/40" />
+              <div className="h-2 w-9 rounded-full bg-foreground/15" />
+            </div>
+          </div>
+        </div>
+        <p id="landscape-intro-hint" className="text-sm text-foreground font-description leading-snug px-1">
+          {hint}
+        </p>
+        <Button
+          type="button"
+          variant="secondary"
+          size="lg"
+          className="min-w-[11rem]"
+          onClick={onClose}
+          data-testid="button-landscape-intro-close"
+        >
+          {closeLabel}
+        </Button>
+      </div>
+    </div>
+  );
+}
 
 function WinFirework({ active }: { active: boolean }) {
   const particles = useMemo(() => {
@@ -236,6 +308,9 @@ export default function PlayPage() {
   };
   const [selectedStrategyVersionId, setSelectedStrategyVersionId] = useState<string>("");
   const [showFirework, setShowFirework] = useState(false);
+  const [landscapeIntroDismissed, setLandscapeIntroDismissed] = useState(false);
+  const landscapeIntroSessionRef = useRef<number | null>(null);
+  const isMobilePortrait = useIsMobilePortrait();
 
   const { data: purchased, isLoading: purchasedLoading } = useQuery<PurchasedStrategy[]>({
     queryKey: ["/api/purchases/playable"],
@@ -340,6 +415,26 @@ export default function PlayPage() {
     },
   });
 
+  useEffect(() => {
+    if (!activeSession) return;
+    if (landscapeIntroSessionRef.current !== activeSession.id) {
+      landscapeIntroSessionRef.current = activeSession.id;
+      setLandscapeIntroDismissed(false);
+    }
+  }, [activeSession?.id]);
+
+  const showLandscapeIntro =
+    Boolean(activeSession) && !landscapeIntroDismissed && isMobilePortrait;
+
+  useEffect(() => {
+    if (!showLandscapeIntro) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, [showLandscapeIntro]);
+
   if (purchasedLoading || sessionLoading) {
     return (
       <div className="max-w-5xl mx-auto px-3 sm:px-4 py-4 sm:py-8">
@@ -356,6 +451,13 @@ export default function PlayPage() {
 
     return (
       <div className="max-w-5xl mx-auto px-3 sm:px-4 py-4 sm:py-8 relative">
+        {showLandscapeIntro && (
+          <LandscapeIntroOverlay
+            hint={t.play.landscapeHint}
+            closeLabel={t.play.landscapePromptClose}
+            onClose={() => setLandscapeIntroDismissed(true)}
+          />
+        )}
         <WinFirework active={showFirework} />
         <div className="flex items-start justify-between gap-3 mb-4 sm:mb-6">
           <div className="min-w-0">
