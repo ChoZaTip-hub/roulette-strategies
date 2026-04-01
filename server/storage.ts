@@ -38,7 +38,10 @@ import type {
 
 const REFERRAL_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
 
-/** k = 1-based index of this payout among referrer's successful referrals */
+/**
+ * k = 1-based index of this payout among the referrer's referrals who completed
+ * a first confirmed top-up (not “registered only”). Same ordering as rows in referral_rewards.
+ */
 export function referralPercentForIndex(k: number): number {
   if (k >= 50) return 10;
   if (k >= 25) return 5;

@@ -278,9 +278,12 @@ export const translationsId = {
     referralCodeLabel: "Kode Anda",
     referralCopy: "Salin",
     referralCopied: "Disalin",
-    referralInvited: "Pengguna diundang",
+    referralQualifiedFirstTopup: "Sudah top-up pertama (hitung tingkat bonus)",
+    referralInvited: "Hanya terdaftar dengan kode Anda",
     referralEarned: "Unit dari referral",
-    referralNextBonus: "Persentase bonus referral berikutnya yang memenuhi syarat",
+    referralNextBonus: "Persentase Anda untuk top-up pertama referral berikutnya",
+    referralTierNote:
+      "Tingkat 2% / 3% / 5% / 10% hanya menghitung referral setelah top-up pertama mereka dikonfirmasi: 3% mulai yang ke-10, 5% mulai yang ke-25, 10% mulai yang ke-50.",
   },
   support: {
     contactSupport: "Hubungi dukungan",

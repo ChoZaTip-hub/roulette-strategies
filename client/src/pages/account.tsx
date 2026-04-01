@@ -25,6 +25,7 @@ type AccountData = {
   phone: string | null;
   referralCode?: string;
   referralInvitedCount?: number;
+  referralRewardedCount?: number;
   referralUnitsEarned?: number;
   referralNextPercent?: number;
 };
@@ -283,14 +284,19 @@ export default function AccountPage() {
                 <p className="font-medium tabular-nums text-base">{account.referralInvitedCount ?? 0}</p>
               </div>
               <div>
+                <p className="text-muted-foreground">{a.referralQualifiedFirstTopup}</p>
+                <p className="font-medium tabular-nums text-base">{account.referralRewardedCount ?? 0}</p>
+              </div>
+              <div>
                 <p className="text-muted-foreground">{a.referralEarned}</p>
                 <p className="font-medium tabular-nums text-base">{account.referralUnitsEarned ?? 0}</p>
               </div>
-              <div className="sm:col-span-2">
+              <div>
                 <p className="text-muted-foreground">{a.referralNextBonus}</p>
                 <p className="font-medium tabular-nums text-base">{account.referralNextPercent ?? 2}%</p>
               </div>
             </div>
+            <p className="text-xs text-muted-foreground leading-relaxed border-t pt-3">{a.referralTierNote}</p>
           </CardContent>
         </Card>
 
