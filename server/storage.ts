@@ -1,7 +1,9 @@
-import { eq, desc, asc, and, or, sql, ilike, inArray, gte, lt, isNull, lte } from "drizzle-orm";
+import { eq, desc, asc, and, or, sql, ilike, inArray, gte, lt, isNull, lte, ne } from "drizzle-orm";
+import { randomBytes } from "crypto";
 import { db } from "./db";
 import {
   users,
+  referralRewards,
   strategies,
   strategyVersions,
   strategyRuleTables,
@@ -16,6 +18,7 @@ import {
   gameSessions,
   gameSteps,
 } from "@shared/schema";
+import type { InferInsertModel } from "drizzle-orm";
 import type {
   User,
   InsertUser,
@@ -33,11 +36,30 @@ import type {
   GameStep,
 } from "@shared/schema";
 
+const REFERRAL_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+
+/** k = 1-based index of this payout among referrer's successful referrals */
+export function referralPercentForIndex(k: number): number {
+  if (k >= 50) return 10;
+  if (k >= 25) return 5;
+  if (k >= 10) return 3;
+  return 2;
+}
+
 export interface IStorage {
   getUser(id: number): Promise<User | undefined>;
   getUserByEmail(email: string): Promise<User | undefined>;
   getUserByPhone(phone: string): Promise<User | undefined>;
-  createUser(user: InsertUser): Promise<User>;
+  createUser(user: InsertUser & { referredByUserId?: number | null }): Promise<User>;
+  getUserByReferralCode(code: string): Promise<User | undefined>;
+  getReferralStatsForUser(userId: number): Promise<{
+    referralCode: string;
+    invitedCount: number;
+    rewardedReferralsCount: number;
+    unitsEarnedFromReferrals: number;
+    nextReferralPercent: number;
+  }>;
+  ensureAllUsersHaveReferralCodes(): Promise<void>;
   updateUser(id: number, data: Partial<User>): Promise<void>;
   getAllUsers(search?: string): Promise<(Omit<User, "passwordHash"> & { wallet: Wallet | null })[]>;
   deleteUser(id: number): Promise<void>;
@@ -167,8 +189,144 @@ class DatabaseStorage implements IStorage {
     return user;
   }
 
-  async createUser(data: InsertUser): Promise<User> {
-    const [user] = await db.insert(users).values(data).returning();
+  private randomReferralCode(): string {
+    let s = "";
+    const bytes = randomBytes(10);
+    for (let i = 0; i < 10; i++) {
+      s += REFERRAL_ALPHABET[bytes[i]! % REFERRAL_ALPHABET.length];
+    }
+    return s;
+  }
+
+  private async generateUniqueReferralCode(): Promise<string> {
+    for (let attempt = 0; attempt < 80; attempt++) {
+      const code = this.randomReferralCode();
+      const hit = await db.select({ id: users.id }).from(users).where(eq(users.referralCode, code)).limit(1);
+      if (hit.length === 0) return code;
+    }
+    throw new Error("Could not generate unique referral code");
+  }
+
+  async getUserByReferralCode(code: string): Promise<User | undefined> {
+    const normalized = code.trim().toUpperCase();
+    if (normalized.length !== 10) return undefined;
+    const [user] = await db.select().from(users).where(eq(users.referralCode, normalized));
+    return user;
+  }
+
+  async ensureAllUsersHaveReferralCodes(): Promise<void> {
+    const rows = await db
+      .select({ id: users.id })
+      .from(users)
+      .where(or(isNull(users.referralCode), eq(users.referralCode, "")));
+    for (const row of rows) {
+      const code = await this.generateUniqueReferralCode();
+      await db.update(users).set({ referralCode: code }).where(eq(users.id, row.id));
+    }
+  }
+
+  async getReferralStatsForUser(userId: number): Promise<{
+    referralCode: string;
+    invitedCount: number;
+    rewardedReferralsCount: number;
+    unitsEarnedFromReferrals: number;
+    nextReferralPercent: number;
+  }> {
+    const user = await this.getUser(userId);
+    if (!user) {
+      throw new Error("User not found");
+    }
+    const [invitedRow] = await db
+      .select({ c: sql<number>`count(*)::int` })
+      .from(users)
+      .where(eq(users.referredByUserId, userId));
+    const invitedCount = Number(invitedRow?.c ?? 0);
+
+    const rewards = await db.select().from(referralRewards).where(eq(referralRewards.referrerUserId, userId));
+    const rewardedReferralsCount = rewards.length;
+    const unitsEarnedFromReferrals = rewards.reduce((sum, r) => sum + r.unitsGranted, 0);
+    const nextReferralPercent = referralPercentForIndex(rewardedReferralsCount + 1);
+
+    return {
+      referralCode: user.referralCode,
+      invitedCount,
+      rewardedReferralsCount,
+      unitsEarnedFromReferrals,
+      nextReferralPercent,
+    };
+  }
+
+  /** After invitee's first confirmed top-up: credit referrer (idempotent via referral_rewards). */
+  private async processReferralBonusAfterTopup(topupId: number): Promise<void> {
+    const topup = await this.getTopupById(topupId);
+    if (!topup || topup.status !== "CONFIRMED") return;
+
+    const invitee = await this.getUser(topup.userId);
+    if (!invitee?.referredByUserId) return;
+
+    const [existingReward] = await db
+      .select()
+      .from(referralRewards)
+      .where(eq(referralRewards.inviteeUserId, invitee.id))
+      .limit(1);
+    if (existingReward) return;
+
+    const [firstConfirmed] = await db
+      .select({ id: unitTopups.id })
+      .from(unitTopups)
+      .where(and(eq(unitTopups.userId, invitee.id), eq(unitTopups.status, "CONFIRMED")))
+      .orderBy(asc(unitTopups.confirmedAt), asc(unitTopups.id))
+      .limit(1);
+    if (!firstConfirmed || firstConfirmed.id !== topupId) return;
+
+    const referrerId = invitee.referredByUserId;
+    if (referrerId === invitee.id) return;
+
+    const referrer = await this.getUser(referrerId);
+    if (!referrer) return;
+
+    const prior = await db
+      .select({ id: referralRewards.id })
+      .from(referralRewards)
+      .where(eq(referralRewards.referrerUserId, referrerId));
+    const k = prior.length + 1;
+    const percent = referralPercentForIndex(k);
+    const unitsGranted = Math.floor((topup.unitsAmount * percent) / 100);
+
+    await db.transaction(async (tx) => {
+      await tx.insert(referralRewards).values({
+        referrerUserId: referrerId,
+        inviteeUserId: invitee.id,
+        topupId: topup.id,
+        unitsGranted,
+        percentUsed: percent,
+        sourceUnitsAmount: topup.unitsAmount,
+      });
+      if (unitsGranted > 0) {
+        const [w] = await tx.select().from(wallets).where(eq(wallets.userId, referrerId)).limit(1);
+        if (w) {
+          await tx
+            .update(wallets)
+            .set({ balanceUnits: w.balanceUnits + unitsGranted })
+            .where(eq(wallets.userId, referrerId));
+        } else {
+          await tx.insert(wallets).values({ userId: referrerId, balanceUnits: unitsGranted });
+        }
+      }
+    });
+  }
+
+  async createUser(data: InsertUser & { referredByUserId?: number | null }): Promise<User> {
+    const { referredByUserId, ...rest } = data;
+    const referralCode = await this.generateUniqueReferralCode();
+    const row: InferInsertModel<typeof users> = {
+      ...rest,
+      referralCode,
+      referredByUserId: referredByUserId ?? null,
+    };
+    const inserted = await db.insert(users).values(row).returning();
+    const user = inserted[0];
+    if (!user) throw new Error("Failed to create user");
     await db.insert(wallets).values({ userId: user.id, balanceUnits: 0 });
     return user;
   }
@@ -184,6 +342,8 @@ class DatabaseStorage implements IStorage {
         email: users.email,
         phone: users.phone,
         role: users.role,
+        referralCode: users.referralCode,
+        referredByUserId: users.referredByUserId,
         preferredPaymentMethod: users.preferredPaymentMethod,
         cardBrand: users.cardBrand,
         cardLast4: users.cardLast4,
@@ -213,6 +373,8 @@ class DatabaseStorage implements IStorage {
       email: r.email,
       phone: r.phone,
       role: r.role,
+      referralCode: r.referralCode,
+      referredByUserId: r.referredByUserId,
       preferredPaymentMethod: r.preferredPaymentMethod,
       cardBrand: r.cardBrand,
       cardLast4: r.cardLast4,
@@ -228,6 +390,9 @@ class DatabaseStorage implements IStorage {
   }
 
   async deleteUser(id: number): Promise<void> {
+    await db.delete(referralRewards).where(
+      or(eq(referralRewards.inviteeUserId, id), eq(referralRewards.referrerUserId, id)),
+    );
     const sessionIds = await db.select({ id: gameSessions.id }).from(gameSessions).where(eq(gameSessions.userId, id));
     for (const s of sessionIds) {
       await db.delete(gameSteps).where(eq(gameSteps.sessionId, s.id));
@@ -722,6 +887,7 @@ class DatabaseStorage implements IStorage {
       .returning();
 
     await this.updateWalletBalance(userId, amount);
+    await this.processReferralBonusAfterTopup(topup.id);
     return topup;
   }
 
@@ -752,6 +918,7 @@ class DatabaseStorage implements IStorage {
 
     if (updated) {
       await this.updateWalletBalance(existing.userId, existing.unitsAmount);
+      await this.processReferralBonusAfterTopup(topupId);
     }
 
     return updated;

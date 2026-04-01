@@ -1,7 +1,8 @@
 import bcrypt from "bcryptjs";
 import { db } from "./db";
 import { pool } from "./db";
-import { users, strategies, siteSettings, wallets, unitTopups } from "@shared/schema";
+import { strategies, siteSettings, users } from "@shared/schema";
+import { storage } from "./storage";
 
 function log(message: string) {
   const formattedTime = new Date().toLocaleTimeString("en-US", {
@@ -73,31 +74,25 @@ export async function seedDatabase() {
 
     log("Seeding database...");
 
-    const existingUsers = await db.select().from(users).limit(1);
-    if (existingUsers.length === 0) {
+    const anyUser = await db.select().from(users).limit(1);
+    if (anyUser.length === 0) {
       const adminHash = await bcrypt.hash("Admin123", 10);
-      const [admin] = await db.insert(users).values({
+      const admin = await storage.createUser({
         email: "admin@roulette.com",
         passwordHash: adminHash,
         role: "ADMIN",
-      }).returning();
-      await db.insert(wallets).values({ userId: admin.id, balanceUnits: 0 });
+      });
 
       const demoHash = await bcrypt.hash("Demo123", 10);
-      const [demoUser] = await db.insert(users).values({
+      const demoUser = await storage.createUser({
         email: "demo@roulette.com",
         passwordHash: demoHash,
         role: "CLIENT",
-      }).returning();
-      await db.insert(wallets).values({ userId: demoUser.id, balanceUnits: 500 });
-      await db.insert(unitTopups).values({
-        userId: demoUser.id,
-        unitsAmount: 500,
-        status: "CONFIRMED",
+      });
+      await storage.createTopup(demoUser.id, 500, {
+        note: "Welcome bonus",
         paymentMethod: "ADMIN",
         createdByAdminId: admin.id,
-        confirmedAt: new Date(),
-        note: "Welcome bonus",
       });
       log("Created default users");
     }

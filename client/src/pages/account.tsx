@@ -18,11 +18,15 @@ import {
 } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
 import { Skeleton } from "@/components/ui/skeleton";
-import { KeyRound, Mail, Smartphone, Loader2 } from "lucide-react";
+import { KeyRound, Mail, Smartphone, Loader2, Users, Copy } from "lucide-react";
 
 type AccountData = {
   email: string | null;
   phone: string | null;
+  referralCode?: string;
+  referralInvitedCount?: number;
+  referralUnitsEarned?: number;
+  referralNextPercent?: number;
 };
 
 type ContactField = "email" | "phone";
@@ -233,6 +237,60 @@ export default function AccountPage() {
             >
               {changePasswordMutation.isPending ? "..." : a.save}
             </Button>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardContent className="p-4 sm:p-6 space-y-4">
+            <div className="flex items-center gap-2">
+              <Users className="h-4 w-4 text-primary" />
+              <h2 className="font-semibold">{a.referralSection}</h2>
+            </div>
+            <div className="space-y-2">
+              <Label>{a.referralCodeLabel}</Label>
+              <div className="flex flex-col sm:flex-row gap-2">
+                <Input
+                  readOnly
+                  value={account.referralCode ?? "—"}
+                  className="font-mono tracking-widest sm:flex-1"
+                  data-testid="input-referral-code"
+                />
+                <Button
+                  type="button"
+                  variant="secondary"
+                  className="shrink-0"
+                  disabled={!account.referralCode}
+                  onClick={async () => {
+                    const code = account.referralCode;
+                    if (!code) return;
+                    try {
+                      await navigator.clipboard.writeText(code);
+                      toast({ title: a.referralCopied });
+                    } catch {
+                      toast({ title: t.common.error, variant: "destructive" });
+                    }
+                  }}
+                  data-testid="button-copy-referral"
+                >
+                  <Copy className="h-4 w-4 mr-2" />
+                  {a.referralCopy}
+                </Button>
+              </div>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+              <div>
+                <p className="text-muted-foreground">{a.referralInvited}</p>
+                <p className="font-medium tabular-nums text-base">{account.referralInvitedCount ?? 0}</p>
+              </div>
+              <div>
+                <p className="text-muted-foreground">{a.referralEarned}</p>
+                <p className="font-medium tabular-nums text-base">{account.referralUnitsEarned ?? 0}</p>
+              </div>
+              <div className="sm:col-span-2">
+                <p className="text-muted-foreground">{a.referralNextBonus}</p>
+                <p className="font-medium tabular-nums text-base">{account.referralNextPercent ?? 2}%</p>
+              </div>
+            </div>
           </CardContent>
         </Card>
 

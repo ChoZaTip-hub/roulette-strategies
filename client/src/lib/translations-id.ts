@@ -59,6 +59,8 @@ export const translationsId = {
     phonePlaceholder: "+62…",
     showPassword: "Tampilkan kata sandi",
     hidePassword: "Sembunyikan kata sandi",
+    referralCodeOptional: "Kode referral (opsional)",
+    referralCodePlaceholder: "10 karakter A–Z, 0–9",
   },
   home: {
     premiumPlatform: "Penganalisis roulette premium",
@@ -272,6 +274,13 @@ export const translationsId = {
     verificationCodePlaceholder: "Kode 6 digit",
     confirmWithCode: "Konfirmasi",
     codeSentToast: "Kode terkirim — masukkan di dialog",
+    referralSection: "Referral",
+    referralCodeLabel: "Kode Anda",
+    referralCopy: "Salin",
+    referralCopied: "Disalin",
+    referralInvited: "Pengguna diundang",
+    referralEarned: "Unit dari referral",
+    referralNextBonus: "Persentase bonus referral berikutnya yang memenuhi syarat",
   },
   support: {
     contactSupport: "Hubungi dukungan",

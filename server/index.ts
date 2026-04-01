@@ -179,6 +179,33 @@ CREATE INDEX IF NOT EXISTS idx_dvnet_mempool_events_created_at ON dvnet_mempool_
   } catch (e) {
     console.error("Migration dvnet_mempool_events:", e);
   }
+  try {
+    await pool.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS referral_code varchar(10);`);
+    await pool.query(`
+ALTER TABLE users
+  ADD COLUMN IF NOT EXISTS referred_by_user_id integer REFERENCES users(id) ON DELETE SET NULL;
+`);
+    await pool.query(`
+CREATE TABLE IF NOT EXISTS referral_rewards (
+  id SERIAL PRIMARY KEY,
+  referrer_user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  invitee_user_id INTEGER NOT NULL UNIQUE REFERENCES users(id) ON DELETE CASCADE,
+  topup_id INTEGER NOT NULL REFERENCES unit_topups(id) ON DELETE RESTRICT,
+  units_granted INTEGER NOT NULL,
+  percent_used INTEGER NOT NULL,
+  source_units_amount INTEGER NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT NOW()
+);
+`);
+    const { storage } = await import("./storage");
+    await storage.ensureAllUsersHaveReferralCodes();
+    await pool.query(`ALTER TABLE users ALTER COLUMN referral_code SET NOT NULL;`);
+    await pool.query(
+      `CREATE UNIQUE INDEX IF NOT EXISTS users_referral_code_unique ON users (referral_code);`,
+    );
+  } catch (e) {
+    console.error("Migration referral program:", e);
+  }
   const { seedDatabase } = await import("./seed");
   await registerRoutes(httpServer, app);
   seedDatabase().catch(err => console.error("Seed error:", err));

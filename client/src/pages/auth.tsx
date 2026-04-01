@@ -375,7 +375,7 @@ function RegisterForm() {
 
   const form = useForm<z.infer<typeof registerSchema>>({
     resolver: zodResolver(registerSchema),
-    defaultValues: { email: "", phone: "", password: "", acceptedLegal: false },
+    defaultValues: { email: "", phone: "", password: "", acceptedLegal: false, referralCode: "" },
   });
 
   const mutation = useMutation({
@@ -540,6 +540,28 @@ function RegisterForm() {
                   hideLabel={t.auth.hidePassword}
                   autoComplete="new-password"
                   {...field}
+                />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          control={form.control}
+          name="referralCode"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel className="font-description">{t.auth.referralCodeOptional}</FormLabel>
+              <FormControl>
+                <Input
+                  {...field}
+                  value={field.value ?? ""}
+                  placeholder={t.auth.referralCodePlaceholder}
+                  maxLength={10}
+                  autoComplete="off"
+                  className="font-mono uppercase tracking-wider"
+                  data-testid="input-register-referral"
+                  onChange={(e) => field.onChange(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""))}
                 />
               </FormControl>
               <FormMessage />

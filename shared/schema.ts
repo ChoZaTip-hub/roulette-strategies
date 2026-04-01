@@ -23,6 +23,10 @@ export const users = pgTable("users", {
   phone: text("phone").unique(),
   passwordHash: text("password_hash").notNull(),
   role: userRoleEnum("role").notNull().default("CLIENT"),
+  /** Unique code (A–Z, 0–9) for sharing; generated at registration. */
+  referralCode: varchar("referral_code", { length: 10 }).notNull().unique(),
+  /** User who referred this account (optional). FK enforced in DB migrations (self-ref avoids TS circular inference). */
+  referredByUserId: integer("referred_by_user_id"),
   preferredPaymentMethod: text("preferred_payment_method").notNull().default("CARD"),
   cardBrand: text("card_brand"),
   cardLast4: text("card_last4"),
@@ -54,6 +58,8 @@ export const insertUserSchema = createInsertSchema(users).omit({
   failedLoginCount: true,
   preferredPaymentMethod: true,
   isEmailVerified: true,
+  referralCode: true,
+  referredByUserId: true,
 });
 
 export const registerSchema = z.object({
@@ -82,6 +88,13 @@ export const registerSchema = z.object({
   acceptedLegal: z.boolean().refine((v) => v, {
     message: "You must accept Privacy Policy, Public Offer, and Disclaimer",
   }),
+  referralCode: z
+    .preprocess((v) => {
+      if (v === undefined || v === null) return undefined;
+      if (typeof v !== "string") return undefined;
+      const t = v.trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
+      return t === "" ? undefined : t;
+    }, z.string().length(10).regex(/^[A-Z0-9]{10}$/).optional()),
 }).refine((d) => !!d.email || !!d.phone, {
   message: "Email or phone is required",
 });
@@ -209,6 +222,27 @@ export const unitTopups = pgTable("unit_topups", {
 });
 
 export type UnitTopup = typeof unitTopups.$inferSelect;
+
+/** One row per invitee: bonus to referrer after invitee's first confirmed top-up. */
+export const referralRewards = pgTable("referral_rewards", {
+  id: serial("id").primaryKey(),
+  referrerUserId: integer("referrer_user_id")
+    .notNull()
+    .references(() => users.id, { onDelete: "cascade" }),
+  inviteeUserId: integer("invitee_user_id")
+    .notNull()
+    .unique()
+    .references(() => users.id, { onDelete: "cascade" }),
+  topupId: integer("topup_id")
+    .notNull()
+    .references(() => unitTopups.id, { onDelete: "restrict" }),
+  unitsGranted: integer("units_granted").notNull(),
+  percentUsed: integer("percent_used").notNull(),
+  sourceUnitsAmount: integer("source_units_amount").notNull(),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+export type ReferralReward = typeof referralRewards.$inferSelect;
 
 export const dvnetMempoolEvents = pgTable("dvnet_mempool_events", {
   id: serial("id").primaryKey(),

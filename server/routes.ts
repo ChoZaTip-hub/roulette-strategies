@@ -133,7 +133,7 @@ const passwordResetStore = new Map<
 // Keyed by normalized digits-only phone.
 const phoneSignupVerificationStore = new Map<
   string,
-  { expiresAt: number; passwordHash: string }
+  { expiresAt: number; passwordHash: string; referredByUserId: number | null }
 >();
 
 // Email verification for signup: in-memory stub.
@@ -224,6 +224,7 @@ export async function registerRoutes(
       smsTemporarilyUnavailable: string;
       trialRestriction: string;
       twilioNotConfigured: string;
+      invalidReferralCode: string;
     }> = {
       en: {
         unavailable: "Phone registration is not available in your country. Please use email registration.",
@@ -239,6 +240,7 @@ export async function registerRoutes(
         smsTemporarilyUnavailable: "SMS verification is temporarily unavailable. Please try again later or use email registration.",
         trialRestriction: "SMS code was not sent: your Twilio trial account can send messages only to numbers in Verified Caller IDs.",
         twilioNotConfigured: "SMS verification is temporarily unavailable.",
+        invalidReferralCode: "Invalid referral code.",
       },
       ru: {
         unavailable: "В вашей стране регистрация по телефону недоступна. Используйте регистрацию по почте.",
@@ -254,6 +256,7 @@ export async function registerRoutes(
         smsTemporarilyUnavailable: "SMS-подтверждение временно недоступно. Попробуйте позже или используйте регистрацию по почте.",
         trialRestriction: "SMS с кодом не отправлен: на trial-аккаунте Twilio разрешены только номера из списка Verified Caller IDs.",
         twilioNotConfigured: "SMS-подтверждение временно недоступно.",
+        invalidReferralCode: "Неверный реферальный код.",
       },
       es: {
         unavailable: "El registro por teléfono no está disponible en tu país. Usa el registro por correo.",
@@ -269,6 +272,7 @@ export async function registerRoutes(
         smsTemporarilyUnavailable: "La verificación por SMS no está disponible temporalmente. Inténtalo más tarde o usa el registro por correo.",
         trialRestriction: "No se envió el SMS: la cuenta de prueba de Twilio solo puede enviar a números de Verified Caller IDs.",
         twilioNotConfigured: "La verificación por SMS no está disponible temporalmente.",
+        invalidReferralCode: "Código de referido no válido.",
       },
       fr: {
         unavailable: "L'inscription par téléphone n'est pas disponible dans votre pays. Utilisez l'inscription par e-mail.",
@@ -284,6 +288,7 @@ export async function registerRoutes(
         smsTemporarilyUnavailable: "La vérification SMS est temporairement indisponible. Réessayez plus tard ou utilisez l'inscription par e-mail.",
         trialRestriction: "Le SMS n'a pas été envoyé : le compte d'essai Twilio ne peut envoyer qu'aux numéros des Verified Caller IDs.",
         twilioNotConfigured: "La vérification SMS est temporairement indisponible.",
+        invalidReferralCode: "Code de parrainage invalide.",
       },
       de: {
         unavailable: "Die Registrierung per Telefon ist in Ihrem Land nicht verfügbar. Bitte nutzen Sie die E-Mail-Registrierung.",
@@ -299,6 +304,7 @@ export async function registerRoutes(
         smsTemporarilyUnavailable: "SMS-Verifizierung ist vorübergehend nicht verfügbar. Bitte später erneut versuchen oder E-Mail-Registrierung nutzen.",
         trialRestriction: "SMS wurde nicht gesendet: Beim Twilio-Testkonto sind nur Nummern in Verified Caller IDs erlaubt.",
         twilioNotConfigured: "SMS-Verifizierung ist vorübergehend nicht verfügbar.",
+        invalidReferralCode: "Ungültiger Empfehlungscode.",
       },
       pt: {
         unavailable: "O registo por telefone não está disponível no seu país. Use o registo por e-mail.",
@@ -314,6 +320,7 @@ export async function registerRoutes(
         smsTemporarilyUnavailable: "A verificação por SMS está temporariamente indisponível. Tente mais tarde ou use o registo por e-mail.",
         trialRestriction: "SMS não enviado: a conta de teste Twilio só pode enviar para números em Verified Caller IDs.",
         twilioNotConfigured: "A verificação por SMS está temporariamente indisponível.",
+        invalidReferralCode: "Código de indicação inválido.",
       },
       zh: {
         unavailable: "您所在国家/地区暂不支持手机号注册。请使用邮箱注册。",
@@ -329,6 +336,7 @@ export async function registerRoutes(
         smsTemporarilyUnavailable: "短信验证暂时不可用，请稍后重试或使用邮箱注册。",
         trialRestriction: "短信未发送：Twilio 试用账号只能向 Verified Caller IDs 中的号码发送短信。",
         twilioNotConfigured: "短信验证暂时不可用。",
+        invalidReferralCode: "推荐码无效。",
       },
       id: {
         unavailable: "Pendaftaran lewat telepon tidak tersedia di negara Anda. Gunakan pendaftaran email.",
@@ -344,6 +352,7 @@ export async function registerRoutes(
         smsTemporarilyUnavailable: "Verifikasi SMS sedang tidak tersedia. Coba lagi nanti atau gunakan pendaftaran email.",
         trialRestriction: "SMS tidak terkirim: akun trial Twilio hanya bisa mengirim ke nomor di Verified Caller IDs.",
         twilioNotConfigured: "Verifikasi SMS sedang tidak tersedia.",
+        invalidReferralCode: "Kode referral tidak valid.",
       },
     };
     return copy[lang] ?? copy.en;
@@ -528,6 +537,15 @@ export async function registerRoutes(
         return res.status(400).json({ message: "User already registered" });
       }
 
+      let referredByUserId: number | null = null;
+      if (data.referralCode) {
+        const refUser = await storage.getUserByReferralCode(data.referralCode);
+        if (!refUser) {
+          return res.status(400).json({ message: copy.invalidReferralCode });
+        }
+        referredByUserId = refUser.id;
+      }
+
       const passwordHash = await bcrypt.hash(data.password, 10);
 
       // Phone signup flow: send/verify SMS first, create account on confirm.
@@ -544,6 +562,7 @@ export async function registerRoutes(
         phoneSignupVerificationStore.set(phone, {
           expiresAt: Date.now() + 15 * 60 * 1000,
           passwordHash,
+          referredByUserId,
         });
 
         try {
@@ -583,6 +602,7 @@ export async function registerRoutes(
         phone: phone ?? null,
         passwordHash,
         role: "CLIENT",
+        referredByUserId,
       });
 
       const { passwordHash: _, ...safeUser } = user;
@@ -715,6 +735,7 @@ export async function registerRoutes(
         phone: normalizedPhone,
         passwordHash: entry.passwordHash,
         role: "CLIENT",
+        referredByUserId: entry.referredByUserId ?? null,
       });
       phoneSignupVerificationStore.delete(normalizedPhone);
 
@@ -841,12 +862,18 @@ export async function registerRoutes(
     try {
       const user = await storage.getUser(req.user!.id);
       if (!user) return res.status(404).json({ message: "User not found" });
+      const referral = await storage.getReferralStatsForUser(user.id);
       res.json({
         email: user.email,
         phone: user.phone,
         preferredPaymentMethod: user.preferredPaymentMethod,
         cardBrand: user.cardBrand,
         cardLast4: user.cardLast4,
+        referralCode: referral.referralCode,
+        referralInvitedCount: referral.invitedCount,
+        referralRewardedCount: referral.rewardedReferralsCount,
+        referralUnitsEarned: referral.unitsEarnedFromReferrals,
+        referralNextPercent: referral.nextReferralPercent,
       });
     } catch (err) { next(err); }
   });
