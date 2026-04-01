@@ -18,7 +18,12 @@ import {
 } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
 import { Skeleton } from "@/components/ui/skeleton";
-import { KeyRound, Mail, Smartphone, Loader2, Users, Copy } from "lucide-react";
+import { KeyRound, Mail, Smartphone, Loader2, Users, Copy, Link2 } from "lucide-react";
+
+function buildReferralRegistrationUrl(referralCode: string): string {
+  const params = new URLSearchParams({ tab: "register", ref: referralCode });
+  return `${window.location.origin}/auth?${params.toString()}`;
+}
 
 type AccountData = {
   email: string | null;
@@ -249,33 +254,57 @@ export default function AccountPage() {
             </div>
             <div className="space-y-2">
               <Label>{a.referralCodeLabel}</Label>
-              <div className="flex flex-col sm:flex-row gap-2">
+              <div className="flex flex-col gap-2">
                 <Input
                   readOnly
                   value={account.referralCode ?? "—"}
                   className="font-mono tracking-widest sm:flex-1"
                   data-testid="input-referral-code"
                 />
-                <Button
-                  type="button"
-                  variant="secondary"
-                  className="shrink-0"
-                  disabled={!account.referralCode}
-                  onClick={async () => {
-                    const code = account.referralCode;
-                    if (!code) return;
-                    try {
-                      await navigator.clipboard.writeText(code);
-                      toast({ title: a.referralCopied });
-                    } catch {
-                      toast({ title: t.common.error, variant: "destructive" });
-                    }
-                  }}
-                  data-testid="button-copy-referral"
-                >
-                  <Copy className="h-4 w-4 mr-2" />
-                  {a.referralCopy}
-                </Button>
+                <div className="flex flex-col sm:flex-row flex-wrap gap-2">
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    className="shrink-0"
+                    disabled={!account.referralCode}
+                    onClick={async () => {
+                      const code = account.referralCode;
+                      if (!code) return;
+                      try {
+                        await navigator.clipboard.writeText(code);
+                        toast({ title: a.referralCopied });
+                      } catch {
+                        toast({ title: t.common.error, variant: "destructive" });
+                      }
+                    }}
+                    data-testid="button-copy-referral"
+                  >
+                    <Copy className="h-4 w-4 mr-2" />
+                    {a.referralCopy}
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    className="shrink-0"
+                    disabled={!account.referralCode}
+                    onClick={async () => {
+                      const code = account.referralCode;
+                      if (!code) return;
+                      try {
+                        const url = buildReferralRegistrationUrl(code);
+                        const text = a.referralShareClipboard.replace("{url}", url);
+                        await navigator.clipboard.writeText(text);
+                        toast({ title: a.referralLinkCopied });
+                      } catch {
+                        toast({ title: t.common.error, variant: "destructive" });
+                      }
+                    }}
+                    data-testid="button-copy-referral-link"
+                  >
+                    <Link2 className="h-4 w-4 mr-2" />
+                    {a.referralCopyLink}
+                  </Button>
+                </div>
               </div>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">

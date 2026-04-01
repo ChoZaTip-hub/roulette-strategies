@@ -284,6 +284,9 @@ export const translationsId = {
     referralNextBonus: "Persentase Anda untuk top-up pertama referral berikutnya",
     referralTierNote:
       "Tingkat 2% / 3% / 5% / 10% hanya menghitung referral setelah top-up pertama mereka dikonfirmasi: 3% mulai yang ke-10, 5% mulai yang ke-25, 10% mulai yang ke-50.",
+    referralCopyLink: "Salin tautan undangan",
+    referralLinkCopied: "Tautan disalin",
+    referralShareClipboard: "Gunakan tautan saya untuk mendaftar di spin-strategy.io:\n{url}",
   },
   support: {
     contactSupport: "Hubungi dukungan",

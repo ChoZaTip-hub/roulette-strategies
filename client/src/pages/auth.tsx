@@ -1,9 +1,8 @@
-import { useState } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@tanstack/react-query";
-import { useLocation } from "wouter";
-import { Link } from "wouter";
+import { useLocation, useSearch, Link } from "wouter";
 import { z } from "zod";
 import { registerSchema, loginSchema } from "@shared/schema";
 import { apiRequest, queryClient } from "@/lib/queryClient";
@@ -81,6 +80,17 @@ function localizePhoneRegistrationError(message: string, language: string): stri
     return copy.sendFailed;
   }
   return message;
+}
+
+/** Query string from wouter (no leading `?`). */
+function parseReferralQuery(search: string): { wantsRegister: boolean; refNormalized: string } {
+  const q = search.startsWith("?") ? search.slice(1) : search;
+  const params = new URLSearchParams(q);
+  const tab = params.get("tab");
+  const refRaw = params.get("ref") ?? "";
+  const refNormalized = refRaw.trim().toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 10);
+  const wantsRegister = tab === "register" || refNormalized.length > 0;
+  return { wantsRegister, refNormalized };
 }
 
 function LoginForm() {
@@ -356,7 +366,7 @@ function LoginForm() {
   );
 }
 
-function RegisterForm() {
+function RegisterForm({ referralFromUrl }: { referralFromUrl?: string }) {
   const [, navigate] = useLocation();
   const { refetch } = useAuth();
   const { toast } = useToast();
@@ -377,6 +387,12 @@ function RegisterForm() {
     resolver: zodResolver(registerSchema),
     defaultValues: { email: "", phone: "", password: "", acceptedLegal: false, referralCode: "" },
   });
+
+  useEffect(() => {
+    if (referralFromUrl) {
+      form.setValue("referralCode", referralFromUrl);
+    }
+  }, [referralFromUrl, form]);
 
   const mutation = useMutation({
     mutationFn: async (data: z.infer<typeof registerSchema>) => {
@@ -721,6 +737,15 @@ function RegisterForm() {
 export default function AuthPage() {
   const { t } = useI18n();
   const [, navigate] = useLocation();
+  const search = useSearch();
+  const { wantsRegister, refNormalized } = useMemo(() => parseReferralQuery(search), [search]);
+  const [authTab, setAuthTab] = useState<"login" | "register">(() =>
+    parseReferralQuery(search).wantsRegister ? "register" : "login",
+  );
+
+  useEffect(() => {
+    if (wantsRegister) setAuthTab("register");
+  }, [wantsRegister]);
 
   const handleClose = () => {
     if (window.history.length > 1) {
@@ -756,7 +781,7 @@ export default function AuthPage() {
         </div>
 
         <Card>
-          <Tabs defaultValue="login" className="w-full">
+          <Tabs value={authTab} onValueChange={(v) => setAuthTab(v as "login" | "register")} className="w-full">
             <CardHeader className="pb-0 px-4 sm:px-6">
               <TabsList className="w-full">
                 <TabsTrigger value="login" className="flex-1" data-testid="tab-login">
@@ -772,7 +797,7 @@ export default function AuthPage() {
                 <LoginForm />
               </TabsContent>
               <TabsContent value="register" className="mt-0">
-                <RegisterForm />
+                <RegisterForm referralFromUrl={refNormalized || undefined} />
               </TabsContent>
             </CardContent>
           </Tabs>
