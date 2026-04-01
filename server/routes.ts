@@ -218,6 +218,9 @@ export async function registerRoutes(
       invalidCode: string;
       smsServiceError: string;
       smsSendFailed: string;
+      smsInvalidNumber: string;
+      smsRateLimited: string;
+      smsTemporarilyUnavailable: string;
       trialRestriction: string;
       twilioNotConfigured: string;
     }> = {
@@ -229,6 +232,9 @@ export async function registerRoutes(
         invalidCode: "Invalid code.",
         smsServiceError: "SMS verification service error.",
         smsSendFailed: "Failed to send verification SMS. Please try again later or use email registration.",
+        smsInvalidNumber: "This phone number cannot receive verification SMS. Please check the number or use email registration.",
+        smsRateLimited: "Too many verification attempts. Please wait a bit and try again.",
+        smsTemporarilyUnavailable: "SMS verification is temporarily unavailable. Please try again later or use email registration.",
         trialRestriction: "SMS code was not sent: your Twilio trial account can send messages only to numbers in Verified Caller IDs.",
         twilioNotConfigured: "SMS verification is temporarily unavailable.",
       },
@@ -240,6 +246,9 @@ export async function registerRoutes(
         invalidCode: "Неверный код.",
         smsServiceError: "Ошибка сервиса SMS-подтверждения.",
         smsSendFailed: "Не удалось отправить SMS-код. Попробуйте позже или используйте регистрацию по почте.",
+        smsInvalidNumber: "На этот номер нельзя отправить SMS с кодом. Проверьте номер или используйте регистрацию по почте.",
+        smsRateLimited: "Слишком много попыток подтверждения. Подождите немного и попробуйте снова.",
+        smsTemporarilyUnavailable: "SMS-подтверждение временно недоступно. Попробуйте позже или используйте регистрацию по почте.",
         trialRestriction: "SMS с кодом не отправлен: на trial-аккаунте Twilio разрешены только номера из списка Verified Caller IDs.",
         twilioNotConfigured: "SMS-подтверждение временно недоступно.",
       },
@@ -251,6 +260,9 @@ export async function registerRoutes(
         invalidCode: "Código inválido.",
         smsServiceError: "Error del servicio de verificación por SMS.",
         smsSendFailed: "No se pudo enviar el SMS con el código. Inténtalo más tarde o usa el registro por correo.",
+        smsInvalidNumber: "No se puede enviar el SMS de verificación a este número. Verifica el número o usa el registro por correo.",
+        smsRateLimited: "Demasiados intentos de verificación. Espera un poco e inténtalo de nuevo.",
+        smsTemporarilyUnavailable: "La verificación por SMS no está disponible temporalmente. Inténtalo más tarde o usa el registro por correo.",
         trialRestriction: "No se envió el SMS: la cuenta de prueba de Twilio solo puede enviar a números de Verified Caller IDs.",
         twilioNotConfigured: "La verificación por SMS no está disponible temporalmente.",
       },
@@ -262,6 +274,9 @@ export async function registerRoutes(
         invalidCode: "Code invalide.",
         smsServiceError: "Erreur du service de vérification SMS.",
         smsSendFailed: "Impossible d'envoyer le SMS de vérification. Réessayez plus tard ou utilisez l'inscription par e-mail.",
+        smsInvalidNumber: "Ce numéro ne peut pas recevoir le SMS de vérification. Vérifiez le numéro ou utilisez l'inscription par e-mail.",
+        smsRateLimited: "Trop de tentatives de vérification. Attendez un peu puis réessayez.",
+        smsTemporarilyUnavailable: "La vérification SMS est temporairement indisponible. Réessayez plus tard ou utilisez l'inscription par e-mail.",
         trialRestriction: "Le SMS n'a pas été envoyé : le compte d'essai Twilio ne peut envoyer qu'aux numéros des Verified Caller IDs.",
         twilioNotConfigured: "La vérification SMS est temporairement indisponible.",
       },
@@ -273,6 +288,9 @@ export async function registerRoutes(
         invalidCode: "Ungültiger Code.",
         smsServiceError: "Fehler beim SMS-Verifizierungsdienst.",
         smsSendFailed: "SMS-Code konnte nicht gesendet werden. Bitte später erneut versuchen oder E-Mail-Registrierung nutzen.",
+        smsInvalidNumber: "An diese Nummer kann kein Verifizierungs-SMS gesendet werden. Bitte Nummer prüfen oder E-Mail-Registrierung nutzen.",
+        smsRateLimited: "Zu viele Verifizierungsversuche. Bitte kurz warten und erneut versuchen.",
+        smsTemporarilyUnavailable: "SMS-Verifizierung ist vorübergehend nicht verfügbar. Bitte später erneut versuchen oder E-Mail-Registrierung nutzen.",
         trialRestriction: "SMS wurde nicht gesendet: Beim Twilio-Testkonto sind nur Nummern in Verified Caller IDs erlaubt.",
         twilioNotConfigured: "SMS-Verifizierung ist vorübergehend nicht verfügbar.",
       },
@@ -284,6 +302,9 @@ export async function registerRoutes(
         invalidCode: "Código inválido.",
         smsServiceError: "Erro no serviço de verificação por SMS.",
         smsSendFailed: "Não foi possível enviar o SMS de verificação. Tente mais tarde ou use o registo por e-mail.",
+        smsInvalidNumber: "Não é possível enviar SMS de verificação para este número. Verifique o número ou use o registo por e-mail.",
+        smsRateLimited: "Muitas tentativas de verificação. Aguarde um pouco e tente novamente.",
+        smsTemporarilyUnavailable: "A verificação por SMS está temporariamente indisponível. Tente mais tarde ou use o registo por e-mail.",
         trialRestriction: "SMS não enviado: a conta de teste Twilio só pode enviar para números em Verified Caller IDs.",
         twilioNotConfigured: "A verificação por SMS está temporariamente indisponível.",
       },
@@ -295,6 +316,9 @@ export async function registerRoutes(
         invalidCode: "验证码无效。",
         smsServiceError: "短信验证服务错误。",
         smsSendFailed: "无法发送短信验证码，请稍后重试或使用邮箱注册。",
+        smsInvalidNumber: "该手机号无法接收短信验证码，请检查号码或使用邮箱注册。",
+        smsRateLimited: "验证尝试次数过多，请稍后再试。",
+        smsTemporarilyUnavailable: "短信验证暂时不可用，请稍后重试或使用邮箱注册。",
         trialRestriction: "短信未发送：Twilio 试用账号只能向 Verified Caller IDs 中的号码发送短信。",
         twilioNotConfigured: "短信验证暂时不可用。",
       },
@@ -306,6 +330,9 @@ export async function registerRoutes(
         invalidCode: "Kode tidak valid.",
         smsServiceError: "Kesalahan layanan verifikasi SMS.",
         smsSendFailed: "Gagal mengirim kode verifikasi SMS. Coba lagi nanti atau gunakan pendaftaran email.",
+        smsInvalidNumber: "Nomor ini tidak bisa menerima SMS verifikasi. Periksa nomor atau gunakan pendaftaran email.",
+        smsRateLimited: "Terlalu banyak percobaan verifikasi. Tunggu sebentar lalu coba lagi.",
+        smsTemporarilyUnavailable: "Verifikasi SMS sedang tidak tersedia. Coba lagi nanti atau gunakan pendaftaran email.",
         trialRestriction: "SMS tidak terkirim: akun trial Twilio hanya bisa mengirim ke nomor di Verified Caller IDs.",
         twilioNotConfigured: "Verifikasi SMS sedang tidak tersedia.",
       },
@@ -517,6 +544,8 @@ export async function registerRoutes(
           console.error("[twilio] signup verification SMS failed", {
             code: e?.code,
             message: e?.message,
+            moreInfo: e?.moreInfo,
+            status: e?.status,
           });
           if (isTwilioVerifyGeoBlockedError(e)) {
             console.warn("[auth:register:phone] Twilio Verify geo/permissions issue", {
@@ -530,7 +559,7 @@ export async function registerRoutes(
           const msg = String(e?.message ?? "").toLowerCase();
           const notConfigured = msg.includes("twilio is not configured");
           return res.status(503).json({
-            message: trialMsg ?? (notConfigured ? copy.twilioNotConfigured : copy.smsSendFailed),
+            message: trialMsg ?? (notConfigured ? copy.twilioNotConfigured : twilioSmsUserMessage(req, e)),
           });
         }
 
@@ -1049,6 +1078,47 @@ export async function registerRoutes(
       return phoneRegCopy(req).trialRestriction;
     }
     return null;
+  };
+
+  const twilioSmsUserMessage = (req: Request, err: unknown): string => {
+    const copy = phoneRegCopy(req);
+    const code = Number((err as any)?.code ?? 0);
+    const msg = String((err as any)?.message ?? err ?? "").toLowerCase();
+
+    // Invalid/unreachable destination types (invalid number, landline, unreachable, unsupported).
+    if (
+      code === 60200 ||
+      code === 60203 ||
+      code === 60205 ||
+      msg.includes("invalid parameter") ||
+      msg.includes("invalid phone") ||
+      msg.includes("is not a valid phone number") ||
+      msg.includes("landline")
+    ) {
+      return copy.smsInvalidNumber;
+    }
+
+    // Verify or account rate-limits.
+    if (
+      code === 20429 ||
+      code === 60202 ||
+      msg.includes("too many") ||
+      msg.includes("rate limit")
+    ) {
+      return copy.smsRateLimited;
+    }
+
+    // Provider temporary failure.
+    if (
+      code >= 50000 ||
+      msg.includes("service unavailable") ||
+      msg.includes("timeout") ||
+      msg.includes("temporarily")
+    ) {
+      return copy.smsTemporarilyUnavailable;
+    }
+
+    return copy.smsSendFailed;
   };
 
   /** Twilio Verify sends its own OTP; code is checked via verificationChecks, not locally. */
