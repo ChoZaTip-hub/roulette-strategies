@@ -219,6 +219,7 @@ export async function registerRoutes(
       smsServiceError: string;
       smsSendFailed: string;
       smsInvalidNumber: string;
+      smsProviderBlockedCountry: string;
       smsRateLimited: string;
       smsTemporarilyUnavailable: string;
       trialRestriction: string;
@@ -233,6 +234,7 @@ export async function registerRoutes(
         smsServiceError: "SMS verification service error.",
         smsSendFailed: "Failed to send verification SMS. Please try again later or use email registration.",
         smsInvalidNumber: "This phone number cannot receive verification SMS. Please check the number or use email registration.",
+        smsProviderBlockedCountry: "SMS verification is not available for this country with the current provider settings. Please use email registration.",
         smsRateLimited: "Too many verification attempts. Please wait a bit and try again.",
         smsTemporarilyUnavailable: "SMS verification is temporarily unavailable. Please try again later or use email registration.",
         trialRestriction: "SMS code was not sent: your Twilio trial account can send messages only to numbers in Verified Caller IDs.",
@@ -247,6 +249,7 @@ export async function registerRoutes(
         smsServiceError: "Ошибка сервиса SMS-подтверждения.",
         smsSendFailed: "Не удалось отправить SMS-код. Попробуйте позже или используйте регистрацию по почте.",
         smsInvalidNumber: "На этот номер нельзя отправить SMS с кодом. Проверьте номер или используйте регистрацию по почте.",
+        smsProviderBlockedCountry: "SMS-подтверждение недоступно для этой страны при текущих настройках провайдера. Используйте регистрацию по почте.",
         smsRateLimited: "Слишком много попыток подтверждения. Подождите немного и попробуйте снова.",
         smsTemporarilyUnavailable: "SMS-подтверждение временно недоступно. Попробуйте позже или используйте регистрацию по почте.",
         trialRestriction: "SMS с кодом не отправлен: на trial-аккаунте Twilio разрешены только номера из списка Verified Caller IDs.",
@@ -261,6 +264,7 @@ export async function registerRoutes(
         smsServiceError: "Error del servicio de verificación por SMS.",
         smsSendFailed: "No se pudo enviar el SMS con el código. Inténtalo más tarde o usa el registro por correo.",
         smsInvalidNumber: "No se puede enviar el SMS de verificación a este número. Verifica el número o usa el registro por correo.",
+        smsProviderBlockedCountry: "La verificación por SMS no está disponible para este país con la configuración actual del proveedor. Usa el registro por correo.",
         smsRateLimited: "Demasiados intentos de verificación. Espera un poco e inténtalo de nuevo.",
         smsTemporarilyUnavailable: "La verificación por SMS no está disponible temporalmente. Inténtalo más tarde o usa el registro por correo.",
         trialRestriction: "No se envió el SMS: la cuenta de prueba de Twilio solo puede enviar a números de Verified Caller IDs.",
@@ -275,6 +279,7 @@ export async function registerRoutes(
         smsServiceError: "Erreur du service de vérification SMS.",
         smsSendFailed: "Impossible d'envoyer le SMS de vérification. Réessayez plus tard ou utilisez l'inscription par e-mail.",
         smsInvalidNumber: "Ce numéro ne peut pas recevoir le SMS de vérification. Vérifiez le numéro ou utilisez l'inscription par e-mail.",
+        smsProviderBlockedCountry: "La vérification SMS n'est pas disponible pour ce pays avec la configuration actuelle du fournisseur. Utilisez l'inscription par e-mail.",
         smsRateLimited: "Trop de tentatives de vérification. Attendez un peu puis réessayez.",
         smsTemporarilyUnavailable: "La vérification SMS est temporairement indisponible. Réessayez plus tard ou utilisez l'inscription par e-mail.",
         trialRestriction: "Le SMS n'a pas été envoyé : le compte d'essai Twilio ne peut envoyer qu'aux numéros des Verified Caller IDs.",
@@ -289,6 +294,7 @@ export async function registerRoutes(
         smsServiceError: "Fehler beim SMS-Verifizierungsdienst.",
         smsSendFailed: "SMS-Code konnte nicht gesendet werden. Bitte später erneut versuchen oder E-Mail-Registrierung nutzen.",
         smsInvalidNumber: "An diese Nummer kann kein Verifizierungs-SMS gesendet werden. Bitte Nummer prüfen oder E-Mail-Registrierung nutzen.",
+        smsProviderBlockedCountry: "Die SMS-Verifizierung ist für dieses Land mit den aktuellen Anbietereinstellungen nicht verfügbar. Bitte E-Mail-Registrierung nutzen.",
         smsRateLimited: "Zu viele Verifizierungsversuche. Bitte kurz warten und erneut versuchen.",
         smsTemporarilyUnavailable: "SMS-Verifizierung ist vorübergehend nicht verfügbar. Bitte später erneut versuchen oder E-Mail-Registrierung nutzen.",
         trialRestriction: "SMS wurde nicht gesendet: Beim Twilio-Testkonto sind nur Nummern in Verified Caller IDs erlaubt.",
@@ -303,6 +309,7 @@ export async function registerRoutes(
         smsServiceError: "Erro no serviço de verificação por SMS.",
         smsSendFailed: "Não foi possível enviar o SMS de verificação. Tente mais tarde ou use o registo por e-mail.",
         smsInvalidNumber: "Não é possível enviar SMS de verificação para este número. Verifique o número ou use o registo por e-mail.",
+        smsProviderBlockedCountry: "A verificação por SMS não está disponível para este país com a configuração atual do provedor. Use o registo por e-mail.",
         smsRateLimited: "Muitas tentativas de verificação. Aguarde um pouco e tente novamente.",
         smsTemporarilyUnavailable: "A verificação por SMS está temporariamente indisponível. Tente mais tarde ou use o registo por e-mail.",
         trialRestriction: "SMS não enviado: a conta de teste Twilio só pode enviar para números em Verified Caller IDs.",
@@ -317,6 +324,7 @@ export async function registerRoutes(
         smsServiceError: "短信验证服务错误。",
         smsSendFailed: "无法发送短信验证码，请稍后重试或使用邮箱注册。",
         smsInvalidNumber: "该手机号无法接收短信验证码，请检查号码或使用邮箱注册。",
+        smsProviderBlockedCountry: "按当前服务商配置，该国家/地区暂不支持短信验证。请使用邮箱注册。",
         smsRateLimited: "验证尝试次数过多，请稍后再试。",
         smsTemporarilyUnavailable: "短信验证暂时不可用，请稍后重试或使用邮箱注册。",
         trialRestriction: "短信未发送：Twilio 试用账号只能向 Verified Caller IDs 中的号码发送短信。",
@@ -331,6 +339,7 @@ export async function registerRoutes(
         smsServiceError: "Kesalahan layanan verifikasi SMS.",
         smsSendFailed: "Gagal mengirim kode verifikasi SMS. Coba lagi nanti atau gunakan pendaftaran email.",
         smsInvalidNumber: "Nomor ini tidak bisa menerima SMS verifikasi. Periksa nomor atau gunakan pendaftaran email.",
+        smsProviderBlockedCountry: "Verifikasi SMS tidak tersedia untuk negara ini dengan pengaturan penyedia saat ini. Gunakan pendaftaran email.",
         smsRateLimited: "Terlalu banyak percobaan verifikasi. Tunggu sebentar lalu coba lagi.",
         smsTemporarilyUnavailable: "Verifikasi SMS sedang tidak tersedia. Coba lagi nanti atau gunakan pendaftaran email.",
         trialRestriction: "SMS tidak terkirim: akun trial Twilio hanya bisa mengirim ke nomor di Verified Caller IDs.",
@@ -1084,6 +1093,14 @@ export async function registerRoutes(
     const copy = phoneRegCopy(req);
     const code = Number((err as any)?.code ?? 0);
     const msg = String((err as any)?.message ?? err ?? "").toLowerCase();
+
+    // Provider-level country/geo/policy block.
+    if (
+      code === 60238 ||
+      msg.includes("blocked by twilio")
+    ) {
+      return copy.smsProviderBlockedCountry;
+    }
 
     // Invalid/unreachable destination types (invalid number, landline, unreachable, unsupported).
     if (
