@@ -226,6 +226,8 @@ export const translationsId = {
     winsProgressLabel: "Menang",
     ofWord: "dari",
     recommendedChipReserve: "Cadangan chip yang disarankan",
+    landscapeHint:
+      "Putar ponsel ke posisi mendatar agar meja dan kombinasi taruhan terlihat lebih jelas.",
     rouletteFirst12: "Lusin 1",
     rouletteSecond12: "Lusin 2",
     rouletteThird12: "Lusin 3",

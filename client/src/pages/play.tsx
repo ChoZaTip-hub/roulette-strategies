@@ -11,7 +11,7 @@ import StrategyDescriptionHint from "@/components/strategy-description-hint";
 import { useToast } from "@/hooks/use-toast";
 import {
   PlayCircle, StopCircle, TrendingUp,
-  Loader2, RotateCcw, CircleDot, Flame, Coins,
+  Loader2, RotateCcw, CircleDot, Flame, Coins, Smartphone,
 } from "lucide-react";
 import { getNumberColor, getBetSize, ROULETTE_NUMBERS } from "@shared/schema";
 import { playChipsSound } from "@/lib/sounds";
@@ -463,6 +463,14 @@ export default function PlayPage() {
         </Card>
 
         <div className="mb-4 sm:mb-6">
+          <div
+            role="note"
+            className="hidden max-lg:portrait:flex items-start gap-2 rounded-md border border-amber-500/35 bg-amber-500/10 px-2.5 py-2 mb-3 text-[11px] sm:text-xs text-muted-foreground font-description"
+            data-testid="hint-rotate-landscape"
+          >
+            <Smartphone className="h-4 w-4 flex-shrink-0 text-amber-500 mt-0.5" aria-hidden />
+            <span>{t.play.landscapeHint}</span>
+          </div>
           <div className="flex items-center gap-2 mb-2 sm:mb-3">
             <h2 className="text-base sm:text-lg font-display font-semibold tracking-wide" data-testid="text-enter-number-title">
               {t.play.enterWinningNumber}
