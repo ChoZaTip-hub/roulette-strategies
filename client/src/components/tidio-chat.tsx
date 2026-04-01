@@ -47,7 +47,8 @@ export function TidioChat() {
     const langChanged = prevLangRef.current !== null && prevLangRef.current !== targetLang;
 
     // Must be set before script bootstraps.
-    (document as Document & { tidioChatLang?: string }).tidioChatLang = targetLang;
+    (document as Document & { tidioChatLang?: string; tidioChatTheme?: string }).tidioChatLang = targetLang;
+    (document as Document & { tidioChatTheme?: string }).tidioChatTheme = "light";
 
     if (langChanged) {
       cleanupTidioArtifacts();
