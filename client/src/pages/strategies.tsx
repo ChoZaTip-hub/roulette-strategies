@@ -286,11 +286,12 @@ export default function StrategiesPage() {
                   <p className={cardFootnote}>
                     {t.play.recommendedChipReserve}: 980
                   </p>
-                  <div className="absolute right-3 bottom-3 sm:right-4 sm:bottom-4 z-10">
+                  <div className="mt-3 w-full pt-3 border-t border-border/25 sm:border-t-0 sm:pt-0 sm:mt-2">
                     <StrategyDescriptionHint
                       text={v.descriptionSnapshot || t.strategies.infoDescription}
                       size="xl"
                       centerInClosestCard
+                      expandInlineOnMobile
                     />
                   </div>
                 </CardContent>
@@ -395,11 +396,12 @@ export default function StrategiesPage() {
                               {playedOnLabel}: {formatPlayedDate(s.playedAt)}
                             </p>
                           ) : null}
-                          <div className="absolute right-3 bottom-3 sm:right-4 sm:bottom-4 z-10">
+                          <div className="mt-3 w-full pt-3 border-t border-border/25 sm:border-t-0 sm:pt-0 sm:mt-2">
                             <StrategyDescriptionHint
                               text={v.descriptionSnapshot || t.strategies.infoDescription}
                               size="xl"
                               centerInClosestCard
+                              expandInlineOnMobile
                             />
                           </div>
                         </CardContent>

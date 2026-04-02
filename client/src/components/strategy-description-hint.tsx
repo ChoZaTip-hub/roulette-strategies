@@ -9,7 +9,13 @@ type StrategyDescriptionHintProps = {
   text: string;
   className?: string;
   size?: "md" | "lg" | "xl";
+  /** Desktop: position tooltip at the center of the nearest [data-strategy-card] ancestor */
   centerInClosestCard?: boolean;
+  /**
+   * Mobile: expand description inside the layout (e.g. bottom of a strategy card).
+   * When false, uses a centered overlay dialog (for compact toolbar / title row).
+   */
+  expandInlineOnMobile?: boolean;
 };
 
 type TipPos = {
@@ -17,7 +23,8 @@ type TipPos = {
   left: number;
   width: number;
   maxHeight: number;
-  centered?: boolean;
+  /** translate(-50%, -50%) from (left, top) — point is card center */
+  centerOnCard?: boolean;
 };
 
 function computeTipPosition(rect: DOMRect): TipPos {
@@ -56,6 +63,7 @@ export default function StrategyDescriptionHint({
   className = "",
   size = "md",
   centerInClosestCard = false,
+  expandInlineOnMobile = false,
 }: StrategyDescriptionHintProps) {
   const { language } = useI18n();
   const [isHovered, setIsHovered] = useState(false);
@@ -68,7 +76,9 @@ export default function StrategyDescriptionHint({
   const tooltipRef = useRef<HTMLDivElement | null>(null);
   const mobileDialogRef = useRef<HTMLDivElement | null>(null);
 
-  const isOpen = isHovered || isPinned;
+  const isDesktopOpen = isMobile ? false : isHovered || isPinned;
+  const showMobileInline = expandInlineOnMobile && isMobile && isPinned;
+  const showMobileOverlay = !expandInlineOnMobile && isMobile && isPinned;
 
   useEffect(() => {
     if (!isPinned) return;
@@ -77,7 +87,7 @@ export default function StrategyDescriptionHint({
       const target = event.target as Node | null;
       if (!target) return;
       if (rootRef.current?.contains(target)) return;
-      if (tooltipRef.current?.contains(target)) return;
+      if (!isMobile && tooltipRef.current?.contains(target)) return;
       if (mobileDialogRef.current?.contains(target)) return;
       setIsPinned(false);
     };
@@ -88,10 +98,10 @@ export default function StrategyDescriptionHint({
       window.removeEventListener("mousedown", onPointerDown);
       window.removeEventListener("touchstart", onPointerDown);
     };
-  }, [isPinned]);
+  }, [isPinned, isMobile]);
 
   useLayoutEffect(() => {
-    if (!isOpen || isMobile) {
+    if (!isDesktopOpen) {
       setTipPos(null);
       return;
     }
@@ -106,11 +116,11 @@ export default function StrategyDescriptionHint({
           const vw = window.innerWidth;
           const vh = window.innerHeight;
           const pad = 12;
-          const tw = Math.min(300, cardRect.width - 24, vw - 2 * pad);
-          const left = Math.max(pad, Math.min(vw - pad - tw, cardRect.left + (cardRect.width - tw) / 2));
-          const top = Math.max(pad, Math.min(vh - pad, cardRect.top + cardRect.height / 2));
-          const maxHeight = Math.min(300, vh - 2 * pad);
-          setTipPos({ top, left, width: tw, maxHeight, centered: true });
+          const tw = Math.min(380, Math.max(240, cardRect.width - 24), vw - 2 * pad);
+          const maxHeight = Math.min(340, vh - 2 * pad);
+          const left = cardRect.left + cardRect.width / 2;
+          const top = cardRect.top + cardRect.height / 2;
+          setTipPos({ top, left, width: tw, maxHeight, centerOnCard: true });
           return;
         }
       }
@@ -124,7 +134,7 @@ export default function StrategyDescriptionHint({
       window.removeEventListener("resize", update);
       window.removeEventListener("scroll", update, true);
     };
-  }, [isOpen, isMobile, text]);
+  }, [isDesktopOpen, centerInClosestCard, text]);
 
   useEffect(() => {
     const updateMobile = () => setIsMobile(window.innerWidth < 640);
@@ -134,18 +144,18 @@ export default function StrategyDescriptionHint({
   }, []);
 
   const desktopTooltip =
-    isOpen && !isMobile && tipPos && typeof document !== "undefined"
+    isDesktopOpen && tipPos && typeof document !== "undefined"
       ? createPortal(
           <div
             ref={tooltipRef}
             role="tooltip"
-            className="fixed z-[9999] rounded-md border border-border bg-popover p-2.5 text-xs text-popover-foreground shadow-xl overflow-y-auto pointer-events-auto"
+            className="fixed z-[9999] rounded-lg border border-border bg-popover p-3 text-xs sm:text-sm text-popover-foreground shadow-xl overflow-y-auto pointer-events-auto"
             style={{
               top: tipPos.top,
               left: tipPos.left,
               width: tipPos.width,
               maxHeight: tipPos.maxHeight,
-              transform: tipPos.centered ? "translateY(-50%)" : undefined,
+              transform: tipPos.centerOnCard ? "translate(-50%, -50%)" : undefined,
             }}
             onClick={(e) => e.stopPropagation()}
           >
@@ -172,25 +182,39 @@ export default function StrategyDescriptionHint({
   return (
     <div
       ref={rootRef}
-      className={`relative inline-flex items-center shrink-0 ${className}`}
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
+      className={`flex flex-col gap-0 ${expandInlineOnMobile ? "w-full items-stretch" : "inline-flex items-end shrink-0"} ${className}`}
+      onMouseEnter={() => !isMobile && setIsHovered(true)}
+      onMouseLeave={() => !isMobile && setIsHovered(false)}
     >
-      <button
-        ref={buttonRef}
-        type="button"
-        aria-label={descriptionAria}
-        className={`inline-flex ${buttonSizeClass} items-center justify-center rounded-full border border-border/70 text-muted-foreground hover:text-foreground hover:border-border transition-colors`}
-        onClick={(e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          setIsPinned((prev) => !prev);
-        }}
-      >
-        <AlertCircle className={iconSizeClass} />
-      </button>
+      <div className={expandInlineOnMobile ? "flex justify-end" : ""}>
+        <button
+          ref={buttonRef}
+          type="button"
+          aria-label={descriptionAria}
+          aria-expanded={showMobileInline}
+          className={`inline-flex ${buttonSizeClass} items-center justify-center rounded-full border border-border/70 text-muted-foreground hover:text-foreground hover:border-border transition-colors`}
+          onClick={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            setIsPinned((prev) => !prev);
+          }}
+        >
+          <AlertCircle className={iconSizeClass} />
+        </button>
+      </div>
 
-      {isOpen && isMobile && (
+      {showMobileInline && (
+        <div
+          role="region"
+          aria-label={descriptionAria}
+          className="mt-2 w-full rounded-md border border-border/80 bg-muted/25 dark:bg-muted/15 p-3 text-sm text-foreground leading-relaxed max-h-[min(50vh,18rem)] overflow-y-auto"
+          onClick={(e) => e.stopPropagation()}
+        >
+          {text}
+        </div>
+      )}
+
+      {showMobileOverlay && (
         <div
           className="fixed inset-0 z-[120] bg-black/50 p-4 sm:hidden"
           onClick={(e) => {
@@ -204,7 +228,7 @@ export default function StrategyDescriptionHint({
             ref={mobileDialogRef}
             role="dialog"
             aria-modal="true"
-            className="mx-auto mt-[15vh] w-full max-w-sm rounded-md border border-border bg-popover p-3 text-sm text-popover-foreground shadow-xl max-h-[70vh] overflow-y-auto"
+            className="mx-auto mt-[15vh] w-full max-w-sm rounded-lg border border-border bg-popover p-3 text-sm text-popover-foreground shadow-xl max-h-[70vh] overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
           >
             {text}
