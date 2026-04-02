@@ -288,7 +288,7 @@ export default function AdminUsers() {
               />
             </div>
             <Button
-              className="w-full"
+              className="w-full lining-nums"
               onClick={() =>
                 topupDialog &&
                 topupMutation.mutate({
@@ -304,7 +304,9 @@ export default function AdminUsers() {
               ) : (
                 <Plus className="mr-2 h-4 w-4" />
               )}
-              {t.adminUsers.add} {topupAmount} {t.topup.units}
+              <span className="font-classic text-sm font-bold tracking-wide uppercase">
+                {`${t.adminUsers.add} ${topupAmount} ${t.topup.units}`}
+              </span>
             </Button>
           </div>
         </DialogContent>
@@ -335,7 +337,7 @@ export default function AdminUsers() {
             </div>
             <Button
               variant="destructive"
-              className="w-full"
+              className="w-full lining-nums"
               onClick={() =>
                 deductDialog &&
                 deductMutation.mutate({
@@ -351,7 +353,9 @@ export default function AdminUsers() {
               ) : (
                 <Minus className="mr-2 h-4 w-4" />
               )}
-              {t.adminUsers.deduct} {deductAmount} {t.topup.units}
+              <span className="font-classic text-sm font-bold tracking-wide uppercase">
+                {`${t.adminUsers.deduct} ${deductAmount} ${t.topup.units}`}
+              </span>
             </Button>
           </div>
         </DialogContent>

@@ -31,7 +31,6 @@ import {
 import { ROULETTE_NUMBERS, getNumberColor } from "@shared/schema";
 import type { Strategy, StrategyVersion, StrategyRule, User, Wallet as WalletType } from "@shared/schema";
 
-type RuleTable = { id?: number; name: string; sortOrder: number; rules: Record<number, string> };
 type AdminRuleTable = { id: number; name: string; sortOrder: number; rules: StrategyRule[] };
 
 type FullStrategy = Strategy & {
@@ -42,21 +41,6 @@ type FullStrategy = Strategy & {
 };
 
 type AdminUser = Omit<User, "passwordHash"> & { wallet: WalletType | null };
-
-function emptyRulesRecord(): Record<number, string> {
-  const r: Record<number, string> = {};
-  ROULETTE_NUMBERS.forEach((n) => { r[n] = ""; });
-  return r;
-}
-
-function rulesFromTable(rules: StrategyRule[]): Record<number, string> {
-  const r: Record<number, string> = {};
-  ROULETTE_NUMBERS.forEach((n) => {
-    const existing = rules?.find((rl) => rl.lastNumber === n);
-    r[n] = existing ? (existing.recommendedNumbers as number[]).join(", ") : "";
-  });
-  return r;
-}
 
 function StrategyForm({
   strategy,
@@ -73,23 +57,12 @@ function StrategyForm({
     queryKey: ["/api/admin/tables"],
   });
 
-  const initialTables = useMemo((): RuleTable[] => {
-    const tables = strategy?.latestVersion?.tables;
-    if (!tables || tables.length === 0) return [];
-    return tables.map((tb) => ({
-      id: tb.id,
-      name: tb.name,
-      sortOrder: tb.sortOrder,
-      rules: rulesFromTable(tb.rules),
-    }));
-  }, [strategy?.id]);
-
   const initialSelectedTableIds = useMemo(() => {
     const fromVersion = strategy?.latestVersion?.tables
       ?.map((tb) => tb.sourceAdminTableId)
       .filter((id): id is number => typeof id === "number");
     return fromVersion && fromVersion.length > 0 ? fromVersion : [];
-  }, [strategy?.id]);
+  }, [strategy?.id, strategy?.latestVersion?.versionNumber]);
 
   const [name, setName] = useState(strategy?.name ?? "");
   const [description, setDescription] = useState(strategy?.latestVersion?.descriptionSnapshot ?? "");
@@ -102,7 +75,6 @@ function StrategyForm({
   const [repurchaseCooldownHours, setRepurchaseCooldownHours] = useState(
     strategy?.repurchaseCooldownHours ?? 24,
   );
-  const [tables, setTables] = useState<RuleTable[]>(initialTables);
   const [selectedTableIds, setSelectedTableIds] = useState<number[]>(initialSelectedTableIds);
   const [selectedPreviewTableId, setSelectedPreviewTableId] = useState<string>(String(initialSelectedTableIds[0] ?? ""));
 
@@ -175,17 +147,9 @@ function StrategyForm({
     (tb) => selectedTableIds.includes(tb.id) && String(tb.id) === selectedPreviewTableId,
   );
   const toggleSelectedTable = (id: number) => {
-    setSelectedTableIds((prev) => {
-      if (prev.includes(id)) {
-        const next = prev.filter((x) => x !== id);
-        if (String(id) === selectedPreviewTableId) {
-          setSelectedPreviewTableId(next.length > 0 ? String(next[0]) : "");
-        }
-        return next;
-      }
-      if (!selectedPreviewTableId) setSelectedPreviewTableId(String(id));
-      return [...prev, id];
-    });
+    setSelectedTableIds((prev) =>
+      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id],
+    );
   };
 
   const selectedTablesLabelByLang: Record<string, string> = {
@@ -459,7 +423,13 @@ export default function AdminStrategies() {
           <Target className="h-6 w-6 text-primary" />
           <h1 className="text-2xl font-bold" data-testid="text-admin-strategies-title">{t.adminStrategies.title}</h1>
         </div>
-        <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+        <Dialog
+          open={dialogOpen}
+          onOpenChange={(open) => {
+            setDialogOpen(open);
+            if (!open) setEditing(undefined);
+          }}
+        >
           <DialogTrigger asChild>
             <Button onClick={handleCreate} data-testid="button-create-strategy">
               <Plus className="mr-2 h-4 w-4" /> {t.adminStrategies.create}
@@ -470,7 +440,7 @@ export default function AdminStrategies() {
               <DialogTitle>{editing ? t.adminStrategies.editTitle : t.adminStrategies.createTitle}</DialogTitle>
             </DialogHeader>
             <StrategyForm
-              key={editing?.id ?? "new"}
+              key={`${editing?.id ?? "new"}-${editing?.latestVersion?.versionNumber ?? 0}`}
               strategy={editing}
               onClose={() => setDialogOpen(false)}
             />

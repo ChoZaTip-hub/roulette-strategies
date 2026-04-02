@@ -119,12 +119,18 @@ export default function AdminTablesPage() {
   const [name, setName] = useState("");
   const [rules, setRules] = useState<Record<number, string>>(emptyRulesRecord());
 
+  const selectedRulesSignature = useMemo(() => {
+    const row = selectedId != null ? tables.find((t) => t.id === selectedId) : tables[0];
+    return row ? JSON.stringify(row.rules.map((r) => [r.lastNumber, r.recommendedNumbers])) : "";
+  }, [tables, selectedId]);
+
   useEffect(() => {
-    if (!selected) return;
-    setSelectedId(selected.id);
-    setName(selected.name);
-    setRules(fromRules(selected.rules));
-  }, [selected?.id]);
+    const row = selectedId != null ? tables.find((t) => t.id === selectedId) : tables[0];
+    if (!row) return;
+    setSelectedId(row.id);
+    setName(row.name);
+    setRules(fromRules(row.rules));
+  }, [selectedId, selectedRulesSignature]);
 
   const createMutation = useMutation({
     mutationFn: async () => {
@@ -146,7 +152,9 @@ export default function AdminTablesPage() {
 
   const saveMutation = useMutation({
     mutationFn: async () => {
-      if (!selectedId) return null;
+      if (!selectedId) {
+        throw new Error("No table selected");
+      }
       const payload = {
         name: name.trim(),
         sortOrder: selected?.sortOrder ?? 0,
@@ -158,7 +166,7 @@ export default function AdminTablesPage() {
         })),
       };
       const res = await apiRequest("PUT", `/api/admin/tables/${selectedId}`, payload);
-      return res.json();
+      return res.json() as Promise<AdminRuleTable>;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/admin/tables"] });
