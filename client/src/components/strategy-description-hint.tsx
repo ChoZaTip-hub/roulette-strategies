@@ -75,6 +75,22 @@ export default function StrategyDescriptionHint({
   const buttonRef = useRef<HTMLButtonElement | null>(null);
   const tooltipRef = useRef<HTMLDivElement | null>(null);
   const mobileDialogRef = useRef<HTMLDivElement | null>(null);
+  const desktopHoverLeaveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const clearDesktopHoverLeaveTimer = () => {
+    if (desktopHoverLeaveTimerRef.current) {
+      clearTimeout(desktopHoverLeaveTimerRef.current);
+      desktopHoverLeaveTimerRef.current = null;
+    }
+  };
+
+  const scheduleDesktopHoverClose = () => {
+    clearDesktopHoverLeaveTimer();
+    desktopHoverLeaveTimerRef.current = setTimeout(() => {
+      desktopHoverLeaveTimerRef.current = null;
+      setIsHovered(false);
+    }, 150);
+  };
 
   const isDesktopOpen = isMobile ? false : isHovered || isPinned;
   const showMobileInline = expandInlineOnMobile && isMobile && isPinned;
@@ -99,6 +115,8 @@ export default function StrategyDescriptionHint({
       window.removeEventListener("touchstart", onPointerDown);
     };
   }, [isPinned, isMobile]);
+
+  useEffect(() => () => clearDesktopHoverLeaveTimer(), []);
 
   useLayoutEffect(() => {
     if (!isDesktopOpen) {
@@ -149,7 +167,7 @@ export default function StrategyDescriptionHint({
           <div
             ref={tooltipRef}
             role="tooltip"
-            className="fixed z-[9999] rounded-lg border border-border bg-popover p-4 text-base lg:text-lg font-description leading-relaxed tracking-wide text-popover-foreground shadow-xl overflow-y-auto pointer-events-auto"
+            className="fixed z-[9999] rounded-lg border border-border bg-popover p-3.5 text-sm sm:text-[0.9375rem] font-description leading-relaxed tracking-wide text-popover-foreground shadow-xl overflow-y-auto pointer-events-auto"
             style={{
               top: tipPos.top,
               left: tipPos.left,
@@ -158,6 +176,15 @@ export default function StrategyDescriptionHint({
               transform: tipPos.centerOnCard ? "translate(-50%, -50%)" : undefined,
             }}
             onClick={(e) => e.stopPropagation()}
+            onMouseEnter={() => {
+              if (!isMobile) {
+                clearDesktopHoverLeaveTimer();
+                setIsHovered(true);
+              }
+            }}
+            onMouseLeave={() => {
+              if (!isMobile) scheduleDesktopHoverClose();
+            }}
           >
             {text}
           </div>,
@@ -183,8 +210,6 @@ export default function StrategyDescriptionHint({
     <div
       ref={rootRef}
       className={`flex flex-col gap-0 ${expandInlineOnMobile ? "w-full items-stretch" : "inline-flex items-end shrink-0"} ${className}`}
-      onMouseEnter={() => !isMobile && setIsHovered(true)}
-      onMouseLeave={() => !isMobile && setIsHovered(false)}
     >
       <div className={expandInlineOnMobile ? "flex justify-end" : ""}>
         <button
@@ -193,6 +218,15 @@ export default function StrategyDescriptionHint({
           aria-label={descriptionAria}
           aria-expanded={showMobileInline}
           className={`inline-flex ${buttonSizeClass} items-center justify-center rounded-full border border-border/70 text-muted-foreground hover:text-foreground hover:border-border transition-colors`}
+          onMouseEnter={() => {
+            if (!isMobile) {
+              clearDesktopHoverLeaveTimer();
+              setIsHovered(true);
+            }
+          }}
+          onMouseLeave={() => {
+            if (!isMobile) scheduleDesktopHoverClose();
+          }}
           onClick={(e) => {
             e.preventDefault();
             e.stopPropagation();
