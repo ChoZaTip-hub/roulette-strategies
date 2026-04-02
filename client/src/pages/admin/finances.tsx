@@ -192,7 +192,12 @@ export default function AdminFinances() {
                               ? t.topup.methodAdmin
                               : t.topup.methodCard}
                         </Badge>
-                        <Badge className="text-[10px] sm:text-xs">+{row.unitsAmount} {t.topup.units}</Badge>
+                        <Badge
+                          className={`text-[10px] sm:text-xs ${row.unitsAmount < 0 ? "bg-red-800 text-white hover:bg-red-800" : ""}`}
+                        >
+                          {row.unitsAmount > 0 ? "+" : ""}
+                          {row.unitsAmount} {t.topup.units}
+                        </Badge>
                         <Badge
                           variant={row.status === "CONFIRMED" ? "default" : "secondary"}
                           className={`text-[10px] sm:text-xs ${row.status === "CONFIRMED" ? "bg-green-700 text-white" : ""}`}

@@ -117,6 +117,8 @@ export interface IStorage {
     amount: number,
     opts?: string | { note?: string; paymentMethod?: UnitTopup["paymentMethod"]; createdByAdminId?: number | null }
   ): Promise<UnitTopup>;
+  /** Records a negative ADMIN top-up and debits the wallet; does not trigger referral bonuses. */
+  createAdminDeduction(userId: number, amount: number, createdByAdminId: number): Promise<UnitTopup>;
   getTopupById(topupId: number): Promise<UnitTopup | undefined>;
   confirmTopupById(topupId: number, opts?: { note?: string }): Promise<UnitTopup | undefined>;
   getTopups(userId: number): Promise<UnitTopup[]>;
@@ -263,6 +265,7 @@ class DatabaseStorage implements IStorage {
   private async processReferralBonusAfterTopup(topupId: number): Promise<void> {
     const topup = await this.getTopupById(topupId);
     if (!topup || topup.status !== "CONFIRMED") return;
+    if (topup.unitsAmount <= 0) return;
 
     const invitee = await this.getUser(topup.userId);
     if (!invitee?.referredByUserId) return;
@@ -892,6 +895,41 @@ class DatabaseStorage implements IStorage {
     await this.updateWalletBalance(userId, amount);
     await this.processReferralBonusAfterTopup(topup.id);
     return topup;
+  }
+
+  async createAdminDeduction(
+    userId: number,
+    amount: number,
+    createdByAdminId: number,
+  ): Promise<UnitTopup> {
+    if (!Number.isInteger(amount) || amount < 1) {
+      throw new Error("Invalid amount");
+    }
+    return db.transaction(async (tx) => {
+      const [wallet] = await tx.select().from(wallets).where(eq(wallets.userId, userId)).limit(1);
+      const balance = wallet?.balanceUnits ?? 0;
+      if (balance < amount) {
+        throw new Error("Insufficient balance");
+      }
+      const [topup] = await tx
+        .insert(unitTopups)
+        .values({
+          userId,
+          unitsAmount: -amount,
+          status: "CONFIRMED",
+          paymentMethod: "ADMIN",
+          createdByAdminId,
+          confirmedAt: new Date(),
+          note: "Admin deduction",
+        })
+        .returning();
+      if (!topup) throw new Error("Failed to record deduction");
+      await tx
+        .update(wallets)
+        .set({ balanceUnits: balance - amount })
+        .where(eq(wallets.userId, userId));
+      return topup;
+    });
   }
 
   async getTopupById(topupId: number): Promise<UnitTopup | undefined> {

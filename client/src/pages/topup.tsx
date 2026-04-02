@@ -116,7 +116,12 @@ export default function TopupPage() {
               {topups.map((tp) => (
                 <div key={tp.id} className="flex items-center justify-between gap-2 sm:gap-3 p-2 sm:p-3 rounded-md bg-muted/50">
                   <div className="min-w-0">
-                    <p className="text-xs sm:text-sm font-medium">+{tp.unitsAmount} {t.topup.units}</p>
+                    <p
+                      className={`text-xs sm:text-sm font-medium ${tp.unitsAmount < 0 ? "text-destructive" : ""}`}
+                    >
+                      {tp.unitsAmount > 0 ? "+" : ""}
+                      {tp.unitsAmount} {t.topup.units}
+                    </p>
                     <p className="text-[10px] sm:text-xs text-muted-foreground">
                       {new Date(tp.createdAt).toLocaleDateString()}
                     </p>

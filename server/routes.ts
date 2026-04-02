@@ -2110,6 +2110,29 @@ export async function registerRoutes(
     } catch (err) { next(err); }
   });
 
+  app.post("/api/admin/users/:id/deduct", requireAdmin, async (req, res, next) => {
+    try {
+      const userId = parseRouteParamId(req.params.id);
+      const { amount } = req.body;
+      if (!amount || amount < 1) {
+        return res.status(400).json({ message: "Invalid amount" });
+      }
+      try {
+        const row = await storage.createAdminDeduction(userId, amount, req.user!.id);
+        res.json(row);
+      } catch (e) {
+        const msg = e instanceof Error ? e.message : String(e);
+        if (msg === "Insufficient balance") {
+          return res.status(400).json({ message: msg });
+        }
+        if (msg === "Invalid amount") {
+          return res.status(400).json({ message: msg });
+        }
+        throw e;
+      }
+    } catch (err) { next(err); }
+  });
+
   app.delete("/api/admin/users/:id", requireAdmin, async (req, res, next) => {
     try {
       const id = parseRouteParamId(req.params.id);

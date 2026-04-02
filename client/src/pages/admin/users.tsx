@@ -15,7 +15,7 @@ import {
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { useI18n } from "@/lib/i18n";
-import { Users, Search, Plus, Loader2, Wallet, Trash2, Ban, ShieldOff } from "lucide-react";
+import { Users, Search, Plus, Minus, Loader2, Wallet, Trash2, Ban, ShieldOff } from "lucide-react";
 import type { User, Wallet as WalletType } from "@shared/schema";
 
 type AdminUser = Omit<User, "passwordHash"> & { wallet: WalletType | null };
@@ -32,6 +32,8 @@ export default function AdminUsers() {
   const [search, setSearch] = useState("");
   const [topupDialog, setTopupDialog] = useState<AdminUser | null>(null);
   const [topupAmount, setTopupAmount] = useState("100");
+  const [deductDialog, setDeductDialog] = useState<AdminUser | null>(null);
+  const [deductAmount, setDeductAmount] = useState("50");
   const [blockDialog, setBlockDialog] = useState<AdminUser | null>(null);
   const [blockDuration, setBlockDuration] = useState("1d");
   const [deleteConfirm, setDeleteConfirm] = useState<AdminUser | null>(null);
@@ -68,6 +70,23 @@ export default function AdminUsers() {
     },
     onError: (error: Error) => {
       toast({ title: t.adminUsers.error, description: error.message, variant: "destructive" });
+    },
+  });
+
+  const deductMutation = useMutation({
+    mutationFn: async ({ userId, amount }: { userId: number; amount: number }) => {
+      const res = await apiRequest("POST", `/api/admin/users/${userId}/deduct`, { amount });
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/users"] });
+      setDeductDialog(null);
+      toast({ title: t.adminUsers.unitsDeducted });
+    },
+    onError: (error: Error) => {
+      const desc =
+        error.message === "Insufficient balance" ? t.adminUsers.insufficientBalance : error.message;
+      toast({ title: t.adminUsers.error, description: desc, variant: "destructive" });
     },
   });
 
@@ -183,6 +202,18 @@ export default function AdminUsers() {
                     >
                       <Plus className="mr-1 h-3 w-3" /> {t.adminUsers.addUnits}
                     </Button>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => {
+                        setDeductDialog(u);
+                        setDeductAmount("50");
+                      }}
+                      disabled={(u.wallet?.balanceUnits ?? 0) < 1}
+                      data-testid={`button-deduct-user-${u.id}`}
+                    >
+                      <Minus className="mr-1 h-3 w-3" /> {t.adminUsers.deductUnits}
+                    </Button>
                     {u.role !== "ADMIN" && (
                       <>
                         {isBlocked(u) ? (
@@ -274,6 +305,53 @@ export default function AdminUsers() {
                 <Plus className="mr-2 h-4 w-4" />
               )}
               {t.adminUsers.add} {topupAmount} {t.topup.units}
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={!!deductDialog} onOpenChange={() => setDeductDialog(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>
+              {t.adminUsers.deductUnitsFrom} {deductDialog?.email ?? deductDialog?.phone ?? ""}
+            </DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div className="flex items-center gap-2 text-sm text-muted-foreground">
+              <Wallet className="h-4 w-4" />
+              {t.adminUsers.currentBalance}: {deductDialog?.wallet?.balanceUnits ?? 0} {t.topup.units}
+            </div>
+            <div className="space-y-2">
+              <Label>{t.adminUsers.amountLabel}</Label>
+              <Input
+                type="number"
+                min="1"
+                max={deductDialog?.wallet?.balanceUnits ?? undefined}
+                value={deductAmount}
+                onChange={(e) => setDeductAmount(e.target.value)}
+                data-testid="input-admin-deduct-amount"
+              />
+            </div>
+            <Button
+              variant="destructive"
+              className="w-full"
+              onClick={() =>
+                deductDialog &&
+                deductMutation.mutate({
+                  userId: deductDialog.id,
+                  amount: parseInt(deductAmount, 10) || 0,
+                })
+              }
+              disabled={deductMutation.isPending}
+              data-testid="button-admin-deduct-submit"
+            >
+              {deductMutation.isPending ? (
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              ) : (
+                <Minus className="mr-2 h-4 w-4" />
+              )}
+              {t.adminUsers.deduct} {deductAmount} {t.topup.units}
             </Button>
           </div>
         </DialogContent>
