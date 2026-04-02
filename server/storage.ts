@@ -160,6 +160,8 @@ export interface IStorage {
   hasUserPurchasedStrategy(userId: number, strategyId: number): Promise<boolean>;
   hasUnconsumedPurchaseForStrategy(userId: number, strategyId: number): Promise<boolean>;
   getUserPlayableStrategies(userId: number): Promise<any[]>;
+  /** Admin-only cleanup: remove one unconsumed purchase row and related ACTIVE/STOPPED sessions for that strategy version. */
+  adminDiscardOwnPlayablePurchase(userId: number, purchaseId: number): Promise<boolean>;
   consumePurchaseForSessionComplete(userId: number, strategyVersionId: number, sessionStartedAt: Date): Promise<void>;
   getLastValidPurchaseExpiryForStrategy(userId: number, strategyId: number): Promise<Date | null>;
   getLastPurchaseForStrategy(userId: number, strategyId: number): Promise<{ strategyVersionId: number; purchasedAt: Date; expiresAt: Date } | null>;
@@ -1453,6 +1455,42 @@ class DatabaseStorage implements IStorage {
       });
     }
     return result;
+  }
+
+  async adminDiscardOwnPlayablePurchase(userId: number, purchaseId: number): Promise<boolean> {
+    const [purchase] = await db
+      .select()
+      .from(strategyPurchases)
+      .where(
+        and(
+          eq(strategyPurchases.id, purchaseId),
+          eq(strategyPurchases.userId, userId),
+          isNull(strategyPurchases.consumedAt),
+        ),
+      )
+      .limit(1);
+    if (!purchase) return false;
+
+    const vid = purchase.strategyVersionId;
+    const staleSessions = await db
+      .select({ id: gameSessions.id })
+      .from(gameSessions)
+      .where(
+        and(
+          eq(gameSessions.userId, userId),
+          eq(gameSessions.strategyVersionId, vid),
+          or(eq(gameSessions.status, "ACTIVE"), eq(gameSessions.status, "STOPPED")),
+        ),
+      );
+
+    if (staleSessions.length > 0) {
+      const ids = staleSessions.map((s) => s.id);
+      await db.delete(gameSteps).where(inArray(gameSteps.sessionId, ids));
+      await db.delete(gameSessions).where(inArray(gameSessions.id, ids));
+    }
+
+    await db.delete(strategyPurchases).where(eq(strategyPurchases.id, purchaseId));
+    return true;
   }
 
   async hasUnconsumedPurchaseForStrategy(userId: number, strategyId: number): Promise<boolean> {

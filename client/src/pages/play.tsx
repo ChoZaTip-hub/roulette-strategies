@@ -11,8 +11,9 @@ import StrategyDescriptionHint from "@/components/strategy-description-hint";
 import { useToast } from "@/hooks/use-toast";
 import {
   PlayCircle, StopCircle, TrendingUp,
-  Loader2, RotateCcw, CircleDot, Flame, Coins, Smartphone,
+  Loader2, RotateCcw, CircleDot, Flame, Coins, Smartphone, X,
 } from "lucide-react";
+import { useAuth } from "@/lib/auth";
 import { getNumberColor, getBetSize, ROULETTE_NUMBERS } from "@shared/schema";
 import { playChipsSound } from "@/lib/sounds";
 import type { GameSession, GameStep, StrategyPurchase, StrategyVersion } from "@shared/schema";
@@ -297,6 +298,7 @@ function RouletteNumberGrid({
 export default function PlayPage() {
   const { toast } = useToast();
   const { t, language } = useI18n();
+  const { isAdmin } = useAuth();
   const rouletteOutside = {
     first12: t.play.rouletteFirst12,
     second12: t.play.rouletteSecond12,
@@ -388,6 +390,24 @@ export default function PlayPage() {
       queryClient.invalidateQueries({ queryKey: ["/api/sessions/active"] });
       queryClient.invalidateQueries({ queryKey: ["/api/sessions"] });
       queryClient.invalidateQueries({ queryKey: ["/api/purchases/playable"] });
+    },
+    onError: (error: Error) => {
+      toast({ title: t.play.error, description: error.message, variant: "destructive" });
+    },
+  });
+
+  const adminDiscardPurchaseMutation = useMutation({
+    mutationFn: async (purchaseId: number) => {
+      const res = await apiRequest("DELETE", `/api/admin/me/playable-purchases/${purchaseId}`);
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/purchases/playable"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/sessions/active"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/sessions"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/purchases"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/strategies/available"] });
+      toast({ title: t.play.adminPlayablePurchaseRemoved });
     },
     onError: (error: Error) => {
       toast({ title: t.play.error, description: error.message, variant: "destructive" });
@@ -666,9 +686,27 @@ export default function PlayPage() {
             const onCooldown = p.cooldownUntil && new Date(p.cooldownUntil) > new Date();
 
             return (
-              <Card key={p.id} className="hover-elevate casino-shimmer" data-testid={`card-playable-${p.id}`}>
+              <Card key={p.id} className="relative hover-elevate casino-shimmer" data-testid={`card-playable-${p.id}`}>
+                {isAdmin ? (
+                  <button
+                    type="button"
+                    className="absolute right-2 top-2 z-10 inline-flex h-8 w-8 items-center justify-center rounded-md border border-border/60 bg-background/90 text-muted-foreground shadow-sm hover:bg-destructive/10 hover:text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
+                    aria-label={t.play.adminRemovePlayablePurchase}
+                    title={t.play.adminRemovePlayablePurchase}
+                    disabled={adminDiscardPurchaseMutation.isPending}
+                    data-testid={`button-admin-discard-purchase-${p.id}`}
+                    onClick={() => adminDiscardPurchaseMutation.mutate(p.id)}
+                  >
+                    {adminDiscardPurchaseMutation.isPending &&
+                    adminDiscardPurchaseMutation.variables === p.id ? (
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                    ) : (
+                      <X className="h-4 w-4" />
+                    )}
+                  </button>
+                ) : null}
                 <CardContent className="p-4 sm:p-5">
-                  <div className="mb-1 flex items-center gap-1.5">
+                  <div className="mb-1 flex items-center gap-1.5 pr-8 sm:pr-9">
                     <h3 className="font-serif font-semibold text-base sm:text-lg">{p.strategyName}</h3>
                     <StrategyDescriptionHint text={v.descriptionSnapshot || t.strategies.infoDescription} />
                   </div>

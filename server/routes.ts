@@ -1787,6 +1787,19 @@ export async function registerRoutes(
     } catch (err) { next(err); }
   });
 
+  /** Admin only: drop one playable purchase from the current user's account (testing / cleanup). */
+  app.delete("/api/admin/me/playable-purchases/:purchaseId", requireAdmin, async (req, res, next) => {
+    try {
+      const purchaseId = parseInt(String(req.params.purchaseId), 10);
+      if (!Number.isFinite(purchaseId)) {
+        return res.status(400).json({ message: "Invalid purchase id" });
+      }
+      const ok = await storage.adminDiscardOwnPlayablePurchase(req.user!.id, purchaseId);
+      if (!ok) return res.status(404).json({ message: "Purchase not found or already cleared" });
+      res.json({ ok: true });
+    } catch (err) { next(err); }
+  });
+
   app.post("/api/sessions/start", requireAuth, async (req, res, next) => {
     try {
       const { strategyVersionId } = req.body;

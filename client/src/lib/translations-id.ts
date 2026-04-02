@@ -238,6 +238,8 @@ export const translationsId = {
     rouletteEven: "GENAP",
     rouletteOdd: "GANJIL",
     rouletteHigh: "19–36",
+    adminRemovePlayablePurchase: "Hapus pembelian uji (admin)",
+    adminPlayablePurchaseRemoved: "Pembelian dihapus dari daftar",
   },
   accountPage: {
     subtitle: "Kelola akun, kata sandi, dan pembayaran",
