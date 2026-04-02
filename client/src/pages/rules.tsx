@@ -3,7 +3,20 @@ import { ScrollText } from "lucide-react";
 
 const RULES_I18N: Record<
   string,
-  { title: string; intro: string; strategiesTitle: string; strategies: string; unitsTitle: string; units: string; sessionsTitle: string; sessions: string; age: string }
+  {
+    title: string;
+    intro: string;
+    strategiesTitle: string;
+    strategies: string;
+    unitsTitle: string;
+    units: string;
+    sessionsTitle: string;
+    sessions: string;
+    misconductTitle: string;
+    misconduct: string;
+    reregisterTech: string;
+    age: string;
+  }
 > = {
   en: {
     title: "Rules",
@@ -14,6 +27,11 @@ const RULES_I18N: Record<
     units: "Units are the platform's internal currency. You top up your wallet with units and spend them to unlock strategies. Units are not real money and cannot be withdrawn.",
     sessionsTitle: "Sessions",
     sessions: "When you play, you start a session for one purchased strategy. You enter the last winning number from the table and receive recommended numbers. The session has win and stop limits; a 24-hour cooldown applies after each session.",
+    misconductTitle: "Warning — fraud and abuse",
+    misconduct:
+      "For fraud, abuse, attempts to circumvent the rules, or other bad-faith behaviour, we may block and permanently delete your profile without refund of money paid and without compensation for internal balance or purchased access.",
+    reregisterTech:
+      "After an account is removed for such reasons (or deleted in accordance with our policies), the same email address or phone number cannot be used to register again — the platform enforces this in the registration system.",
     age: "The platform is for adults only (18+). Use recommendations responsibly. This is not gambling advice or a call to play; it is for informational and educational purposes only.",
   },
   ru: {
@@ -25,6 +43,11 @@ const RULES_I18N: Record<
     units: "Единицы — внутренняя валюта платформы. Вы пополняете кошелёк единицами и тратите их на покупку стратегий. Единицы не являются деньгами и не выводятся.",
     sessionsTitle: "Сессии",
     sessions: "При игре вы запускаете сессию по одной купленной стратегии. Вводите последнее выпавшее число со стола и получаете рекомендуемые номера. У сессии есть лимиты по выигрышу и остановке; после каждой сессии действует 24-часовой перерыв.",
+    misconductTitle: "Предупреждение — мошенничество и злоупотребления",
+    misconduct:
+      "За мошенничество, злоупотребления, попытки обойти правила или иную недобросовестную активность мы вправе заблокировать и безвозвратно удалить профиль без возврата уплаченных денежных средств и без компенсации по внутреннему балансу или купленному доступу.",
+    reregisterTech:
+      "После удаления аккаунта по таким основаниям (или в соответствии с нашими правилами) повторная регистрация с тем же адресом электронной почты или номером телефона невозможна — это ограничение реализовано в системе регистрации на стороне сервера.",
     age: "Платформа только для взрослых (18+). Используйте рекомендации ответственно. Это не призыв к игре и не игровой совет, только в информационных и образовательных целях.",
   },
   es: {
@@ -36,6 +59,11 @@ const RULES_I18N: Record<
     units: "Las unidades son la moneda interna de la plataforma. Recargas tu wallet con unidades y las gastas para desbloquear estrategias. Las unidades no son dinero real ni pueden retirarse.",
     sessionsTitle: "Sesiones",
     sessions: "Al jugar, inicias una sesión para una estrategia comprada. Introduces el último número ganador de la mesa y recibes los números recomendados. La sesión tiene límites de ganancia y de parada; hay un enfriamiento de 24 horas tras cada sesión.",
+    misconductTitle: "Advertencia — fraude y abuso",
+    misconduct:
+      "Por fraude, abuso, intentos de eludir las reglas u otro comportamiento de mala fe, podemos bloquear y eliminar permanentemente tu perfil sin reembolso del dinero pagado ni compensación por saldo interno o acceso comprado.",
+    reregisterTech:
+      "Tras eliminar una cuenta por esos motivos (o según nuestras políticas), no se puede volver a registrar el mismo correo o teléfono: la plataforma lo impide técnicamente en el registro.",
     age: "La plataforma es solo para mayores de 18 años. Usa las recomendaciones con responsabilidad. No es asesoramiento de juego ni invitación a jugar; solo con fines informativos y educativos.",
   },
   fr: {
@@ -47,6 +75,11 @@ const RULES_I18N: Record<
     units: "Les unités sont la monnaie interne de la plateforme. Vous rechargez votre portefeuille en unités et les dépensez pour débloquer des stratégies. Les unités ne sont pas de l'argent réel et ne peuvent pas être retirées.",
     sessionsTitle: "Sessions",
     sessions: "Quand vous jouez, vous démarrez une session pour une stratégie achetée. Vous entrez le dernier numéro gagnant du tableau et recevez les numéros recommandés. La session a des limites de gain et d'arrêt ; un délai de 24 heures s'applique après chaque session.",
+    misconductTitle: "Avertissement — fraude et abus",
+    misconduct:
+      "En cas de fraude, d’abus, de tentative de contourner les règles ou d’autres comportements de mauvaise foi, nous pouvons bloquer et supprimer définitivement votre profil sans remboursement des sommes payées ni compensation pour le solde interne ou l’accès acheté.",
+    reregisterTech:
+      "Après suppression du compte pour ces motifs (ou conformément à nos règles), la même adresse e-mail ou le même numéro de téléphone ne peut plus servir à une nouvelle inscription — cela est appliqué techniquement côté serveur.",
     age: "La plateforme est réservée aux adultes (18+). Utilisez les recommandations de manière responsable. Ce n'est pas un conseil de jeu ni un appel à jouer ; à titre informatif et éducatif uniquement.",
   },
   de: {
@@ -58,6 +91,11 @@ const RULES_I18N: Record<
     units: "Einheiten sind die interne Währung der Plattform. Sie laden Ihre Wallet mit Einheiten auf und geben sie aus, um Strategien freizuschalten. Einheiten sind kein echtes Geld und können nicht ausgezahlt werden.",
     sessionsTitle: "Sitzungen",
     sessions: "Beim Spielen starten Sie eine Sitzung für eine gekaufte Strategie. Sie geben die letzte Gewinnzahl vom Tisch ein und erhalten empfohlene Nummern. Die Sitzung hat Gewinn- und Stopp-Limits; nach jeder Sitzung gilt eine 24-Stunden-Pause.",
+    misconductTitle: "Hinweis — Betrug und Missbrauch",
+    misconduct:
+      "Bei Betrug, Missbrauch, Regelumgehung oder anderem bösgläubigem Verhalten können wir Ihr Profil sperren und dauerhaft löschen ohne Rückerstattung gezahlter Beträge und ohne Ausgleich für internes Guthaben oder gekauften Zugang.",
+    reregisterTech:
+      "Nach Löschung des Kontos aus solchen Gründen (oder gemäß unseren Richtlinien) ist eine erneute Registrierung mit derselben E-Mail oder Telefonnummer nicht möglich — die Plattform setzt dies technisch bei der Registrierung durch.",
     age: "Die Plattform ist nur für Erwachsene (18+). Nutzen Sie die Empfehlungen verantwortungsvoll. Dies ist keine Spielberatung oder Aufforderung zum Spielen; nur zu Informations- und Bildungszwecken.",
   },
   pt: {
@@ -69,6 +107,11 @@ const RULES_I18N: Record<
     units: "As unidades são a moeda interna da plataforma. Você recarrega a sua carteira com unidades e gasta-as para desbloquear estratégias. As unidades não são dinheiro real e não podem ser levantadas.",
     sessionsTitle: "Sessões",
     sessions: "Ao jogar, inicia uma sessão para uma estratégia comprada. Introduz o último número vencedor da mesa e recebe os números recomendados. A sessão tem limites de ganho e de parada; há um arrefecimento de 24 horas após cada sessão.",
+    misconductTitle: "Aviso — fraude e abuso",
+    misconduct:
+      "Por fraude, abuso, tentativas de contornar as regras ou outro comportamento de má fé, podemos bloquear e eliminar permanentemente o seu perfil sem reembolso do dinheiro pago e sem compensação de saldo interno ou acesso adquirido.",
+    reregisterTech:
+      "Após a eliminação da conta por esses motivos (ou conforme as nossas políticas), o mesmo e-mail ou número de telefone não pode ser usado para novo registo — a plataforma aplica esta restrição tecnicamente no registo.",
     age: "A plataforma é apenas para maiores de 18 anos. Use as recomendações com responsabilidade. Não é aconselhamento de jogo nem convite a jogar; apenas para fins informativos e educativos.",
   },
   zh: {
@@ -80,6 +123,11 @@ const RULES_I18N: Record<
     units: "单位是平台内部货币。您用单位充值钱包并消耗单位以解锁策略。单位并非真实货币，不可提现。",
     sessionsTitle: "会话",
     sessions: "游戏时，您为已购策略开启一场会话。输入桌上最近的开奖号码即可获得推荐号码。会话设有盈利与其他上限；每场会话结束后有 24 小时冷却期。",
+    misconductTitle: "警示 — 欺诈与滥用",
+    misconduct:
+      "若存在欺诈、滥用、规避规则或其他恶意行为，我们可封禁并永久删除您的账户，且不退还已支付款项，也不补偿内部余额或已购访问权限。",
+    reregisterTech:
+      "因上述原因或依政策删除账户后，无法使用同一电子邮箱或手机号再次注册；该限制已在服务端注册流程中强制执行。",
     age: "本平台仅面向成年人（18+）。请理性使用推荐内容。此处不提供赌博建议或鼓励赌博，仅供信息与教育用途。",
   },
   id: {
@@ -94,6 +142,11 @@ const RULES_I18N: Record<
     sessionsTitle: "Sesi",
     sessions:
       "Saat bermain, Anda memulai sesi untuk satu strategi yang dibeli. Masukkan nomor pemenang terakhir dari meja dan terima nomor yang direkomendasikan. Sesi memiliki batas menang dan berhenti; jeda 24 jam berlaku setelah setiap sesi.",
+    misconductTitle: "Peringatan — penipuan dan penyalahgunaan",
+    misconduct:
+      "Untuk penipuan, penyalahgunaan, upaya mengelak aturan, atau perilaku tidak jujur lainnya, kami dapat memblokir dan menghapus profil Anda secara permanen tanpa pengembalian dana yang dibayar dan tanpa kompensasi saldo internal atau akses yang dibeli.",
+    reregisterTech:
+      "Setelah akun dihapus karena alasan tersebut (atau sesuai kebijakan kami), email atau nomor telepon yang sama tidak dapat digunakan untuk mendaftar lagi — platform menerapkan pembatasan ini secara teknis pada sistem registrasi.",
     age: "Platform ini hanya untuk dewasa (18+). Gunakan rekomendasi secara bertanggung jawab. Ini bukan nasihat perjudian atau ajakan bermain; hanya untuk informasi dan edukasi.",
   },
 };
@@ -137,6 +190,15 @@ export default function RulesPage() {
         </h2>
         <p className="font-description text-base text-muted-foreground leading-relaxed">
           {t.sessions}
+        </p>
+      </section>
+      <section className="rounded-lg border border-destructive/25 bg-destructive/5 px-4 py-4 space-y-3">
+        <h2 className="font-display text-base font-semibold text-destructive/90 uppercase tracking-wider">
+          {t.misconductTitle}
+        </h2>
+        <p className="font-description text-base text-muted-foreground leading-relaxed">{t.misconduct}</p>
+        <p className="font-description text-sm text-muted-foreground leading-relaxed border-t border-border/40 pt-3">
+          {t.reregisterTech}
         </p>
       </section>
       <section>

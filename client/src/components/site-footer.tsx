@@ -40,16 +40,64 @@ const FOOTER_TEXT: Record<string, { main: string; ageNote: string }> = {
 
 const LEGAL_LINKS: Record<
   string,
-  { privacy: string; terms: string; disclaimer: string; contacts: string }
+  { privacy: string; terms: string; disclaimer: string; paymentRefunds: string; contacts: string }
 > = {
-  en: { privacy: "Privacy Policy", terms: "Public Offer & Terms", disclaimer: "Disclaimer", contacts: "Contacts" },
-  ru: { privacy: "Политика конфиденциальности", terms: "Публичная оферта и условия", disclaimer: "Отказ от ответственности", contacts: "Контакты" },
-  es: { privacy: "Política de privacidad", terms: "Oferta pública y condiciones", disclaimer: "Aviso legal", contacts: "Contacto" },
-  fr: { privacy: "Politique de confidentialité", terms: "Offre publique et conditions", disclaimer: "Avertissement", contacts: "Contact" },
-  de: { privacy: "Datenschutzerklärung", terms: "Öffentliches Angebot & Bedingungen", disclaimer: "Haftungsausschluss", contacts: "Kontakt" },
-  pt: { privacy: "Política de privacidade", terms: "Oferta pública e termos", disclaimer: "Aviso legal", contacts: "Contactos" },
-  zh: { privacy: "隐私政策", terms: "公开要约与条款", disclaimer: "免责声明", contacts: "联系我们" },
-  id: { privacy: "Kebijakan privasi", terms: "Penawaran umum & syarat", disclaimer: "Penafian", contacts: "Kontak" },
+  en: {
+    privacy: "Privacy Policy",
+    terms: "Public Offer & Terms",
+    disclaimer: "Disclaimer",
+    paymentRefunds: "Payment & refunds",
+    contacts: "Contacts",
+  },
+  ru: {
+    privacy: "Политика конфиденциальности",
+    terms: "Публичная оферта и условия",
+    disclaimer: "Отказ от ответственности",
+    paymentRefunds: "Оплата и возврат",
+    contacts: "Контакты",
+  },
+  es: {
+    privacy: "Política de privacidad",
+    terms: "Oferta pública y condiciones",
+    disclaimer: "Aviso legal",
+    paymentRefunds: "Pago y reembolsos",
+    contacts: "Contacto",
+  },
+  fr: {
+    privacy: "Politique de confidentialité",
+    terms: "Offre publique et conditions",
+    disclaimer: "Avertissement",
+    paymentRefunds: "Paiement et remboursements",
+    contacts: "Contact",
+  },
+  de: {
+    privacy: "Datenschutzerklärung",
+    terms: "Öffentliches Angebot & Bedingungen",
+    disclaimer: "Haftungsausschluss",
+    paymentRefunds: "Zahlung & Rückerstattung",
+    contacts: "Kontakt",
+  },
+  pt: {
+    privacy: "Política de privacidade",
+    terms: "Oferta pública e termos",
+    disclaimer: "Aviso legal",
+    paymentRefunds: "Pagamento e reembolsos",
+    contacts: "Contactos",
+  },
+  zh: {
+    privacy: "隐私政策",
+    terms: "公开要约与条款",
+    disclaimer: "免责声明",
+    paymentRefunds: "付款与退款",
+    contacts: "联系我们",
+  },
+  id: {
+    privacy: "Kebijakan privasi",
+    terms: "Penawaran umum & syarat",
+    disclaimer: "Penafian",
+    paymentRefunds: "Pembayaran & pengembalian",
+    contacts: "Kontak",
+  },
 };
 
 export function SiteFooter() {
@@ -121,6 +169,12 @@ export function SiteFooter() {
           <Link href="/legal/disclaimer">
             <span className="hover:text-foreground underline underline-offset-2 cursor-pointer">
               {links.disclaimer}
+            </span>
+          </Link>
+          <span className="opacity-40">•</span>
+          <Link href="/legal/payment-refunds">
+            <span className="hover:text-foreground underline underline-offset-2 cursor-pointer">
+              {links.paymentRefunds}
             </span>
           </Link>
         </div>

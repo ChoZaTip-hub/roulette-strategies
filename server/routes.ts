@@ -208,6 +208,21 @@ export async function registerRoutes(
     return "en";
   };
 
+  const deletedAccountReregisterMessage = (req: Request): string => {
+    const lang = getUiLang(req);
+    const M: Record<string, string> = {
+      en: "This email or phone was previously used by an account that was removed from the platform. Registration with the same email or phone number is not allowed.",
+      ru: "Этот e-mail или номер телефона ранее принадлежали аккаунту, удалённому с платформы. Повторная регистрация с тем же адресом почты или номером телефона недоступна.",
+      es: "Este correo o teléfono perteneció a una cuenta eliminada de la plataforma. No se permite registrarse de nuevo con el mismo correo o número.",
+      fr: "Cet e-mail ou ce numéro a appartenu à un compte supprimé de la plateforme. Une nouvelle inscription avec les mêmes identifiants n’est pas autorisée.",
+      de: "Diese E-Mail oder Telefonnummer gehörte zu einem von der Plattform entfernten Konto. Eine erneute Registrierung mit denselben Daten ist nicht möglich.",
+      pt: "Este e-mail ou telefone pertenceu a uma conta removida da plataforma. Não é permitido registar-se novamente com os mesmos dados.",
+      zh: "该邮箱或手机号曾属于已被平台移除的账户，无法使用相同邮箱或手机号再次注册。",
+      id: "Email atau nomor telepon ini pernah terdaftar pada akun yang dihapus dari platform. Pendaftaran ulang dengan email atau nomor yang sama tidak diizinkan.",
+    };
+    return M[lang] ?? M.en;
+  };
+
   const phoneRegCopy = (req: Request) => {
     const lang = getUiLang(req);
     const copy: Record<string, {
@@ -506,6 +521,10 @@ export async function registerRoutes(
       const email = typeof data.email === "string" ? data.email.trim().toLowerCase() : undefined;
       const phone = typeof data.phone === "string" ? normalizePhone(data.phone) : undefined;
 
+      if (await storage.isDeletedRegistrationBlocked(email ?? null, phone ?? null)) {
+        return res.status(403).json({ message: deletedAccountReregisterMessage(req) });
+      }
+
       let existing = undefined;
       if (email) existing = await storage.getUserByEmail(email);
       else if (phone) existing = await storage.getUserByPhone(phone);
@@ -628,7 +647,7 @@ export async function registerRoutes(
           // Don't leave a half-registered user behind when verification email fails.
           emailSignupVerificationStore.delete(String(user.id));
           try {
-            await storage.deleteUser(user.id);
+            await storage.deleteUser(user.id, { skipRegistrationBlock: true });
           } catch {
             // Ignore deletion failures (best-effort cleanup).
           }
@@ -728,6 +747,11 @@ export async function registerRoutes(
       if (exists) {
         phoneSignupVerificationStore.delete(normalizedPhone);
         return res.status(400).json({ message: "User already registered" });
+      }
+
+      if (await storage.isDeletedRegistrationBlocked(null, normalizedPhone)) {
+        phoneSignupVerificationStore.delete(normalizedPhone);
+        return res.status(403).json({ message: deletedAccountReregisterMessage(req) });
       }
 
       const user = await storage.createUser({

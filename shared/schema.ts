@@ -244,6 +244,16 @@ export const referralRewards = pgTable("referral_rewards", {
 
 export type ReferralReward = typeof referralRewards.$inferSelect;
 
+/** Email/phone identifiers of accounts removed by admin; blocks re-registration with the same credentials. */
+export const deletedRegistrationBlocks = pgTable("deleted_registration_blocks", {
+  id: serial("id").primaryKey(),
+  emailNorm: text("email_norm"),
+  phoneNorm: text("phone_norm"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+export type DeletedRegistrationBlock = typeof deletedRegistrationBlocks.$inferSelect;
+
 export const dvnetMempoolEvents = pgTable("dvnet_mempool_events", {
   id: serial("id").primaryKey(),
   txRef: text("tx_ref").notNull().unique(),

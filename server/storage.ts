@@ -4,6 +4,7 @@ import { db } from "./db";
 import {
   users,
   referralRewards,
+  deletedRegistrationBlocks,
   strategies,
   strategyVersions,
   strategyRuleTables,
@@ -65,7 +66,8 @@ export interface IStorage {
   ensureAllUsersHaveReferralCodes(): Promise<void>;
   updateUser(id: number, data: Partial<User>): Promise<void>;
   getAllUsers(search?: string): Promise<(Omit<User, "passwordHash"> & { wallet: Wallet | null })[]>;
-  deleteUser(id: number): Promise<void>;
+  deleteUser(id: number, options?: { skipRegistrationBlock?: boolean }): Promise<void>;
+  isDeletedRegistrationBlocked(email: string | null | undefined, phone: string | null | undefined): Promise<boolean>;
 
   getSettings(): Promise<SiteSettings>;
   updateSettings(data: Partial<SiteSettings>): Promise<SiteSettings>;
@@ -395,7 +397,49 @@ class DatabaseStorage implements IStorage {
     }));
   }
 
-  async deleteUser(id: number): Promise<void> {
+  async isDeletedRegistrationBlocked(
+    email: string | null | undefined,
+    phone: string | null | undefined,
+  ): Promise<boolean> {
+    const emailNorm = typeof email === "string" && email.trim() ? email.trim().toLowerCase() : null;
+    const phoneNorm =
+      typeof phone === "string" && phone.trim() ? phone.trim().replace(/[^\d]/g, "") : null;
+    if (!emailNorm && !phoneNorm) return false;
+    const condition =
+      emailNorm && phoneNorm
+        ? or(
+            eq(deletedRegistrationBlocks.emailNorm, emailNorm),
+            eq(deletedRegistrationBlocks.phoneNorm, phoneNorm),
+          )
+        : emailNorm
+          ? eq(deletedRegistrationBlocks.emailNorm, emailNorm)
+          : eq(deletedRegistrationBlocks.phoneNorm, phoneNorm!);
+    const [row] = await db
+      .select({ id: deletedRegistrationBlocks.id })
+      .from(deletedRegistrationBlocks)
+      .where(condition)
+      .limit(1);
+    return !!row;
+  }
+
+  async deleteUser(id: number, options?: { skipRegistrationBlock?: boolean }): Promise<void> {
+    if (!options?.skipRegistrationBlock) {
+      const user = await this.getUser(id);
+      if (user) {
+        const emailNorm = user.email?.trim().toLowerCase() || null;
+        const phoneNorm = user.phone?.trim() ? user.phone.replace(/[^\d]/g, "") : null;
+        if (emailNorm || phoneNorm) {
+          try {
+            await db.insert(deletedRegistrationBlocks).values({
+              emailNorm: emailNorm || null,
+              phoneNorm: phoneNorm || null,
+            });
+          } catch (e) {
+            console.error("[deleteUser] deleted_registration_blocks insert:", e);
+          }
+        }
+      }
+    }
     await db.delete(referralRewards).where(
       or(eq(referralRewards.inviteeUserId, id), eq(referralRewards.referrerUserId, id)),
     );

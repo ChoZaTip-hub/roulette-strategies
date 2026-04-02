@@ -206,6 +206,20 @@ CREATE TABLE IF NOT EXISTS referral_rewards (
   } catch (e) {
     console.error("Migration referral program:", e);
   }
+  try {
+    await pool.query(`
+CREATE TABLE IF NOT EXISTS deleted_registration_blocks (
+  id SERIAL PRIMARY KEY,
+  email_norm TEXT,
+  phone_norm TEXT,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS idx_deleted_reg_blocks_email ON deleted_registration_blocks (email_norm) WHERE email_norm IS NOT NULL;
+CREATE INDEX IF NOT EXISTS idx_deleted_reg_blocks_phone ON deleted_registration_blocks (phone_norm) WHERE phone_norm IS NOT NULL;
+`);
+  } catch (e) {
+    console.error("Migration deleted_registration_blocks:", e);
+  }
   const { seedDatabase } = await import("./seed");
   await registerRoutes(httpServer, app);
   seedDatabase().catch(err => console.error("Seed error:", err));
