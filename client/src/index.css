@@ -174,10 +174,21 @@ html {
     @apply border-border;
   }
 
+  /* Mobile: document grows with content so the window scrolls — iOS Safari can hide the URL/toolbars while scrolling. */
   html,
   body,
   #root {
-    height: 100%;
+    height: auto;
+    min-height: 100dvh;
+  }
+
+  @media (min-width: 1024px) {
+    html,
+    body,
+    #root {
+      height: 100%;
+      min-height: 100%;
+    }
   }
 
   body {

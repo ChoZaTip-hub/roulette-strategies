@@ -200,14 +200,14 @@ function AppLayout() {
 
   return (
     <SidebarProvider style={sidebarStyle as React.CSSProperties}>
-      <div className="flex h-[100dvh] min-h-[100dvh] w-full">
+      <div className="flex w-full min-h-[100dvh] lg:h-[100dvh] lg:min-h-0 lg:max-h-[100dvh] lg:overflow-hidden">
         <div className="hidden lg:block">
           <AppSidebar />
         </div>
-        <div className="flex flex-col flex-1 min-w-0">
+        <div className="flex flex-col flex-1 min-w-0 lg:min-h-0 lg:overflow-hidden">
           <MobileHeader />
           <DesktopHeader />
-          <main className="app-scroll relative z-[1] flex-1 overflow-y-auto">
+          <main className="app-scroll relative z-[1] flex-1 lg:min-h-0 lg:overflow-y-auto">
             <Router />
             <SiteFooter />
           </main>
