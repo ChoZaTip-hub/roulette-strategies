@@ -188,17 +188,20 @@ export default function AdminTablesPage() {
     onError: (error: Error) => toast({ title: text.error, description: error.message, variant: "destructive" }),
   });
 
+  /** Same tone as home «Numbers covered» / strategy card labels */
+  const pageLabel = "text-base sm:text-sm font-description text-muted-foreground tracking-wide";
+
   return (
-    <div className="max-w-5xl mx-auto px-4 py-8">
+    <div className="max-w-5xl mx-auto px-4 py-8 font-description">
       <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
-        <div className="flex items-center gap-3">
-          <Table2 className="h-6 w-6 text-primary" />
-          <div>
-            <h1 className="text-2xl font-bold">{text.title}</h1>
-            <p className="text-sm text-muted-foreground">{text.subtitle}</p>
+        <div className="flex items-center gap-3 min-w-0">
+          <Table2 className="h-6 w-6 text-primary shrink-0" />
+          <div className="min-w-0">
+            <h1 className="text-xl sm:text-2xl font-semibold tracking-wide text-foreground">{text.title}</h1>
+            <p className={pageLabel}>{text.subtitle}</p>
           </div>
         </div>
-        <Button onClick={() => createMutation.mutate()} data-testid="button-create-admin-table">
+        <Button onClick={() => createMutation.mutate()} data-testid="button-create-admin-table" className="font-classic shrink-0">
           <Plus className="h-4 w-4 mr-2" /> {text.add}
         </Button>
       </div>
@@ -206,33 +209,54 @@ export default function AdminTablesPage() {
       {isLoading ? (
         <div className="space-y-3">{[1, 2, 3].map((i) => <Skeleton key={i} className="h-20 w-full" />)}</div>
       ) : tables.length === 0 ? (
-        <Card><CardContent className="py-10 text-center text-muted-foreground">{text.noTables}</CardContent></Card>
+        <Card>
+          <CardContent className={`py-10 text-center ${pageLabel}`}>{text.noTables}</CardContent>
+        </Card>
       ) : (
         <Card>
           <CardHeader>
             <CardTitle className="flex flex-wrap items-center gap-2">
               <Select value={selected ? String(selected.id) : undefined} onValueChange={(v) => setSelectedId(parseInt(v, 10))}>
-                <SelectTrigger className="w-[280px]" data-testid="select-admin-table">
+                <SelectTrigger
+                  className="min-w-0 w-full max-w-full sm:max-w-none sm:w-[min(100%,28rem)] font-description font-normal normal-case tracking-wide text-sm data-[placeholder]:font-description"
+                  data-testid="select-admin-table"
+                >
                   <SelectValue placeholder={text.select} />
                 </SelectTrigger>
-                <SelectContent>
+                <SelectContent className="font-description">
                   {tables.map((t) => (
-                    <SelectItem key={t.id} value={String(t.id)}>{t.name}</SelectItem>
+                    <SelectItem
+                      key={t.id}
+                      value={String(t.id)}
+                      className="font-description font-normal normal-case tracking-normal text-sm"
+                    >
+                      {t.name}
+                    </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
-              <Button variant="outline" onClick={() => deleteMutation.mutate()} disabled={!selected || deleteMutation.isPending}>
+              <Button
+                variant="outline"
+                className="font-classic shrink-0"
+                onClick={() => deleteMutation.mutate()}
+                disabled={!selected || deleteMutation.isPending}
+              >
                 <Trash2 className="h-4 w-4 mr-2" /> {text.delete}
               </Button>
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="max-w-sm">
-              <Label>{text.tableName}</Label>
-              <Input value={name} onChange={(e) => setName(e.target.value)} data-testid="input-admin-table-name" />
+              <Label className={pageLabel}>{text.tableName}</Label>
+              <Input
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                data-testid="input-admin-table-name"
+                className="font-description"
+              />
             </div>
             <div>
-              <Label className="mb-2 block">{text.rulesHelp}</Label>
+              <Label className={`mb-2 block ${pageLabel}`}>{text.rulesHelp}</Label>
               <div className="space-y-2">
                 {ROULETTE_NUMBERS.map((num) => {
                   const color = getNumberColor(num);
@@ -247,6 +271,7 @@ export default function AdminTablesPage() {
                         value={rules[num]}
                         onChange={(e) => setRules((prev) => ({ ...prev, [num]: e.target.value }))}
                         placeholder={text.rulePlaceholder}
+                        className="font-description"
                       />
                     </div>
                   );
@@ -254,7 +279,12 @@ export default function AdminTablesPage() {
               </div>
             </div>
 
-            <Button onClick={() => saveMutation.mutate()} disabled={!selected || !name.trim() || saveMutation.isPending} className="w-full" data-testid="button-save-admin-table">
+            <Button
+              onClick={() => saveMutation.mutate()}
+              disabled={!selected || !name.trim() || saveMutation.isPending}
+              className="w-full normal-case font-description font-semibold tracking-normal"
+              data-testid="button-save-admin-table"
+            >
               {saveMutation.isPending ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Save className="h-4 w-4 mr-2" />}
               {text.save}
             </Button>

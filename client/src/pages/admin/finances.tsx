@@ -175,17 +175,19 @@ export default function AdminFinances() {
                   {data.rows.map((row) => (
                     <div
                       key={row.id}
-                      className="flex items-center justify-between gap-3 p-3 rounded-md bg-muted/40"
+                      className="flex flex-col sm:flex-row sm:items-start gap-3 p-3 rounded-md bg-muted/40"
                     >
-                      <div className="min-w-0">
-                        <div className="text-sm font-medium truncate">{row.userEmail}</div>
-                        <div className="text-[11px] text-muted-foreground">
+                      <div className="min-w-0 flex-1 w-full">
+                        <div className="text-sm font-medium break-all sm:break-words leading-snug">
+                          {row.userEmail}
+                        </div>
+                        <div className="text-[11px] text-muted-foreground mt-1">
                           {new Date(row.createdAt).toLocaleString()}
                           {row.note ? ` · ${row.note}` : ""}
                         </div>
                       </div>
-                      <div className="flex items-center gap-2 flex-shrink-0">
-                        <Badge variant="outline" className="text-[10px] sm:text-xs">
+                      <div className="flex flex-col gap-1.5 items-stretch w-full sm:w-52 shrink-0">
+                        <Badge variant="outline" className="text-[10px] sm:text-xs justify-center sm:justify-start w-fit max-w-full">
                           {row.paymentMethod === "CRYPTO"
                             ? t.topup.methodCrypto
                             : row.paymentMethod === "ADMIN"
@@ -193,14 +195,14 @@ export default function AdminFinances() {
                               : t.topup.methodCard}
                         </Badge>
                         <Badge
-                          className={`text-[10px] sm:text-xs ${row.unitsAmount < 0 ? "bg-red-800 text-white hover:bg-red-800" : ""}`}
+                          className={`text-[10px] sm:text-xs justify-center sm:justify-start w-fit max-w-full ${row.unitsAmount < 0 ? "bg-red-800 text-white hover:bg-red-800" : ""}`}
                         >
                           {row.unitsAmount > 0 ? "+" : ""}
                           {row.unitsAmount} {t.topup.units}
                         </Badge>
                         <Badge
                           variant={row.status === "CONFIRMED" ? "default" : "secondary"}
-                          className={`text-[10px] sm:text-xs ${row.status === "CONFIRMED" ? "bg-green-700 text-white" : ""}`}
+                          className={`text-[10px] sm:text-xs justify-center sm:justify-start w-fit max-w-full ${row.status === "CONFIRMED" ? "bg-green-700 text-white" : ""}`}
                         >
                           {row.status}
                         </Badge>

@@ -3,6 +3,18 @@ import { Link } from "wouter";
 import { useI18n } from "@/lib/i18n";
 import { SITE_CONTACT_EMAIL } from "@shared/schema";
 
+function scrollToTopAfterFooterNav() {
+  const run = () => {
+    window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+    document.documentElement.scrollTop = 0;
+    document.body.scrollTop = 0;
+  };
+  run();
+  requestAnimationFrame(run);
+  setTimeout(run, 0);
+  setTimeout(run, 80);
+}
+
 const FOOTER_TEXT: Record<string, { main: string; ageNote: string }> = {
   en: {
     main: "This is not a game or financial product and not a call to gamble or visit casinos. Recommendations are informational only.",
@@ -148,31 +160,31 @@ export function SiteFooter() {
           </p>
         </div>
         <div className="flex flex-wrap items-center justify-center sm:justify-end gap-3 text-[11px] text-muted-foreground">
-          <Link href="/contacts">
+          <Link href="/contacts" onClick={scrollToTopAfterFooterNav}>
             <span className="hover:text-foreground underline underline-offset-2 cursor-pointer">
               {links.contacts}
             </span>
           </Link>
           <span className="opacity-40">•</span>
-          <Link href="/legal/privacy">
+          <Link href="/legal/privacy" onClick={scrollToTopAfterFooterNav}>
             <span className="hover:text-foreground underline underline-offset-2 cursor-pointer">
               {links.privacy}
             </span>
           </Link>
           <span className="opacity-40">•</span>
-          <Link href="/legal/terms">
+          <Link href="/legal/terms" onClick={scrollToTopAfterFooterNav}>
             <span className="hover:text-foreground underline underline-offset-2 cursor-pointer">
               {links.terms}
             </span>
           </Link>
           <span className="opacity-40">•</span>
-          <Link href="/legal/disclaimer">
+          <Link href="/legal/disclaimer" onClick={scrollToTopAfterFooterNav}>
             <span className="hover:text-foreground underline underline-offset-2 cursor-pointer">
               {links.disclaimer}
             </span>
           </Link>
           <span className="opacity-40">•</span>
-          <Link href="/legal/payment-refunds">
+          <Link href="/legal/payment-refunds" onClick={scrollToTopAfterFooterNav}>
             <span className="hover:text-foreground underline underline-offset-2 cursor-pointer">
               {links.paymentRefunds}
             </span>

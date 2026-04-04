@@ -103,7 +103,7 @@ export default function Dashboard() {
             </div>
             <Link href="/play">
               <Button variant="outline" size="sm" className="w-full mt-2 sm:mt-3" data-testid="button-play">
-                <span className="truncate">{t.dashboard.play}</span> <ArrowRight className="h-3 w-3 ml-1 flex-shrink-0" />
+                <span className="truncate">{t.dashboard.goToPlay}</span> <ArrowRight className="h-3 w-3 ml-1 flex-shrink-0" />
               </Button>
             </Link>
           </CardContent>

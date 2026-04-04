@@ -121,6 +121,7 @@ export const translationsId = {
     topUp: "Isi saldo",
     browse: "Jelajahi",
     play: "Gunakan",
+    goToPlay: "Buka",
     recentPurchases: "Pembelian terbaru",
     gameSessions: "Sesi permainan",
     viewAll: "Lihat semua",

@@ -91,6 +91,7 @@ export default function TopupPage() {
                   size="sm"
                   onClick={() => setAmount(String(v))}
                   data-testid={`button-preset-${v}`}
+                  className="normal-case font-description font-semibold tracking-normal"
                 >
                   {v}
                 </Button>
