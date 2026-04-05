@@ -524,9 +524,22 @@ html {
   transform-origin: center center;
 }
 
-/* Tidio launcher: lift above in-app footer (--chat-widget-footer-lift set in JS). */
+/* Tidio launcher: slight downward baseline (mobile vs desktop), then lift above footer. */
+:root {
+  /* Positive = shift launcher toward bottom of viewport (away from content / header zone). */
+  --chat-widget-base-nudge: 14px;
+}
+@media (min-width: 1024px) {
+  :root {
+    --chat-widget-base-nudge: 10px;
+  }
+}
+
 #tidio-chat {
-  transform: translateY(calc(-1 * var(--chat-widget-footer-lift, 0px))) !important;
+  transform: translateY(
+    calc(var(--chat-widget-base-nudge, 0px) - var(--chat-widget-footer-lift, 0px))
+  ) !important;
+  transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 /* Tidio widget readability fallback:

@@ -6,7 +6,7 @@ const VAR_NAME = "--chat-widget-footer-lift";
 function computeFooterLiftPx(footer: HTMLElement): number {
   const rect = footer.getBoundingClientRect();
   const vh = window.visualViewport?.height ?? window.innerHeight;
-  const gap = 10;
+  const gap = 8;
   // Footer occupies viewport from rect.top downward; lift = distance from viewport bottom to footer top.
   const lift = Math.max(0, vh - rect.top + gap);
   return Math.round(lift);
@@ -19,9 +19,13 @@ export function useChatWidgetFooterLift() {
 
     const main = document.querySelector<HTMLElement>("main.app-scroll");
 
+    let raf = 0;
     const apply = () => {
-      const lift = computeFooterLiftPx(footer);
-      document.documentElement.style.setProperty(VAR_NAME, `${lift}px`);
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        const lift = computeFooterLiftPx(footer);
+        document.documentElement.style.setProperty(VAR_NAME, `${lift}px`);
+      });
     };
 
     apply();
@@ -36,6 +40,7 @@ export function useChatWidgetFooterLift() {
     window.visualViewport?.addEventListener("resize", onScroll);
 
     return () => {
+      cancelAnimationFrame(raf);
       ro.disconnect();
       main?.removeEventListener("scroll", onScroll);
       window.removeEventListener("scroll", onScroll);

@@ -12,7 +12,11 @@ export function SupportFab() {
     const base = "1rem";
     const safe = "env(safe-area-inset-bottom)";
     const lift = "var(--chat-widget-footer-lift, 0px)";
-    return { bottom: `calc(${base} + ${safe} + ${lift})` } as React.CSSProperties;
+    const nudge = "var(--chat-widget-base-nudge, 0px)";
+    return {
+      bottom: `calc(${base} + ${safe} + ${lift} - ${nudge})`,
+      transition: "bottom 0.28s cubic-bezier(0.4, 0, 0.2, 1)",
+    } as React.CSSProperties;
   }, []);
 
   return (
