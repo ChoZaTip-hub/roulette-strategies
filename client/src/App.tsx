@@ -15,6 +15,7 @@ import { ThemeProvider } from "@/components/theme-provider";
 import { I18nProvider } from "@/lib/i18n";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { TidioChat } from "@/components/tidio-chat";
+import { useChatWidgetFooterLift } from "@/hooks/use-chat-widget-footer-lift";
 import { Loader2, Coins, CircleDot } from "lucide-react";
 import { Link } from "wouter";
 import type { Wallet } from "@shared/schema";
@@ -217,6 +218,11 @@ function AppLayout() {
   );
 }
 
+function ChatWidgetFooterLift() {
+  useChatWidgetFooterLift();
+  return null;
+}
+
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
@@ -225,6 +231,7 @@ function App() {
           <TooltipProvider>
             <AuthProvider>
               <AppLayout />
+              <ChatWidgetFooterLift />
               <TidioChat />
               <CookieConsent />
             </AuthProvider>

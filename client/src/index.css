@@ -524,6 +524,11 @@ html {
   transform-origin: center center;
 }
 
+/* Tidio launcher: lift above in-app footer (--chat-widget-footer-lift set in JS). */
+#tidio-chat {
+  transform: translateY(calc(-1 * var(--chat-widget-footer-lift, 0px))) !important;
+}
+
 /* Tidio widget readability fallback:
    if widget elements are rendered in page DOM (not inside cross-origin iframe),
    ensure message input is opaque and text remains readable. */
