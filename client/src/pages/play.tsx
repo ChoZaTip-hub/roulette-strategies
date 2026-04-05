@@ -560,8 +560,8 @@ export default function PlayPage() {
             {session.recommendedNumbers.length > 0 ? (
               <>
                 <div className="flex flex-wrap gap-1.5 sm:gap-2">
-                  {session.recommendedNumbers.map((n) => (
-                    <RouletteNumber key={n} num={n} size="lg" />
+                  {session.recommendedNumbers.map((n, i) => (
+                    <RouletteNumber key={`${i}-${n}`} num={n} size="lg" />
                   ))}
                 </div>
                 <div className="flex flex-wrap items-center gap-2 sm:gap-4 mt-3 pt-3 border-t border-border/50 text-xs sm:text-sm text-muted-foreground">

@@ -340,6 +340,29 @@ export function getBetSize(step: number): number {
     : BET_SIZE_SEQUENCE[index];
 }
 
+/**
+ * Coerce rule JSON to 0–36, drop invalid entries, dedupe (stable order), cap at maxCount.
+ * Aligns runtime recommendations with strategy "recommended count" and avoids duplicate chips in UI.
+ */
+export function normalizeRouletteRecommendedNumbers(raw: unknown, maxCount: number): number[] {
+  const cap = Math.min(37, Math.max(1, Math.floor(Number(maxCount)) || 5));
+  if (!Array.isArray(raw)) return [];
+  const out: number[] = [];
+  const seen = new Set<number>();
+  for (const x of raw) {
+    let n: number;
+    if (typeof x === "number") n = x;
+    else if (typeof x === "string") n = parseInt(x.trim(), 10);
+    else continue;
+    if (!Number.isInteger(n) || n < 0 || n > 36) continue;
+    if (seen.has(n)) continue;
+    seen.add(n);
+    out.push(n);
+    if (out.length >= cap) break;
+  }
+  return out;
+}
+
 export const ROULETTE_NUMBERS = Array.from({ length: 37 }, (_, i) => i);
 
 export const RED_NUMBERS = [1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36];

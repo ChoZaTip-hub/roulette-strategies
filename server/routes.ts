@@ -68,6 +68,7 @@ import {
   MAX_BET_STEP,
   contactFormSchema,
   SITE_CONTACT_EMAIL,
+  normalizeRouletteRecommendedNumbers,
 } from "@shared/schema";
 import { z } from "zod";
 import { getOnlineUsersCount, getOnlineWindowSeconds } from "./online";
@@ -487,26 +488,27 @@ export async function registerRoutes(
     return `${req.protocol}://${host}`;
   };
 
-  const NUMBERS_PER_ROUND = 5;
-  const calculatePlayedOutChips = (status: string | null | undefined, steps: { betSize: number; recommendedNumbers: unknown; isWin: boolean }[]) => {
+  const calculatePlayedOutChips = (
+    status: string | null | undefined,
+    steps: { betSize: number; recommendedNumbers: unknown; isWin: boolean }[],
+    recommendedCount = 5,
+  ) => {
     if (!steps.length) return 0;
 
-    // Reconstruct exactly the same stake flow as in session input logic:
-    // a round has a stake only when there were previous recommended numbers.
-    // The first recorded step is seed-only and must not affect net chips.
+    // Reconstruct the same stake flow as session input: stake = betSize × (normalized count on previous step).
     let net = 0;
-    let prevRecommendedCount = 0;
+    let prevNormCount = 0;
 
     for (const step of steps) {
-      if (prevRecommendedCount > 0) {
-        const stake = step.betSize * NUMBERS_PER_ROUND;
+      if (prevNormCount > 0) {
+        const stake = step.betSize * prevNormCount;
         if (step.isWin) {
-          net += (step.betSize * 36) - stake;
+          net += step.betSize * 36 - stake;
         } else {
           net -= stake;
         }
       }
-      prevRecommendedCount = Array.isArray(step.recommendedNumbers) ? step.recommendedNumbers.length : 0;
+      prevNormCount = normalizeRouletteRecommendedNumbers(step.recommendedNumbers, recommendedCount).length;
     }
 
     if (status === "WON") return net;
@@ -1712,7 +1714,7 @@ export async function registerRoutes(
         const baseStrategy = strats.find((x) => x.id === version.strategyId);
         if (!baseStrategy) continue;
         const steps = await storage.getSessionSteps(session.id);
-        const chipsResult = calculatePlayedOutChips(session.status, steps);
+        const chipsResult = calculatePlayedOutChips(session.status, steps, version.recommendedCount);
         const playedAt = session.endedAt ?? session.startedAt ?? null;
 
         result.push({
@@ -1879,7 +1881,7 @@ export async function registerRoutes(
       let newWinsCount = session.winsCount ?? 0;
 
       if (previousRecommended.length > 0) {
-        const totalStake = betSize * NUMBERS_PER_ROUND;
+        const totalStake = betSize * previousRecommended.length;
         if (isWin) {
           newBalance += (betSize * 36) - totalStake;
           newStepIndex = 0;

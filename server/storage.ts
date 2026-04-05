@@ -18,6 +18,7 @@ import {
   strategyPurchases,
   gameSessions,
   gameSteps,
+  normalizeRouletteRecommendedNumbers,
 } from "@shared/schema";
 import type { InferInsertModel } from "drizzle-orm";
 import type {
@@ -879,25 +880,26 @@ class DatabaseStorage implements IStorage {
   }
 
   async getRandomRecommendedNumbers(versionId: number, lastNumber: number): Promise<number[]> {
-    const toNumbers = (v: unknown): number[] => {
-      if (Array.isArray(v)) return v.filter((x) => typeof x === "number" && x >= 0 && x <= 36);
-      return [];
-    };
+    const version = await this.getStrategyVersion(versionId);
+    const cap = version?.recommendedCount ?? 5;
     let tables: { id: number; name: string; sortOrder: number }[] = [];
     try {
       tables = await this.getStrategyRuleTables(versionId);
     } catch {
       // strategy_rule_tables may not exist (migration not run)
     }
+    let raw: unknown = [];
     if (tables.length > 0) {
       const randomTable = tables[Math.floor(Math.random() * tables.length)];
       const rules = await this.getStrategyRulesByTableId(randomTable.id);
       const rule = rules.find((r) => r.lastNumber === lastNumber);
-      return rule ? toNumbers(rule.recommendedNumbers) : [];
+      raw = rule?.recommendedNumbers ?? [];
+    } else {
+      const rules = await this.getStrategyRules(versionId);
+      const rule = rules.find((r) => r.lastNumber === lastNumber);
+      raw = rule?.recommendedNumbers ?? [];
     }
-    const rules = await this.getStrategyRules(versionId);
-    const rule = rules.find((r) => r.lastNumber === lastNumber);
-    return rule ? toNumbers(rule.recommendedNumbers) : [];
+    return normalizeRouletteRecommendedNumbers(raw, cap);
   }
 
   async getLatestVersionForStrategy(strategyId: number): Promise<StrategyVersion | undefined> {
@@ -1368,32 +1370,34 @@ class DatabaseStorage implements IStorage {
   }
 
   async getRecommendedNumbersForPurchase(userId: number, strategyVersionId: number, lastNumber: number): Promise<number[]> {
-    const toNumbers = (v: unknown): number[] => {
-      if (Array.isArray(v)) return v.filter((x) => typeof x === "number" && x >= 0 && x <= 36);
-      return [];
+    const version = await this.getStrategyVersion(strategyVersionId);
+    const cap = version?.recommendedCount ?? 5;
+
+    const rawForLastNumber = async (): Promise<unknown> => {
+      const purchase = await this.getPurchaseByUserAndVersion(userId, strategyVersionId);
+      if (purchase?.strategyRuleTableId) {
+        const rules = await this.getStrategyRulesByTableId(purchase.strategyRuleTableId);
+        const rule = rules.find((r) => r.lastNumber === lastNumber);
+        return rule?.recommendedNumbers ?? [];
+      }
+      let tables: { id: number; name: string; sortOrder: number }[] = [];
+      try {
+        tables = await this.getStrategyRuleTables(strategyVersionId);
+      } catch {
+        // strategy_rule_tables may not exist
+      }
+      if (tables.length > 0) {
+        const randomTable = tables[Math.floor(Math.random() * tables.length)];
+        const rules = await this.getStrategyRulesByTableId(randomTable.id);
+        const rule = rules.find((r) => r.lastNumber === lastNumber);
+        return rule?.recommendedNumbers ?? [];
+      }
+      const rules = await this.getStrategyRules(strategyVersionId);
+      const rule = rules.find((r) => r.lastNumber === lastNumber);
+      return rule?.recommendedNumbers ?? [];
     };
-    const purchase = await this.getPurchaseByUserAndVersion(userId, strategyVersionId);
-    if (purchase?.strategyRuleTableId) {
-      const rules = await this.getStrategyRulesByTableId(purchase.strategyRuleTableId);
-      const rule = rules.find((r) => r.lastNumber === lastNumber);
-      return rule ? toNumbers(rule.recommendedNumbers) : [];
-    }
-    // No table assigned (legacy purchase or old data): use random table if version has tables, else legacy rules
-    let tables: { id: number; name: string; sortOrder: number }[] = [];
-    try {
-      tables = await this.getStrategyRuleTables(strategyVersionId);
-    } catch {
-      // strategy_rule_tables may not exist
-    }
-    if (tables.length > 0) {
-      const randomTable = tables[Math.floor(Math.random() * tables.length)];
-      const rules = await this.getStrategyRulesByTableId(randomTable.id);
-      const rule = rules.find((r) => r.lastNumber === lastNumber);
-      return rule ? toNumbers(rule.recommendedNumbers) : [];
-    }
-    const rules = await this.getStrategyRules(strategyVersionId);
-    const rule = rules.find((r) => r.lastNumber === lastNumber);
-    return rule ? toNumbers(rule.recommendedNumbers) : [];
+
+    return normalizeRouletteRecommendedNumbers(await rawForLastNumber(), cap);
   }
 
   async getUserPurchases(userId: number): Promise<(StrategyPurchase & { strategyName: string })[]> {
@@ -1590,15 +1594,15 @@ class DatabaseStorage implements IStorage {
       .select()
       .from(gameSteps)
       .where(eq(gameSteps.sessionId, session.id))
-      .orderBy(gameSteps.createdAt);
+      .orderBy(asc(gameSteps.createdAt), asc(gameSteps.id));
 
-    const toNumbers = (v: unknown): number[] => {
-      if (Array.isArray(v)) return v.filter((x) => typeof x === "number" && x >= 0 && x <= 36);
-      return [];
-    };
+    const cap = version?.recommendedCount ?? 5;
     let recommendedNumbers: number[] = [];
     if (steps.length > 0) {
-      recommendedNumbers = toNumbers(steps[steps.length - 1].recommendedNumbers);
+      recommendedNumbers = normalizeRouletteRecommendedNumbers(
+        steps[steps.length - 1].recommendedNumbers,
+        cap,
+      );
     }
 
     const purchase = await this.getPurchaseByUserAndVersion(userId, session.strategyVersionId);
@@ -1645,7 +1649,7 @@ class DatabaseStorage implements IStorage {
       .select()
       .from(gameSteps)
       .where(eq(gameSteps.sessionId, sessionId))
-      .orderBy(asc(gameSteps.createdAt));
+      .orderBy(asc(gameSteps.createdAt), asc(gameSteps.id));
   }
 
   async clearActiveSessionRoundHistory(userId: number): Promise<void> {
