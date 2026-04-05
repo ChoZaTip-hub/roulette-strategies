@@ -110,14 +110,34 @@ export default function AdminFinances() {
             <div>
               <Label className="text-xs sm:text-sm font-medium mb-2 block">{t.adminFinances.method}</Label>
               <Select value={method} onValueChange={(v) => setMethod(v as any)}>
-                <SelectTrigger>
+                <SelectTrigger className="font-description font-normal normal-case tracking-wide text-sm data-[placeholder]:font-description">
                   <SelectValue />
                 </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="ALL">{t.adminFinances.methodAll}</SelectItem>
-                  <SelectItem value="CARD">{t.topup.methodCard}</SelectItem>
-                  <SelectItem value="CRYPTO">{t.topup.methodCrypto}</SelectItem>
-                  <SelectItem value="ADMIN">{t.topup.methodAdmin}</SelectItem>
+                <SelectContent className="font-description">
+                  <SelectItem
+                    value="ALL"
+                    className="font-description font-normal normal-case tracking-normal text-sm"
+                  >
+                    {t.adminFinances.methodAll}
+                  </SelectItem>
+                  <SelectItem
+                    value="CARD"
+                    className="font-description font-normal normal-case tracking-normal text-sm"
+                  >
+                    {t.topup.methodCard}
+                  </SelectItem>
+                  <SelectItem
+                    value="CRYPTO"
+                    className="font-description font-normal normal-case tracking-normal text-sm"
+                  >
+                    {t.topup.methodCrypto}
+                  </SelectItem>
+                  <SelectItem
+                    value="ADMIN"
+                    className="font-description font-normal normal-case tracking-normal text-sm"
+                  >
+                    {t.topup.methodAdmin}
+                  </SelectItem>
                 </SelectContent>
               </Select>
             </div>
