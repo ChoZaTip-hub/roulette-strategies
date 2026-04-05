@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -57,13 +57,6 @@ function StrategyForm({
     queryKey: ["/api/admin/tables"],
   });
 
-  const initialSelectedTableIds = useMemo(() => {
-    const fromVersion = strategy?.latestVersion?.tables
-      ?.map((tb) => tb.sourceAdminTableId)
-      .filter((id): id is number => typeof id === "number");
-    return fromVersion && fromVersion.length > 0 ? fromVersion : [];
-  }, [strategy?.id, strategy?.latestVersion?.versionNumber]);
-
   const [name, setName] = useState(strategy?.name ?? "");
   const [description, setDescription] = useState(strategy?.latestVersion?.descriptionSnapshot ?? "");
   const [priceUnits, setPriceUnits] = useState(strategy?.priceUnits ?? 10);
@@ -75,8 +68,11 @@ function StrategyForm({
   const [repurchaseCooldownHours, setRepurchaseCooldownHours] = useState(
     strategy?.repurchaseCooldownHours ?? 24,
   );
-  const [selectedTableIds, setSelectedTableIds] = useState<number[]>(initialSelectedTableIds);
-  const [selectedPreviewTableId, setSelectedPreviewTableId] = useState<string>(String(initialSelectedTableIds[0] ?? ""));
+  const [selectedTableIds, setSelectedTableIds] = useState<number[]>([]);
+  const [selectedPreviewTableId, setSelectedPreviewTableId] = useState<string>("");
+
+  /** Hydrate once per strategy version open — avoids resetting when user temporarily clears all checkboxes. */
+  const tableSelectionHydratedKey = useRef<string | null>(null);
 
   const mutation = useMutation({
     mutationFn: async () => {
@@ -111,27 +107,32 @@ function StrategyForm({
   });
 
   useEffect(() => {
-    if (!isEdit || selectedTableIds.length > 0) return;
-    const versionTables = strategy?.latestVersion?.tables ?? [];
-    if (versionTables.length === 0) return;
+    if (!isEdit || !strategy) {
+      tableSelectionHydratedKey.current = null;
+      return;
+    }
+    if (adminTables.length === 0) return;
 
+    const hydrateKey = `${strategy.id}-${strategy.latestVersion?.versionNumber ?? 0}`;
+    if (tableSelectionHydratedKey.current === hydrateKey) return;
+
+    const versionTables = strategy.latestVersion?.tables ?? [];
     const fromSource = versionTables
       .map((tb) => tb.sourceAdminTableId)
       .filter((id): id is number => typeof id === "number");
 
     let resolved = fromSource;
-    if (resolved.length === 0 && adminTables.length > 0) {
+    if (resolved.length === 0 && versionTables.length > 0) {
       resolved = versionTables
         .map((tb) => adminTables.find((a) => a.name === tb.name && a.sortOrder === tb.sortOrder)?.id)
         .filter((id): id is number => typeof id === "number");
     }
 
     const uniqueResolved = resolved.filter((id, idx, arr) => arr.indexOf(id) === idx);
-    if (uniqueResolved.length > 0) {
-      setSelectedTableIds(uniqueResolved);
-      setSelectedPreviewTableId(String(uniqueResolved[0]));
-    }
-  }, [isEdit, strategy, adminTables, selectedTableIds.length]);
+    setSelectedTableIds(uniqueResolved);
+    setSelectedPreviewTableId(uniqueResolved.length > 0 ? String(uniqueResolved[0]) : "");
+    tableSelectionHydratedKey.current = hydrateKey;
+  }, [isEdit, strategy?.id, strategy?.latestVersion?.versionNumber, adminTables, strategy]);
 
   useEffect(() => {
     if (selectedTableIds.length === 0) {

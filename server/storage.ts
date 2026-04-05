@@ -596,6 +596,12 @@ class DatabaseStorage implements IStorage {
     tables: { name: string; sortOrder: number; rules: { lastNumber: number; recommendedNumbers: number[] }[] }[];
     selectedTableIds?: number[];
   }): Promise<Strategy> {
+    const strategyTables = await this.resolveStrategyTables(data);
+    if (strategyTables.length === 0) {
+      throw new Error("Select at least one rule table for this strategy.");
+    }
+    const rulesToSave = strategyTables[0]?.rules ?? [];
+
     const [strategy] = await db
       .insert(strategies)
       .values({
@@ -621,8 +627,6 @@ class DatabaseStorage implements IStorage {
       })
       .returning();
 
-    const strategyTables = await this.resolveStrategyTables(data);
-    const rulesToSave = strategyTables[0]?.rules ?? [];
     try {
       for (const tbl of strategyTables) {
         const [ruleTable] = await db
@@ -671,6 +675,15 @@ class DatabaseStorage implements IStorage {
     tables: { name: string; sortOrder: number; rules: { lastNumber: number; recommendedNumbers: number[] }[] }[];
     selectedTableIds?: number[];
   }): Promise<Strategy> {
+    const latestVersion = await this.getLatestVersionForStrategy(id);
+    const newVersionNumber = (latestVersion?.versionNumber ?? 0) + 1;
+
+    const strategyTables = await this.resolveStrategyTables(data);
+    if (strategyTables.length === 0) {
+      throw new Error("Select at least one rule table for this strategy.");
+    }
+    const rulesToSave = strategyTables[0]?.rules ?? [];
+
     const [strategy] = await db
       .update(strategies)
       .set({
@@ -682,9 +695,6 @@ class DatabaseStorage implements IStorage {
       })
       .where(eq(strategies.id, id))
       .returning();
-
-    const latestVersion = await this.getLatestVersionForStrategy(id);
-    const newVersionNumber = (latestVersion?.versionNumber ?? 0) + 1;
 
     const [version] = await db
       .insert(strategyVersions)
@@ -700,8 +710,6 @@ class DatabaseStorage implements IStorage {
       })
       .returning();
 
-    const strategyTables = await this.resolveStrategyTables(data);
-    const rulesToSave = strategyTables[0]?.rules ?? [];
     try {
       for (const tbl of strategyTables) {
         const [ruleTable] = await db
@@ -781,7 +789,7 @@ class DatabaseStorage implements IStorage {
     for (const s of strats) {
       const latestVersion = await this.getLatestVersionForStrategy(s.id);
       if (latestVersion) {
-        let tables: { id: number; name: string; sortOrder: number }[] = [];
+        let tables: { id: number; name: string; sortOrder: number; sourceAdminTableId: number | null }[] = [];
         try {
           tables = await this.getStrategyRuleTables(latestVersion.id);
         } catch {
@@ -791,7 +799,13 @@ class DatabaseStorage implements IStorage {
           const tablesWithRules = await Promise.all(
             tables.map(async (t) => {
               const rules = await this.getStrategyRulesByTableId(t.id);
-              return { id: t.id, name: t.name, sortOrder: t.sortOrder, rules };
+              return {
+                id: t.id,
+                name: t.name,
+                sortOrder: t.sortOrder,
+                sourceAdminTableId: t.sourceAdminTableId,
+                rules,
+              };
             })
           );
           result.push({ ...s, latestVersion: { ...latestVersion, tables: tablesWithRules } });

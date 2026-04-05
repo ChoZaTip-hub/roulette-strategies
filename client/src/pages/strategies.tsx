@@ -176,6 +176,7 @@ export default function StrategiesPage() {
       onClick={handlePurchase}
       disabled={purchaseMutation.isPending}
       size="sm"
+      className="lining-nums"
       data-testid="button-purchase"
     >
       {purchaseMutation.isPending ? (
@@ -433,7 +434,7 @@ export default function StrategiesPage() {
               onClick={handlePurchase}
               disabled={purchaseMutation.isPending}
               size="lg"
-              className="w-full shadow-lg shadow-black/40 rounded-xl"
+              className="w-full shadow-lg shadow-black/40 rounded-xl lining-nums"
               data-testid="button-purchase-floating"
             >
               {purchaseMutation.isPending ? (
