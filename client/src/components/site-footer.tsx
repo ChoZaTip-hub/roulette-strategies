@@ -143,19 +143,21 @@ export function SiteFooter() {
             </a>
           </div>
           <p className="text-center sm:text-right w-full sm:flex-1 sm:min-w-0 max-w-[min(100%,42rem)] sm:max-w-none">
-            <span className="inline-flex items-start gap-1.5 text-left sm:text-right sm:ml-auto sm:max-w-2xl">
-              <span
-                className="mt-0.5 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full border border-amber-500/60 text-[9px] font-semibold text-amber-400"
-                aria-hidden
-              >
-                !
-              </span>
-              <span className="space-y-1.5 min-w-0">
-                <span className="block text-[10px] sm:text-[11px] md:text-xs font-description text-muted-foreground tracking-normal leading-tight">
-                  {footerCopy.main}
+            <span className="block text-left sm:ml-auto sm:max-w-2xl">
+              <span className="flex items-start gap-1.5 min-w-0">
+                <span
+                  className="mt-[3px] inline-flex h-[14px] w-[14px] shrink-0 items-center justify-center rounded-full border border-amber-500/60 text-[10px] font-bold leading-none text-amber-400"
+                  aria-hidden
+                >
+                  !
                 </span>
-                <span className="block text-[11px] sm:text-xs md:text-sm font-description text-muted-foreground tracking-normal leading-snug">
-                  {footerCopy.ageNote}
+                <span className="min-w-0 flex-1 space-y-1.5 sm:text-right">
+                  <span className="block text-[10px] sm:text-[11px] md:text-xs font-description text-muted-foreground tracking-normal leading-tight">
+                    {footerCopy.main}
+                  </span>
+                  <span className="block text-[11px] sm:text-xs md:text-sm font-description text-muted-foreground tracking-normal leading-snug">
+                    {footerCopy.ageNote}
+                  </span>
                 </span>
               </span>
             </span>
@@ -163,31 +165,31 @@ export function SiteFooter() {
         </div>
         <div className="flex flex-wrap items-center justify-center sm:justify-end gap-3 text-[11px] text-muted-foreground">
           <Link href="/contacts" onClick={scrollToTopAfterFooterNav}>
-            <span className="hover:text-foreground underline underline-offset-2 cursor-pointer">
+            <span className="font-description hover:text-foreground underline underline-offset-2 cursor-pointer">
               {links.contacts}
             </span>
           </Link>
           <span className="opacity-40">•</span>
           <Link href="/legal/privacy" onClick={scrollToTopAfterFooterNav}>
-            <span className="hover:text-foreground underline underline-offset-2 cursor-pointer">
+            <span className="font-description hover:text-foreground underline underline-offset-2 cursor-pointer">
               {links.privacy}
             </span>
           </Link>
           <span className="opacity-40">•</span>
           <Link href="/legal/terms" onClick={scrollToTopAfterFooterNav}>
-            <span className="hover:text-foreground underline underline-offset-2 cursor-pointer">
+            <span className="font-description hover:text-foreground underline underline-offset-2 cursor-pointer">
               {links.terms}
             </span>
           </Link>
           <span className="opacity-40">•</span>
           <Link href="/legal/disclaimer" onClick={scrollToTopAfterFooterNav}>
-            <span className="hover:text-foreground underline underline-offset-2 cursor-pointer">
+            <span className="font-description hover:text-foreground underline underline-offset-2 cursor-pointer">
               {links.disclaimer}
             </span>
           </Link>
           <span className="opacity-40">•</span>
           <Link href="/legal/payment-refunds" onClick={scrollToTopAfterFooterNav}>
-            <span className="hover:text-foreground underline underline-offset-2 cursor-pointer">
+            <span className="font-description hover:text-foreground underline underline-offset-2 cursor-pointer">
               {links.paymentRefunds}
             </span>
           </Link>
