@@ -527,11 +527,11 @@ html {
 /* Tidio launcher: slight downward baseline (mobile vs desktop), then lift above footer. */
 :root {
   /* Positive = shift launcher toward bottom of viewport (away from content / header zone). */
-  --chat-widget-base-nudge: 14px;
+  --chat-widget-base-nudge: 8px;
 }
 @media (min-width: 1024px) {
   :root {
-    --chat-widget-base-nudge: 10px;
+    --chat-widget-base-nudge: 6px;
   }
 }
 
