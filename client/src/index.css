@@ -535,11 +535,11 @@ html {
   }
 }
 
+/* No CSS transition on transform: it fights scroll-linked --chat-widget-footer-lift and feels bouncy. */
 #tidio-chat {
   transform: translateY(
     calc(var(--chat-widget-base-nudge, 0px) - var(--chat-widget-footer-lift, 0px))
   ) !important;
-  transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 /* Tidio widget readability fallback:

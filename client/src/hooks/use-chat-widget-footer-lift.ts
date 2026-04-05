@@ -9,7 +9,8 @@ function computeFooterLiftPx(footer: HTMLElement): number {
   const gap = 8;
   // Footer occupies viewport from rect.top downward; lift = distance from viewport bottom to footer top.
   const lift = Math.max(0, vh - rect.top + gap);
-  return Math.round(lift);
+  // Subpixel avoids 1px stair-stepping while scrolling.
+  return Math.round(lift * 10) / 10;
 }
 
 export function useChatWidgetFooterLift() {
