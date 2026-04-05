@@ -142,19 +142,19 @@ export function SiteFooter() {
               {SITE_CONTACT_EMAIL}
             </a>
           </div>
-          <p className="text-center sm:text-right max-w-xl">
-            <span className="inline-flex items-start gap-1.5 text-left sm:text-right">
+          <p className="text-center sm:text-right w-full sm:flex-1 sm:min-w-0 max-w-[min(100%,42rem)] sm:max-w-none">
+            <span className="inline-flex items-start gap-1.5 text-left sm:text-right sm:ml-auto sm:max-w-2xl">
               <span
                 className="mt-0.5 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full border border-amber-500/60 text-[9px] font-semibold text-amber-400"
                 aria-hidden
               >
                 !
               </span>
-              <span className="space-y-2">
-                <span className="block text-xs sm:text-sm font-description text-muted-foreground tracking-wide leading-snug sm:leading-relaxed">
+              <span className="space-y-1.5 min-w-0">
+                <span className="block text-[10px] sm:text-[11px] md:text-xs font-description text-muted-foreground tracking-normal leading-tight">
                   {footerCopy.main}
                 </span>
-                <span className="block text-base sm:text-sm font-description text-muted-foreground tracking-wide leading-relaxed">
+                <span className="block text-[11px] sm:text-xs md:text-sm font-description text-muted-foreground tracking-normal leading-snug">
                   {footerCopy.ageNote}
                 </span>
               </span>
