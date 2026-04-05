@@ -143,22 +143,12 @@ export function SiteFooter() {
             </a>
           </div>
           <p className="text-center sm:text-right w-full sm:flex-1 sm:min-w-0 max-w-[min(100%,42rem)] sm:max-w-none">
-            <span className="block text-left sm:ml-auto sm:max-w-2xl">
-              <span className="flex items-start gap-1.5 min-w-0">
-                <span
-                  className="mt-[3px] inline-flex h-[14px] w-[14px] shrink-0 items-center justify-center rounded-full border border-amber-500/60 text-[10px] font-bold leading-none text-amber-400"
-                  aria-hidden
-                >
-                  !
-                </span>
-                <span className="min-w-0 flex-1 space-y-1.5 sm:text-right">
-                  <span className="block text-[10px] sm:text-[11px] md:text-xs font-description text-muted-foreground tracking-normal leading-tight">
-                    {footerCopy.main}
-                  </span>
-                  <span className="block text-[11px] sm:text-xs md:text-sm font-description text-muted-foreground tracking-normal leading-snug">
-                    {footerCopy.ageNote}
-                  </span>
-                </span>
+            <span className="block space-y-1.5 text-left sm:ml-auto sm:max-w-2xl sm:text-right">
+              <span className="block text-[10px] sm:text-[11px] md:text-xs font-description text-amber-500/60 tracking-normal leading-tight">
+                {footerCopy.main}
+              </span>
+              <span className="block text-[11px] sm:text-xs md:text-sm font-description text-amber-500/60 tracking-normal leading-snug">
+                {footerCopy.ageNote}
               </span>
             </span>
           </p>
