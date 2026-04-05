@@ -176,12 +176,14 @@ function RouletteNumber({ num, size = "md" }: { num: number; size?: "sm" | "md" 
 }
 
 function BetChip({ amount, size = "sm" }: { amount: number; size?: "xs" | "sm" }) {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
   const sizeClasses = size === "xs" ? "w-5 h-5 text-[10px]" : "w-6 h-6 sm:w-7 sm:h-7 text-xs";
+  const chipTitle =
+    language === "ru" ? `${amount} ${chipsWordRu(amount)}` : `${amount} ${t.play.chips}`;
   return (
     <div
       className={`bet-chip ${sizeClasses} rounded-full flex items-center justify-center flex-shrink-0`}
-      title={`${amount} ${t.play.chips}`}
+      title={chipTitle}
     >
       <span className="bet-chip-number">{amount}</span>
     </div>
