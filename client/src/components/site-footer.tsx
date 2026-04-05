@@ -151,7 +151,7 @@ export function SiteFooter() {
                 !
               </span>
               <span className="space-y-2">
-                <span className="block text-base sm:text-sm font-description text-muted-foreground tracking-wide leading-relaxed">
+                <span className="block text-xs sm:text-sm font-description text-muted-foreground tracking-wide leading-snug sm:leading-relaxed">
                   {footerCopy.main}
                 </span>
                 <span className="block text-base sm:text-sm font-description text-muted-foreground tracking-wide leading-relaxed">
