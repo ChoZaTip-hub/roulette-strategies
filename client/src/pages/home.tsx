@@ -212,7 +212,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="pt-1 pb-2 sm:pt-2 sm:pb-3 px-3 sm:px-6">
+      <section className="pt-6 sm:pt-8 md:pt-10 pb-2 sm:pb-3 px-3 sm:px-6">
         <div className="max-w-5xl mx-auto">
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
             <Card className="casino-border-glow overflow-visible">
