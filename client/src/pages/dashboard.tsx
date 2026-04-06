@@ -129,7 +129,9 @@ export default function Dashboard() {
                   <div key={p.id} className="flex items-center justify-between gap-2 p-2 rounded-md bg-muted/50">
                     <div className="flex items-center gap-2 min-w-0">
                       <TrendingUp className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-muted-foreground flex-shrink-0" />
-                      <span className="text-xs sm:text-sm font-medium truncate">{p.strategyName}</span>
+                      <span translate="no" className="text-xs sm:text-sm font-medium truncate">
+                        {p.strategyName}
+                      </span>
                     </div>
                     <Badge variant="secondary" className="text-[10px] sm:text-xs flex-shrink-0">{p.priceUnits} {t.dashboard.units}</Badge>
                   </div>
@@ -159,7 +161,9 @@ export default function Dashboard() {
                   <div key={s.id} className="flex items-center justify-between gap-2 p-2 rounded-md bg-muted/50">
                     <div className="flex items-center gap-2 min-w-0">
                       <PlayCircle className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-muted-foreground flex-shrink-0" />
-                      <span className="text-xs sm:text-sm font-medium truncate">{s.strategyName}</span>
+                      <span translate="no" className="text-xs sm:text-sm font-medium truncate">
+                        {s.strategyName}
+                      </span>
                     </div>
                     <Badge
                       variant={

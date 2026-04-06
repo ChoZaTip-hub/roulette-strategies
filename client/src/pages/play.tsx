@@ -506,10 +506,13 @@ export default function PlayPage() {
           <div className="min-w-0">
             <div className="flex items-center gap-2 mb-1">
               <Flame className="h-4 w-4 sm:h-5 sm:w-5 text-amber-500 flex-shrink-0" />
-              <h1 className="text-lg sm:text-2xl font-display font-bold tracking-wide truncate" data-testid="text-play-title">
+              <h1 translate="no" className="text-lg sm:text-2xl font-display font-bold tracking-wide truncate" data-testid="text-play-title">
                 {session.strategyName}
               </h1>
-              <StrategyDescriptionHint text={session.strategyDescription || t.strategies.infoDescription} />
+              <StrategyDescriptionHint
+                text={session.strategyDescription || t.strategies.infoDescription}
+                noTranslate={Boolean(session.strategyDescription?.trim())}
+              />
             </div>
             <p className="text-xs sm:text-sm text-muted-foreground">
               {t.play.step} {session.stepIndex + 1} | {t.play.betSize}: {currentBetSize}{" "}
@@ -730,8 +733,13 @@ export default function PlayPage() {
                 ) : null}
                 <CardContent className="p-4 sm:p-5">
                   <div className="mb-1 flex items-center gap-1.5 pr-8 sm:pr-9">
-                    <h3 className="font-serif font-semibold text-base sm:text-lg">{p.strategyName}</h3>
-                    <StrategyDescriptionHint text={v.descriptionSnapshot || t.strategies.infoDescription} />
+                    <h3 translate="no" className="font-serif font-semibold text-base sm:text-lg">
+                      {p.strategyName}
+                    </h3>
+                    <StrategyDescriptionHint
+                      text={v.descriptionSnapshot || t.strategies.infoDescription}
+                      noTranslate={Boolean(v.descriptionSnapshot?.trim())}
+                    />
                   </div>
                   <p className="text-xs sm:text-sm text-muted-foreground mb-3 sm:mb-4">v{v.versionNumber}</p>
                   <div className="grid grid-cols-1 gap-2 mb-3 sm:mb-4 text-xs sm:text-sm">

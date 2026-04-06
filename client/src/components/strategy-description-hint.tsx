@@ -7,6 +7,8 @@ import { useI18n } from "@/lib/i18n";
 
 type StrategyDescriptionHintProps = {
   text: string;
+  /** When true, browser translation is disabled for this text (author-written description). */
+  noTranslate?: boolean;
   className?: string;
   size?: "md" | "lg" | "xl";
   /** Desktop: position tooltip at the center of the nearest [data-strategy-card] ancestor */
@@ -58,14 +60,22 @@ function computeTipPosition(rect: DOMRect): TipPos {
   return { top, left, width: tw, maxHeight };
 }
 
+function HintBody({ text, noTranslate }: { text: string; noTranslate: boolean }) {
+  if (noTranslate) {
+    return <span translate="no">{text}</span>;
+  }
+  return <>{text}</>;
+}
+
 export default function StrategyDescriptionHint({
   text,
+  noTranslate = false,
   className = "",
   size = "md",
   centerInClosestCard = false,
   expandInlineOnMobile = false,
 }: StrategyDescriptionHintProps) {
-  const { language } = useI18n();
+  const { t } = useI18n();
   const [isHovered, setIsHovered] = useState(false);
   const [isPinned, setIsPinned] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
@@ -186,7 +196,7 @@ export default function StrategyDescriptionHint({
               if (!isMobile) scheduleDesktopHoverClose();
             }}
           >
-            {text}
+            <HintBody text={text} noTranslate={noTranslate} />
           </div>,
           document.body,
         )
@@ -194,17 +204,7 @@ export default function StrategyDescriptionHint({
 
   const buttonSizeClass = size === "xl" ? "h-7 w-7" : size === "lg" ? "h-6 w-6" : "h-5 w-5";
   const iconSizeClass = size === "xl" ? "h-[18px] w-[18px]" : size === "lg" ? "h-4 w-4" : "h-3.5 w-3.5";
-  const descriptionAriaByLang: Record<string, string> = {
-    en: "Strategy description",
-    ru: "Описание стратегии",
-    es: "Descripción de la estrategia",
-    fr: "Description de la stratégie",
-    de: "Strategiebeschreibung",
-    pt: "Descrição da estratégia",
-    zh: "策略说明",
-    id: "Deskripsi strategi",
-  };
-  const descriptionAria = descriptionAriaByLang[language] ?? descriptionAriaByLang.en;
+  const descriptionAria = t.strategies.descriptionHintAria;
 
   return (
     <div
@@ -244,7 +244,7 @@ export default function StrategyDescriptionHint({
           className="mt-2 w-full rounded-md border border-border/80 bg-muted/25 dark:bg-muted/15 p-3 text-sm text-foreground leading-relaxed max-h-[min(50vh,18rem)] overflow-y-auto"
           onClick={(e) => e.stopPropagation()}
         >
-          {text}
+          <HintBody text={text} noTranslate={noTranslate} />
         </div>
       )}
 
@@ -265,7 +265,7 @@ export default function StrategyDescriptionHint({
             className="mx-auto mt-[15vh] w-full max-w-sm rounded-lg border border-border bg-popover p-3 text-sm text-popover-foreground shadow-xl max-h-[70vh] overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
           >
-            {text}
+            <HintBody text={text} noTranslate={noTranslate} />
           </div>
         </div>
       )}

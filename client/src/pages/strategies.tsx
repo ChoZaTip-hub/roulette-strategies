@@ -112,7 +112,7 @@ export default function StrategiesPage() {
       const res = await apiRequest("GET", "/api/strategies/available");
       const data = (await res.json()) as AvailableStrategy[];
       queryClient.setQueryData(["/api/strategies/available"], data);
-      toast({ title: language === "ru" ? "История очищена" : "History cleared" });
+      toast({ title: t.strategies.historyClearedToast });
     },
     onError: (error: Error) => {
       toast({ title: t.common.error, description: error.message, variant: "destructive" });
@@ -239,7 +239,10 @@ export default function StrategiesPage() {
                 <CardContent className="relative p-4 sm:p-5" data-strategy-card>
                   <div className="relative mb-3 sm:mb-4">
                     <div className="min-w-0 w-full pr-28 sm:pr-32">
-                      <h3 className="font-serif font-semibold text-base sm:text-lg leading-tight overflow-hidden [display:-webkit-box] [-webkit-line-clamp:2] [-webkit-box-orient:vertical]">
+                      <h3
+                        translate="no"
+                        className="font-serif font-semibold text-base sm:text-lg leading-tight overflow-hidden [display:-webkit-box] [-webkit-line-clamp:2] [-webkit-box-orient:vertical]"
+                      >
                         {v.nameSnapshot}
                       </h3>
                       <p className={`${cardMetaVersion} mt-1`}>v{v.versionNumber}</p>
@@ -290,6 +293,7 @@ export default function StrategiesPage() {
                   <div className="mt-3 w-full pt-3 border-t border-border/25 sm:border-t-0 sm:pt-0 sm:mt-2">
                     <StrategyDescriptionHint
                       text={v.descriptionSnapshot || t.strategies.infoDescription}
+                      noTranslate={Boolean(v.descriptionSnapshot?.trim())}
                       size="xl"
                       centerInClosestCard
                       expandInlineOnMobile
@@ -320,8 +324,8 @@ export default function StrategiesPage() {
                     onClick={() => clearPlayedMutation.mutate()}
                     disabled={clearPlayedMutation.isPending}
                     className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-amber-500/30 text-amber-300/90 hover:text-amber-200 hover:border-amber-400/50 hover:bg-amber-500/10 transition-colors disabled:opacity-50"
-                    aria-label={language === "ru" ? "Очистить историю отыгранных стратегий" : "Clear played strategies history"}
-                    title={language === "ru" ? "Очистить историю отыгранных стратегий" : "Clear played strategies history"}
+                    aria-label={t.strategies.clearPlayedHistoryLabel}
+                    title={t.strategies.clearPlayedHistoryLabel}
                     data-testid="button-clear-played-history"
                   >
                     {clearPlayedMutation.isPending ? (
@@ -352,7 +356,10 @@ export default function StrategiesPage() {
                         <CardContent className="relative p-4 sm:p-5" data-strategy-card>
                         <div className="relative mb-3 sm:mb-4">
                             <div className="min-w-0 w-full pr-28 sm:pr-32">
-                              <h3 className="font-serif font-semibold text-base sm:text-lg leading-tight overflow-hidden [display:-webkit-box] [-webkit-line-clamp:2] [-webkit-box-orient:vertical]">
+                              <h3
+                                translate="no"
+                                className="font-serif font-semibold text-base sm:text-lg leading-tight overflow-hidden [display:-webkit-box] [-webkit-line-clamp:2] [-webkit-box-orient:vertical]"
+                              >
                                 {v.nameSnapshot}
                               </h3>
                               <p className={`${cardMetaVersion} mt-1`}>v{v.versionNumber}</p>
@@ -400,6 +407,7 @@ export default function StrategiesPage() {
                           <div className="mt-3 w-full pt-3 border-t border-border/25 sm:border-t-0 sm:pt-0 sm:mt-2">
                             <StrategyDescriptionHint
                               text={v.descriptionSnapshot || t.strategies.infoDescription}
+                              noTranslate={Boolean(v.descriptionSnapshot?.trim())}
                               size="xl"
                               centerInClosestCard
                               expandInlineOnMobile

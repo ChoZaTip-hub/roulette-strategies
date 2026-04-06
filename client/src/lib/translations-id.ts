@@ -93,6 +93,8 @@ export const translationsId = {
     whyChooseUs: "Mengapa memilih kami",
     builtForTitle1: "Dibuat untuk",
     builtForTitle2: "Pemain serius",
+    builtForLead:
+      "Strategi roulette yang dipakai lebih dari 1000 orang untuk bermain dengan sistem, bukan sekadar keberuntungan.",
     versionedStrategies: "Strategi berversi",
     versionedStrategiesDesc:
       "Setiap pembaruan strategi membuat versi baru. Versi yang Anda beli tetap tidak berubah dan dapat dimainkan.",
@@ -148,8 +150,11 @@ export const translationsId = {
     purchaseFailed: "Pembelian gagal",
     infoDescription:
       "Strategi ini memperbarui nomor yang direkomendasikan dan langkah taruhan setelah setiap input hasil. Ikuti urutan dan catat setiap hasil agar progresi stabil.",
+    descriptionHintAria: "Deskripsi strategi",
     goToPlay: "Gunakan",
     playedStrategiesTitle: "Strategi yang sudah dimainkan",
+    historyClearedToast: "Riwayat dihapus",
+    clearPlayedHistoryLabel: "Hapus riwayat strategi yang sudah dimainkan",
     strategyActive: "Aktif",
     maxWinsShort: "Maks. menang",
     chipsWonShort: "Chip dimenangkan",
@@ -192,6 +197,11 @@ export const translationsId = {
     back: "Kembali",
     invalidAmount: "Jumlah tidak valid. Minimum 10 unit.",
     continueHint: "Masukkan jumlah dan ketuk + untuk memilih kartu atau kripto di langkah berikutnya.",
+    cardUnavailable: "Pembayaran kartu sementara tidak tersedia.",
+    continueCardStub: "Lanjut",
+    cardStubTitle: "Pembayaran kartu",
+    cardStubDescription: "Sedang dalam pengembangan.",
+    cardStubOk: "OK",
   },
   play: {
     title: "Gunakan strategi",

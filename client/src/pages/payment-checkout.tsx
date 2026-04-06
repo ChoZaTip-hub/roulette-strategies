@@ -10,7 +10,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { ArrowLeft, CreditCard, Loader2, Wallet } from "lucide-react";
 
 export default function PaymentCheckoutPage() {
-  const { t, language } = useI18n();
+  const { t } = useI18n();
   const pc = t.paymentCheckout;
 
   const [loc] = useLocation();
@@ -127,13 +127,13 @@ export default function PaymentCheckoutPage() {
           {method === "CARD" && (
             <div className="space-y-3">
               <Label className="text-xs text-muted-foreground">
-                {language === "ru" ? "Оплата картой временно недоступна." : "Card payment is temporarily unavailable."}
+                {pc.cardUnavailable}
               </Label>
               <Button
                 className="w-full"
                 onClick={() => setCardStubOpen(true)}
               >
-                {language === "ru" ? "Продолжить" : "Continue"}
+                {pc.continueCardStub}
               </Button>
             </div>
           )}
@@ -164,14 +164,14 @@ export default function PaymentCheckoutPage() {
       <Dialog open={cardStubOpen} onOpenChange={setCardStubOpen}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>{language === "ru" ? "Оплата картой" : "Card payment"}</DialogTitle>
+            <DialogTitle>{pc.cardStubTitle}</DialogTitle>
             <DialogDescription>
-              {language === "ru" ? "В данный момент в разработке" : "Currently in development"}
+              {pc.cardStubDescription}
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
             <Button type="button" onClick={() => setCardStubOpen(false)}>
-              {language === "ru" ? "Понятно" : "OK"}
+              {pc.cardStubOk}
             </Button>
           </DialogFooter>
         </DialogContent>

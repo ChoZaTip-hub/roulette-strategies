@@ -562,7 +562,9 @@ export default function AdminStrategies() {
                   <div className="relative flex flex-wrap items-center justify-between gap-4">
                     <div className="flex-1 min-w-0 pb-11 md:pb-0">
                       <div className="mb-1">
-                        <h3 className="font-semibold leading-snug whitespace-normal break-words pr-32 md:pr-0">{s.name}</h3>
+                        <h3 translate="no" className="font-semibold leading-snug whitespace-normal break-words pr-32 md:pr-0">
+                          {s.name}
+                        </h3>
                         <div className="absolute right-0 top-0 flex flex-col items-end gap-1 text-right md:static md:flex-row md:items-center md:gap-2">
                           <Badge variant="secondary">v{v?.versionNumber ?? 1}</Badge>
                           {s.isActive ? (
