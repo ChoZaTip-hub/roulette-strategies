@@ -57,8 +57,8 @@ export function CtaRouletteTableBackdrop() {
   };
 
   return (
-    <div className="roulette-table-border rounded-md" aria-hidden>
-      <div className="roulette-table rounded-sm p-2 sm:p-4">
+    <div className="roulette-table-border w-full max-w-none rounded-md" aria-hidden>
+      <div className="roulette-table rounded-sm p-1 sm:p-1.5">
         <div
           className="grid"
           style={{

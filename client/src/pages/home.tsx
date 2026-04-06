@@ -374,7 +374,8 @@ export default function Home() {
               className="absolute inset-0 rounded-md overflow-hidden pointer-events-none"
               aria-hidden
             >
-              <div className="absolute left-1/2 top-[42%] w-[min(132%,42rem)] -translate-x-1/2 -translate-y-1/2 scale-[1.02] sm:scale-105 opacity-[0.26] sm:opacity-[0.32] [filter:brightness(0.5)_saturate(0.92)]">
+              {/* Full width of card; scale from center so table covers block evenly (overflow clipped) */}
+              <div className="absolute left-1/2 top-1/2 w-full max-w-none -translate-x-1/2 -translate-y-1/2 origin-center opacity-[0.28] sm:opacity-[0.32] [filter:brightness(0.5)_saturate(0.92)] scale-[1.42] sm:scale-[1.28] md:scale-[1.18]">
                 <CtaRouletteTableBackdrop />
               </div>
               <div className="absolute inset-0 bg-gradient-to-b from-background/88 via-background/76 to-background/88" />
