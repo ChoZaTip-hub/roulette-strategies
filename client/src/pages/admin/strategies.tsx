@@ -214,12 +214,19 @@ function StrategyForm({
             value={String(recommendedCount)}
             onValueChange={(v) => setRecommendedCount(coerceStrategyRecommendedCount(Number(v)))}
           >
-            <SelectTrigger className="w-full" data-testid="select-strategy-recommended-count">
+            <SelectTrigger
+              className="w-full font-sans tracking-normal text-base md:text-sm"
+              data-testid="select-strategy-recommended-count"
+            >
               <SelectValue />
             </SelectTrigger>
-            <SelectContent>
+            <SelectContent className="font-sans tracking-normal text-base md:text-sm">
               {STRATEGY_RECOMMENDED_COUNT_OPTIONS.map((n) => (
-                <SelectItem key={n} value={String(n)}>
+                <SelectItem
+                  key={n}
+                  value={String(n)}
+                  className="font-sans tracking-normal text-base md:text-sm"
+                >
                   {n}
                 </SelectItem>
               ))}
