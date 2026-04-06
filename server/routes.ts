@@ -8,14 +8,9 @@ import { storage, type IStorage } from "./storage";
 import sgMail from "@sendgrid/mail";
 import { parsePhoneNumberFromString } from "libphonenumber-js";
 import {
-  sendRegistrationOtp,
-  checkTwilioVerifyCode,
-  resolveRegistrationSms,
-  registrationOtpMode,
   sendCustomOtpSms,
   isSmsNotConfiguredError,
   isSmsCustomBodyNotSupportedError,
-  smsDeliveryErrorCategory,
 } from "./sms/otpSms";
 import { runSupportChat, type SupportChatMessage } from "./supportChat";
 
@@ -139,18 +134,6 @@ const passwordResetStore = new Map<
   string,
   { code: string; expiresAt: number }
 >();
-
-// Phone verification for signup (in-memory pending registrations).
-// Keyed by normalized digits-only phone.
-type PhoneSignupPending = {
-  expiresAt: number;
-  passwordHash: string;
-  referredByUserId: number | null;
-  /** Twilio Verify checks code via API; local_code compares otpCode. */
-  registrationOtpMode: "twilio_verify" | "local_code";
-  otpCode?: string;
-};
-const phoneSignupVerificationStore = new Map<string, PhoneSignupPending>();
 
 // Email verification for signup: in-memory stub.
 // Keyed by userId (as string).
@@ -609,71 +592,6 @@ export async function registerRoutes(
 
       const passwordHash = await bcrypt.hash(data.password, 10);
 
-      // Phone signup flow: send/verify SMS first, create account on confirm.
-      if (phone && !email) {
-        const countryIso = getPhoneCountryIso(phone);
-        const allowedCountries = allowedPhoneCountriesList();
-        console.log("[auth:register:phone] country-check", {
-          phonePreview: phone.slice(0, 4) + "***",
-          countryIso,
-          restricted: allowedCountries.length > 0,
-          allowedCountries,
-        });
-        // Do not hard-block signups by country at API level; rely on provider validation only.
-        let resolvedSms;
-        try {
-          resolvedSms = resolveRegistrationSms();
-        } catch (e: any) {
-          console.error("[sms] registration provider not configured", e);
-          return res.status(503).json({ message: copy.smsNotConfigured });
-        }
-
-        const mode = registrationOtpMode(resolvedSms);
-        const localCode =
-          mode === "local_code" ? String(Math.floor(100000 + Math.random() * 900000)) : undefined;
-
-        phoneSignupVerificationStore.set(phone, {
-          expiresAt: Date.now() + 15 * 60 * 1000,
-          passwordHash,
-          referredByUserId,
-          registrationOtpMode: mode === "twilio_verify" ? "twilio_verify" : "local_code",
-          otpCode: localCode,
-        });
-
-        const e164 = toE164Phone(phone);
-        try {
-          await sendRegistrationOtp(resolvedSms, e164, phone, localCode ?? null);
-        } catch (e: any) {
-          phoneSignupVerificationStore.delete(phone);
-          console.error("[sms] signup verification SMS failed", {
-            code: e?.code,
-            message: e?.message,
-            moreInfo: e?.moreInfo,
-            status: e?.status,
-          });
-          if (isTwilioVerifyGeoBlockedError(e)) {
-            console.warn("[auth:register:phone] SMS provider geo/permissions issue", {
-              phonePreview: phone.slice(0, 4) + "***",
-              countryIso,
-              providerCode: e?.code,
-              providerMessage: e?.message,
-            });
-          }
-          const trialMsg = twilioTrialSmsUserMessage(req, e);
-          const notConfigured = isSmsNotConfiguredError(e) || String(e?.message ?? "").toLowerCase().includes("twilio is not configured");
-          return res.status(503).json({
-            message: trialMsg ?? (notConfigured ? copy.smsNotConfigured : twilioSmsUserMessage(req, e)),
-          });
-        }
-
-        return res.json({
-          phoneVerificationRequired: true,
-          phone,
-          phoneVerificationDebugCode:
-            process.env.OTP_DEBUG === "1" && localCode !== undefined ? localCode : undefined,
-        });
-      }
-
       const user = await storage.createUser({
         email: email ?? null,
         phone: phone ?? null,
@@ -684,8 +602,7 @@ export async function registerRoutes(
 
       const { passwordHash: _, ...safeUser } = user;
 
-      // If user registered with email, require email verification.
-      // (Phone verification is not implemented yet.)
+      // If user registered with email, require email verification. Phone sign-up has no SMS step.
       let emailVerificationRequired = false;
       let emailVerificationCode: string | undefined;
 
@@ -753,83 +670,6 @@ export async function registerRoutes(
       await storage.updateUser(userId, { isEmailVerified: true });
       emailSignupVerificationStore.delete(key);
       return res.json({ message: "Email verified" });
-    } catch (err) {
-      next(err);
-    }
-  });
-
-  app.post("/api/auth/phone-verify/confirm", async (req, res, next) => {
-    try {
-      const copy = phoneRegCopy(req);
-      const bodySchema = z.object({
-        phone: z.string().min(1),
-        code: z.string().min(1),
-      });
-      const body = bodySchema.parse(req.body);
-      const normalizedPhone = normalizePhone(body.phone);
-      if (!normalizedPhone) return res.status(400).json({ message: copy.invalidPhone });
-      const countryIso = getPhoneCountryIso(normalizedPhone);
-      const allowedCountries = allowedPhoneCountriesList();
-      console.log("[auth:phone-verify:confirm] country-check", {
-        phonePreview: normalizedPhone.slice(0, 4) + "***",
-        countryIso,
-        restricted: allowedCountries.length > 0,
-        allowedCountries,
-      });
-      // Do not hard-block verification by country at API level; rely on provider validation only.
-
-      const entry = phoneSignupVerificationStore.get(normalizedPhone);
-      if (!entry) {
-        return res.status(400).json({ message: copy.pendingAgain });
-      }
-      if (Date.now() > entry.expiresAt) {
-        phoneSignupVerificationStore.delete(normalizedPhone);
-        return res.status(400).json({ message: copy.codeExpiredAgain });
-      }
-
-      let codeOk = false;
-      if (entry.registrationOtpMode === "twilio_verify") {
-        try {
-          codeOk = await checkTwilioVerifyCode(toE164Phone(normalizedPhone), body.code);
-        } catch (e: any) {
-          const msg = String(e?.message ?? "").toLowerCase();
-          if (msg.includes("twilio is not configured") || isSmsNotConfiguredError(e)) {
-            return res.status(503).json({ message: copy.smsNotConfigured });
-          }
-          return res.status(503).json({ message: copy.smsServiceError });
-        }
-      } else {
-        codeOk = entry.otpCode === body.code.trim();
-      }
-      if (!codeOk) {
-        return res.status(400).json({ message: copy.invalidCode });
-      }
-
-      const exists = await storage.getUserByPhone(normalizedPhone);
-      if (exists) {
-        phoneSignupVerificationStore.delete(normalizedPhone);
-        return res.status(400).json({ message: "User already registered" });
-      }
-
-      if (await storage.isDeletedRegistrationBlocked(null, normalizedPhone)) {
-        phoneSignupVerificationStore.delete(normalizedPhone);
-        return res.status(403).json({ message: deletedAccountReregisterMessage(req) });
-      }
-
-      const user = await storage.createUser({
-        email: null,
-        phone: normalizedPhone,
-        passwordHash: entry.passwordHash,
-        role: "CLIENT",
-        referredByUserId: entry.referredByUserId ?? null,
-      });
-      phoneSignupVerificationStore.delete(normalizedPhone);
-
-      const { passwordHash: _, ...safeUser } = user;
-      req.login(safeUser as Express.User, (err) => {
-        if (err) return next(err);
-        return res.json(safeUser);
-      });
     } catch (err) {
       next(err);
     }
@@ -1184,32 +1024,6 @@ export async function registerRoutes(
       return res.status(503).json({ message: "Failed to send message. Please try again later." });
     }
   });
-
-  /** Twilio Verify geo / permission blocks (e.g. Geo permissions). */
-  const isTwilioVerifyGeoBlockedError = (err: unknown): boolean => {
-    const msg = String((err as any)?.message ?? err ?? "");
-    return /blocked by twilio|verification creation attempt blocked/i.test(msg);
-  };
-
-  /** User-facing text when Twilio trial blocks SMS to an unverified destination. */
-  const twilioTrialSmsUserMessage = (req: Request, err: unknown): string | null => {
-    const msg = String((err as any)?.message ?? err ?? "");
-    if (/unverified|Trial accounts cannot send/i.test(msg)) {
-      return phoneRegCopy(req).trialRestriction;
-    }
-    return null;
-  };
-
-  const twilioSmsUserMessage = (req: Request, err: unknown): string => {
-    const copy = phoneRegCopy(req);
-    const cat = smsDeliveryErrorCategory(err);
-    // Rate limits and invalid numbers before "geo" — avoids showing country message for unrelated blocks.
-    if (cat.invalidNumber) return copy.smsInvalidNumber;
-    if (cat.rateLimited) return copy.smsRateLimited;
-    if (cat.temporary) return copy.smsTemporarilyUnavailable;
-    if (cat.blockedCountry) return copy.smsProviderBlockedCountry;
-    return copy.smsSendFailed;
-  };
 
   app.post("/api/account/contact-change/request", requireAuth, async (req, res, next) => {
     try {

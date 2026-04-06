@@ -85,6 +85,7 @@ export const registerSchema = z.object({
     .min(6, "Password must be at least 6 characters")
     .regex(/[a-zA-Z]/, "Password must contain at least one letter")
     .regex(/[0-9]/, "Password must contain at least one number"),
+  confirmPassword: z.string().min(1, "Confirm your password"),
   acceptedLegal: z.boolean().refine((v) => v, {
     message: "You must accept Privacy Policy, Public Offer, and Disclaimer",
   }),
@@ -95,9 +96,14 @@ export const registerSchema = z.object({
       const t = v.trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
       return t === "" ? undefined : t;
     }, z.string().length(10).regex(/^[A-Z0-9]{10}$/).optional()),
-}).refine((d) => !!d.email || !!d.phone, {
-  message: "Email or phone is required",
-});
+})
+  .refine((d) => !!d.email || !!d.phone, {
+    message: "Email or phone is required",
+  })
+  .refine((d) => d.password === d.confirmPassword, {
+    message: "Passwords do not match",
+    path: ["confirmPassword"],
+  });
 
 export const loginSchema = z.object({
   identifier: z.string().min(1, "Email or phone is required"),
