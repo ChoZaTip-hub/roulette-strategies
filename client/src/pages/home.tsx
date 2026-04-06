@@ -9,18 +9,97 @@ import {
   Crown, Gem, Lock, BarChart3, Star, Sparkles, Trophy, Layers, CircleDot, Users,
 } from "lucide-react";
 
-/** Decorative hero roulette art (PNG); same asset for both large/small layers. */
-function HeroRouletteArt({ className = "", style }: { className?: string; style?: CSSProperties }) {
+function RouletteWheelSVG({ className = "", style }: { className?: string; style?: CSSProperties }) {
+  const numbers = [
+    0, 32, 15, 19, 4, 21, 2, 25, 17, 34, 6, 27, 13, 36, 11, 30, 8, 23, 10,
+    5, 24, 16, 33, 1, 20, 14, 31, 9, 22, 18, 29, 7, 28, 12, 35, 3, 26,
+  ];
+  const redNumbers = [1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36];
+  const segmentAngle = 360 / 37;
+
   return (
-    <img
-      src="/hero-roulette-wheel.png"
-      alt=""
-      role="presentation"
-      decoding="async"
-      draggable={false}
-      className={`w-full h-full object-contain select-none pointer-events-none ${className}`}
-      style={style}
-    />
+    <svg viewBox="0 0 200 200" className={className} style={style}>
+      <defs>
+        <radialGradient id="wheelGlow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor="hsl(45, 90%, 55%)" stopOpacity="0.15" />
+          <stop offset="70%" stopColor="hsl(45, 80%, 45%)" stopOpacity="0.05" />
+          <stop offset="100%" stopColor="transparent" stopOpacity="0" />
+        </radialGradient>
+        <radialGradient id="centerGlow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor="hsl(45, 80%, 50%)" stopOpacity="0.2" />
+          <stop offset="100%" stopColor="hsl(220, 25%, 10%)" stopOpacity="1" />
+        </radialGradient>
+        <filter id="goldGlow">
+          <feGaussianBlur stdDeviation="2" result="blur" />
+          <feComposite in="SourceGraphic" in2="blur" operator="over" />
+        </filter>
+      </defs>
+      <circle cx="100" cy="100" r="99" fill="none" stroke="hsl(45, 70%, 45%)" strokeWidth="2" opacity="0.5" filter="url(#goldGlow)" />
+      <circle cx="100" cy="100" r="97" fill="none" stroke="hsl(45, 80%, 50%)" strokeWidth="0.8" opacity="0.7" />
+      <circle cx="100" cy="100" r="89" fill="none" stroke="hsl(45, 70%, 40%)" strokeWidth="0.5" opacity="0.4" />
+      {numbers.map((num, i) => {
+        const startAngle = (i * segmentAngle - 90) * (Math.PI / 180);
+        const endAngle = ((i + 1) * segmentAngle - 90) * (Math.PI / 180);
+        const innerR = 48;
+        const outerR = 88;
+
+        const x1 = 100 + outerR * Math.cos(startAngle);
+        const y1 = 100 + outerR * Math.sin(startAngle);
+        const x2 = 100 + outerR * Math.cos(endAngle);
+        const y2 = 100 + outerR * Math.sin(endAngle);
+        const x3 = 100 + innerR * Math.cos(endAngle);
+        const y3 = 100 + innerR * Math.sin(endAngle);
+        const x4 = 100 + innerR * Math.cos(startAngle);
+        const y4 = 100 + innerR * Math.sin(startAngle);
+
+        const midAngle = ((i + 0.5) * segmentAngle - 90) * (Math.PI / 180);
+        const textR = 70;
+        const tx = 100 + textR * Math.cos(midAngle);
+        const ty = 100 + textR * Math.sin(midAngle);
+
+        const color = num === 0 ? "#16a34a" : redNumbers.includes(num) ? "#991b1b" : "#111827";
+
+        return (
+          <g key={num}>
+            <path
+              d={`M ${x1} ${y1} A ${outerR} ${outerR} 0 0 1 ${x2} ${y2} L ${x3} ${y3} A ${innerR} ${innerR} 0 0 0 ${x4} ${y4} Z`}
+              fill={color}
+              stroke="hsl(45, 60%, 35%)"
+              strokeWidth="0.4"
+            />
+            <text
+              x={tx}
+              y={ty}
+              textAnchor="middle"
+              dominantBaseline="central"
+              fill="white"
+              fontSize="5.5"
+              fontWeight="700"
+              fontFamily="Cinzel, serif"
+              transform={`rotate(${(i + 0.5) * segmentAngle}, ${tx}, ${ty})`}
+            >
+              {num}
+            </text>
+          </g>
+        );
+      })}
+      <circle cx="100" cy="100" r="48" fill="url(#centerGlow)" stroke="hsl(45, 60%, 40%)" strokeWidth="1.2" />
+      <circle cx="100" cy="100" r="35" fill="none" stroke="hsl(45, 60%, 35%)" strokeWidth="0.4" opacity="0.5" />
+      <circle cx="100" cy="100" r="20" fill="none" stroke="hsl(45, 60%, 35%)" strokeWidth="0.3" opacity="0.3" />
+      {[0, 45, 90, 135, 180, 225, 270, 315].map((angle) => {
+        const rad = (angle - 90) * (Math.PI / 180);
+        const x1p = 100 + 20 * Math.cos(rad);
+        const y1p = 100 + 20 * Math.sin(rad);
+        const x2p = 100 + 35 * Math.cos(rad);
+        const y2p = 100 + 35 * Math.sin(rad);
+        return (
+          <line key={angle} x1={x1p} y1={y1p} x2={x2p} y2={y2p} stroke="hsl(45, 60%, 40%)" strokeWidth="0.3" opacity="0.4" />
+        );
+      })}
+      <circle cx="100" cy="100" r="5" fill="hsl(45, 80%, 50%)" opacity="0.6" />
+      <circle cx="100" cy="100" r="2" fill="hsl(45, 90%, 65%)" opacity="0.8" />
+      <circle cx="100" cy="100" r="98" fill="url(#wheelGlow)" />
+    </svg>
   );
 }
 
@@ -148,11 +227,11 @@ export default function Home() {
         </div>
 
         <div className="absolute top-1/2 right-0 translate-x-[30%] sm:translate-x-[20%] -translate-y-1/2 w-[300px] h-[300px] sm:w-[450px] sm:h-[450px] md:w-[600px] md:h-[600px] lg:w-[700px] lg:h-[700px] opacity-[0.12] pointer-events-none">
-          <HeroRouletteArt className="animate-spin-slow" />
+          <RouletteWheelSVG className="w-full h-full animate-spin-slow" />
         </div>
 
         <div className="absolute top-1/2 left-0 -translate-x-[60%] -translate-y-1/2 w-[200px] h-[200px] sm:w-[300px] sm:h-[300px] md:w-[400px] md:h-[400px] opacity-[0.06] pointer-events-none">
-          <HeroRouletteArt className="animate-spin-slow" style={{ animationDirection: "reverse", animationDuration: "30s" }} />
+          <RouletteWheelSVG className="w-full h-full animate-spin-slow" style={{ animationDirection: "reverse", animationDuration: "30s" }} />
         </div>
 
         <div className="absolute top-10 left-[10%] w-2 h-2 rounded-full bg-amber-500/30 animate-pulse-glow" />
