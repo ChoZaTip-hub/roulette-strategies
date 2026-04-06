@@ -6,8 +6,17 @@ import crypto from "crypto";
 import rateLimit from "express-rate-limit";
 import { storage, type IStorage } from "./storage";
 import sgMail from "@sendgrid/mail";
-import twilio from "twilio";
 import { parsePhoneNumberFromString } from "libphonenumber-js";
+import {
+  sendRegistrationOtp,
+  checkTwilioVerifyCode,
+  resolveRegistrationSms,
+  registrationOtpMode,
+  sendCustomOtpSms,
+  isSmsNotConfiguredError,
+  isSmsCustomBodyNotSupportedError,
+  smsDeliveryErrorCategory,
+} from "./sms/otpSms";
 import { runSupportChat, type SupportChatMessage } from "./supportChat";
 
 type AdminStrategyPayload = Parameters<IStorage["createStrategy"]>[0];
@@ -133,10 +142,15 @@ const passwordResetStore = new Map<
 
 // Phone verification for signup (in-memory pending registrations).
 // Keyed by normalized digits-only phone.
-const phoneSignupVerificationStore = new Map<
-  string,
-  { expiresAt: number; passwordHash: string; referredByUserId: number | null }
->();
+type PhoneSignupPending = {
+  expiresAt: number;
+  passwordHash: string;
+  referredByUserId: number | null;
+  /** Twilio Verify checks code via API; local_code compares otpCode. */
+  registrationOtpMode: "twilio_verify" | "local_code";
+  otpCode?: string;
+};
+const phoneSignupVerificationStore = new Map<string, PhoneSignupPending>();
 
 // Email verification for signup: in-memory stub.
 // Keyed by userId (as string).
@@ -240,7 +254,8 @@ export async function registerRoutes(
       smsRateLimited: string;
       smsTemporarilyUnavailable: string;
       trialRestriction: string;
-      twilioNotConfigured: string;
+      smsNotConfigured: string;
+      smsCustomBodyNotSupported: string;
       invalidReferralCode: string;
     }> = {
       en: {
@@ -252,11 +267,14 @@ export async function registerRoutes(
         smsServiceError: "SMS verification service error.",
         smsSendFailed: "Failed to send verification SMS. Please try again later or use email registration.",
         smsInvalidNumber: "This phone number cannot receive verification SMS. Please check the number or use email registration.",
-        smsProviderBlockedCountry: "SMS verification is not available for this country with the current provider settings. Please use email registration.",
+        smsProviderBlockedCountry:
+          "SMS was blocked for this destination (provider geo/sender rules, not always “wrong country”). Use email sign-up or another SMS channel — see README (SMS.RU, HTTP).",
         smsRateLimited: "Too many verification attempts. Please wait a bit and try again.",
         smsTemporarilyUnavailable: "SMS verification is temporarily unavailable. Please try again later or use email registration.",
         trialRestriction: "SMS code was not sent: your Twilio trial account can send messages only to numbers in Verified Caller IDs.",
-        twilioNotConfigured: "SMS verification is temporarily unavailable.",
+        smsNotConfigured: "SMS verification is temporarily unavailable.",
+        smsCustomBodyNotSupported:
+          "This action needs an SMS provider with a custom message (Vonage, Infobip, SMS.RU, Twilio SMS, or HTTP). Twilio Verify alone only supports sign-up.",
         invalidReferralCode: "Invalid referral code.",
       },
       ru: {
@@ -268,11 +286,14 @@ export async function registerRoutes(
         smsServiceError: "Ошибка сервиса SMS-подтверждения.",
         smsSendFailed: "Не удалось отправить SMS-код. Попробуйте позже или используйте регистрацию по почте.",
         smsInvalidNumber: "На этот номер нельзя отправить SMS с кодом. Проверьте номер или используйте регистрацию по почте.",
-        smsProviderBlockedCountry: "SMS-подтверждение недоступно для этой страны при текущих настройках провайдера. Используйте регистрацию по почте.",
+        smsProviderBlockedCountry:
+          "SMS не ушла: провайдер блокирует доставку на этот номер (гео, отправитель или политика региона — не всегда «не та страна»). Используйте почту или другой канал SMS (в README: SMS.RU, HTTP).",
         smsRateLimited: "Слишком много попыток подтверждения. Подождите немного и попробуйте снова.",
         smsTemporarilyUnavailable: "SMS-подтверждение временно недоступно. Попробуйте позже или используйте регистрацию по почте.",
         trialRestriction: "SMS с кодом не отправлен: на trial-аккаунте Twilio разрешены только номера из списка Verified Caller IDs.",
-        twilioNotConfigured: "SMS-подтверждение временно недоступно.",
+        smsNotConfigured: "SMS-подтверждение временно недоступно.",
+        smsCustomBodyNotSupported:
+          "Для этого действия нужен SMS-провайдер с произвольным текстом (Vonage, Infobip, SMS.RU, Twilio SMS или HTTP). Один только Twilio Verify поддерживает только регистрацию.",
         invalidReferralCode: "Неверный реферальный код.",
       },
       es: {
@@ -284,11 +305,14 @@ export async function registerRoutes(
         smsServiceError: "Error del servicio de verificación por SMS.",
         smsSendFailed: "No se pudo enviar el SMS con el código. Inténtalo más tarde o usa el registro por correo.",
         smsInvalidNumber: "No se puede enviar el SMS de verificación a este número. Verifica el número o usa el registro por correo.",
-        smsProviderBlockedCountry: "La verificación por SMS no está disponible para este país con la configuración actual del proveedor. Usa el registro por correo.",
+        smsProviderBlockedCountry:
+          "SMS bloqueada al destino (geo/remitente del proveedor). Usa correo u otro canal SMS; ver README (SMS.RU, HTTP).",
         smsRateLimited: "Demasiados intentos de verificación. Espera un poco e inténtalo de nuevo.",
         smsTemporarilyUnavailable: "La verificación por SMS no está disponible temporalmente. Inténtalo más tarde o usa el registro por correo.",
         trialRestriction: "No se envió el SMS: la cuenta de prueba de Twilio solo puede enviar a números de Verified Caller IDs.",
-        twilioNotConfigured: "La verificación por SMS no está disponible temporalmente.",
+        smsNotConfigured: "La verificación por SMS no está disponible temporalmente.",
+        smsCustomBodyNotSupported:
+          "Esta acción requiere un proveedor SMS con mensaje personalizado (Vonage, Infobip, SMS.RU, Twilio SMS o HTTP). Solo Twilio Verify no es suficiente.",
         invalidReferralCode: "Código de referido no válido.",
       },
       fr: {
@@ -300,11 +324,14 @@ export async function registerRoutes(
         smsServiceError: "Erreur du service de vérification SMS.",
         smsSendFailed: "Impossible d'envoyer le SMS de vérification. Réessayez plus tard ou utilisez l'inscription par e-mail.",
         smsInvalidNumber: "Ce numéro ne peut pas recevoir le SMS de vérification. Vérifiez le numéro ou utilisez l'inscription par e-mail.",
-        smsProviderBlockedCountry: "La vérification SMS n'est pas disponible pour ce pays avec la configuration actuelle du fournisseur. Utilisez l'inscription par e-mail.",
+        smsProviderBlockedCountry:
+          "SMS bloquée vers ce destinataire (géo/expéditeur). Utilisez l'e-mail ou un autre canal ; voir README (SMS.RU, HTTP).",
         smsRateLimited: "Trop de tentatives de vérification. Attendez un peu puis réessayez.",
         smsTemporarilyUnavailable: "La vérification SMS est temporairement indisponible. Réessayez plus tard ou utilisez l'inscription par e-mail.",
         trialRestriction: "Le SMS n'a pas été envoyé : le compte d'essai Twilio ne peut envoyer qu'aux numéros des Verified Caller IDs.",
-        twilioNotConfigured: "La vérification SMS est temporairement indisponible.",
+        smsNotConfigured: "La vérification SMS est temporairement indisponible.",
+        smsCustomBodyNotSupported:
+          "Cette action nécessite un fournisseur SMS avec message personnalisé (Vonage, Infobip, SMS.RU, Twilio SMS ou HTTP). Twilio Verify seul ne suffit pas.",
         invalidReferralCode: "Code de parrainage invalide.",
       },
       de: {
@@ -316,11 +343,14 @@ export async function registerRoutes(
         smsServiceError: "Fehler beim SMS-Verifizierungsdienst.",
         smsSendFailed: "SMS-Code konnte nicht gesendet werden. Bitte später erneut versuchen oder E-Mail-Registrierung nutzen.",
         smsInvalidNumber: "An diese Nummer kann kein Verifizierungs-SMS gesendet werden. Bitte Nummer prüfen oder E-Mail-Registrierung nutzen.",
-        smsProviderBlockedCountry: "Die SMS-Verifizierung ist für dieses Land mit den aktuellen Anbietereinstellungen nicht verfügbar. Bitte E-Mail-Registrierung nutzen.",
+        smsProviderBlockedCountry:
+          "SMS vom Anbieter für dieses Ziel blockiert (Geo/Absender). Bitte E-Mail oder anderen Kanal nutzen; siehe README (SMS.RU, HTTP).",
         smsRateLimited: "Zu viele Verifizierungsversuche. Bitte kurz warten und erneut versuchen.",
         smsTemporarilyUnavailable: "SMS-Verifizierung ist vorübergehend nicht verfügbar. Bitte später erneut versuchen oder E-Mail-Registrierung nutzen.",
         trialRestriction: "SMS wurde nicht gesendet: Beim Twilio-Testkonto sind nur Nummern in Verified Caller IDs erlaubt.",
-        twilioNotConfigured: "SMS-Verifizierung ist vorübergehend nicht verfügbar.",
+        smsNotConfigured: "SMS-Verifizierung ist vorübergehend nicht verfügbar.",
+        smsCustomBodyNotSupported:
+          "Diese Aktion erfordert einen SMS-Anbieter mit eigenem Text (Vonage, Infobip, SMS.RU, Twilio SMS oder HTTP). Nur Twilio Verify reicht nicht.",
         invalidReferralCode: "Ungültiger Empfehlungscode.",
       },
       pt: {
@@ -332,11 +362,14 @@ export async function registerRoutes(
         smsServiceError: "Erro no serviço de verificação por SMS.",
         smsSendFailed: "Não foi possível enviar o SMS de verificação. Tente mais tarde ou use o registo por e-mail.",
         smsInvalidNumber: "Não é possível enviar SMS de verificação para este número. Verifique o número ou use o registo por e-mail.",
-        smsProviderBlockedCountry: "A verificação por SMS não está disponível para este país com a configuração atual do provedor. Use o registo por e-mail.",
+        smsProviderBlockedCountry:
+          "SMS bloqueada pelo provedor para este destino. Use e-mail ou outro canal; veja README (SMS.RU, HTTP).",
         smsRateLimited: "Muitas tentativas de verificação. Aguarde um pouco e tente novamente.",
         smsTemporarilyUnavailable: "A verificação por SMS está temporariamente indisponível. Tente mais tarde ou use o registo por e-mail.",
         trialRestriction: "SMS não enviado: a conta de teste Twilio só pode enviar para números em Verified Caller IDs.",
-        twilioNotConfigured: "A verificação por SMS está temporariamente indisponível.",
+        smsNotConfigured: "A verificação por SMS está temporariamente indisponível.",
+        smsCustomBodyNotSupported:
+          "Esta ação precisa de um fornecedor SMS com mensagem personalizada (Vonage, Infobip, SMS.RU, Twilio SMS ou HTTP). Só Twilio Verify não chega.",
         invalidReferralCode: "Código de indicação inválido.",
       },
       zh: {
@@ -348,11 +381,14 @@ export async function registerRoutes(
         smsServiceError: "短信验证服务错误。",
         smsSendFailed: "无法发送短信验证码，请稍后重试或使用邮箱注册。",
         smsInvalidNumber: "该手机号无法接收短信验证码，请检查号码或使用邮箱注册。",
-        smsProviderBlockedCountry: "按当前服务商配置，该国家/地区暂不支持短信验证。请使用邮箱注册。",
+        smsProviderBlockedCountry:
+          "短信被服务商拦截（地区/发件人策略）。请用邮箱注册或更换短信通道，见 README（SMS.RU、HTTP）。",
         smsRateLimited: "验证尝试次数过多，请稍后再试。",
         smsTemporarilyUnavailable: "短信验证暂时不可用，请稍后重试或使用邮箱注册。",
         trialRestriction: "短信未发送：Twilio 试用账号只能向 Verified Caller IDs 中的号码发送短信。",
-        twilioNotConfigured: "短信验证暂时不可用。",
+        smsNotConfigured: "短信验证暂时不可用。",
+        smsCustomBodyNotSupported:
+          "此操作需要可发送自定义短信的服务商（Vonage、Infobip、SMS.RU、Twilio 短信或 HTTP）。仅 Twilio Verify 不足以支持。",
         invalidReferralCode: "推荐码无效。",
       },
       id: {
@@ -364,11 +400,14 @@ export async function registerRoutes(
         smsServiceError: "Kesalahan layanan verifikasi SMS.",
         smsSendFailed: "Gagal mengirim kode verifikasi SMS. Coba lagi nanti atau gunakan pendaftaran email.",
         smsInvalidNumber: "Nomor ini tidak bisa menerima SMS verifikasi. Periksa nomor atau gunakan pendaftaran email.",
-        smsProviderBlockedCountry: "Verifikasi SMS tidak tersedia untuk negara ini dengan pengaturan penyedia saat ini. Gunakan pendaftaran email.",
+        smsProviderBlockedCountry:
+          "SMS diblokir penyedia untuk tujuan ini. Gunakan email atau saluran lain; lihat README (SMS.RU, HTTP).",
         smsRateLimited: "Terlalu banyak percobaan verifikasi. Tunggu sebentar lalu coba lagi.",
         smsTemporarilyUnavailable: "Verifikasi SMS sedang tidak tersedia. Coba lagi nanti atau gunakan pendaftaran email.",
         trialRestriction: "SMS tidak terkirim: akun trial Twilio hanya bisa mengirim ke nomor di Verified Caller IDs.",
-        twilioNotConfigured: "Verifikasi SMS sedang tidak tersedia.",
+        smsNotConfigured: "Verifikasi SMS sedang tidak tersedia.",
+        smsCustomBodyNotSupported:
+          "Tindakan ini memerlukan penyedia SMS dengan pesan kustom (Vonage, Infobip, SMS.RU, Twilio SMS, atau HTTP). Hanya Twilio Verify tidak cukup.",
         invalidReferralCode: "Kode referral tidak valid.",
       },
     };
@@ -581,41 +620,57 @@ export async function registerRoutes(
           allowedCountries,
         });
         // Do not hard-block signups by country at API level; rely on provider validation only.
+        let resolvedSms;
+        try {
+          resolvedSms = resolveRegistrationSms();
+        } catch (e: any) {
+          console.error("[sms] registration provider not configured", e);
+          return res.status(503).json({ message: copy.smsNotConfigured });
+        }
+
+        const mode = registrationOtpMode(resolvedSms);
+        const localCode =
+          mode === "local_code" ? String(Math.floor(100000 + Math.random() * 900000)) : undefined;
+
         phoneSignupVerificationStore.set(phone, {
           expiresAt: Date.now() + 15 * 60 * 1000,
           passwordHash,
           referredByUserId,
+          registrationOtpMode: mode === "twilio_verify" ? "twilio_verify" : "local_code",
+          otpCode: localCode,
         });
 
+        const e164 = toE164Phone(phone);
         try {
-          await sendOtpSms(phone);
+          await sendRegistrationOtp(resolvedSms, e164, phone, localCode ?? null);
         } catch (e: any) {
           phoneSignupVerificationStore.delete(phone);
-          console.error("[twilio] signup verification SMS failed", {
+          console.error("[sms] signup verification SMS failed", {
             code: e?.code,
             message: e?.message,
             moreInfo: e?.moreInfo,
             status: e?.status,
           });
           if (isTwilioVerifyGeoBlockedError(e)) {
-            console.warn("[auth:register:phone] Twilio Verify geo/permissions issue", {
+            console.warn("[auth:register:phone] SMS provider geo/permissions issue", {
               phonePreview: phone.slice(0, 4) + "***",
               countryIso,
-              twilioCode: e?.code,
-              twilioMessage: e?.message,
+              providerCode: e?.code,
+              providerMessage: e?.message,
             });
           }
           const trialMsg = twilioTrialSmsUserMessage(req, e);
-          const msg = String(e?.message ?? "").toLowerCase();
-          const notConfigured = msg.includes("twilio is not configured");
+          const notConfigured = isSmsNotConfiguredError(e) || String(e?.message ?? "").toLowerCase().includes("twilio is not configured");
           return res.status(503).json({
-            message: trialMsg ?? (notConfigured ? copy.twilioNotConfigured : twilioSmsUserMessage(req, e)),
+            message: trialMsg ?? (notConfigured ? copy.smsNotConfigured : twilioSmsUserMessage(req, e)),
           });
         }
 
         return res.json({
           phoneVerificationRequired: true,
           phone,
+          phoneVerificationDebugCode:
+            process.env.OTP_DEBUG === "1" && localCode !== undefined ? localCode : undefined,
         });
       }
 
@@ -732,17 +787,21 @@ export async function registerRoutes(
         return res.status(400).json({ message: copy.codeExpiredAgain });
       }
 
-      let twilioApproved = false;
-      try {
-        twilioApproved = await checkTwilioVerifyCode(normalizedPhone, body.code);
-      } catch (e: any) {
-        const msg = String(e?.message ?? "").toLowerCase();
-        if (msg.includes("twilio is not configured")) {
-          return res.status(503).json({ message: copy.twilioNotConfigured });
+      let codeOk = false;
+      if (entry.registrationOtpMode === "twilio_verify") {
+        try {
+          codeOk = await checkTwilioVerifyCode(toE164Phone(normalizedPhone), body.code);
+        } catch (e: any) {
+          const msg = String(e?.message ?? "").toLowerCase();
+          if (msg.includes("twilio is not configured") || isSmsNotConfiguredError(e)) {
+            return res.status(503).json({ message: copy.smsNotConfigured });
+          }
+          return res.status(503).json({ message: copy.smsServiceError });
         }
-        return res.status(503).json({ message: copy.smsServiceError });
+      } else {
+        codeOk = entry.otpCode === body.code.trim();
       }
-      if (!twilioApproved) {
+      if (!codeOk) {
         return res.status(400).json({ message: copy.invalidCode });
       }
 
@@ -828,10 +887,21 @@ export async function registerRoutes(
       // For stub mode: code only exists in server memory. If user doesn't exist, we still return success.
       const code = user ? String(Math.floor(100000 + Math.random() * 900000)) : undefined;
       if (code) {
-        // Send via SendGrid when method is email.
-        // Phone reset remains stubbed for now.
         if (body.method === "email") {
           await sendOtpEmail(normalizedContact, code, "password_reset");
+        } else {
+          try {
+            await sendCustomOtpSms(toE164Phone(normalizedContact), normalizedContact, code);
+          } catch (e: any) {
+            if (isSmsCustomBodyNotSupportedError(e)) {
+              return res.status(503).json({ message: phoneRegCopy(req).smsCustomBodyNotSupported });
+            }
+            if (isSmsNotConfiguredError(e)) {
+              return res.status(503).json({ message: phoneRegCopy(req).smsNotConfigured });
+            }
+            console.error("[sms] password-reset phone failed", e);
+            return res.status(503).json({ message: phoneRegCopy(req).smsSendFailed });
+          }
         }
 
         passwordResetStore.set(key, { code, expiresAt: Date.now() + 15 * 60 * 1000 });
@@ -1115,19 +1185,6 @@ export async function registerRoutes(
     }
   });
 
-  const getTwilioVerifyClient = () => {
-    const accountSid = process.env.TWILIO_ACCOUNT_SID?.trim();
-    const authToken = process.env.TWILIO_AUTH_TOKEN?.trim();
-    const verifyServiceSid = process.env.TWILIO_VERIFY_SERVICE_SID?.trim();
-    if (!accountSid || !authToken || !verifyServiceSid) {
-      throw new Error("Twilio is not configured: set TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, TWILIO_VERIFY_SERVICE_SID");
-    }
-    return {
-      client: twilio(accountSid, authToken),
-      verifyServiceSid,
-    };
-  };
-
   /** Twilio Verify geo / permission blocks (e.g. Geo permissions). */
   const isTwilioVerifyGeoBlockedError = (err: unknown): boolean => {
     const msg = String((err as any)?.message ?? err ?? "");
@@ -1145,75 +1202,13 @@ export async function registerRoutes(
 
   const twilioSmsUserMessage = (req: Request, err: unknown): string => {
     const copy = phoneRegCopy(req);
-    const code = Number((err as any)?.code ?? 0);
-    const msg = String((err as any)?.message ?? err ?? "").toLowerCase();
-
-    // Provider-level country/geo/policy block.
-    if (
-      code === 60238 ||
-      msg.includes("blocked by twilio")
-    ) {
-      return copy.smsProviderBlockedCountry;
-    }
-
-    // Invalid/unreachable destination types (invalid number, landline, unreachable, unsupported).
-    if (
-      code === 60200 ||
-      code === 60203 ||
-      code === 60205 ||
-      msg.includes("invalid parameter") ||
-      msg.includes("invalid phone") ||
-      msg.includes("is not a valid phone number") ||
-      msg.includes("landline")
-    ) {
-      return copy.smsInvalidNumber;
-    }
-
-    // Verify or account rate-limits.
-    if (
-      code === 20429 ||
-      code === 60202 ||
-      msg.includes("too many") ||
-      msg.includes("rate limit")
-    ) {
-      return copy.smsRateLimited;
-    }
-
-    // Provider temporary failure.
-    if (
-      code >= 50000 ||
-      msg.includes("service unavailable") ||
-      msg.includes("timeout") ||
-      msg.includes("temporarily")
-    ) {
-      return copy.smsTemporarilyUnavailable;
-    }
-
+    const cat = smsDeliveryErrorCategory(err);
+    // Rate limits and invalid numbers before "geo" — avoids showing country message for unrelated blocks.
+    if (cat.invalidNumber) return copy.smsInvalidNumber;
+    if (cat.rateLimited) return copy.smsRateLimited;
+    if (cat.temporary) return copy.smsTemporarilyUnavailable;
+    if (cat.blockedCountry) return copy.smsProviderBlockedCountry;
     return copy.smsSendFailed;
-  };
-
-  /** Twilio Verify sends its own OTP; code is checked via verificationChecks, not locally. */
-  const sendOtpSms = async (toPhoneRaw: string): Promise<void> => {
-    const to = toE164Phone(toPhoneRaw);
-    if (!to) throw new Error("Invalid phone number");
-
-    const { client, verifyServiceSid } = getTwilioVerifyClient();
-    await client.verify.v2.services(verifyServiceSid).verifications.create({
-      to,
-      channel: "sms",
-    });
-  };
-
-  const checkTwilioVerifyCode = async (toPhoneRaw: string, code: string): Promise<boolean> => {
-    const to = toE164Phone(toPhoneRaw);
-    if (!to) throw new Error("Invalid phone number");
-
-    const { client, verifyServiceSid } = getTwilioVerifyClient();
-    const check = await client.verify.v2.services(verifyServiceSid).verificationChecks.create({
-      to,
-      code: code.trim(),
-    });
-    return check.status === "approved";
   };
 
   app.post("/api/account/contact-change/request", requireAuth, async (req, res, next) => {
@@ -1259,9 +1254,21 @@ export async function registerRoutes(
       const code = String(Math.floor(100000 + Math.random() * 900000));
       const key = `${userId}:${body.field}`;
 
-      // For email: send code via SendGrid; for phone we keep current stub behavior for now.
       if (body.field === "email") {
         await sendOtpEmail(normalizedValue, code, "email_change");
+      } else {
+        try {
+          await sendCustomOtpSms(toE164Phone(normalizedValue), normalizedValue, code);
+        } catch (e: any) {
+          if (isSmsCustomBodyNotSupportedError(e)) {
+            return res.status(503).json({ message: phoneRegCopy(req).smsCustomBodyNotSupported });
+          }
+          if (isSmsNotConfiguredError(e)) {
+            return res.status(503).json({ message: phoneRegCopy(req).smsNotConfigured });
+          }
+          console.error("[sms] contact-change phone failed", e);
+          return res.status(503).json({ message: phoneRegCopy(req).smsSendFailed });
+        }
       }
 
       accountContactChangeStore.set(key, {

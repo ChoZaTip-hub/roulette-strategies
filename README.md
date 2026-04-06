@@ -79,3 +79,29 @@ When releasing changes that add **`recommendedCount`** to the active session JSO
 2. **Then deploy the client** so the play UI normalizes the recommendation list using that field.
 
 If the client is deployed before the server, users may briefly have cached session payloads without `recommendedCount`; the client falls back to the raw `recommendedNumbers` array until the next fetch after the server is live. Deploying server → client avoids inconsistent display during rollout.
+
+## SMS OTP (phone registration, password reset, phone change)
+
+The server uses a **pluggable** SMS setup (not only Twilio). Set **`SMS_OTP_PROVIDER`** explicitly, or rely on **auto-detection** in this order: Vonage → Infobip → SMS.RU → Twilio Verify → Twilio programmable SMS → HTTP → (development only) console.
+
+| Provider | When to use | Required environment variables |
+|----------|-------------|--------------------------------|
+| **vonage** | Broad international coverage (Nexmo API) | `VONAGE_API_KEY`, `VONAGE_API_SECRET`; optional `VONAGE_SMS_FROM` or `SMS_SENDER_ID` (alphanumeric sender, max 11 chars) |
+| **infobip** | Global SMS (same API key + base URL as in the Infobip portal) | `INFOBIP_BASE_URL` (e.g. `https://k99x11.api.infobip.com`, no trailing slash), `INFOBIP_API_KEY`, `INFOBIP_SMS_FROM` (sender name or number **approved** in Infobip for your account) |
+| **smsru** | Russia / CIS (sms.ru) | `SMS_RU_API_ID` |
+| **twilio_verify** | Legacy: Twilio generates the code | `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_VERIFY_SERVICE_SID` |
+| **twilio_sms** | Twilio **Programmable SMS** with your 6-digit code | `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_SMS_FROM` (E.164, e.g. `+15551234567`) |
+| **http** | Any gateway with GET or POST | `SMS_HTTP_URL` (GET; placeholders `{phoneE164}`, `{phoneDigits}`, `{code}`, `{message}` URL-encoded) **or** `SMS_HTTP_POST_URL` + `SMS_HTTP_POST_BODY` (JSON string with same `{placeholders}`). Optional: `SMS_HTTP_HEADERS_JSON`, `SMS_HTTP_METHOD` |
+| **console** | Local dev | Set `SMS_OTP_PROVIDER=console` |
+
+Optional for all **custom-code** providers: **`SMS_OTP_MESSAGE_TEMPLATE`** — default `Your verification code: {code}`.
+
+**Note:** **Twilio Verify** does not send arbitrary text; it only fits **sign-up**. **Password reset by phone** and **changing the phone number on the account** require a provider that sends **your** code (`vonage`, `infobip`, `smsru`, `twilio_sms`, or `http`). If only Verify is configured, those flows return a clear error asking you to add another provider.
+
+**Infobip:** the snippet in their portal for **`/2fa/2/applications`** is for their **hosted 2FA** product. This app instead sends a **normal SMS** with your 6-digit code via **`/sms/2/text/advanced`**, so you only need base URL, API key, and an approved **sender** (`INFOBIP_SMS_FROM`) — find or register it under **Channels and numbers** in Infobip.
+
+**Debug:** `OTP_DEBUG=1` logs or returns development codes where applicable (e.g. registration debug code in the API response).
+
+### If Twilio Verify still says “country / blocked”
+
+Twilio treats **Messaging** and **Verify** as separate products: enable destination countries in **both** places in the console (Messaging geographic permissions **and** Verify-specific geo settings). Sender ID / number rules still apply per country. If it keeps failing, use **`SMS_OTP_PROVIDER=smsru`** (RU/CIS), **`infobip` / `vonage`**, or **`SMS_HTTP_POST_URL`** to any local aggregator you contract with.
