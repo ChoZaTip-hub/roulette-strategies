@@ -65,8 +65,17 @@ A fullstack web application for roulette strategy management. Users can purchase
 - `GET /api/purchases` - user purchases
 - `GET /api/purchases/playable` - playable strategies with cooldown info
 - `POST /api/sessions/start` - start game session
-- `GET /api/sessions/active` - active session with steps
+- `GET /api/sessions/active` - active session with steps, `recommendedNumbers`, and `recommendedCount` (strategy preset cap)
 - `POST /api/sessions/input` - enter roulette number
 - `POST /api/sessions/stop` - stop session
 - `GET /api/sessions` - session history
 - Admin routes: `/api/admin/settings`, `/api/admin/strategies`, `/api/admin/users`
+
+## Deployment order (recommended counts / play UI)
+
+When releasing changes that add **`recommendedCount`** to the active session JSON and update the play page to use it:
+
+1. **Deploy the server first** so `GET /api/sessions/active` always includes `recommendedCount` for active sessions.
+2. **Then deploy the client** so the play UI normalizes the recommendation list using that field.
+
+If the client is deployed before the server, users may briefly have cached session payloads without `recommendedCount`; the client falls back to the raw `recommendedNumbers` array until the next fetch after the server is live. Deploying server → client avoids inconsistent display during rollout.
