@@ -18,7 +18,7 @@ function HeroRouletteArt({ className = "", style }: { className?: string; style?
       role="presentation"
       decoding="async"
       draggable={false}
-      className={`w-full h-full object-contain select-none pointer-events-none ${className}`}
+      className={`w-full h-full object-contain select-none pointer-events-none rounded-full ${className}`}
       style={style}
     />
   );
