@@ -2,6 +2,7 @@ import type { CSSProperties } from "react";
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { CtaRouletteTableBackdrop } from "@/components/cta-roulette-table-backdrop";
 import { useAuth } from "@/lib/auth";
 import { useI18n } from "@/lib/i18n";
 import {
@@ -368,9 +369,18 @@ export default function Home() {
 
       <section className="py-6 sm:py-10 md:py-12 px-3 sm:px-6">
         <div className="max-w-3xl mx-auto">
-          <Card className="casino-border-glow overflow-visible relative">
-            <div className="absolute inset-0 rounded-md casino-hero-gradient opacity-50" />
-            <CardContent className="p-6 sm:p-12 text-center relative">
+          <Card className="casino-border-glow overflow-hidden relative">
+            <div
+              className="absolute inset-0 rounded-md overflow-hidden pointer-events-none"
+              aria-hidden
+            >
+              <div className="absolute left-1/2 top-[42%] w-[min(132%,42rem)] -translate-x-1/2 -translate-y-1/2 scale-[1.02] sm:scale-105 opacity-[0.26] sm:opacity-[0.32] [filter:brightness(0.5)_saturate(0.92)]">
+                <CtaRouletteTableBackdrop />
+              </div>
+              <div className="absolute inset-0 bg-gradient-to-b from-background/88 via-background/76 to-background/88" />
+              <div className="absolute inset-0 rounded-md casino-hero-gradient opacity-[0.38]" />
+            </div>
+            <CardContent className="p-6 sm:p-12 text-center relative z-10">
               <Crown className="h-6 w-6 sm:h-8 sm:w-8 text-amber-500/70 mx-auto mb-3 sm:mb-4" />
               <h2 className="text-xl sm:text-2xl md:text-3xl font-display font-bold tracking-tight mb-3" data-testid="heading-cta">
                 {t.home.readyToElevate}
