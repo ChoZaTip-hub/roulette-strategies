@@ -1,3 +1,4 @@
+import { useCallback, useLayoutEffect, useRef, useState } from "react";
 import { useI18n } from "@/lib/i18n";
 
 const RED_NUMBERS = [1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36];
@@ -103,6 +104,82 @@ export function CtaRouletteTableBackdrop() {
           <div className="flex items-center justify-center text-white/50 text-[10px] sm:text-xs font-semibold py-1.5 sm:py-1.5 border border-white/8">
             {rouletteOutside.high}
           </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Scales the table down only when needed (never crops); keeps it centered so
+ * top/bottom vs left/right margins can differ (letterboxing).
+ */
+export function CtaRouletteTableBackdropFitted({
+  className = "",
+}: {
+  className?: string;
+}) {
+  const areaRef = useRef<HTMLDivElement>(null);
+  const measureRef = useRef<HTMLDivElement>(null);
+  const [layout, setLayout] = useState<{ s: number; cw: number; ch: number }>({
+    s: 1,
+    cw: 0,
+    ch: 0,
+  });
+
+  const { language } = useI18n();
+
+  const update = useCallback(() => {
+    const area = areaRef.current;
+    const el = measureRef.current;
+    if (!area || !el) return;
+    const aw = area.clientWidth;
+    const ah = area.clientHeight;
+    if (aw < 1 || ah < 1) return;
+    const cw = el.offsetWidth;
+    const ch = el.offsetHeight;
+    if (cw < 1 || ch < 1) return;
+    const s = Math.min(1, aw / cw, ah / ch);
+    setLayout((prev) =>
+      Math.abs(prev.s - s) < 0.002 && prev.cw === cw && prev.ch === ch ? prev : { s, cw, ch },
+    );
+  }, []);
+
+  useLayoutEffect(() => {
+    const area = areaRef.current;
+    const el = measureRef.current;
+    if (!area) return;
+    update();
+    const ro = new ResizeObserver(() => update());
+    ro.observe(area);
+    if (el) ro.observe(el);
+    return () => ro.disconnect();
+  }, [update, language]);
+
+  const { s, cw, ch } = layout;
+  const ready = cw > 0 && ch > 0;
+
+  return (
+    <div
+      ref={areaRef}
+      className={`flex h-full min-h-0 w-full min-w-0 items-center justify-center ${className}`}
+    >
+      <div
+        className="overflow-hidden"
+        style={{
+          width: ready ? cw * s : "100%",
+          height: ready ? ch * s : "auto",
+        }}
+      >
+        <div
+          ref={measureRef}
+          className="w-full"
+          style={{
+            transform: ready ? `scale(${s})` : undefined,
+            transformOrigin: "top left",
+          }}
+        >
+          <CtaRouletteTableBackdrop />
         </div>
       </div>
     </div>

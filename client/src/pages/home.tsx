@@ -2,7 +2,7 @@ import type { CSSProperties } from "react";
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { CtaRouletteTableBackdrop } from "@/components/cta-roulette-table-backdrop";
+import { CtaRouletteTableBackdropFitted } from "@/components/cta-roulette-table-backdrop";
 import { useAuth } from "@/lib/auth";
 import { useI18n } from "@/lib/i18n";
 import {
@@ -374,9 +374,8 @@ export default function Home() {
               className="absolute inset-0 rounded-md overflow-hidden pointer-events-none"
               aria-hidden
             >
-              {/* Full width of card; scale from center so table covers block evenly (overflow clipped) */}
-              <div className="absolute left-1/2 top-1/2 w-full max-w-none -translate-x-1/2 -translate-y-1/2 origin-center opacity-[0.28] sm:opacity-[0.32] [filter:brightness(0.5)_saturate(0.92)] scale-[1.42] sm:scale-[1.28] md:scale-[1.18]">
-                <CtaRouletteTableBackdrop />
+              <div className="absolute inset-0 box-border flex p-3 sm:p-4 md:p-5">
+                <CtaRouletteTableBackdropFitted className="min-h-0 min-w-0 flex-1 opacity-[0.28] sm:opacity-[0.32] [filter:brightness(0.5)_saturate(0.92)]" />
               </div>
               <div className="absolute inset-0 bg-gradient-to-b from-background/88 via-background/76 to-background/88" />
               <div className="absolute inset-0 rounded-md casino-hero-gradient opacity-[0.38]" />
