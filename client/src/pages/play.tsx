@@ -226,22 +226,26 @@ function RouletteNumberGrid({
     return redNumbers.includes(num) ? "roulette-cell-red" : "roulette-cell-black";
   };
 
-  const isRecommended = (num: number) => recommendedNumbers.includes(num);
+  const recommendedCountAt = (num: number) => recommendedNumbers.filter((n) => n === num).length;
 
-  const renderCell = (num: number, extraClass = "") => (
+  const renderCell = (num: number, extraClass = "") => {
+    const recCount = recommendedCountAt(num);
+    const chipTotal = chipsPerNumber * recCount;
+    return (
     <button
       key={num}
       onClick={() => onSelect(num)}
       disabled={disabled}
-      className={`roulette-cell ${getCellColor(num)} ${isRecommended(num) ? "roulette-cell-recommended" : ""} ${lastInputNumber === num ? "roulette-cell-flash" : ""} ${extraClass} flex flex-col items-center justify-center gap-0.5 text-white font-bold text-sm sm:text-base select-none disabled:opacity-50 disabled:cursor-not-allowed relative`}
+      className={`roulette-cell ${getCellColor(num)} ${recCount > 0 ? "roulette-cell-recommended" : ""} ${lastInputNumber === num ? "roulette-cell-flash" : ""} ${extraClass} flex flex-col items-center justify-center gap-0.5 text-white font-bold text-sm sm:text-base select-none disabled:opacity-50 disabled:cursor-not-allowed relative`}
       data-testid={`button-input-${num}`}
     >
       <span className="relative z-[1] drop-shadow-[0_1px_2px_rgba(0,0,0,0.5)]">{num}</span>
-      {isRecommended(num) && (
-        <BetChip amount={chipsPerNumber} size={num === 0 ? "xs" : "sm"} />
+      {recCount > 0 && (
+        <BetChip amount={chipTotal} size={num === 0 ? "xs" : "sm"} />
       )}
     </button>
-  );
+    );
+  };
 
   return (
     <div className="roulette-table-border rounded-md" data-testid="roulette-table">

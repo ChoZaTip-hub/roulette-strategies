@@ -340,23 +340,46 @@ export function getBetSize(step: number): number {
     : BET_SIZE_SEQUENCE[index];
 }
 
+function coerceRouletteSlot(x: unknown): number | null {
+  if (typeof x === "number") {
+    const n = Math.round(x);
+    return Number.isFinite(n) && n >= 0 && n <= 36 ? n : null;
+  }
+  if (typeof x === "string") {
+    const n = parseInt(x.trim(), 10);
+    return !Number.isNaN(n) && n >= 0 && n <= 36 ? n : null;
+  }
+  return null;
+}
+
+/** If DB/driver returns JSON array as string, unwrap once. */
+function unwrapRecommendedNumbersArray(raw: unknown): unknown[] | null {
+  if (Array.isArray(raw)) return raw;
+  if (typeof raw === "string") {
+    const t = raw.trim();
+    if (!t) return null;
+    try {
+      const p = JSON.parse(t) as unknown;
+      return Array.isArray(p) ? p : null;
+    } catch {
+      return null;
+    }
+  }
+  return null;
+}
+
 /**
- * Coerce rule JSON to 0–36, drop invalid entries, dedupe (stable order), cap at maxCount.
- * Aligns runtime recommendations with strategy "recommended count" and avoids duplicate chips in UI.
+ * Coerce rule JSON to 0–36, preserve order and repeats (same number = several chips on that slot),
+ * cap length at maxCount (strategy "recommended count"). Repeats are not merged — avoids losing a 5th slot when the table lists the same number twice.
  */
 export function normalizeRouletteRecommendedNumbers(raw: unknown, maxCount: number): number[] {
   const cap = Math.min(37, Math.max(1, Math.floor(Number(maxCount)) || 5));
-  if (!Array.isArray(raw)) return [];
+  const arr = unwrapRecommendedNumbersArray(raw);
+  if (!arr) return [];
   const out: number[] = [];
-  const seen = new Set<number>();
-  for (const x of raw) {
-    let n: number;
-    if (typeof x === "number") n = x;
-    else if (typeof x === "string") n = parseInt(x.trim(), 10);
-    else continue;
-    if (!Number.isInteger(n) || n < 0 || n > 36) continue;
-    if (seen.has(n)) continue;
-    seen.add(n);
+  for (const x of arr) {
+    const n = coerceRouletteSlot(x);
+    if (n === null) continue;
     out.push(n);
     if (out.length >= cap) break;
   }

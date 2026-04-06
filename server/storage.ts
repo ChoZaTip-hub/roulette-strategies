@@ -40,6 +40,36 @@ import type {
 
 const REFERRAL_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
 
+function recommendedNumbersRawLength(v: unknown): number {
+  if (Array.isArray(v)) return v.length;
+  if (typeof v === "string" && v.trim()) {
+    try {
+      const p = JSON.parse(v) as unknown;
+      return Array.isArray(p) ? p.length : 0;
+    } catch {
+      return 0;
+    }
+  }
+  return 0;
+}
+
+/** Strict `===` on lastNumber can miss rows (string/BigInt); duplicate last_number rows → pick fullest / newest. */
+function pickStrategyRuleForLastNumber(
+  rules: { id: number; lastNumber: unknown; recommendedNumbers: unknown }[],
+  lastNumber: number,
+): (typeof rules)[number] | undefined {
+  const t = Number(lastNumber);
+  const matches = rules.filter((r) => Number(r.lastNumber) === t);
+  if (matches.length === 0) return undefined;
+  if (matches.length === 1) return matches[0];
+  return matches.reduce((a, b) => {
+    const la = recommendedNumbersRawLength(a.recommendedNumbers);
+    const lb = recommendedNumbersRawLength(b.recommendedNumbers);
+    if (lb !== la) return lb > la ? b : a;
+    return b.id > a.id ? b : a;
+  });
+}
+
 /**
  * k = 1-based index of this payout among the referrer's referrals who completed
  * a first confirmed top-up (not “registered only”). Same ordering as rows in referral_rewards.
@@ -854,7 +884,7 @@ class DatabaseStorage implements IStorage {
       .select()
       .from(strategyRules)
       .where(eq(strategyRules.strategyVersionId, versionId))
-      .orderBy(asc(strategyRules.lastNumber));
+      .orderBy(asc(strategyRules.lastNumber), asc(strategyRules.id));
   }
 
   async getStrategyRuleTables(versionId: number): Promise<{ id: number; name: string; sortOrder: number; sourceAdminTableId: number | null }[]> {
@@ -876,7 +906,7 @@ class DatabaseStorage implements IStorage {
       .select()
       .from(strategyRules)
       .where(eq(strategyRules.strategyRuleTableId, tableId))
-      .orderBy(asc(strategyRules.lastNumber));
+      .orderBy(asc(strategyRules.lastNumber), asc(strategyRules.id));
   }
 
   async getRandomRecommendedNumbers(versionId: number, lastNumber: number): Promise<number[]> {
@@ -892,11 +922,11 @@ class DatabaseStorage implements IStorage {
     if (tables.length > 0) {
       const randomTable = tables[Math.floor(Math.random() * tables.length)];
       const rules = await this.getStrategyRulesByTableId(randomTable.id);
-      const rule = rules.find((r) => r.lastNumber === lastNumber);
+      const rule = pickStrategyRuleForLastNumber(rules, lastNumber);
       raw = rule?.recommendedNumbers ?? [];
     } else {
       const rules = await this.getStrategyRules(versionId);
-      const rule = rules.find((r) => r.lastNumber === lastNumber);
+      const rule = pickStrategyRuleForLastNumber(rules, lastNumber);
       raw = rule?.recommendedNumbers ?? [];
     }
     return normalizeRouletteRecommendedNumbers(raw, cap);
@@ -1377,7 +1407,7 @@ class DatabaseStorage implements IStorage {
       const purchase = await this.getPurchaseByUserAndVersion(userId, strategyVersionId);
       if (purchase?.strategyRuleTableId) {
         const rules = await this.getStrategyRulesByTableId(purchase.strategyRuleTableId);
-        const rule = rules.find((r) => r.lastNumber === lastNumber);
+        const rule = pickStrategyRuleForLastNumber(rules, lastNumber);
         return rule?.recommendedNumbers ?? [];
       }
       let tables: { id: number; name: string; sortOrder: number }[] = [];
@@ -1389,11 +1419,11 @@ class DatabaseStorage implements IStorage {
       if (tables.length > 0) {
         const randomTable = tables[Math.floor(Math.random() * tables.length)];
         const rules = await this.getStrategyRulesByTableId(randomTable.id);
-        const rule = rules.find((r) => r.lastNumber === lastNumber);
+        const rule = pickStrategyRuleForLastNumber(rules, lastNumber);
         return rule?.recommendedNumbers ?? [];
       }
       const rules = await this.getStrategyRules(strategyVersionId);
-      const rule = rules.find((r) => r.lastNumber === lastNumber);
+      const rule = pickStrategyRuleForLastNumber(rules, lastNumber);
       return rule?.recommendedNumbers ?? [];
     };
 
