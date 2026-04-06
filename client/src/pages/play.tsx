@@ -14,7 +14,13 @@ import {
   Loader2, RotateCcw, CircleDot, Flame, Coins, Smartphone, X,
 } from "lucide-react";
 import { useAuth } from "@/lib/auth";
-import { getNumberColor, getBetSize, ROULETTE_NUMBERS } from "@shared/schema";
+import {
+  getNumberColor,
+  getBetSize,
+  ROULETTE_NUMBERS,
+  normalizeRouletteRecommendedNumbers,
+  coerceStrategyRecommendedCount,
+} from "@shared/schema";
 import { playChipsSound } from "@/lib/sounds";
 import type { GameSession, GameStep, StrategyPurchase, StrategyVersion } from "@shared/schema";
 
@@ -30,7 +36,17 @@ type ActiveSession = GameSession & {
   strategyDescription: string;
   steps: GameStep[];
   recommendedNumbers: number[];
+  /** Strategy preset (2,3,5,6,…); caps what is shown on the table and in the recommendation row */
+  recommendedCount?: number;
 };
+
+function recommendedNumbersForPlayUi(session: ActiveSession): number[] {
+  if (session.recommendedCount === undefined || session.recommendedCount === null) {
+    return session.recommendedNumbers;
+  }
+  const cap = coerceStrategyRecommendedCount(session.recommendedCount);
+  return normalizeRouletteRecommendedNumbers(session.recommendedNumbers, cap);
+}
 
 const WIN_FIREWORK_COLORS = ["#fbbf24", "#f59e0b", "#fcd34d", "#ef4444", "#22c55e", "#ffffff", "#fde047"];
 
@@ -474,6 +490,7 @@ export default function PlayPage() {
     const session = activeSession;
     const lastStep = session.steps.length > 0 ? session.steps[session.steps.length - 1] : null;
     const currentBetSize = getBetSize(session.stepIndex + 1);
+    const recommendedForUi = recommendedNumbersForPlayUi(session);
 
     return (
       <div className="max-w-5xl mx-auto px-3 sm:px-4 py-4 sm:py-8 relative">
@@ -559,14 +576,14 @@ export default function PlayPage() {
             <CardTitle className="text-sm sm:text-base flex items-center gap-2" data-testid="text-recommended-title">
               <CircleDot className="h-4 w-4 text-amber-500" />
               <span className="font-display tracking-wide">{t.play.recommendedNumbers}</span>
-              <Badge variant="secondary" className="ml-1">{session.recommendedNumbers.length}</Badge>
+              <Badge variant="secondary" className="ml-1">{recommendedForUi.length}</Badge>
             </CardTitle>
           </CardHeader>
           <CardContent className="px-3 sm:px-6 pb-3 sm:pb-6">
-            {session.recommendedNumbers.length > 0 ? (
+            {recommendedForUi.length > 0 ? (
               <>
                 <div className="flex flex-wrap gap-1.5 sm:gap-2">
-                  {session.recommendedNumbers.map((n, i) => (
+                  {recommendedForUi.map((n, i) => (
                     <RouletteNumber key={`${i}-${n}`} num={n} size="lg" />
                   ))}
                 </div>
@@ -577,8 +594,8 @@ export default function PlayPage() {
                   </span>
                   <span className="text-border">|</span>
                   <span>
-                    {t.play.total}: <strong className="text-foreground">{currentBetSize * session.recommendedNumbers.length}</strong>{" "}
-                    {language === "ru" ? chipsWordRu(currentBetSize * session.recommendedNumbers.length) : t.play.chips}
+                    {t.play.total}: <strong className="text-foreground">{currentBetSize * recommendedForUi.length}</strong>{" "}
+                    {language === "ru" ? chipsWordRu(currentBetSize * recommendedForUi.length) : t.play.chips}
                   </span>
                 </div>
               </>
@@ -610,7 +627,7 @@ export default function PlayPage() {
           <RouletteNumberGrid
             onSelect={(num) => inputMutation.mutate(num)}
             disabled={inputMutation.isPending}
-            recommendedNumbers={session.recommendedNumbers}
+            recommendedNumbers={recommendedForUi}
             chipsPerNumber={currentBetSize}
             lastInputNumber={lastStep?.inputNumber ?? null}
             highlightedText={t.play.highlightedRecommended}

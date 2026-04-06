@@ -9,6 +9,13 @@ import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
   Dialog,
   DialogContent,
   DialogHeader,
@@ -28,7 +35,12 @@ import {
   Plus, Pencil, Trash2, Loader2, Save, Target, Pause, Play,
   RotateCcw, ChevronDown, Check,
 } from "lucide-react";
-import { ROULETTE_NUMBERS, getNumberColor } from "@shared/schema";
+import {
+  ROULETTE_NUMBERS,
+  STRATEGY_RECOMMENDED_COUNT_OPTIONS,
+  coerceStrategyRecommendedCount,
+  getNumberColor,
+} from "@shared/schema";
 import type { Strategy, StrategyVersion, StrategyRule, User, Wallet as WalletType } from "@shared/schema";
 
 type AdminRuleTable = { id: number; name: string; sortOrder: number; rules: StrategyRule[] };
@@ -60,8 +72,8 @@ function StrategyForm({
   const [name, setName] = useState(strategy?.name ?? "");
   const [description, setDescription] = useState(strategy?.latestVersion?.descriptionSnapshot ?? "");
   const [priceUnits, setPriceUnits] = useState(strategy?.priceUnits ?? 10);
-  const [recommendedCount, setRecommendedCount] = useState(
-    strategy?.latestVersion?.recommendedCount ?? 5
+  const [recommendedCount, setRecommendedCount] = useState(() =>
+    coerceStrategyRecommendedCount(strategy?.latestVersion?.recommendedCount ?? 5),
   );
   const [winLimit, setWinLimit] = useState(strategy?.latestVersion?.winLimit ?? 50);
   const [maxWins, setMaxWins] = useState(strategy?.latestVersion?.maxWins ?? 1);
@@ -198,11 +210,21 @@ function StrategyForm({
         </div>
         <div className="space-y-2">
           <Label>{t.adminStrategies.recommendedCount}</Label>
-          <Input
-            type="number"
-            value={recommendedCount}
-            onChange={(e) => setRecommendedCount(parseInt(e.target.value) || 5)}
-          />
+          <Select
+            value={String(recommendedCount)}
+            onValueChange={(v) => setRecommendedCount(coerceStrategyRecommendedCount(Number(v)))}
+          >
+            <SelectTrigger className="w-full" data-testid="select-strategy-recommended-count">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {STRATEGY_RECOMMENDED_COUNT_OPTIONS.map((n) => (
+                <SelectItem key={n} value={String(n)}>
+                  {n}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </div>
         {/* winLimit (balance win limit) intentionally hidden in admin UI per UX request */}
         <div className="space-y-2">

@@ -52,7 +52,7 @@ function adminStrategyPayloadFromBody(body: unknown): AdminStrategyPayload {
     name: typeof raw.name === "string" ? raw.name : "",
     description,
     priceUnits: Math.max(0, Math.floor(Number(raw.priceUnits) || 0)),
-    recommendedCount: Math.max(1, Math.floor(Number(raw.recommendedCount) || 5)),
+    recommendedCount: coerceStrategyRecommendedCount(raw.recommendedCount),
     winLimit: Math.max(1, Math.floor(Number(raw.winLimit) || 50)),
     maxWins,
     repurchaseCooldownHours,
@@ -69,6 +69,7 @@ import {
   contactFormSchema,
   SITE_CONTACT_EMAIL,
   normalizeRouletteRecommendedNumbers,
+  coerceStrategyRecommendedCount,
 } from "@shared/schema";
 import { z } from "zod";
 import { getOnlineUsersCount, getOnlineWindowSeconds } from "./online";
@@ -1714,7 +1715,11 @@ export async function registerRoutes(
         const baseStrategy = strats.find((x) => x.id === version.strategyId);
         if (!baseStrategy) continue;
         const steps = await storage.getSessionSteps(session.id);
-        const chipsResult = calculatePlayedOutChips(session.status, steps, version.recommendedCount);
+        const chipsResult = calculatePlayedOutChips(
+          session.status,
+          steps,
+          coerceStrategyRecommendedCount(version.recommendedCount),
+        );
         const playedAt = session.endedAt ?? session.startedAt ?? null;
 
         result.push({

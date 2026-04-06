@@ -386,6 +386,18 @@ export function normalizeRouletteRecommendedNumbers(raw: unknown, maxCount: numb
   return out;
 }
 
+/** Preset counts for "recommended numbers" in admin strategy editor (UI + API whitelist). */
+export const STRATEGY_RECOMMENDED_COUNT_OPTIONS = [2, 3, 5, 6, 9, 10, 12, 15, 18] as const;
+
+export type StrategyRecommendedCountPreset = (typeof STRATEGY_RECOMMENDED_COUNT_OPTIONS)[number];
+
+/** Maps API/admin input to a allowed preset; unknown values → 5 (legacy default). */
+export function coerceStrategyRecommendedCount(raw: unknown): number {
+  const n = Math.floor(Number(raw));
+  if ((STRATEGY_RECOMMENDED_COUNT_OPTIONS as readonly number[]).includes(n)) return n;
+  return 5;
+}
+
 export const ROULETTE_NUMBERS = Array.from({ length: 37 }, (_, i) => i);
 
 export const RED_NUMBERS = [1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36];

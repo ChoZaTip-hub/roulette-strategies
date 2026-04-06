@@ -19,6 +19,7 @@ import {
   gameSessions,
   gameSteps,
   normalizeRouletteRecommendedNumbers,
+  coerceStrategyRecommendedCount,
 } from "@shared/schema";
 import type { InferInsertModel } from "drizzle-orm";
 import type {
@@ -911,7 +912,7 @@ class DatabaseStorage implements IStorage {
 
   async getRandomRecommendedNumbers(versionId: number, lastNumber: number): Promise<number[]> {
     const version = await this.getStrategyVersion(versionId);
-    const cap = version?.recommendedCount ?? 5;
+    const cap = coerceStrategyRecommendedCount(version?.recommendedCount);
     let tables: { id: number; name: string; sortOrder: number }[] = [];
     try {
       tables = await this.getStrategyRuleTables(versionId);
@@ -1401,7 +1402,7 @@ class DatabaseStorage implements IStorage {
 
   async getRecommendedNumbersForPurchase(userId: number, strategyVersionId: number, lastNumber: number): Promise<number[]> {
     const version = await this.getStrategyVersion(strategyVersionId);
-    const cap = version?.recommendedCount ?? 5;
+    const cap = coerceStrategyRecommendedCount(version?.recommendedCount);
 
     const rawForLastNumber = async (): Promise<unknown> => {
       const purchase = await this.getPurchaseByUserAndVersion(userId, strategyVersionId);
@@ -1626,7 +1627,7 @@ class DatabaseStorage implements IStorage {
       .where(eq(gameSteps.sessionId, session.id))
       .orderBy(asc(gameSteps.createdAt), asc(gameSteps.id));
 
-    const cap = version?.recommendedCount ?? 5;
+    const cap = coerceStrategyRecommendedCount(version?.recommendedCount);
     let recommendedNumbers: number[] = [];
     if (steps.length > 0) {
       recommendedNumbers = normalizeRouletteRecommendedNumbers(
@@ -1644,6 +1645,7 @@ class DatabaseStorage implements IStorage {
       strategyDescription: version?.descriptionSnapshot ?? "",
       steps,
       recommendedNumbers,
+      recommendedCount: cap,
       purchaseExpiresAt,
     };
   }
