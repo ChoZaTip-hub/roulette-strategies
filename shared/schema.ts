@@ -388,7 +388,7 @@ export function coerceStrategyRecommendedCount(raw: unknown): number {
 }
 
 /**
- * Default bet ladder (presets other than 5 recommended numbers): 24 steps, then stake repeats last value.
+ * Default bet ladder for presets without a dedicated ladder (2, 10, 15, 18): 24 steps, then last stake repeats.
  * Steps 1–4: 1 chip; 5–8: 2; 9–10: 3; 11–12: 4; then 5,6,7,8,10,12,14,16,18,20,25,30.
  */
 const BET_SIZE_SEQUENCE_DEFAULT = [
@@ -398,12 +398,39 @@ const BET_SIZE_SEQUENCE_DEFAULT = [
 /** Preset with exactly 5 recommended numbers: adds a 25th step at 35 chips; step 26+ stays 35. */
 const BET_SIZE_SEQUENCE_PRESET_5 = [...BET_SIZE_SEQUENCE_DEFAULT, 35];
 
+/** 3 recommended numbers — user ladder (33 steps, then last value repeats). */
+const BET_SIZE_SEQUENCE_PRESET_3 = [
+  1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 4, 4, 4, 4, 4, 4, 8, 8, 8, 8, 8, 8, 16, 16, 16, 16, 16, 16, 32, 32, 32,
+];
+
+/** 6 recommended numbers */
+const BET_SIZE_SEQUENCE_PRESET_6 = [1, 1, 1, 2, 2, 2, 4, 4, 4, 8, 8, 8, 16, 16, 16, 32, 32];
+
+/** 9 recommended numbers */
+const BET_SIZE_SEQUENCE_PRESET_9 = [1, 1, 2, 2, 4, 4, 8, 8, 16, 16, 32, 32];
+
+/** 12 recommended numbers */
+const BET_SIZE_SEQUENCE_PRESET_12 = [1, 2, 3, 4, 6, 9, 15, 25, 35, 50];
+
 /**
- * Bet ladder is selected from the strategy version’s “recommended numbers” preset (admin UI).
- * Preset **5** → 25 steps ending at 35 chips/step; other presets → 24 steps ending at 30 (server + play use this).
+ * Bet ladder from the strategy version “recommended numbers” preset (admin).
+ * Presets 3,5,6,9,12 use dedicated ladders; 2,10,15,18 use the default 24-step ladder.
  */
 function betSizeSequenceForRecommendedCount(recommendedCount: number): number[] {
-  return recommendedCount === 5 ? BET_SIZE_SEQUENCE_PRESET_5 : BET_SIZE_SEQUENCE_DEFAULT;
+  switch (recommendedCount) {
+    case 3:
+      return BET_SIZE_SEQUENCE_PRESET_3;
+    case 5:
+      return BET_SIZE_SEQUENCE_PRESET_5;
+    case 6:
+      return BET_SIZE_SEQUENCE_PRESET_6;
+    case 9:
+      return BET_SIZE_SEQUENCE_PRESET_9;
+    case 12:
+      return BET_SIZE_SEQUENCE_PRESET_12;
+    default:
+      return BET_SIZE_SEQUENCE_DEFAULT;
+  }
 }
 
 /** Length of the default (non–5-preset) ladder — used for legacy naming. */

@@ -30,7 +30,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useToast } from "@/hooks/use-toast";
-import { useI18n } from "@/lib/i18n";
+import { useI18n, type TranslationKeys } from "@/lib/i18n";
 import {
   Plus, Pencil, Trash2, Loader2, Save, Target, Pause, Play,
   RotateCcw, ChevronDown, Check,
@@ -42,6 +42,26 @@ import {
   getNumberColor,
 } from "@shared/schema";
 import type { Strategy, StrategyVersion, StrategyRule, User, Wallet as WalletType } from "@shared/schema";
+
+function adminRecommendedCountProgressionHint(
+  t: TranslationKeys["adminStrategies"],
+  n: number,
+): string | null {
+  switch (n) {
+    case 3:
+      return t.recommendedCountThreeProgression;
+    case 5:
+      return t.recommendedCountFiveProgression;
+    case 6:
+      return t.recommendedCountSixProgression;
+    case 9:
+      return t.recommendedCountNineProgression;
+    case 12:
+      return t.recommendedCountTwelveProgression;
+    default:
+      return null;
+  }
+}
 
 type AdminRuleTable = { id: number; name: string; sortOrder: number; rules: StrategyRule[] };
 
@@ -221,22 +241,23 @@ function StrategyForm({
               <SelectValue />
             </SelectTrigger>
             <SelectContent className="font-sans tracking-normal text-base md:text-sm">
-              {STRATEGY_RECOMMENDED_COUNT_OPTIONS.map((n) => (
-                <SelectItem
-                  key={n}
-                  value={String(n)}
-                  className="font-sans tracking-normal text-base md:text-sm"
-                >
-                  <span className="inline-flex flex-wrap items-baseline gap-x-1.5 gap-y-0">
-                    <span>{n}</span>
-                    {n === 5 ? (
-                      <span className="text-muted-foreground text-xs font-normal">
-                        {t.adminStrategies.recommendedCountFiveProgression}
-                      </span>
-                    ) : null}
-                  </span>
-                </SelectItem>
-              ))}
+              {STRATEGY_RECOMMENDED_COUNT_OPTIONS.map((n) => {
+                const progressionHint = adminRecommendedCountProgressionHint(t.adminStrategies, n);
+                return (
+                  <SelectItem
+                    key={n}
+                    value={String(n)}
+                    className="font-sans tracking-normal text-base md:text-sm"
+                  >
+                    <span className="inline-flex flex-wrap items-baseline gap-x-1.5 gap-y-0">
+                      <span>{n}</span>
+                      {progressionHint ? (
+                        <span className="text-muted-foreground text-xs font-normal">{progressionHint}</span>
+                      ) : null}
+                    </span>
+                  </SelectItem>
+                );
+              })}
             </SelectContent>
           </Select>
         </div>
