@@ -307,6 +307,8 @@ export const gameSessions = pgTable("game_sessions", {
   winLimit: integer("win_limit").notNull(),
   maxWins: integer("max_wins").notNull().default(1),
   winsCount: integer("wins_count").notNull().default(0),
+  /** Last winning number entered; used when game_steps are cleared but session state must continue. */
+  lastWinningNumber: integer("last_winning_number"),
   startedAt: timestamp("started_at").notNull().defaultNow(),
   endedAt: timestamp("ended_at"),
   cooldownUntil: timestamp("cooldown_until"),

@@ -1751,6 +1751,7 @@ export async function registerRoutes(
         balanceChips: newBalance,
         stepIndex: newStepIndex,
         winsCount: newWinsCount,
+        lastWinningNumber: inputNumber,
         ...(sessionEnded
           ? {
               status: finalStatus as any,

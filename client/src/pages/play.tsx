@@ -635,7 +635,7 @@ export default function PlayPage() {
             disabled={inputMutation.isPending}
             recommendedNumbers={recommendedForUi}
             chipsPerNumber={currentBetSize}
-            lastInputNumber={lastStep?.inputNumber ?? null}
+            lastInputNumber={lastStep?.inputNumber ?? session.lastWinningNumber ?? null}
             highlightedText={t.play.highlightedRecommended}
             rouletteOutside={rouletteOutside}
           />

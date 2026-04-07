@@ -135,6 +135,14 @@ ALTER TABLE site_settings
   }
   try {
     await pool.query(`
+ALTER TABLE game_sessions
+  ADD COLUMN IF NOT EXISTS last_winning_number integer;
+`);
+  } catch (e) {
+    console.error("Migration game_sessions last_winning_number:", e);
+  }
+  try {
+    await pool.query(`
 ALTER TABLE strategy_purchases
   ADD COLUMN IF NOT EXISTS consumed_at TIMESTAMP;
 `);

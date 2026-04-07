@@ -1634,6 +1634,12 @@ class DatabaseStorage implements IStorage {
         steps[steps.length - 1].recommendedNumbers,
         cap,
       );
+    } else if (session.lastWinningNumber != null) {
+      recommendedNumbers = await this.getRecommendedNumbersForPurchase(
+        userId,
+        session.strategyVersionId,
+        session.lastWinningNumber,
+      );
     }
 
     const purchase = await this.getPurchaseByUserAndVersion(userId, session.strategyVersionId);
@@ -1689,12 +1695,14 @@ class DatabaseStorage implements IStorage {
     if (!session) {
       throw new Error("No active session");
     }
+    const lastInput =
+      session.steps.length > 0
+        ? session.steps[session.steps.length - 1]!.inputNumber
+        : null;
     await db.delete(gameSteps).where(eq(gameSteps.sessionId, session.id));
-    await this.updateGameSession(session.id, {
-      balanceChips: 0,
-      stepIndex: 0,
-      winsCount: 0,
-    });
+    if (lastInput !== null) {
+      await this.updateGameSession(session.id, { lastWinningNumber: lastInput });
+    }
   }
 
   /** Removes all completed game sessions (WON/LOST) for the user — clears the whole "played strategies" list. Purchase cooldown is tied to purchases, not sessions. */
