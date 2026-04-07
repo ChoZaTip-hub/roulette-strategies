@@ -227,7 +227,14 @@ function StrategyForm({
                   value={String(n)}
                   className="font-sans tracking-normal text-base md:text-sm"
                 >
-                  {n}
+                  <span className="inline-flex flex-wrap items-baseline gap-x-1.5 gap-y-0">
+                    <span>{n}</span>
+                    {n === 5 ? (
+                      <span className="text-muted-foreground text-xs font-normal">
+                        {t.adminStrategies.recommendedCountFiveProgression}
+                      </span>
+                    ) : null}
+                  </span>
                 </SelectItem>
               ))}
             </SelectContent>

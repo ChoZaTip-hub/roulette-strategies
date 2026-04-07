@@ -327,25 +327,6 @@ export const gameSteps = pgTable("game_steps", {
 
 export type GameStep = typeof gameSteps.$inferSelect;
 
-// Step 1-4: 1 chip, 5-8: 2, 9-10: 3, 11-12: 4, then 5,6,7,8,10,12,14,16,18,20,25,30
-const BET_SIZE_SEQUENCE = [
-  1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 4, 4, 5, 6, 7, 8, 10, 12, 14, 16, 18, 20, 25, 30,
-];
-
-export const MAX_BET_STEP = BET_SIZE_SEQUENCE.length;
-
-export const BET_SIZE_TABLE: Record<number, number> = Object.fromEntries(
-  BET_SIZE_SEQUENCE.map((chips, i) => [i + 1, chips])
-);
-
-export function getBetSize(step: number): number {
-  if (step < 1) return 1;
-  const index = step - 1;
-  return index >= BET_SIZE_SEQUENCE.length
-    ? BET_SIZE_SEQUENCE[BET_SIZE_SEQUENCE.length - 1]
-    : BET_SIZE_SEQUENCE[index];
-}
-
 function coerceRouletteSlot(x: unknown): number | null {
   if (typeof x === "number") {
     const n = Math.round(x);
@@ -402,6 +383,46 @@ export function coerceStrategyRecommendedCount(raw: unknown): number {
   const n = Math.floor(Number(raw));
   if ((STRATEGY_RECOMMENDED_COUNT_OPTIONS as readonly number[]).includes(n)) return n;
   return 5;
+}
+
+/**
+ * Default bet ladder (presets other than 5 recommended numbers): 24 steps, then stake repeats last value.
+ * Steps 1–4: 1 chip; 5–8: 2; 9–10: 3; 11–12: 4; then 5,6,7,8,10,12,14,16,18,20,25,30.
+ */
+const BET_SIZE_SEQUENCE_DEFAULT = [
+  1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 4, 4, 5, 6, 7, 8, 10, 12, 14, 16, 18, 20, 25, 30,
+];
+
+/** Preset with exactly 5 recommended numbers: adds a 25th step at 35 chips; step 26+ stays 35. */
+const BET_SIZE_SEQUENCE_PRESET_5 = [...BET_SIZE_SEQUENCE_DEFAULT, 35];
+
+/**
+ * Bet ladder is selected from the strategy version’s “recommended numbers” preset (admin UI).
+ * Preset **5** → 25 steps ending at 35 chips/step; other presets → 24 steps ending at 30 (server + play use this).
+ */
+function betSizeSequenceForRecommendedCount(recommendedCount: number): number[] {
+  return recommendedCount === 5 ? BET_SIZE_SEQUENCE_PRESET_5 : BET_SIZE_SEQUENCE_DEFAULT;
+}
+
+/** Length of the default (non–5-preset) ladder — used for legacy naming. */
+export const MAX_BET_STEP = BET_SIZE_SEQUENCE_DEFAULT.length;
+
+export const BET_SIZE_TABLE: Record<number, number> = Object.fromEntries(
+  BET_SIZE_SEQUENCE_DEFAULT.map((chips, i) => [i + 1, chips]),
+);
+
+export function getMaxBetStepForRecommendedCount(recommendedCount: number): number {
+  return betSizeSequenceForRecommendedCount(coerceStrategyRecommendedCount(recommendedCount)).length;
+}
+
+export function getBetSize(step: number, recommendedCount?: number): number {
+  const seq =
+    recommendedCount === undefined
+      ? BET_SIZE_SEQUENCE_DEFAULT
+      : betSizeSequenceForRecommendedCount(coerceStrategyRecommendedCount(recommendedCount));
+  if (step < 1) return 1;
+  const index = step - 1;
+  return index >= seq.length ? seq[seq.length - 1]! : seq[index]!;
 }
 
 export const ROULETTE_NUMBERS = Array.from({ length: 37 }, (_, i) => i);

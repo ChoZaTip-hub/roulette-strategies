@@ -17,6 +17,7 @@ import { useAuth } from "@/lib/auth";
 import {
   getNumberColor,
   getBetSize,
+  getMaxBetStepForRecommendedCount,
   ROULETTE_NUMBERS,
   normalizeRouletteRecommendedNumbers,
   coerceStrategyRecommendedCount,
@@ -489,7 +490,9 @@ export default function PlayPage() {
   if (activeSession) {
     const session = activeSession;
     const lastStep = session.steps.length > 0 ? session.steps[session.steps.length - 1] : null;
-    const currentBetSize = getBetSize(session.stepIndex + 1);
+    const progressionPreset = coerceStrategyRecommendedCount(session.recommendedCount);
+    const progressionLength = getMaxBetStepForRecommendedCount(progressionPreset);
+    const currentBetSize = getBetSize(session.stepIndex + 1, progressionPreset);
     const recommendedForUi = recommendedNumbersForPlayUi(session);
 
     return (
@@ -515,7 +518,7 @@ export default function PlayPage() {
               />
             </div>
             <p className="text-xs sm:text-sm text-muted-foreground">
-              {t.play.step} {session.stepIndex + 1} | {t.play.betSize}: {currentBetSize}{" "}
+              {t.play.step} {session.stepIndex + 1}/{progressionLength} | {t.play.betSize}: {currentBetSize}{" "}
               {language === "ru" ? chipsWordRu(currentBetSize) + " " + t.play.chipsPerNumber : t.play.chipsPerNumber}
             </p>
             <div className="mt-2 rounded-md border border-border/60 bg-muted/25 px-2.5 py-2">

@@ -223,7 +223,7 @@ export default function Home() {
             </Card>
             <Card className="casino-border-glow overflow-visible">
               <CardContent className="p-3 sm:p-6">
-                <StatItem value="24" label={t.home.progressionSteps} icon={Layers} testId="stat-steps" />
+                <StatItem value="25" label={t.home.progressionSteps} icon={Layers} testId="stat-steps" />
               </CardContent>
             </Card>
             <Card className="casino-border-glow overflow-visible">

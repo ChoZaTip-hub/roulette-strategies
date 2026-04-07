@@ -403,6 +403,7 @@ export const translationsId = {
     descriptionPlaceholder: "mis. catatan singkat strategi untuk pengguna",
     priceUnits: "Harga (unit)",
     recommendedCount: "Jumlah rekomendasi",
+    recommendedCountFiveProgression: "25 tingkat; langkah 25: 35 chip per nomor",
     winLimit: "Batas menang",
     maxWins: "Maks. menang",
     repurchaseCooldownHours: "Waktu hingga pembelian berikutnya:",

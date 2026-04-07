@@ -69,7 +69,7 @@ import {
   registerSchema,
   loginSchema,
   getBetSize,
-  MAX_BET_STEP,
+  getMaxBetStepForRecommendedCount,
   contactFormSchema,
   SITE_CONTACT_EMAIL,
   normalizeRouletteRecommendedNumbers,
@@ -1697,10 +1697,14 @@ export async function registerRoutes(
         return res.status(400).json({ message: "No active session" });
       }
 
+      const version = await storage.getStrategyVersion(session.strategyVersionId);
+      const recCap = coerceStrategyRecommendedCount(version?.recommendedCount);
+      const maxBetStep = getMaxBetStepForRecommendedCount(recCap);
+
       const steps = session.steps;
       const previousRecommended = session.recommendedNumbers;
       const isWin = previousRecommended.length > 0 && previousRecommended.includes(inputNumber);
-      const betSize = getBetSize(session.stepIndex + 1);
+      const betSize = getBetSize(session.stepIndex + 1, recCap);
 
       let newBalance = session.balanceChips;
       let newStepIndex = session.stepIndex;
@@ -1731,7 +1735,7 @@ export async function registerRoutes(
 
       let sessionEnded = false;
       let finalStatus = "ACTIVE";
-      const playedFinalProgressionStep = previousRecommended.length > 0 && (session.stepIndex + 1) >= MAX_BET_STEP;
+      const playedFinalProgressionStep = previousRecommended.length > 0 && (session.stepIndex + 1) >= maxBetStep;
 
       if (newWinsCount >= (session.maxWins ?? 1)) {
         sessionEnded = true;
@@ -1775,7 +1779,7 @@ export async function registerRoutes(
         sessionEnded,
         status: finalStatus,
         recommendedNumbers,
-        betSize: getBetSize(newStepIndex + 1),
+        betSize: getBetSize(newStepIndex + 1, recCap),
       });
     } catch (err) { next(err); }
   });
