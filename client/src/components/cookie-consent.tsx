@@ -1,21 +1,66 @@
 import { useState, useEffect } from "react";
+import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n";
 import { Cookie } from "lucide-react";
 
 const COOKIE_STORAGE_KEY = "roulettestrat_cookies_accepted";
 
-const COOKIE_TEXT: Record<string, { message: string; accept: string }> = {
-  en: { message: "We use cookies to improve your experience and remember your preferences. By continuing, you accept our use of cookies.", accept: "Accept" },
-  ru: { message: "Мы используем файлы cookie для удобства и сохранения настроек. Продолжая, вы принимаете использование cookie.", accept: "Принять" },
-  es: { message: "Usamos cookies para mejorar tu experiencia y recordar tus preferencias. Al continuar, aceptas su uso.", accept: "Aceptar" },
-  fr: { message: "Nous utilisons des cookies pour améliorer votre expérience et mémoriser vos préférences. En continuant, vous acceptez leur utilisation.", accept: "Accepter" },
-  de: { message: "Wir verwenden Cookies, um Ihre Erfahrung zu verbessern und Einstellungen zu speichern. Mit dem Fortfahren akzeptieren Sie die Nutzung von Cookies.", accept: "Akzeptieren" },
-  pt: { message: "Utilizamos cookies para melhorar a sua experiência e guardar as suas preferências. Ao continuar, aceita o seu uso.", accept: "Aceitar" },
-  zh: { message: "我们使用 Cookie 以改善您的体验并记住您的偏好。继续即表示您接受我们使用 Cookie。", accept: "接受" },
+const COOKIE_TEXT: Record<string, { message: string; detail: string; privacy: string; accept: string }> = {
+  en: {
+    message: "This site uses cookies and similar storage so the service can work.",
+    detail:
+      "Session cookie (httpOnly) when you sign in; browser local storage for language and this choice; optional UI cookie for layout. Support chat, if shown, may use its own cookies.",
+    privacy: "Privacy Policy",
+    accept: "Accept",
+  },
+  ru: {
+    message: "Сайт использует cookie и похожие технологии хранения для работы сервиса.",
+    detail:
+      "Cookie сеанса (httpOnly) после входа; локальное хранилище браузера для языка и этого выбора; при необходимости cookie интерфейса. Виджет поддержки, если включён, может ставить свои cookie.",
+    privacy: "Политика конфиденциальности",
+    accept: "Принять",
+  },
+  es: {
+    message: "Este sitio usa cookies y almacenamiento similar para que el servicio funcione.",
+    detail:
+      "Cookie de sesión (httpOnly) al iniciar sesión; almacenamiento local para el idioma y esta elección; cookie opcional de la interfaz. El chat de soporte, si está activo, puede usar cookies propias.",
+    privacy: "Política de privacidad",
+    accept: "Aceptar",
+  },
+  fr: {
+    message: "Ce site utilise des cookies et un stockage similaire pour faire fonctionner le service.",
+    detail:
+      "Cookie de session (httpOnly) après connexion ; stockage local pour la langue et ce choix ; cookie d’interface optionnel. Le chat d’assistance, s’il est affiché, peut utiliser ses propres cookies.",
+    privacy: "Politique de confidentialité",
+    accept: "Accepter",
+  },
+  de: {
+    message: "Diese Website verwendet Cookies und ähnliche Speicherung für den Betrieb.",
+    detail:
+      "Sitzungs-Cookie (httpOnly) nach Anmeldung; lokaler Speicher für Sprache und diese Auswahl; optionales UI-Cookie. Der Support-Chat kann eigene Cookies setzen.",
+    privacy: "Datenschutz",
+    accept: "Akzeptieren",
+  },
+  pt: {
+    message: "Este site usa cookies e armazenamento semelhante para o serviço funcionar.",
+    detail:
+      "Cookie de sessão (httpOnly) ao iniciar sessão; armazenamento local para o idioma e esta escolha; cookie opcional da interface. O chat de suporte pode usar cookies próprios.",
+    privacy: "Política de privacidade",
+    accept: "Aceitar",
+  },
+  zh: {
+    message: "本网站使用 Cookie 及类似存储以提供服务。",
+    detail:
+      "登录后会话 Cookie（httpOnly）；浏览器本地存储用于语言及本选择；可选界面 Cookie。若显示客服聊天，其可能使用自有 Cookie。",
+    privacy: "隐私政策",
+    accept: "接受",
+  },
   id: {
-    message:
-      "Kami menggunakan cookie untuk meningkatkan pengalaman Anda dan mengingat preferensi. Dengan melanjutkan, Anda menerima penggunaan cookie.",
+    message: "Situs ini menggunakan cookie dan penyimpanan serupa agar layanan berfungsi.",
+    detail:
+      "Cookie sesi (httpOnly) setelah masuk; penyimpanan lokal untuk bahasa dan pilihan ini; cookie UI opsional. Widget obrolan dukungan dapat menggunakan cookie sendiri.",
+    privacy: "Kebijakan privasi",
     accept: "Terima",
   },
 };
@@ -45,10 +90,21 @@ export function CookieConsent() {
       aria-label="Cookie consent"
     >
       <div className="max-w-5xl mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-        <p className="font-description text-sm text-muted-foreground flex-1 flex items-center gap-2">
-          <Cookie className="h-5 w-5 text-amber-500/80 flex-shrink-0" />
-          {t.message}
-        </p>
+        <div className="font-description text-sm text-muted-foreground flex-1 flex flex-col gap-2">
+          <p className="flex items-start gap-2 m-0">
+            <Cookie className="h-5 w-5 text-amber-500/80 flex-shrink-0 mt-0.5" aria-hidden />
+            <span>
+              {t.message}{" "}
+              <span className="text-xs sm:text-sm leading-relaxed block mt-1.5 text-muted-foreground/90">
+                {t.detail}{" "}
+                <Link href="/privacy" className="text-amber-500/90 hover:text-amber-400 underline underline-offset-2">
+                  {t.privacy}
+                </Link>
+                .
+              </span>
+            </span>
+          </p>
+        </div>
         <Button onClick={accept} size="sm" className="flex-shrink-0">
           {t.accept}
         </Button>

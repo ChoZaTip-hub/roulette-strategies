@@ -46,6 +46,7 @@ export function setupAuth(app: Express) {
         maxAge: 7 * 24 * 60 * 60 * 1000,
         httpOnly: true,
         sameSite: "lax",
+        // HTTPS only: set COOKIE_SECURE=true in production (e.g. Render) so the session cookie is not sent over plain HTTP.
         secure: process.env.COOKIE_SECURE === "true",
       },
     })
