@@ -97,7 +97,7 @@ export function CookieConsent() {
               {t.message}{" "}
               <span className="text-xs sm:text-sm leading-relaxed block mt-1.5 text-muted-foreground/90">
                 {t.detail}{" "}
-                <Link href="/privacy" className="text-amber-500/90 hover:text-amber-400 underline underline-offset-2">
+                <Link href="/legal/privacy" className="text-amber-500/90 hover:text-amber-400 underline underline-offset-2">
                   {t.privacy}
                 </Link>
                 .

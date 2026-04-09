@@ -1,5 +1,7 @@
 import "dotenv/config";
 import express, { type Request, Response, NextFunction } from "express";
+import fs from "fs";
+import path from "path";
 import helmet from "helmet";
 import rateLimit from "express-rate-limit";
 import { registerRoutes } from "./routes";
@@ -18,15 +20,7 @@ declare module "http" {
   }
 }
 
-// Basic security headers
-app.use(
-  helmet({
-    contentSecurityPolicy: false,
-    // Default COOP/CORP break link-card images on x.com (cross-origin). Keep CORP permissive, disable COOP.
-    crossOriginOpenerPolicy: false,
-    crossOriginResourcePolicy: { policy: "cross-origin" },
-  }),
-);
+// Helmet is registered inside start() after social-preview PNG routes (see below).
 
 // Rate limiting for all API routes
 const apiLimiter = rateLimit({
@@ -231,6 +225,30 @@ CREATE INDEX IF NOT EXISTS idx_deleted_reg_blocks_phone ON deleted_registration_
   } catch (e) {
     console.error("Migration deleted_registration_blocks:", e);
   }
+
+  // Open Graph / X card images: skip Helmet entirely. Stacking XFO, nosniff, HSTS, etc. on PNG bytes
+  // breaks link previews in Safari/X even with CORP; crawlers still get a valid file.
+  if (process.env.NODE_ENV === "production") {
+    const distPublic = path.resolve(process.cwd(), "dist", "public");
+    app.get(/^\/(x-card|og-image)\.png$/i, (req, res, next) => {
+      const name = path.basename(req.path).toLowerCase();
+      const file = path.join(distPublic, name);
+      if (!fs.existsSync(file)) return next();
+      res.setHeader("Content-Type", "image/png");
+      res.setHeader("Cache-Control", "public, max-age=3600");
+      res.setHeader("Cross-Origin-Resource-Policy", "cross-origin");
+      res.sendFile(file, (err) => (err ? next(err) : undefined));
+    });
+  }
+
+  app.use(
+    helmet({
+      contentSecurityPolicy: false,
+      crossOriginOpenerPolicy: false,
+      crossOriginResourcePolicy: { policy: "cross-origin" },
+    }),
+  );
+
   const { seedDatabase } = await import("./seed");
   await registerRoutes(httpServer, app);
   seedDatabase().catch(err => console.error("Seed error:", err));
