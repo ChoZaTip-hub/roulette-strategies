@@ -22,7 +22,8 @@ declare module "http" {
 app.use(
   helmet({
     contentSecurityPolicy: false,
-    // Default is same-origin: browsers block og-image in X/Telegram link cards (cross-origin embed).
+    // Default COOP/CORP break link-card images on x.com (cross-origin). Keep CORP permissive, disable COOP.
+    crossOriginOpenerPolicy: false,
     crossOriginResourcePolicy: { policy: "cross-origin" },
   }),
 );
