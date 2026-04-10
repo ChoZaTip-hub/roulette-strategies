@@ -285,7 +285,7 @@ function RouletteNumberGrid({
     <div className="roulette-table-border rounded-md" data-testid="roulette-table">
       <div className="roulette-table rounded-sm p-2 sm:p-4">
         <div
-          className="grid roulette-main-grid"
+          className="grid"
           style={{
             gridTemplateColumns: "minmax(1.8rem, 2.5rem) repeat(12, 1fr)",
             gridTemplateRows: "repeat(3, minmax(2.8rem, 1fr))",

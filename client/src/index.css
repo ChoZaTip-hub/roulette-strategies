@@ -372,17 +372,6 @@ html {
     border: 1px solid rgba(255, 255, 255, 0.12);
   }
 
-  /*
-   * PC only (lg+): main number grid — thick visible rim.
-   * Tailwind preflight often zeroes `button` borders; use this scoped selector + !important
-   * so the change reliably wins. `roulette-main-grid` is only the 0–36 number block.
-   */
-  @media (min-width: 1024px) {
-    .roulette-table .roulette-main-grid > button.roulette-cell {
-      border: 3px solid rgba(255, 255, 255, 0.38) !important;
-    }
-  }
-
   .roulette-cell-red {
     background: linear-gradient(135deg, hsl(0 72% 38%) 0%, hsl(0 65% 32%) 100%);
   }
@@ -417,10 +406,7 @@ html {
     z-index: 1;
   }
 
-  /*
-   * PC: main grid cells get a thick white rim; the default 1px gold inset ring reads as “missing”.
-   * Use a thicker gold inset + matching pulse so 5/6/9/12 etc. stays clearly highlighted.
-   */
+  /* PC: slightly thicker gold inset pulse so recommended cells read clearly on large viewports. */
   @media (min-width: 1024px) {
     .roulette-cell-recommended::after {
       animation: recommend-ring-pulse-desktop 2.2s ease-in-out infinite;
