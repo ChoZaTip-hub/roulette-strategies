@@ -12,7 +12,6 @@ import { useToast } from "@/hooks/use-toast";
 import {
   PlayCircle, StopCircle, TrendingUp,
   Loader2, RotateCcw, CircleDot, Flame, Coins, Smartphone, X,
-  ChevronLeft, ChevronRight,
 } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import {
@@ -476,19 +475,6 @@ export default function PlayPage() {
     },
   });
 
-  const anchorMutation = useMutation({
-    mutationFn: async (anchorIndex: number) => {
-      const res = await apiRequest("POST", "/api/sessions/anchor", { anchorIndex });
-      return res.json();
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/sessions/active"] });
-    },
-    onError: (error: Error) => {
-      toast({ title: t.play.error, description: error.message, variant: "destructive" });
-    },
-  });
-
   useEffect(() => {
     if (!activeSession) return;
     if (landscapeIntroSessionRef.current !== activeSession.id) {
@@ -532,10 +518,9 @@ export default function PlayPage() {
       fifteenActive && recommendedForUi.length > 0
         ? fifteenModeCardNumbers(recommendedForUi, session.fifteenAnchorIndex ?? 0)
         : recommendedForUi;
-    const anchorMax = Math.max(0, recommendedForUi.length - 1);
     const anchorIdx = Math.min(
       Math.max(0, session.fifteenAnchorIndex ?? 0),
-      anchorMax,
+      Math.max(0, recommendedForUi.length - 1),
     );
 
     return (
@@ -665,36 +650,6 @@ export default function PlayPage() {
                     <RouletteNumber key={`${i}-${n}`} num={n} size="lg" />
                   ))}
                 </div>
-                {fifteenActive && recommendedForUi.length === 15 ? (
-                  <div className="flex flex-wrap items-center gap-2 mt-3 pt-3 border-t border-border/50">
-                    <span className="text-xs sm:text-sm text-muted-foreground">{t.play.fifteenAnchor}</span>
-                    <div className="flex items-center gap-1">
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="icon"
-                        className="h-8 w-8"
-                        disabled={anchorMutation.isPending || anchorIdx <= 0}
-                        onClick={() => anchorMutation.mutate(anchorIdx - 1)}
-                        aria-label={t.play.fifteenAnchorPrev}
-                      >
-                        <ChevronLeft className="h-4 w-4" />
-                      </Button>
-                      <span className="text-sm font-mono w-8 text-center tabular-nums">{anchorIdx}</span>
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="icon"
-                        className="h-8 w-8"
-                        disabled={anchorMutation.isPending || anchorIdx >= anchorMax}
-                        onClick={() => anchorMutation.mutate(anchorIdx + 1)}
-                        aria-label={t.play.fifteenAnchorNext}
-                      >
-                        <ChevronRight className="h-4 w-4" />
-                      </Button>
-                    </div>
-                  </div>
-                ) : null}
                 <div className="flex flex-wrap items-center gap-2 sm:gap-4 mt-3 pt-3 border-t border-border/50 text-xs sm:text-sm text-muted-foreground">
                   <span>
                     {t.play.betSize} <strong className="text-foreground">{currentBetSize}</strong>{" "}
