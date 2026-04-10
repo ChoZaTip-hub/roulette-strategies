@@ -145,6 +145,8 @@ function StrategyForm({
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/admin/strategies"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/strategies/available"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/purchases/playable"] });
       toast({ title: isEdit ? t.adminStrategies.updated : t.adminStrategies.created });
       onClose();
     },
@@ -453,6 +455,8 @@ export default function AdminStrategies() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/admin/strategies"] });
       queryClient.invalidateQueries({ queryKey: ["/api/admin/strategies/play-stats"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/strategies/available"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/purchases/playable"] });
       toast({ title: t.adminStrategies.deleted });
     },
     onError: (error: Error) => {
@@ -467,6 +471,8 @@ export default function AdminStrategies() {
     },
     onSuccess: (_, { isActive }) => {
       queryClient.invalidateQueries({ queryKey: ["/api/admin/strategies"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/strategies/available"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/purchases/playable"] });
       toast({ title: isActive ? t.adminStrategies.resumed : t.adminStrategies.paused });
     },
     onError: (error: Error) => {

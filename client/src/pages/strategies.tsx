@@ -77,6 +77,8 @@ export default function StrategiesPage() {
 
   const { data: strategies, isLoading } = useQuery<AvailableStrategy[]>({
     queryKey: ["/api/strategies/available"],
+    // Global default staleTime is Infinity — refetch when opening this page so admin pause/resume is visible without F5.
+    refetchOnMount: "always",
   });
 
   const { data: wallet } = useQuery<WalletType>({

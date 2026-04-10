@@ -356,6 +356,7 @@ export default function PlayPage() {
 
   const { data: purchased, isLoading: purchasedLoading } = useQuery<PurchasedStrategy[]>({
     queryKey: ["/api/purchases/playable"],
+    refetchOnMount: "always",
   });
 
   const { data: activeSession, isLoading: sessionLoading, refetch: refetchSession } = useQuery<ActiveSession | null>({
