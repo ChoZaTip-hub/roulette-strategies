@@ -87,6 +87,22 @@ const TEXT: Record<string, LangText> = {
   id: {
     title: "Tabel", subtitle: "Buat dan kelola tabel aturan untuk strategi.", add: "Tambah tabel", select: "Pilih tabel", tableName: "Nama tabel", tableDefault: "Tabel", save: "Simpan tabel", saved: "Tabel disimpan", deleted: "Tabel dihapus", delete: "Hapus tabel", noTables: "Belum ada tabel. Buat tabel pertama.", rulesHelp: "Aturan untuk setiap nomor (0–36)", rulePlaceholder: "mis. 1, 5, 12, 23, 34", error: "Kesalahan",
   },
+  tr: {
+    title: "Tablolar",
+    subtitle: "Stratejiler için yeniden kullanılabilir kural tabloları oluşturun ve yönetin.",
+    add: "Tablo ekle",
+    select: "Tablo seç",
+    tableName: "Tablo adı",
+    tableDefault: "Tablo",
+    save: "Tabloyu kaydet",
+    saved: "Tablo kaydedildi",
+    deleted: "Tablo silindi",
+    delete: "Tabloyu sil",
+    noTables: "Henüz tablo yok. İlk tabloyu oluşturun.",
+    rulesHelp: "Her numara için kurallar (0–36)",
+    rulePlaceholder: "örn. 1, 5, 12, 23, 34",
+    error: "Hata",
+  },
 };
 
 function emptyRulesRecord() {

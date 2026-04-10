@@ -215,7 +215,7 @@ function LoginForm() {
                     placeholder={undefined}
                     inputTestId="input-reset-contact-phone"
                     language={language}
-                    defaultCountry={language === "ru" ? "RU" : "US"}
+                    defaultCountry={language === "ru" ? "RU" : language === "tr" ? "TR" : "US"}
                     className="w-full"
                   />
                 </TabsContent>
@@ -452,7 +452,7 @@ function RegisterForm({ referralFromUrl }: { referralFromUrl?: string }) {
                       placeholder={undefined}
                       inputTestId="input-register-phone"
                       language={language}
-                      defaultCountry={language === "ru" ? "RU" : "US"}
+                      defaultCountry={language === "ru" ? "RU" : language === "tr" ? "TR" : "US"}
                       className="w-full"
                     />
                   </FormControl>

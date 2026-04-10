@@ -63,6 +63,13 @@ const COOKIE_TEXT: Record<string, { message: string; detail: string; privacy: st
     privacy: "Kebijakan privasi",
     accept: "Terima",
   },
+  tr: {
+    message: "Bu site hizmetin çalışması için çerez ve benzeri depolama kullanır.",
+    detail:
+      "Giriş yaptığınızda oturum çerezi (httpOnly); dil ve bu seçim için tarayıcı yerel depolaması; isteğe bağlı arayüz çerezi. Destek sohbeti gösterilirse kendi çerezlerini kullanabilir.",
+    privacy: "Gizlilik politikası",
+    accept: "Kabul et",
+  },
 };
 
 export function CookieConsent() {

@@ -360,6 +360,47 @@ const DISCLAIMER: Record<string, DisclaimerLang> = {
     confirm:
       "Dengan menggunakan layanan Roulette Strat, Anda mengonfirmasi telah membaca, memahami, dan menyetujui penafian ini.",
   },
+  tr: {
+    title: "Sorumluluk reddi",
+    lastUpdated: "Son güncelleme: 15 Mart 2025",
+    importantNotice: "⚠️ ÖNEMLİ",
+    importantNoticeIntro:
+      "Roulette Strat, rulet bahis önerileri sunan bir bilgi hizmetidir. Bu hizmet bir kumar oyunu, kumarhane veya kumar operatörü değildir.",
+    notGameTitle: "🎰 Bu bir oyun değildir",
+    notGameBody:
+      "Roulette Strat kumar düzenlemez veya bahis kabul etmez. Hizmet yalnızca bilgi — strateji ve öneriler — sunar; kullanıcılar bunları üçüncü taraf kumarhanelerde kendi takdirlerine göre kullanabilir.",
+    notCoercionTitle: "⚠️ Zorlama yoktur",
+    notCoercionBody:
+      "Hizmetten gelen tüm öneriler yalnızca bilgilendiricidir. Hizmet kullanıcıları kumar oynamaya zorlamaz, teşvik etmez veya ikna etmez. Önerileri kullanma kararı bağımsız ve gönüllüdür.",
+    onlyRecommendationTitle: "📊 Yalnızca öneri",
+    onlyRecommendationBody:
+      "Sunulan stratejiler ve numaralar matematik modellerine dayalı önerilerdir. Hizmet kazanç garantisi vermez ve önerilerin kullanımından doğan sonuçlardan sorumlu değildir.",
+    risksTitle: "💰 Kumar riskleri",
+    risksIntro: "Kumar finansal risk içerir. Şunların bilincinde olmalısınız:",
+    risksBullets: [
+      "Her rulet oyunu mali kayba yol açabilir",
+      "Geçmiş sonuçlar gelecekteki kazancı garanti etmez",
+      "%100 kazanç garantisi veren strateji yoktur",
+      "Yalnızca kaybetmeyi göze alabileceğiniz parayla oynayın",
+    ],
+    ageTitle: "🔞 Yaş sınırı",
+    ageBody:
+      "Hizmet yalnızca reşit kişilere yöneliktir (18+ veya ülkenizde yasal olarak daha yüksek yaş). Hizmeti kullanarak yasal yaşta olduğunuzu onaylarsınız.",
+    lawTitle: "⚖️ Yasalara uyum",
+    lawBody:
+      "Kumarla ilgili ülkenizdeki yasalara uymaktan yalnızca siz sorumlusunuz. Bazı yargı bölgelerinde çevrimiçi kumar yasak veya kısıtlı olabilir.",
+    responsibleTitle: "🆘 Sorumlu oyun",
+    responsibleIntro:
+      "Kumar sorun haline geliyorsa profesyonel yardım alın. Kumar bağımlılığı belirtileri şunlar olabilir:",
+    responsibleBullets: [
+      "Kumar için harcanan zaman ve parayı kontrol edememek",
+      "Kumarın iş, aile veya sağlığa zarar vermesi",
+      "Kayıpları telafi etmeye çalışmak",
+      "Yakınlarınıza ne kadar kumar oynadığınız konusunda yalan söylemek",
+    ],
+    confirm:
+      "Roulette Strat hizmetini kullanarak bu sorumluluk reddini okuduğunuzu, anladığınızı ve kabul ettiğinizi onaylarsınız.",
+  },
 };
 
 function DisclaimerSection({

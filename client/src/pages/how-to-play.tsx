@@ -478,6 +478,61 @@ const HOW_TO_PLAY: Record<string, HowToPlayLang> = {
     tableImageCaption:
       "Ilustrasi: meja hijau tempat Anda memasukkan nomor pemenang dan melihat rekomendasi yang disorot.",
   },
+  tr: {
+    title: "Platformu nasıl kullanırsınız",
+    intro:
+      "Kayıttan kazanan numarayı girmeye ve strateji oturumunu tamamlamaya kadar adım adım rehber.",
+    sections: [
+      {
+        title: "1. Kayıt ve hesap hazırlığı",
+        body: "Önce hesap oluşturun ve strateji satın almak için birim yükleyin.",
+        bullets: [
+          "Giriş / kayıt sayfasından e-posta ve şifreyle hesap oluşturun.",
+          "Giriş yaptıktan sonra «Bakiye yükle» bölümüne gidin — güncel birim bakiyenizi görürsünüz.",
+          "Sunulan ödeme yöntemiyle birim ekleyin (güvenlik için kart verileri ödeme sağlayıcı tarafından işlenir, platform tarafından değil).",
+          "«Stratejiler» bölümünden dahili birimlerle istediğiniz stratejiyi satın alın.",
+        ],
+      },
+      {
+        title: "2. Oyun oturumunu başlatma",
+        body: "Strateji satın aldıktan sonra «Oyna» bölümünden oturum başlatabilirsiniz.",
+        bullets: [
+          "«Oyna»ya gidin ve listeden satın aldığınız stratejilerden birini seçin.",
+          "Strateji kartında kazanç limitini ve birim fiyatını görürsünüz.",
+          "«Oturumu başlat»a tıklayın. Rulet masasıyla ana oyun ekranı açılır.",
+          "Üstte seçilen strateji, oturum bakiyesi ve limitleriniz görünür.",
+        ],
+      },
+      {
+        title: "3. Kazanan numarayı girin ve önerileri okuyun",
+        body:
+          "Platform çarkı kendisi çevirmez — ruleti üçüncü taraf bir kumarhanede oynar, öneri almak için gerçek kazanan numarayı buraya girersiniz.",
+        bullets: [
+          "Kumarhanede her turdan sonra kazanan numarayı görün ve «Oyna»daki yeşil masada bulun.",
+          "İlgili kutuya tıklayın — numara bu adımın kazanan sonucu olarak kaydedilir.",
+          "«Önerilen numaralar» bölümünde bir sonraki tur için önerileri görürsünüz; aynı kutular masada altın renkle vurgulanır.",
+          "Başlığın altında numara başına fiş ve tur toplamı gösterilir.",
+          "Bu önerilere göre kumarhanede bahis yapıp yapmayacağınıza siz karar verirsiniz; ardından yine gerçek kazanan numarayı girersiniz.",
+        ],
+      },
+      {
+        title: "4. Tur geçmişi ve oturumu sonlandırma",
+        body:
+          "Platform tek bir oturumda strateji performansını izlemenize ve limitleri aşmamanıza yardımcı olur.",
+        bullets: [
+          "Ekranın altında «Tur geçmişi» vardır: her adımda girilen numara, bahis boyutu, «Kazanç» veya «Iskalama» ve bakiye değişimi görünür.",
+          "Bakiye kazanç limitine veya ayarlanan diğer limite ulaşırsa oturum otomatik biter ve 24 saatlik bekleme başlar.",
+          "Erken bitirmek için «Oturumu durdur» düğmesini de kullanabilirsiniz.",
+          "Tüm öneriler yalnızca tavsiyedir; bahis kararı her zaman size aittir.",
+        ],
+      },
+    ],
+    sessionImageAlt: "Oturum öncesi mevcut stratejiler ekranı",
+    sessionImageCaption: "Görsel: Oturumu başlatmadan önce strateji seçimi.",
+    tableImageAlt: "Önerilen numaraların vurgulandığı yeşil rulet masası",
+    tableImageCaption:
+      "Görsel: Kazanan numarayı girdiğiniz ve vurgulanan önerileri gördüğünüz yeşil masa.",
+  },
 };
 
 function HowToSectionBlock({ section }: { section: HowToSection }) {

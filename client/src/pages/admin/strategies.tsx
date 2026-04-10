@@ -1,7 +1,15 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useMemo } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -33,7 +41,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useI18n, type TranslationKeys } from "@/lib/i18n";
 import {
   Plus, Pencil, Trash2, Loader2, Save, Target, Pause, Play,
-  RotateCcw, ChevronDown, Check,
+  RotateCcw, ChevronDown, Check, BarChart3,
 } from "lucide-react";
 import {
   ROULETTE_NUMBERS,
@@ -70,6 +78,12 @@ type FullStrategy = Strategy & {
     tables?: { id: number; name: string; sortOrder: number; sourceAdminTableId?: number | null; rules: StrategyRule[] }[];
     rules?: StrategyRule[];
   };
+};
+
+type StrategyPlayStatRow = {
+  strategyId: number;
+  sessionCount: number;
+  uniquePlayers: number;
 };
 
 type AdminUser = Omit<User, "passwordHash"> & { wallet: WalletType | null };
@@ -194,6 +208,7 @@ function StrategyForm({
     pt: "Tabelas selecionadas",
     zh: "已选表格",
     id: "Tabel terpilih",
+    tr: "Seçilen tablolar",
   };
   const selectedTablesLabel = selectedTablesLabelByLang[language] ?? selectedTablesLabelByLang.en;
 
@@ -404,6 +419,27 @@ export default function AdminStrategies() {
     queryKey: ["/api/admin/strategies"],
   });
 
+  const { data: playStats = [], isLoading: playStatsLoading } = useQuery<StrategyPlayStatRow[]>({
+    queryKey: ["/api/admin/strategies/play-stats"],
+  });
+
+  const statsByStrategyId = useMemo(() => {
+    const m = new Map<number, StrategyPlayStatRow>();
+    for (const r of playStats) m.set(r.strategyId, r);
+    return m;
+  }, [playStats]);
+
+  const strategyPlayStatsRows = useMemo(() => {
+    if (!strategies?.length) return [];
+    return [...strategies]
+      .map((s) => ({
+        strategy: s,
+        sessionCount: statsByStrategyId.get(s.id)?.sessionCount ?? 0,
+        uniquePlayers: statsByStrategyId.get(s.id)?.uniquePlayers ?? 0,
+      }))
+      .sort((a, b) => b.sessionCount - a.sessionCount);
+  }, [strategies, statsByStrategyId]);
+
   const deleteMutation = useMutation({
     mutationFn: async (id: number) => {
       const res = await apiRequest("DELETE", `/api/admin/strategies/${id}`);
@@ -411,6 +447,7 @@ export default function AdminStrategies() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/admin/strategies"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/strategies/play-stats"] });
       toast({ title: t.adminStrategies.deleted });
     },
     onError: (error: Error) => {
@@ -505,6 +542,52 @@ export default function AdminStrategies() {
           </DialogContent>
         </Dialog>
       </div>
+
+      {!isLoading && strategies && strategies.length > 0 && (
+        <Card className="mb-6" data-testid="card-admin-strategy-play-stats">
+          <CardHeader className="pb-2">
+            <CardTitle className="flex items-center gap-2 text-base font-semibold">
+              <BarChart3 className="h-4 w-4 text-primary shrink-0" />
+              {t.adminStrategies.playStatsTitle}
+            </CardTitle>
+            <p className="text-sm text-muted-foreground">{t.adminStrategies.playStatsHint}</p>
+          </CardHeader>
+          <CardContent className="pt-0">
+            {playStatsLoading ? (
+              <div className="space-y-2">
+                {[1, 2, 3].map((i) => (
+                  <Skeleton key={i} className="h-10 w-full" />
+                ))}
+              </div>
+            ) : (
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>{t.adminStrategies.playStatsStrategy}</TableHead>
+                    <TableHead className="text-right w-28">
+                      {t.adminStrategies.playStatsSessions}
+                    </TableHead>
+                    <TableHead className="text-right w-36">
+                      {t.adminStrategies.playStatsUniquePlayers}
+                    </TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {strategyPlayStatsRows.map(({ strategy, sessionCount, uniquePlayers }) => (
+                    <TableRow key={strategy.id}>
+                      <TableCell className="font-medium" translate="no">
+                        {strategy.name}
+                      </TableCell>
+                      <TableCell className="text-right tabular-nums">{sessionCount}</TableCell>
+                      <TableCell className="text-right tabular-nums">{uniquePlayers}</TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            )}
+          </CardContent>
+        </Card>
+      )}
 
       <Dialog
         open={resetStrategyId !== null}

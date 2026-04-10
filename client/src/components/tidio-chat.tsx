@@ -18,6 +18,8 @@ function mapLanguageToTidio(lang: Language): string {
       return "pt";
     case "zh":
       return "zh-CN";
+    case "tr":
+      return "tr";
     case "en":
       return "en";
     // Tidio may not provide Indonesian in all plans/widgets; fallback to English.

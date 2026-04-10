@@ -126,6 +126,20 @@ const PAYMENT_REFUNDS_I18N: Record<
     exchange:
       "Kami tidak menawarkan penukaran satu produk atau jenis saldo dengan yang lain. Akses strategi yang dibeli dan unit yang sudah dipakai tidak dapat dikonversi atau ditukar.",
   },
+  tr: {
+    title: "Ödeme, iadeler ve değişim",
+    intro:
+      "SpinStrategy Premium’da dahili birimler için nasıl ödeme yaptığınız, hangi durumlarda iade olabileceği ve değişim politikamız.",
+    paymentTitle: "Ödeme",
+    payment:
+      "Yüklemeler, sunulan yöntemlerle ödeme akışında yapılır (ör. kart veya kripto, müsaitliğe göre). Cüzdanınıza dahili birimler yüklenir; birimler nakit veya banka bakiyesi değildir.",
+    refundTitle: "İadeler",
+    refund:
+      "Birim yüklemeleri için para iadesi, yasa gerektiğinde veya tarafımızdan net bir faturalama veya teknik hata tanındığında duruma göre değerlendirilebilir. Strateji erişiminde harcanmış birimler genelde iade edilmez. İade hakkınız olduğunu düşünüyorsanız ödeme bilgileriyle desteğe yazın.",
+    exchangeTitle: "Değişim",
+    exchange:
+      "Bir ürün veya bakiye türünü başka birine çevirme hizmeti sunmuyoruz. Satın alınan strateji erişimi ve harcanmış birimler dönüştürülemez veya takas edilemez.",
+  },
 };
 
 export default function PaymentRefundsPage() {

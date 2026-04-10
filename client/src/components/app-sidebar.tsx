@@ -52,6 +52,7 @@ export function AppSidebar() {
     pt: { contacts: "Contactos", rules: "Regras", howTo: "Como usar" },
     zh: { contacts: "联系我们", rules: "规则", howTo: "如何使用" },
     id: { contacts: "Kontak", rules: "Aturan", howTo: "Cara menggunakan" },
+    tr: { contacts: "İletişim", rules: "Kurallar", howTo: "Nasıl kullanılır" },
   };
   const info = infoLabels[language ?? "en"] ?? infoLabels.en;
   const infoItems = [

@@ -92,6 +92,17 @@ const PRIVACY_TEXT: Record<
     responsibility:
       "Dengan menggunakan platform, Anda menyetujui pemrosesan data yang dijelaskan. Anda dapat meminta penghapusan akun dan data terkait dengan menghubungi dukungan.",
   },
+  tr: {
+    title: "Gizlilik politikası",
+    intro:
+      "Bu sayfa SpinStrategy Premium platformunu kullanırken kişisel verilerinizi nasıl işlediğimizi ve koruduğumuzu açıklar.",
+    data:
+      "Yalnızca hesabınızı oluşturmak ve sürdürmek, satın alınan stratejilere erişim sağlamak ve oturumlarınızı güvence altına almak için gerekli verileri işleriz (ör. e-posta ve teknik günlükler). Kişisel verilerinizi pazarlama amacıyla üçüncü taraflara satmayız veya paylaşmayız.",
+    cookies:
+      "Platform, oturumunuzu açık tutmak, dil tercihinizi hatırlamak ve güvenliği artırmak için teknik çerezler ve benzeri teknolojiler kullanabilir.",
+    responsibility:
+      "Platformu kullanarak açıklanan veri işlemeyi kabul edersiniz. Hesabınızın ve ilgili verilerin silinmesini destek ekibine başvurarak talep edebilirsiniz.",
+  },
 };
 
 export default function PrivacyPage() {

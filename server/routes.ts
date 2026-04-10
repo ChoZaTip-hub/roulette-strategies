@@ -1844,6 +1844,13 @@ export async function registerRoutes(
     } catch (err) { next(err); }
   });
 
+  app.get("/api/admin/strategies/play-stats", requireAdmin, async (req, res, next) => {
+    try {
+      const stats = await storage.getAdminStrategyPlayStats();
+      res.json(stats);
+    } catch (err) { next(err); }
+  });
+
   app.get("/api/admin/tables", requireAdmin, async (req, res, next) => {
     try {
       const tables = await storage.getAdminRuleTables();

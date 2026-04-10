@@ -92,6 +92,17 @@ const TERMS_TEXT: Record<
     responsibility:
       "Dengan menggunakan platform Anda mengonfirmasi berusia minimal 18 tahun (atau lebih jika diwajibkan di yurisdiksi Anda), memahami risiko perjudian, dan setuju bermain secara bertanggung jawab. Tim layanan tidak bertanggung jawab atas kerugian atau konsekuensi dari penggunaan strategi atau rekomendasi.",
   },
+  tr: {
+    title: "Kamu teklifi ve kullanım şartları",
+    intro:
+      "Bu sayfa SpinStrategy Premium platformunun temel kamu teklifi ve kullanım koşullarını açıklar.",
+    nature:
+      "Platform, rulet için yalnızca bilgilendirici ve eğitim amaçlı analitik araçlar ve strateji önerileri sunar. Kumar operatörü, kumarhane, aracı kurum veya finansal danışman değildir; oyun sonuçlarına yönelik bahis veya ödeme kabul etmez veya işlemez.",
+    noGuarantee:
+      "Tüm stratejiler, öneriler ve sonuçlar kazanç veya kar garantisi olmaksızın sunulur. Geçmiş sonuçlar geleceği garanti etmez. Platformdaki bilgileri nasıl kullandığınızdan yalnızca siz sorumlusunuz.",
+    responsibility:
+      "Platformu kullanarak en az 18 yaşında olduğunuzu (veya yargı bölgenizde daha yüksek bir yaş gerekiyorsa buna uyduğunuzu), kumar risklerini anladığınızı ve sorumlu oynayacağınızı onaylarsınız. Hizmet ekibi, strateji veya önerilerin kullanımından doğan kayıplardan veya sonuçlardan sorumlu tutulamaz.",
+  },
 };
 
 export default function TermsPage() {

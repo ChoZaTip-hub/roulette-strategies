@@ -113,6 +113,10 @@ export default function Home() {
       line1: "Rekomendasi real-time.",
       line2: "Strategi untuk profesional.",
     },
+    tr: {
+      line1: "Gerçek zamanlı öneriler.",
+      line2: "Profesyoneller için stratejiler.",
+    },
   };
   const heroHeadline = heroHeadlineByLang[language] ?? heroHeadlineByLang.en;
   const profitLabelByLang: Record<string, string> = {
@@ -124,6 +128,7 @@ export default function Home() {
     pt: "Lucro",
     zh: "盈利",
     id: "Keuntungan",
+    tr: "Kâr",
   };
   const usersLabelByLang: Record<string, string> = {
     en: "Users",
@@ -134,6 +139,7 @@ export default function Home() {
     pt: "Usuários",
     zh: "用户",
     id: "Pengguna",
+    tr: "Kullanıcı",
   };
   const profitLabel = profitLabelByLang[language] ?? profitLabelByLang.en;
   const usersLabel = usersLabelByLang[language] ?? usersLabelByLang.en;

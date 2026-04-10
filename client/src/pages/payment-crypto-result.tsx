@@ -51,6 +51,17 @@ const PAYMENT_CRYPTO_RESULT: Record<
     backTopup: "Kembali ke isi saldo",
     backDashboard: "Ke dasbor",
   },
+  tr: {
+    title: "Kripto ödeme sonucu",
+    successTitle: "Ödeme başarıyla işlendi",
+    failedTitle: "Ödeme başarısız",
+    cancelledTitle: "Ödeme iptal edildi",
+    successHint: "Bakiye, işlem onaylandıktan sonra güncellenir.",
+    failedHint: "Tekrar deneyin veya başka bir ödeme yöntemi seçin.",
+    cancelledHint: "Ödeme sayfasından transferi tamamlamadan döndünüz.",
+    backTopup: "Yüklemeye dön",
+    backDashboard: "Panele git",
+  },
 };
 
 export default function PaymentCryptoResultPage() {

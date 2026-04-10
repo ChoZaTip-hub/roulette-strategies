@@ -48,6 +48,11 @@ const FOOTER_TEXT: Record<string, { main: string; ageNote: string }> = {
     main: "Ini bukan permainan atau produk keuangan dan bukan ajakan untuk berjudi atau mengunjungi kasino. Rekomendasi hanya bersifat informasi.",
     ageNote: "Hanya 18+ dan harus disadari.",
   },
+  tr: {
+    main:
+      "Bu bir oyun veya finansal ürün değildir; kumar oynamaya veya kumarhane ziyaretine çağrı niteliği taşımaz. Öneriler yalnızca bilgilendiricidir.",
+    ageNote: "Yalnızca 18+ ve bilinçli kullanım.",
+  },
 };
 
 const LEGAL_LINKS: Record<
@@ -109,6 +114,13 @@ const LEGAL_LINKS: Record<
     disclaimer: "Penafian",
     paymentRefunds: "Pembayaran & pengembalian",
     contacts: "Kontak",
+  },
+  tr: {
+    privacy: "Gizlilik politikası",
+    terms: "Kamu teklifi ve şartlar",
+    disclaimer: "Sorumluluk reddi",
+    paymentRefunds: "Ödeme ve iadeler",
+    contacts: "İletişim",
   },
 };
 

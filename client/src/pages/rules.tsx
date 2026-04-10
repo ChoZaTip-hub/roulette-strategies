@@ -149,6 +149,25 @@ const RULES_I18N: Record<
       "Setelah akun dihapus karena alasan tersebut (atau sesuai kebijakan kami), email atau nomor telepon yang sama tidak dapat digunakan untuk mendaftar lagi — platform menerapkan pembatasan ini secara teknis pada sistem registrasi.",
     age: "Platform ini hanya untuk dewasa (18+). Gunakan rekomendasi secara bertanggung jawab. Ini bukan nasihat perjudian atau ajakan bermain; hanya untuk informasi dan edukasi.",
   },
+  tr: {
+    title: "Kurallar",
+    intro: "SpinStrategy Premium platformunun özet kuralları ve ilkeleri.",
+    strategiesTitle: "Stratejiler",
+    strategies:
+      "Stratejiler, son rulet sonucuna göre dikkate alınacak numaraları öneren analitik sistemlerdir. Dahili birimlerle stratejiye erişim satın alırsınız; her stratejinin birim cinsinden sabit bir fiyatı vardır.",
+    unitsTitle: "Birimler",
+    units:
+      "Birimler platformun dahili para birimidir. Cüzdanınızı birimle yükler ve stratejilerin kilidini açmak için harcarsınız. Birimler gerçek para değildir ve çekilemez.",
+    sessionsTitle: "Oturumlar",
+    sessions:
+      "Oynarken satın aldığınız bir strateji için bir oturum başlatırsınız. Masadaki son kazanan numarayı girer ve önerilen numaraları alırsınız. Oturumun kazanç ve durma limitleri vardır; her oturumdan sonra 24 saat bekleme uygulanır.",
+    misconductTitle: "Uyarı — dolandırıcılık ve kötüye kullanım",
+    misconduct:
+      "Dolandırıcılık, kötüye kullanım, kuralları aşmaya çalışma veya diğer kötü niyetli davranışlar için ödenen paranın iadesi veya dahili bakiye veya satın alınan erişim için tazminat olmaksızın profilinizi kalıcı olarak engelleyip silebiliriz.",
+    reregisterTech:
+      "Hesap bu nedenlerle (veya politikalarımıza uygun olarak) silindikten sonra aynı e-posta veya telefon numarasıyla yeniden kayıt mümkün değildir — platform bunu kayıt sisteminde teknik olarak uygular.",
+    age: "Platform yalnızca yetişkinler içindir (18+). Önerileri sorumlu kullanın. Bu kumar tavsiyesi veya oynamaya çağrı değildir; yalnızca bilgilendirme ve eğitim amaçlıdır.",
+  },
 };
 
 export default function RulesPage() {

@@ -50,7 +50,7 @@ export default function StrategiesPage() {
     const d = new Date(iso);
     if (Number.isNaN(d.getTime())) return null;
     return new Intl.DateTimeFormat(
-      language === "ru" ? "ru-RU" : language === "es" ? "es-ES" : language === "fr" ? "fr-FR" : language === "de" ? "de-DE" : language === "pt" ? "pt-PT" : language === "zh" ? "zh-CN" : language === "id" ? "id-ID" : "en-GB",
+      language === "ru" ? "ru-RU" : language === "es" ? "es-ES" : language === "fr" ? "fr-FR" : language === "de" ? "de-DE" : language === "pt" ? "pt-PT" : language === "zh" ? "zh-CN" : language === "id" ? "id-ID" : language === "tr" ? "tr-TR" : "en-GB",
       { day: "2-digit", month: "2-digit", year: "numeric" },
     ).format(d);
   };
@@ -63,6 +63,7 @@ export default function StrategiesPage() {
     pt: "Data",
     zh: "日期",
     id: "Tanggal",
+    tr: "Tarih",
   };
   const playedOnLabel = playedOnLabelByLang[language] ?? playedOnLabelByLang.en;
 

@@ -131,6 +131,10 @@ export interface IStorage {
   deleteStrategy(id: number): Promise<void>;
   setStrategyActive(id: number, isActive: boolean): Promise<void>;
   getAllStrategies(): Promise<any[]>;
+  /** Aggregates game_sessions by parent strategy (all versions). */
+  getAdminStrategyPlayStats(): Promise<
+    { strategyId: number; sessionCount: number; uniquePlayers: number }[]
+  >;
   getActiveStrategies(): Promise<any[]>;
   getStrategyVersion(versionId: number): Promise<StrategyVersion | undefined>;
   getStrategyRules(versionId: number): Promise<StrategyRule[]>;
@@ -856,6 +860,25 @@ class DatabaseStorage implements IStorage {
       }
     }
     return result;
+  }
+
+  async getAdminStrategyPlayStats(): Promise<
+    { strategyId: number; sessionCount: number; uniquePlayers: number }[]
+  > {
+    const rows = await db
+      .select({
+        strategyId: strategyVersions.strategyId,
+        sessionCount: sql<number>`count(*)::int`,
+        uniquePlayers: sql<number>`count(distinct ${gameSessions.userId})::int`,
+      })
+      .from(gameSessions)
+      .innerJoin(strategyVersions, eq(gameSessions.strategyVersionId, strategyVersions.id))
+      .groupBy(strategyVersions.strategyId);
+    return rows.map((r) => ({
+      strategyId: r.strategyId,
+      sessionCount: Number(r.sessionCount ?? 0),
+      uniquePlayers: Number(r.uniquePlayers ?? 0),
+    }));
   }
 
   async getActiveStrategies(): Promise<any[]> {

@@ -122,6 +122,18 @@ const CONTACTS_I18N: Record<
     success: "Terima kasih! Kami akan segera menghubungi Anda.",
     sendFailed: "Tidak dapat mengirim. Coba lagi atau kirim email langsung.",
   },
+  tr: {
+    title: "İletişim",
+    subtitle: "Bize mesaj gönderin, en kısa sürede yanıtlayalım.",
+    name: "Ad",
+    email: "E-posta",
+    phone: "Telefon",
+    question: "Mesaj",
+    questionPlaceholder: "Sorunuz",
+    send: "Gönder",
+    success: "Teşekkürler! Yakında size ulaşacağız.",
+    sendFailed: "Gönderilemedi. Tekrar deneyin veya doğrudan e-posta gönderin.",
+  },
 };
 
 export default function ContactsPage() {

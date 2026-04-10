@@ -36,6 +36,8 @@ function localeForDisplayNames(language?: string): string {
       return "zh-CN";
     case "id":
       return "id-ID";
+    case "tr":
+      return "tr-TR";
     case "en":
     default:
       return "en-US";
@@ -64,6 +66,8 @@ function countryLabel(language?: string): string {
       return "国家";
     case "id":
       return "Negara";
+    case "tr":
+      return "Ülke";
     case "en":
     default:
       return "Country";

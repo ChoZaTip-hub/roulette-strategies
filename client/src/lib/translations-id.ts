@@ -440,6 +440,12 @@ export const translationsId = {
     resetTimerMenuLabel: "Reset timer",
     resetTimerNoUsers: "Tidak ada pengguna untuk pencarian ini",
     resetTimerSuccess: "Timer direset",
+    playStatsTitle: "Statistik permainan",
+    playStatsHint:
+      "Sesi dimulai (setiap kali permainan dibuka), di semua versi strategi.",
+    playStatsStrategy: "Strategi",
+    playStatsSessions: "Sesi",
+    playStatsUniquePlayers: "Pemain unik",
   },
   common: {
     loading: "Memuat…",
