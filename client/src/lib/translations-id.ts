@@ -228,7 +228,6 @@ export const translationsId = {
     fifteenAnchor: "Jangkar (indeks nomor utama pertama)",
     fifteenAnchorPrev: "Kurangi indeks jangkar",
     fifteenAnchorNext: "Tambah indeks jangkar",
-    fifteenTimes15: "15 nomor",
     highlightedFifteenMode: "Sorot kuat: tiga utama. Lebih lembut: 12 lainnya yang tertutup.",
     roundHistory: "Riwayat putaran",
     clearRoundHistory: "Hapus riwayat putaran",

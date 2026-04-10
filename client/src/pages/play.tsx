@@ -664,9 +664,6 @@ export default function PlayPage() {
                     {language === "ru"
                       ? chipsWordRu(currentBetSize * (fifteenActive ? 15 : recommendedForUi.length))
                       : t.play.chips}
-                    {fifteenActive ? (
-                      <span className="text-muted-foreground/80"> ({t.play.fifteenTimes15})</span>
-                    ) : null}
                   </span>
                 </div>
               </>

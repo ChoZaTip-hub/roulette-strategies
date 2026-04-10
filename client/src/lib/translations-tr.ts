@@ -228,7 +228,6 @@ export const translationsTr = {
     fifteenAnchor: "Çapa (ilk ana numaranın indeksi)",
     fifteenAnchorPrev: "Çapa indeksini azalt",
     fifteenAnchorNext: "Çapa indeksini artır",
-    fifteenTimes15: "15 numara",
     highlightedFifteenMode: "Güçlü vurgu: üç ana. Daha hafif: diğer 12 kapsanan.",
     roundHistory: "Tur geçmişi",
     clearRoundHistory: "Tur geçmişini temizle",
