@@ -12,6 +12,7 @@ import { useToast } from "@/hooks/use-toast";
 import {
   PlayCircle, StopCircle, TrendingUp,
   Loader2, RotateCcw, CircleDot, Flame, Coins, Smartphone, X,
+  ChevronLeft, ChevronRight,
 } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import {
@@ -21,6 +22,8 @@ import {
   ROULETTE_NUMBERS,
   normalizeRouletteRecommendedNumbers,
   coerceStrategyRecommendedCount,
+  fifteenModeCardNumbers,
+  fifteenModeCellHighlight,
 } from "@shared/schema";
 import { playChipsSound } from "@/lib/sounds";
 import type { GameSession, GameStep, StrategyPurchase, StrategyVersion } from "@shared/schema";
@@ -215,6 +218,8 @@ function RouletteNumberGrid({
   lastInputNumber,
   highlightedText,
   rouletteOutside,
+  fifteenMode = false,
+  fifteenAnchorIndex = 0,
 }: {
   onSelect: (n: number) => void;
   disabled: boolean;
@@ -231,6 +236,8 @@ function RouletteNumberGrid({
     odd: string;
     high: string;
   };
+  fifteenMode?: boolean;
+  fifteenAnchorIndex?: number;
 }) {
   const redNumbers = [1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36];
 
@@ -245,15 +252,26 @@ function RouletteNumberGrid({
 
   const recommendedCountAt = (num: number) => recommendedNumbers.filter((n) => n === num).length;
 
+  const recommendClassForCell = (num: number, recCount: number): string => {
+    if (recCount <= 0) return "";
+    if (fifteenMode && recommendedNumbers.length > 0) {
+      const tier = fifteenModeCellHighlight(num, recommendedNumbers, fifteenAnchorIndex);
+      if (tier === "primary") return "roulette-cell-fifteen-primary";
+      if (tier === "secondary") return "roulette-cell-fifteen-secondary";
+    }
+    return "roulette-cell-recommended";
+  };
+
   const renderCell = (num: number, extraClass = "") => {
     const recCount = recommendedCountAt(num);
     const chipTotal = chipsPerNumber * recCount;
+    const recClass = recommendClassForCell(num, recCount);
     return (
     <button
       key={num}
       onClick={() => onSelect(num)}
       disabled={disabled}
-      className={`roulette-cell ${getCellColor(num)} ${recCount > 0 ? "roulette-cell-recommended" : ""} ${lastInputNumber === num ? "roulette-cell-flash" : ""} ${extraClass} flex flex-col items-center justify-center gap-0.5 text-white font-bold text-sm sm:text-base select-none disabled:opacity-50 disabled:cursor-not-allowed relative`}
+      className={`roulette-cell ${getCellColor(num)} ${recClass} ${lastInputNumber === num ? "roulette-cell-flash" : ""} ${extraClass} flex flex-col items-center justify-center gap-0.5 text-white font-bold text-sm sm:text-base select-none disabled:opacity-50 disabled:cursor-not-allowed relative`}
       data-testid={`button-input-${num}`}
     >
       <span className="relative z-[1] drop-shadow-[0_1px_2px_rgba(0,0,0,0.5)]">{num}</span>
@@ -458,6 +476,19 @@ export default function PlayPage() {
     },
   });
 
+  const anchorMutation = useMutation({
+    mutationFn: async (anchorIndex: number) => {
+      const res = await apiRequest("POST", "/api/sessions/anchor", { anchorIndex });
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/sessions/active"] });
+    },
+    onError: (error: Error) => {
+      toast({ title: t.play.error, description: error.message, variant: "destructive" });
+    },
+  });
+
   useEffect(() => {
     if (!activeSession) return;
     if (landscapeIntroSessionRef.current !== activeSession.id) {
@@ -492,8 +523,20 @@ export default function PlayPage() {
     const lastStep = session.steps.length > 0 ? session.steps[session.steps.length - 1] : null;
     const progressionPreset = coerceStrategyRecommendedCount(session.recommendedCount);
     const progressionLength = getMaxBetStepForRecommendedCount(progressionPreset);
-    const currentBetSize = getBetSize(session.stepIndex + 1, progressionPreset);
     const recommendedForUi = recommendedNumbersForPlayUi(session);
+    const fifteenActive = Boolean(session.fifteenMode);
+    const currentBetSize = fifteenActive
+      ? Math.max(1, session.fifteenLadderStep ?? 1) * Math.max(1, session.fifteenBetMultiplier ?? 1)
+      : getBetSize(session.stepIndex + 1, progressionPreset);
+    const cardThree =
+      fifteenActive && recommendedForUi.length > 0
+        ? fifteenModeCardNumbers(recommendedForUi, session.fifteenAnchorIndex ?? 0)
+        : recommendedForUi;
+    const anchorMax = Math.max(0, recommendedForUi.length - 1);
+    const anchorIdx = Math.min(
+      Math.max(0, session.fifteenAnchorIndex ?? 0),
+      anchorMax,
+    );
 
     return (
       <div className="max-w-5xl mx-auto px-3 sm:px-4 py-4 sm:py-8 relative">
@@ -518,8 +561,25 @@ export default function PlayPage() {
               />
             </div>
             <p className="text-xs sm:text-sm text-muted-foreground">
-              {t.play.step} {session.stepIndex + 1}/{progressionLength} | {t.play.betSize}: {currentBetSize}{" "}
-              {language === "ru" ? chipsWordRu(currentBetSize) + " " + t.play.chipsPerNumber : t.play.chipsPerNumber}
+              {fifteenActive ? (
+                <>
+                  {t.play.fifteenLadder}: {session.fifteenLadderStep ?? 1}/10 | {t.play.fifteenMultiplier}:{" "}
+                  {session.fifteenBetMultiplier ?? 1}× | {t.play.fifteenMissToDouble}:{" "}
+                  {session.fifteenConsecutiveMisses ?? 0}/10
+                  <br />
+                  {t.play.betSize}: {currentBetSize}{" "}
+                  {language === "ru"
+                    ? chipsWordRu(currentBetSize) + " " + t.play.chipsPerNumber
+                    : t.play.chipsPerNumber}
+                </>
+              ) : (
+                <>
+                  {t.play.step} {session.stepIndex + 1}/{progressionLength} | {t.play.betSize}: {currentBetSize}{" "}
+                  {language === "ru"
+                    ? chipsWordRu(currentBetSize) + " " + t.play.chipsPerNumber
+                    : t.play.chipsPerNumber}
+                </>
+              )}
             </p>
             <div className="mt-2 rounded-md border border-border/60 bg-muted/25 px-2.5 py-2">
               <div className="flex items-center justify-between gap-2 text-[11px] sm:text-xs">
@@ -579,20 +639,62 @@ export default function PlayPage() {
 
         <Card className="mb-4 sm:mb-6 casino-border-glow" data-testid="card-recommended-numbers">
           <CardHeader className="px-3 sm:px-6 pb-2 sm:pb-3 pt-3 sm:pt-6">
-            <CardTitle className="text-sm sm:text-base flex items-center gap-2" data-testid="text-recommended-title">
+            <CardTitle className="text-sm sm:text-base flex items-center gap-2 flex-wrap" data-testid="text-recommended-title">
               <CircleDot className="h-4 w-4 text-amber-500" />
               <span className="font-display tracking-wide">{t.play.recommendedNumbers}</span>
-              <Badge variant="secondary" className="ml-1">{recommendedForUi.length}</Badge>
+              <Badge variant="secondary" className="ml-1">
+                {fifteenActive ? cardThree.length : recommendedForUi.length}
+              </Badge>
+              {fifteenActive ? (
+                <Badge variant="outline" className="text-[10px] sm:text-xs font-normal">
+                  15-{t.play.fifteenModeShort}
+                </Badge>
+              ) : null}
             </CardTitle>
           </CardHeader>
           <CardContent className="px-3 sm:px-6 pb-3 sm:pb-6">
+            {fifteenActive ? (
+              <p className="text-[11px] sm:text-xs text-muted-foreground font-description mb-3 leading-relaxed">
+                {t.play.fifteenModeInfo}
+              </p>
+            ) : null}
             {recommendedForUi.length > 0 ? (
               <>
                 <div className="flex flex-wrap gap-1.5 sm:gap-2">
-                  {recommendedForUi.map((n, i) => (
+                  {(fifteenActive ? cardThree : recommendedForUi).map((n, i) => (
                     <RouletteNumber key={`${i}-${n}`} num={n} size="lg" />
                   ))}
                 </div>
+                {fifteenActive && recommendedForUi.length === 15 ? (
+                  <div className="flex flex-wrap items-center gap-2 mt-3 pt-3 border-t border-border/50">
+                    <span className="text-xs sm:text-sm text-muted-foreground">{t.play.fifteenAnchor}</span>
+                    <div className="flex items-center gap-1">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="icon"
+                        className="h-8 w-8"
+                        disabled={anchorMutation.isPending || anchorIdx <= 0}
+                        onClick={() => anchorMutation.mutate(anchorIdx - 1)}
+                        aria-label={t.play.fifteenAnchorPrev}
+                      >
+                        <ChevronLeft className="h-4 w-4" />
+                      </Button>
+                      <span className="text-sm font-mono w-8 text-center tabular-nums">{anchorIdx}</span>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="icon"
+                        className="h-8 w-8"
+                        disabled={anchorMutation.isPending || anchorIdx >= anchorMax}
+                        onClick={() => anchorMutation.mutate(anchorIdx + 1)}
+                        aria-label={t.play.fifteenAnchorNext}
+                      >
+                        <ChevronRight className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  </div>
+                ) : null}
                 <div className="flex flex-wrap items-center gap-2 sm:gap-4 mt-3 pt-3 border-t border-border/50 text-xs sm:text-sm text-muted-foreground">
                   <span>
                     {t.play.betSize} <strong className="text-foreground">{currentBetSize}</strong>{" "}
@@ -600,8 +702,16 @@ export default function PlayPage() {
                   </span>
                   <span className="text-border">|</span>
                   <span>
-                    {t.play.total}: <strong className="text-foreground">{currentBetSize * recommendedForUi.length}</strong>{" "}
-                    {language === "ru" ? chipsWordRu(currentBetSize * recommendedForUi.length) : t.play.chips}
+                    {t.play.total}:{" "}
+                    <strong className="text-foreground">
+                      {currentBetSize * (fifteenActive ? 15 : recommendedForUi.length)}
+                    </strong>{" "}
+                    {language === "ru"
+                      ? chipsWordRu(currentBetSize * (fifteenActive ? 15 : recommendedForUi.length))
+                      : t.play.chips}
+                    {fifteenActive ? (
+                      <span className="text-muted-foreground/80"> ({t.play.fifteenTimes15})</span>
+                    ) : null}
                   </span>
                 </div>
               </>
@@ -636,8 +746,12 @@ export default function PlayPage() {
             recommendedNumbers={recommendedForUi}
             chipsPerNumber={currentBetSize}
             lastInputNumber={lastStep?.inputNumber ?? session.lastWinningNumber ?? null}
-            highlightedText={t.play.highlightedRecommended}
+            highlightedText={
+              fifteenActive ? t.play.highlightedFifteenMode : t.play.highlightedRecommended
+            }
             rouletteOutside={rouletteOutside}
+            fifteenMode={fifteenActive}
+            fifteenAnchorIndex={anchorIdx}
           />
         </div>
 
@@ -678,7 +792,9 @@ export default function PlayPage() {
                       <span className="text-[10px] sm:text-xs text-muted-foreground w-4 text-right flex-shrink-0">#{session.steps.length - idx}</span>
                       <RouletteNumber num={step.inputNumber} size="sm" />
                       <span className="text-xs sm:text-sm text-muted-foreground truncate">
-                        {step.betSize}x{(step.recommendedNumbers as number[]).length}
+                        {fifteenActive && (step.recommendedNumbers as number[]).length === 15
+                          ? `${step.betSize}×15`
+                          : `${step.betSize}x${(step.recommendedNumbers as number[]).length}`}
                       </span>
                     </div>
                     <div className="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">

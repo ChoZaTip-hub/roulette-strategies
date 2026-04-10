@@ -1701,24 +1701,58 @@ export async function registerRoutes(
       const recCap = coerceStrategyRecommendedCount(version?.recommendedCount);
       const maxBetStep = getMaxBetStepForRecommendedCount(recCap);
 
-      const steps = session.steps;
       const previousRecommended = session.recommendedNumbers;
       const isWin = previousRecommended.length > 0 && previousRecommended.includes(inputNumber);
-      const betSize = getBetSize(session.stepIndex + 1, recCap);
 
       let newBalance = session.balanceChips;
       let newStepIndex = session.stepIndex;
       let newWinsCount = session.winsCount ?? 0;
+      let betSize: number;
+      let newFifteenLadder = session.fifteenLadderStep ?? 1;
+      let newFifteenMult = session.fifteenBetMultiplier ?? 1;
+      let newFifteenMisses = session.fifteenConsecutiveMisses ?? 0;
+      let newFifteenAwaiting = session.fifteenAwaitingFirstWin ?? true;
 
-      if (previousRecommended.length > 0) {
-        const totalStake = betSize * previousRecommended.length;
-        if (isWin) {
-          newBalance += (betSize * 36) - totalStake;
-          newStepIndex = 0;
-          newWinsCount += 1;
-        } else {
-          newBalance -= totalStake;
-          newStepIndex = session.stepIndex + 1;
+      if (session.fifteenMode) {
+        const betPerNumber =
+          Math.max(1, session.fifteenLadderStep ?? 1) * Math.max(1, session.fifteenBetMultiplier ?? 1);
+        betSize = betPerNumber;
+
+        if (previousRecommended.length > 0) {
+          const totalStake = betPerNumber * 15;
+          if (isWin) {
+            newBalance += betPerNumber * 36 - totalStake;
+            if (newFifteenAwaiting) {
+              newFifteenAwaiting = false;
+            } else {
+              newFifteenLadder = Math.min(10, newFifteenLadder + 1);
+            }
+            newWinsCount += 1;
+          } else {
+            newBalance -= totalStake;
+            newFifteenLadder = 1;
+            newFifteenAwaiting = true;
+            newFifteenMisses += 1;
+            if (newFifteenMisses >= 10) {
+              newFifteenMult *= 2;
+              newFifteenMisses = 0;
+            }
+          }
+        }
+        newStepIndex = 0;
+      } else {
+        betSize = getBetSize(session.stepIndex + 1, recCap);
+
+        if (previousRecommended.length > 0) {
+          const totalStake = betSize * previousRecommended.length;
+          if (isWin) {
+            newBalance += betSize * 36 - totalStake;
+            newStepIndex = 0;
+            newWinsCount += 1;
+          } else {
+            newBalance -= totalStake;
+            newStepIndex = session.stepIndex + 1;
+          }
         }
       }
 
@@ -1735,14 +1769,13 @@ export async function registerRoutes(
 
       let sessionEnded = false;
       let finalStatus = "ACTIVE";
-      const playedFinalProgressionStep = previousRecommended.length > 0 && (session.stepIndex + 1) >= maxBetStep;
+      const playedFinalProgressionStep =
+        !session.fifteenMode && previousRecommended.length > 0 && (session.stepIndex + 1) >= maxBetStep;
 
       if (newWinsCount >= (session.maxWins ?? 1)) {
         sessionEnded = true;
         finalStatus = "WON";
       } else if (playedFinalProgressionStep && !isWin) {
-        // End only when the final progression step is missed.
-        // If it wins and maxWins is not reached, progression resets to step 1.
         sessionEnded = true;
         finalStatus = "LOST";
       }
@@ -1752,6 +1785,14 @@ export async function registerRoutes(
         stepIndex: newStepIndex,
         winsCount: newWinsCount,
         lastWinningNumber: inputNumber,
+        ...(session.fifteenMode
+          ? {
+              fifteenLadderStep: newFifteenLadder,
+              fifteenBetMultiplier: newFifteenMult,
+              fifteenConsecutiveMisses: newFifteenMisses,
+              fifteenAwaitingFirstWin: newFifteenAwaiting,
+            }
+          : {}),
         ...(sessionEnded
           ? {
               status: finalStatus as any,
@@ -1769,9 +1810,9 @@ export async function registerRoutes(
         }
       }
 
-      // Purchase cooldown (24h) is handled by expiresAt on the purchase.
-      // We do NOT invalidate the purchase when a session ends; instead,
-      // we hide the strategy from playable/owned UI based on last session status.
+      const nextBetSize = session.fifteenMode
+        ? Math.max(1, newFifteenLadder) * Math.max(1, newFifteenMult)
+        : getBetSize(newStepIndex + 1, recCap);
 
       res.json({
         step,
@@ -1780,8 +1821,36 @@ export async function registerRoutes(
         sessionEnded,
         status: finalStatus,
         recommendedNumbers,
-        betSize: getBetSize(newStepIndex + 1, recCap),
+        betSize: nextBetSize,
       });
+    } catch (err) { next(err); }
+  });
+
+  app.post("/api/sessions/anchor", requireAuth, async (req, res, next) => {
+    try {
+      const raw = (req.body as { anchorIndex?: unknown })?.anchorIndex;
+      const anchorIndex = typeof raw === "number" ? raw : parseInt(String(raw ?? ""), 10);
+      if (!Number.isFinite(anchorIndex)) {
+        return res.status(400).json({ message: "anchorIndex required" });
+      }
+
+      const session = await storage.getActiveSession(req.user!.id);
+      if (!session) {
+        return res.status(400).json({ message: "No active session" });
+      }
+      if (!session.fifteenMode) {
+        return res.status(400).json({ message: "Anchor is only available in 15-number mode" });
+      }
+
+      const full = normalizeRouletteRecommendedNumbers(session.recommendedNumbers, 15);
+      const len = full.length;
+      if (len === 0) {
+        return res.status(400).json({ message: "No recommendation list yet" });
+      }
+      const clamped = Math.max(0, Math.min(Math.floor(anchorIndex), len - 1));
+
+      await storage.updateGameSession(session.id, { fifteenAnchorIndex: clamped });
+      res.json({ ok: true, fifteenAnchorIndex: clamped });
     } catch (err) { next(err); }
   });
 

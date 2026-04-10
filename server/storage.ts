@@ -1620,9 +1620,26 @@ class DatabaseStorage implements IStorage {
       }
     }
 
+    const version = await this.getStrategyVersion(strategyVersionId);
+    const cap = coerceStrategyRecommendedCount(version?.recommendedCount);
+    const fifteen = cap === 15;
+
     const [session] = await db
       .insert(gameSessions)
-      .values({ userId, strategyVersionId, winLimit, maxWins, winsCount: 0 })
+      .values({
+        userId,
+        strategyVersionId,
+        winLimit,
+        maxWins,
+        winsCount: 0,
+        stepIndex: 0,
+        fifteenMode: fifteen,
+        fifteenAnchorIndex: fifteen ? 3 : 0,
+        fifteenBetMultiplier: 1,
+        fifteenConsecutiveMisses: 0,
+        fifteenLadderStep: 1,
+        fifteenAwaitingFirstWin: fifteen,
+      })
       .returning();
     return session;
   }
@@ -1717,8 +1734,17 @@ class DatabaseStorage implements IStorage {
         ? session.steps[session.steps.length - 1]!.inputNumber
         : null;
     await db.delete(gameSteps).where(eq(gameSteps.sessionId, session.id));
+    const patch: Partial<GameSession> = {};
     if (lastInput !== null) {
-      await this.updateGameSession(session.id, { lastWinningNumber: lastInput });
+      patch.lastWinningNumber = lastInput;
+    }
+    if (session.fifteenMode) {
+      patch.fifteenLadderStep = 1;
+      patch.fifteenAwaitingFirstWin = true;
+      patch.fifteenConsecutiveMisses = 0;
+    }
+    if (Object.keys(patch).length > 0) {
+      await this.updateGameSession(session.id, patch);
     }
   }
 

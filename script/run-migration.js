@@ -22,6 +22,7 @@ const migrationFiles = [
   "007_add_payment_prefs_and_card_stub.sql",
   "008_add_admin_tables.sql",
   "009_game_sessions_last_winning_number.sql",
+  "010_game_sessions_fifteen_mode.sql",
 ];
 
 const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });

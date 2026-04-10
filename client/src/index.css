@@ -405,6 +405,58 @@ html {
     z-index: 1;
   }
 
+  /* 15-number mode: softer ring on all 15 covered numbers */
+  .roulette-cell-fifteen-secondary {
+    z-index: 2;
+    isolation: isolate;
+  }
+  .roulette-cell-fifteen-secondary::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    box-shadow: inset 0 0 0 1px hsl(48 70% 52% / 0.55);
+    animation: recommend-ring-pulse-soft 2.6s ease-in-out infinite;
+  }
+  .roulette-cell-fifteen-secondary > span,
+  .roulette-cell-fifteen-secondary .bet-chip {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Stronger ring + pulse for the three “main” numbers */
+  .roulette-cell-fifteen-primary {
+    z-index: 3;
+    isolation: isolate;
+  }
+  .roulette-cell-fifteen-primary::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    box-shadow:
+      inset 0 0 0 2px hsl(48 95% 62%),
+      0 0 12px hsl(48 90% 50% / 0.35);
+    animation: recommend-ring-pulse 1.8s ease-in-out infinite;
+  }
+  .roulette-cell-fifteen-primary > span,
+  .roulette-cell-fifteen-primary .bet-chip {
+    position: relative;
+    z-index: 1;
+  }
+
+  @keyframes recommend-ring-pulse-soft {
+    0%,
+    100% {
+      opacity: 0.75;
+    }
+    50% {
+      opacity: 1;
+    }
+  }
+
   .bet-chip {
     --chip-gold: hsl(43 85% 52%);
     --chip-gold-light: hsl(48 95% 68%);

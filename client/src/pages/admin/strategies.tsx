@@ -66,6 +66,8 @@ function adminRecommendedCountProgressionHint(
       return t.recommendedCountNineProgression;
     case 12:
       return t.recommendedCountTwelveProgression;
+    case 15:
+      return t.recommendedCountFifteenProgression;
     default:
       return null;
   }
@@ -274,6 +276,11 @@ function StrategyForm({
               })}
             </SelectContent>
           </Select>
+          {recommendedCount === 15 ? (
+            <p className="text-xs text-muted-foreground leading-relaxed">
+              {t.adminStrategies.recommendedFifteenModeHint}
+            </p>
+          ) : null}
         </div>
         {/* winLimit (balance win limit) intentionally hidden in admin UI per UX request */}
         <div className="space-y-2">

@@ -309,6 +309,17 @@ export const gameSessions = pgTable("game_sessions", {
   winsCount: integer("wins_count").notNull().default(0),
   /** Last winning number entered; used when game_steps are cleared but session state must continue. */
   lastWinningNumber: integer("last_winning_number"),
+  /** When strategy version recommendedCount === 15: 15-slot table bets, short ladder, anchor for “main three”. */
+  fifteenMode: boolean("fifteen_mode").notNull().default(false),
+  /** Index into ordered recommendation list (0..len-1); default 3 at session start. */
+  fifteenAnchorIndex: integer("fifteen_anchor_index").notNull().default(0),
+  /** Doubles every 10 consecutive full misses (15-number miss). */
+  fifteenBetMultiplier: integer("fifteen_bet_multiplier").notNull().default(1),
+  fifteenConsecutiveMisses: integer("fifteen_consecutive_misses").notNull().default(0),
+  /** Base chips per single number before fifteenBetMultiplier (1–10). */
+  fifteenLadderStep: integer("fifteen_ladder_step").notNull().default(1),
+  /** Until first win after start or after a full miss ladder reset. */
+  fifteenAwaitingFirstWin: boolean("fifteen_awaiting_first_win").notNull().default(true),
   startedAt: timestamp("started_at").notNull().defaultNow(),
   endedAt: timestamp("ended_at"),
   cooldownUntil: timestamp("cooldown_until"),
@@ -385,6 +396,38 @@ export function coerceStrategyRecommendedCount(raw: unknown): number {
   const n = Math.floor(Number(raw));
   if ((STRATEGY_RECOMMENDED_COUNT_OPTIONS as readonly number[]).includes(n)) return n;
   return 5;
+}
+
+/** Special play mode: exactly 15 recommended numbers in the strategy version preset. */
+export function isFifteenRecommendedMode(recommendedCount: unknown): boolean {
+  return coerceStrategyRecommendedCount(recommendedCount) === 15;
+}
+
+/**
+ * The three “main” numbers on the recommendation card: slots immediately before anchor index.
+ * If anchor &lt; 3, returns the first three entries (or fewer if list shorter).
+ */
+export function fifteenModeCardNumbers(fullOrdered: number[], anchorIndex: number): number[] {
+  const n = fullOrdered.length;
+  if (n === 0) return [];
+  const a = Math.max(0, Math.min(Math.floor(anchorIndex), n - 1));
+  if (a < 3) {
+    return fullOrdered.slice(0, Math.min(3, n));
+  }
+  return [fullOrdered[a - 3]!, fullOrdered[a - 2]!, fullOrdered[a - 1]!];
+}
+
+export type FifteenCellHighlight = "none" | "secondary" | "primary";
+
+export function fifteenModeCellHighlight(
+  slotNumber: number,
+  fullOrdered: number[],
+  anchorIndex: number,
+): FifteenCellHighlight {
+  if (!fullOrdered.some((x) => x === slotNumber)) return "none";
+  const mains = fifteenModeCardNumbers(fullOrdered, anchorIndex);
+  if (mains.some((x) => x === slotNumber)) return "primary";
+  return "secondary";
 }
 
 /**
