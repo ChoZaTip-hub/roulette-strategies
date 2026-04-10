@@ -285,7 +285,7 @@ function RouletteNumberGrid({
     <div className="roulette-table-border rounded-md" data-testid="roulette-table">
       <div className="roulette-table rounded-sm p-2 sm:p-4">
         <div
-          className="grid"
+          className="grid roulette-main-grid"
           style={{
             gridTemplateColumns: "minmax(1.8rem, 2.5rem) repeat(12, 1fr)",
             gridTemplateRows: "repeat(3, minmax(2.8rem, 1fr))",
@@ -322,14 +322,14 @@ function RouletteNumberGrid({
           <div className="flex items-center justify-center text-white/50 text-[10px] sm:text-xs font-semibold py-1.5 sm:py-1.5 border border-white/8">{rouletteOutside.high}</div>
         </div>
 
-        {recommendedNumbers.length > 0 && (
+        {recommendedNumbers.length > 0 && !fifteenMode && highlightedText ? (
           <div className="mt-3 flex items-center gap-2 px-1">
             <div className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
             <span className="text-amber-300/80 text-xs font-medium tracking-wide">
               {highlightedText}
             </span>
           </div>
-        )}
+        ) : null}
       </div>
     </div>
   );
@@ -630,19 +630,9 @@ export default function PlayPage() {
               <Badge variant="secondary" className="ml-1">
                 {fifteenActive ? cardThree.length : recommendedForUi.length}
               </Badge>
-              {fifteenActive ? (
-                <Badge variant="outline" className="text-[10px] sm:text-xs font-normal">
-                  15-{t.play.fifteenModeShort}
-                </Badge>
-              ) : null}
             </CardTitle>
           </CardHeader>
           <CardContent className="px-3 sm:px-6 pb-3 sm:pb-6">
-            {fifteenActive ? (
-              <p className="text-[11px] sm:text-xs text-muted-foreground font-description mb-3 leading-relaxed">
-                {t.play.fifteenModeInfo}
-              </p>
-            ) : null}
             {recommendedForUi.length > 0 ? (
               <>
                 <div className="flex flex-wrap gap-1.5 sm:gap-2">
@@ -698,9 +688,7 @@ export default function PlayPage() {
             recommendedNumbers={recommendedForUi}
             chipsPerNumber={currentBetSize}
             lastInputNumber={lastStep?.inputNumber ?? session.lastWinningNumber ?? null}
-            highlightedText={
-              fifteenActive ? t.play.highlightedFifteenMode : t.play.highlightedRecommended
-            }
+            highlightedText={t.play.highlightedRecommended}
             rouletteOutside={rouletteOutside}
             fifteenMode={fifteenActive}
             fifteenAnchorIndex={anchorIdx}
