@@ -383,10 +383,26 @@ html {
     background: linear-gradient(135deg, hsl(140 55% 30%) 0%, hsl(140 50% 22%) 100%);
   }
 
+  /* Stack above neighbors so the ring is not covered by adjacent cells; ring on ::after keeps 1px even inset. */
   .roulette-cell-recommended {
-    box-shadow: 0 0 0 2px hsl(45 93% 47%), 0 0 10px rgba(251, 191, 36, 0.35);
-    border: 2px solid hsl(45 93% 47%);
-    animation: recommend-pulse 2s ease-in-out infinite;
+    z-index: 2;
+    isolation: isolate;
+  }
+
+  .roulette-cell-recommended::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    box-shadow: inset 0 0 0 1px hsl(48 90% 58%);
+    animation: recommend-ring-pulse 2.2s ease-in-out infinite;
+  }
+
+  .roulette-cell-recommended > span,
+  .roulette-cell-recommended .bet-chip {
+    position: relative;
+    z-index: 1;
   }
 
   .bet-chip {
@@ -487,9 +503,14 @@ html {
   100% { box-shadow: none; }
 }
 
-@keyframes recommend-pulse {
-  0%, 100% { box-shadow: inset 0 0 8px rgba(255, 215, 0, 0.2), 0 0 4px rgba(255, 215, 0, 0.1); }
-  50% { box-shadow: inset 0 0 16px rgba(255, 215, 0, 0.4), 0 0 10px rgba(255, 215, 0, 0.25); }
+@keyframes recommend-ring-pulse {
+  0%,
+  100% {
+    box-shadow: inset 0 0 0 1px hsl(48 90% 58%), 0 0 5px rgba(251, 191, 36, 0.12);
+  }
+  50% {
+    box-shadow: inset 0 0 0 1px hsl(45 93% 62%), 0 0 11px rgba(251, 191, 36, 0.22);
+  }
 }
 
 @keyframes win-firework-burst {
