@@ -445,7 +445,6 @@ export const translationsId = {
       "Sesi dimulai (setiap kali permainan dibuka), di semua versi strategi.",
     playStatsStrategy: "Strategi",
     playStatsSessions: "Sesi",
-    playStatsUniquePlayers: "Pemain unik",
   },
   common: {
     loading: "Memuat…",

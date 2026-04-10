@@ -83,7 +83,6 @@ type FullStrategy = Strategy & {
 type StrategyPlayStatRow = {
   strategyId: number;
   sessionCount: number;
-  uniquePlayers: number;
 };
 
 type AdminUser = Omit<User, "passwordHash"> & { wallet: WalletType | null };
@@ -435,7 +434,6 @@ export default function AdminStrategies() {
       .map((s) => ({
         strategy: s,
         sessionCount: statsByStrategyId.get(s.id)?.sessionCount ?? 0,
-        uniquePlayers: statsByStrategyId.get(s.id)?.uniquePlayers ?? 0,
       }))
       .sort((a, b) => b.sessionCount - a.sessionCount);
   }, [strategies, statsByStrategyId]);
@@ -567,19 +565,15 @@ export default function AdminStrategies() {
                     <TableHead className="text-right w-28">
                       {t.adminStrategies.playStatsSessions}
                     </TableHead>
-                    <TableHead className="text-right w-36">
-                      {t.adminStrategies.playStatsUniquePlayers}
-                    </TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {strategyPlayStatsRows.map(({ strategy, sessionCount, uniquePlayers }) => (
+                  {strategyPlayStatsRows.map(({ strategy, sessionCount }) => (
                     <TableRow key={strategy.id}>
                       <TableCell className="font-medium" translate="no">
                         {strategy.name}
                       </TableCell>
                       <TableCell className="text-right tabular-nums">{sessionCount}</TableCell>
-                      <TableCell className="text-right tabular-nums">{uniquePlayers}</TableCell>
                     </TableRow>
                   ))}
                 </TableBody>

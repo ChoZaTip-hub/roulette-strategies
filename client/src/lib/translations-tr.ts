@@ -456,7 +456,6 @@ export const translationsTr = {
       "Başlatılan oturumlar (oyun her açıldığında), stratejinin tüm sürümleri dahil.",
     playStatsStrategy: "Strateji",
     playStatsSessions: "Oturumlar",
-    playStatsUniquePlayers: "Benzersiz oyuncu",
   },
   common: {
     loading: "Yükleniyor…",
