@@ -368,7 +368,15 @@ html {
   .roulette-cell {
     position: relative;
     cursor: pointer;
-    border: 1px solid rgba(255,255,255,0.12);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+  }
+
+  /* Desktop: slightly thicker grid lines between numbers */
+  @media (min-width: 1024px) {
+    .roulette-cell {
+      border-width: 2px;
+      border-color: rgba(255, 255, 255, 0.13);
+    }
   }
 
   .roulette-cell-red {
@@ -416,7 +424,8 @@ html {
     inset: 0;
     z-index: 0;
     pointer-events: none;
-    box-shadow: inset 0 0 0 1px hsl(48 70% 52% / 0.55);
+    /* Same 1px ring as before; muted sage / felt green (not bright) */
+    box-shadow: inset 0 0 0 1px hsl(152 20% 42% / 0.62);
     animation: recommend-ring-pulse-soft 2.6s ease-in-out infinite;
   }
   .roulette-cell-fifteen-secondary > span,
