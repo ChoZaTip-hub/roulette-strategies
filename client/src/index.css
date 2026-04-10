@@ -368,26 +368,18 @@ html {
   .roulette-cell {
     position: relative;
     cursor: pointer;
+    box-sizing: border-box;
     border: 1px solid rgba(255, 255, 255, 0.12);
   }
 
   /*
-   * Wider viewports: clearly thicker cell edges on the main number grid.
-   * Use .roulette-table scope + 768px so split-screen / laptop still sees it (not only ≥1024).
-   * Slightly brighter line so 2px reads as visibly thicker, not just a blur merge.
+   * PC only (lg+): main number grid — thick visible rim.
+   * Tailwind preflight often zeroes `button` borders; use this scoped selector + !important
+   * so the change reliably wins. `roulette-main-grid` is only the 0–36 number block.
    */
-  @media (min-width: 768px) {
-    .roulette-table > .grid > .roulette-cell {
-      border-width: 2px;
-      border-style: solid;
-      border-color: rgba(255, 255, 255, 0.22);
-    }
-  }
-
-  @media (min-width: 1280px) {
-    .roulette-table > .grid > .roulette-cell {
-      border-width: 2px;
-      border-color: rgba(255, 255, 255, 0.28);
+  @media (min-width: 1024px) {
+    .roulette-table .roulette-main-grid > button.roulette-cell {
+      border: 3px solid rgba(255, 255, 255, 0.38) !important;
     }
   }
 
@@ -425,7 +417,7 @@ html {
     z-index: 1;
   }
 
-  /* 15-number mode: softer ring on all 15 covered numbers */
+  /* 15-number mode: 12 non-main cells — white inner rim */
   .roulette-cell-fifteen-secondary {
     z-index: 2;
     isolation: isolate;
@@ -436,8 +428,7 @@ html {
     inset: 0;
     z-index: 0;
     pointer-events: none;
-    /* 1px ring only. Light muted mint — visible on red/black/green cells; old dark green matched the felt. */
-    box-shadow: inset 0 0 0 1px hsl(145 30% 76% / 0.95);
+    box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.88);
     animation: recommend-ring-pulse-soft 2.6s ease-in-out infinite;
   }
   .roulette-cell-fifteen-secondary > span,
@@ -446,7 +437,7 @@ html {
     z-index: 1;
   }
 
-  /* Stronger ring + pulse for the three “main” numbers */
+  /* 15-number mode: 3 “main” cells — same gold ring as normal recommended play */
   .roulette-cell-fifteen-primary {
     z-index: 3;
     isolation: isolate;
@@ -457,15 +448,23 @@ html {
     inset: 0;
     z-index: 0;
     pointer-events: none;
-    box-shadow:
-      inset 0 0 0 2px hsl(48 95% 62%),
-      0 0 12px hsl(48 90% 50% / 0.35);
-    animation: recommend-ring-pulse 1.8s ease-in-out infinite;
+    box-shadow: inset 0 0 0 1px hsl(48 90% 58%);
+    animation: recommend-ring-pulse 2.2s ease-in-out infinite;
   }
   .roulette-cell-fifteen-primary > span,
   .roulette-cell-fifteen-primary .bet-chip {
     position: relative;
     z-index: 1;
+  }
+
+  /* Mobile / small screens: thicker gold rim on the three “main” fifteen-mode cells (pulse uses 1px on desktop) */
+  @media (max-width: 1023px) {
+    .roulette-cell-fifteen-primary::after {
+      animation: none;
+      box-shadow:
+        inset 0 0 0 3px hsl(48 92% 58%),
+        0 0 14px hsl(48 90% 50% / 0.42);
+    }
   }
 
   @keyframes recommend-ring-pulse-soft {
