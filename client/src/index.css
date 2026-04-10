@@ -448,8 +448,14 @@ html {
     inset: 0;
     z-index: 0;
     pointer-events: none;
-    box-shadow: inset 0 0 0 1px hsl(48 90% 58%);
-    animation: recommend-ring-pulse 2.2s ease-in-out infinite;
+    /*
+     * Three “main” fifteen-mode cells: always a thick gold rim.
+     * Do not use recommend-ring-pulse here — its keyframes only vary 1px inset, so on PC the ring never looked thicker.
+     */
+    animation: none;
+    box-shadow:
+      inset 0 0 0 3px hsl(48 92% 58%),
+      0 0 16px hsl(48 90% 50% / 0.44);
   }
   .roulette-cell-fifteen-primary > span,
   .roulette-cell-fifteen-primary .bet-chip {
@@ -457,13 +463,11 @@ html {
     z-index: 1;
   }
 
-  /* Mobile / small screens: thicker gold rim on the three “main” fifteen-mode cells (pulse uses 1px on desktop) */
-  @media (max-width: 1023px) {
+  @media (min-width: 1024px) {
     .roulette-cell-fifteen-primary::after {
-      animation: none;
       box-shadow:
-        inset 0 0 0 3px hsl(48 92% 58%),
-        0 0 14px hsl(48 90% 50% / 0.42);
+        inset 0 0 0 4px hsl(48 93% 58%),
+        0 0 22px hsl(48 90% 52% / 0.52);
     }
   }
 
