@@ -209,7 +209,13 @@ export default function StrategiesPage() {
     >
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 lg:gap-4 mb-4 lg:mb-8">
         <div>
-          <h1 className="text-xl sm:text-2xl font-display font-bold tracking-wide" data-testid="text-strategies-title">{t.strategies.title}</h1>
+          <h1
+            className="inline-flex items-center gap-2 text-xl sm:text-2xl font-display font-bold tracking-wide"
+            data-testid="text-strategies-title"
+          >
+            <Target className="h-5 w-5 sm:h-6 sm:w-6 shrink-0 text-amber-500/80" aria-hidden />
+            <span>{t.strategies.title}</span>
+          </h1>
           <p className="text-sm text-muted-foreground">{t.strategies.subtitle}</p>
         </div>
         <div className="hidden lg:flex flex-wrap items-center gap-2 lg:gap-3 justify-end">
