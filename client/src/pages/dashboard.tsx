@@ -6,7 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Wallet, ShoppingBag, PlayCircle, TrendingUp, Plus, ArrowRight, Coins } from "lucide-react";
+import { Wallet, ShoppingBag, PlayCircle, TrendingUp, Plus, ArrowRight, Coins, LayoutDashboard } from "lucide-react";
 import type { Wallet as WalletType, StrategyPurchase, GameSession } from "@shared/schema";
 
 export default function Dashboard() {
@@ -28,7 +28,13 @@ export default function Dashboard() {
   return (
     <div className="max-w-5xl mx-auto px-3 sm:px-4 py-4 sm:py-8">
       <div className="mb-6 sm:mb-8">
-        <h1 className="text-xl sm:text-2xl font-display font-bold tracking-wide" data-testid="text-dashboard-title">{t.dashboard.title}</h1>
+        <h1
+          className="inline-flex items-center gap-2 text-xl sm:text-2xl font-display font-bold tracking-wide"
+          data-testid="text-dashboard-title"
+        >
+          <LayoutDashboard className="h-5 w-5 sm:h-6 sm:w-6 shrink-0 text-amber-500/80" aria-hidden />
+          <span>{t.dashboard.title}</span>
+        </h1>
         <p className="text-sm text-muted-foreground truncate">
           {t.dashboard.welcomeBack}, {user?.email ?? user?.phone ?? ""}
         </p>

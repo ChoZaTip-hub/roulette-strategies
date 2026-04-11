@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Label } from "@/components/ui/label";
-import { History, Plus, Coins } from "lucide-react";
+import { History, Plus, Coins, Wallet } from "lucide-react";
 import type { Wallet as WalletType, UnitTopup } from "@shared/schema";
 
 export default function TopupPage() {
@@ -33,7 +33,13 @@ export default function TopupPage() {
   return (
     <div className="max-w-3xl mx-auto px-3 sm:px-4 py-4 sm:py-8">
       <div className="mb-6 sm:mb-8">
-        <h1 className="text-xl sm:text-2xl font-display font-bold tracking-wide" data-testid="text-topup-title">{t.topup.title}</h1>
+        <h1
+          className="inline-flex items-center gap-2 text-xl sm:text-2xl font-display font-bold tracking-wide"
+          data-testid="text-topup-title"
+        >
+          <Wallet className="h-5 w-5 sm:h-6 sm:w-6 shrink-0 text-amber-500/80" aria-hidden />
+          <span>{t.topup.title}</span>
+        </h1>
         <p className="text-sm text-muted-foreground">{t.topup.subtitle}</p>
         <p className="text-xs text-muted-foreground/90 mt-2 max-w-xl leading-relaxed">{t.billing.unitUsdParity}</p>
       </div>

@@ -18,7 +18,7 @@ import {
 } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
 import { Skeleton } from "@/components/ui/skeleton";
-import { KeyRound, Mail, Smartphone, Loader2, Users, Copy, Link2 } from "lucide-react";
+import { KeyRound, Mail, Smartphone, Loader2, Users, Copy, Link2, Settings } from "lucide-react";
 
 function buildReferralRegistrationUrl(referralCode: string): string {
   const params = new URLSearchParams({ tab: "register", ref: referralCode });
@@ -177,7 +177,10 @@ export default function AccountPage() {
   return (
     <div className="max-w-3xl mx-auto px-3 sm:px-4 py-4 sm:py-8">
       <div className="mb-6 sm:mb-8">
-        <h1 className="text-xl sm:text-2xl font-display font-bold tracking-wide">{t.nav.account}</h1>
+        <h1 className="inline-flex items-center gap-2 text-xl sm:text-2xl font-display font-bold tracking-wide">
+          <Settings className="h-5 w-5 sm:h-6 sm:w-6 shrink-0 text-amber-500/80" aria-hidden />
+          <span>{t.nav.account}</span>
+        </h1>
         <p className="text-sm text-muted-foreground">{a.subtitle}</p>
       </div>
 
