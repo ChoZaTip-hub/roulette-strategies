@@ -64,12 +64,20 @@ type SocialMediaIconLinksProps = {
   /** `sm` — footer; `md` / `lg` — contacts */
   size?: keyof typeof sizeClasses;
   className?: string;
+  /** Default `center` (e.g. contacts); `start` for footer under brand/email on desktop */
+  justify?: "center" | "start";
 };
 
-export function SocialMediaIconLinks({ size = "md", className }: SocialMediaIconLinksProps) {
+export function SocialMediaIconLinks({ size = "md", className, justify = "center" }: SocialMediaIconLinksProps) {
   const box = sizeClasses[size];
   return (
-    <div className={cn("flex flex-wrap items-center justify-center gap-3", className)}>
+    <div
+      className={cn(
+        "flex flex-wrap items-center gap-3",
+        justify === "start" ? "justify-start" : "justify-center",
+        className,
+      )}
+    >
       {SOCIAL.map((item) => (
         <a
           key={item.id}

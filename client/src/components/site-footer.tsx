@@ -154,6 +154,9 @@ export function SiteFooter() {
             >
               {SITE_CONTACT_EMAIL}
             </a>
+            <div className="w-full pt-2 sm:pt-2.5 flex justify-center sm:justify-start">
+              <SocialMediaIconLinks size="sm" justify="start" className="gap-3.5" />
+            </div>
           </div>
           <p className="text-center sm:text-right w-full sm:flex-1 sm:min-w-0 max-w-[min(100%,42rem)] sm:max-w-none">
             <span className="block space-y-1.5 text-left sm:ml-auto sm:max-w-2xl sm:text-right">
@@ -196,9 +199,6 @@ export function SiteFooter() {
               {links.paymentRefunds}
             </span>
           </Link>
-        </div>
-        <div className="pt-4 border-t border-border/20">
-          <SocialMediaIconLinks size="sm" className="gap-3.5" />
         </div>
       </div>
     </footer>
