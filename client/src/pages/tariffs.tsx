@@ -52,6 +52,9 @@ export default function TariffsPage() {
           <p className="text-base sm:text-sm font-description text-muted-foreground tracking-wide mt-2 max-w-2xl">
             {t.tariffsPage.subtitle}
           </p>
+          <p className="text-base sm:text-sm font-description text-muted-foreground tracking-wide mt-2 max-w-2xl">
+            {t.tariffsPage.unitUsdNote}
+          </p>
         </div>
         <div className="flex flex-col items-stretch sm:items-end gap-2 shrink-0 w-full sm:w-auto sm:min-w-[11rem]">
           <Button asChild className="w-full sm:w-auto" data-testid="button-tariffs-buy">

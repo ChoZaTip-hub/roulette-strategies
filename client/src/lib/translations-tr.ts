@@ -165,6 +165,8 @@ export const translationsTr = {
     title: "Tarifeler",
     subtitle:
       "Şu anda satışta olan stratejilerin güncel fiyatları. Liste Stratejiler mağazasıyla aynıdır ve katalog değiştikçe güncellenir.",
+    unitUsdNote:
+      "1 birim = 1 USD ($): Ödeme sayfasında tutar ABD doları olarak gösterilir; bakiyenize aynı miktarda birim eklenir.",
     buyCta: "Satın al",
     payHint: "Kayıt sayfasına gider: hesap oluşturun, bakiye yükleyin ve Stratejiler’den satın alın.",
     empty: "Şu an listelenen strateji yok. Daha sonra tekrar deneyin.",

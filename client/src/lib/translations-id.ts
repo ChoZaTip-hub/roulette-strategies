@@ -165,6 +165,8 @@ export const translationsId = {
     title: "Tarif",
     subtitle:
       "Harga strategi yang sedang dijual. Daftar ini sama dengan toko Strategi dan diperbarui saat katalog berubah.",
+    unitUsdNote:
+      "1 unit = 1 USD ($): Di halaman pembayaran nominal dalam dolar AS; saldo Anda bertambah sama banyak dalam unit.",
     buyCta: "Beli",
     payHint: "Membuka pendaftaran: buat akun, isi saldo, lalu beli di Strategi.",
     empty: "Belum ada strategi. Periksa lagi nanti.",
