@@ -37,6 +37,9 @@ type AccountData = {
 
 type ContactField = "email" | "phone";
 
+/** Как заголовок «Аккаунт» (font-display + bold + tracking), без увеличения кегля секций. */
+const accountSectionHeadingClass = "font-display font-bold tracking-wide";
+
 export default function AccountPage() {
   const { toast } = useToast();
   const { t } = useI18n();
@@ -166,7 +169,7 @@ export default function AccountPage() {
 
   if (isLoading || !account) {
     return (
-      <div className="max-w-3xl mx-auto px-3 sm:px-4 py-4 sm:py-8">
+      <div className="max-w-3xl mx-auto px-3 sm:px-4 py-4 sm:py-8 font-description">
         <Skeleton className="h-8 w-64 mb-4" />
         <Skeleton className="h-48 w-full mb-4" />
         <Skeleton className="h-48 w-full" />
@@ -175,13 +178,13 @@ export default function AccountPage() {
   }
 
   return (
-    <div className="max-w-3xl mx-auto px-3 sm:px-4 py-4 sm:py-8">
+    <div className="max-w-3xl mx-auto px-3 sm:px-4 py-4 sm:py-8 font-description">
       <div className="mb-6 sm:mb-8">
         <h1 className="inline-flex items-center gap-2 text-xl sm:text-2xl font-display font-bold tracking-wide">
           <Settings className="h-5 w-5 sm:h-6 sm:w-6 shrink-0 text-amber-500/80" aria-hidden />
           <span>{t.nav.account}</span>
         </h1>
-        <p className="text-sm text-muted-foreground">{a.subtitle}</p>
+        <p className="text-sm text-muted-foreground tracking-wide">{a.subtitle}</p>
       </div>
 
       <div className="space-y-4">
@@ -189,7 +192,7 @@ export default function AccountPage() {
           <CardContent className="p-4 sm:p-6 space-y-4">
             <div className="flex items-center gap-2">
               <KeyRound className="h-4 w-4 text-primary" />
-              <h2 className="font-semibold">{a.passwordSection}</h2>
+              <h2 className={accountSectionHeadingClass}>{a.passwordSection}</h2>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -253,7 +256,7 @@ export default function AccountPage() {
           <CardContent className="p-4 sm:p-6 space-y-4">
             <div className="flex items-center gap-2">
               <Users className="h-4 w-4 text-primary" />
-              <h2 className="font-semibold">{a.referralSection}</h2>
+              <h2 className={accountSectionHeadingClass}>{a.referralSection}</h2>
             </div>
             <div className="space-y-2">
               <Label>{a.referralCodeLabel}</Label>
@@ -336,7 +339,7 @@ export default function AccountPage() {
           <CardContent className="p-4 sm:p-6 space-y-4">
             <div className="flex items-center gap-2">
               <Mail className="h-4 w-4 text-primary" />
-              <h2 className="font-semibold">{a.emailFieldLabel}</h2>
+              <h2 className={accountSectionHeadingClass}>{a.emailFieldLabel}</h2>
               {account.email ? (
                 <Badge variant="secondary" className="ml-2">{a.emailSet}</Badge>
               ) : (
@@ -374,7 +377,7 @@ export default function AccountPage() {
           <CardContent className="p-4 sm:p-6 space-y-4">
             <div className="flex items-center gap-2">
               <Smartphone className="h-4 w-4 text-primary" />
-              <h2 className="font-semibold">{a.phoneFieldLabel}</h2>
+              <h2 className={accountSectionHeadingClass}>{a.phoneFieldLabel}</h2>
               {account.phone ? (
                 <Badge variant="secondary" className="ml-2">{a.phoneSet}</Badge>
               ) : (
@@ -418,7 +421,7 @@ export default function AccountPage() {
           setVerifyField(null);
         }
       }}>
-        <DialogContent className="sm:max-w-md" data-testid="dialog-contact-verify">
+        <DialogContent className="sm:max-w-md font-description" data-testid="dialog-contact-verify">
           <DialogHeader>
             <DialogTitle>{a.contactVerifyTitle}</DialogTitle>
             <DialogDescription>{a.contactVerifyHint}</DialogDescription>
