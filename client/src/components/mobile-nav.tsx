@@ -114,13 +114,7 @@ export function MobileHamburgerMenu() {
       </SheetTrigger>
       <SheetContent side="right" className="w-[86vw] max-w-sm p-4 overflow-y-auto">
         <SheetHeader className="mb-2">
-          <SheetTitle
-            className={
-              isAdmin
-                ? "flex items-center gap-2 text-sm font-description font-bold tracking-wider uppercase casino-gold-text [&_svg]:text-amber-400"
-                : "flex items-center gap-2 text-sm font-description font-bold tracking-wider uppercase text-foreground"
-            }
-          >
+          <SheetTitle className="flex items-center gap-2 text-sm font-description font-bold tracking-wider uppercase casino-gold-text [&_svg]:text-amber-400">
             {isAdmin ? <Shield className="h-4 w-4 shrink-0" /> : null}
             {isAdmin ? `${t.nav.admin} ${menuLabel}` : menuLabel}
           </SheetTitle>
