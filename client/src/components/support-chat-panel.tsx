@@ -27,6 +27,8 @@ type ChatResponse = {
   aiUnavailable: boolean;
 };
 
+const SUPPORT_PANEL_GOLD = "#cea82b";
+
 export function SupportChatPanel({
   open,
   onOpenChange,
@@ -147,17 +149,20 @@ export function SupportChatPanel({
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent
         side="right"
-        className="flex h-full max-h-dvh w-full flex-col gap-0 overflow-hidden p-0 sm:max-w-md border-l border-amber-500/20 bg-background/95 backdrop-blur-md"
+        style={{ backgroundColor: SUPPORT_PANEL_GOLD }}
+        className="flex h-full max-h-dvh w-full flex-col gap-0 overflow-hidden p-0 sm:max-w-md border-l border-neutral-900/15 text-neutral-950 backdrop-blur-none"
       >
-        <SheetHeader className="space-y-1 border-b border-border/60 px-4 py-4 text-left">
-          <SheetTitle className="font-display text-amber-100">{s.contactSupport}</SheetTitle>
-          <SheetDescription className="text-xs sm:text-sm leading-relaxed">{s.chatIntro}</SheetDescription>
+        <SheetHeader className="space-y-1 border-b border-neutral-900/15 px-4 py-4 text-left">
+          <SheetTitle className="font-display text-neutral-950">{s.contactSupport}</SheetTitle>
+          <SheetDescription className="text-xs sm:text-sm leading-relaxed text-neutral-900/90">
+            {s.chatIntro}
+          </SheetDescription>
         </SheetHeader>
 
         <ScrollArea className="flex-1 min-h-0">
           <div className="space-y-3 px-4 py-4 pr-3">
             {messages.length === 0 && (
-              <p className="text-xs text-muted-foreground">{s.suggestedContact}</p>
+              <p className="text-xs text-neutral-900/80">{s.suggestedContact}</p>
             )}
             {messages.map((m, i) => (
               <div
@@ -165,26 +170,29 @@ export function SupportChatPanel({
                 className={cn(
                   "rounded-lg px-3 py-2 text-sm",
                   m.role === "user"
-                    ? "ml-6 bg-amber-500/15 text-foreground border border-amber-500/20"
-                    : "mr-4 bg-muted/50 text-foreground border border-border/50",
+                    ? "ml-6 border border-neutral-900/15 bg-white/35 text-neutral-950"
+                    : "mr-4 border border-neutral-900/15 bg-white/50 text-neutral-950",
                 )}
               >
                 {m.content}
               </div>
             ))}
             {loading && (
-              <div className="flex items-center gap-2 text-xs text-muted-foreground">
+              <div className="flex items-center gap-2 text-xs text-neutral-900/75">
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
                 {s.writing}
               </div>
             )}
 
             {formOpen && (
-              <div ref={formRef} className="rounded-lg border border-amber-500/25 bg-muted/25 px-3 py-3 space-y-3">
-                <p className="text-xs text-muted-foreground">{s.contactFormHint}</p>
-                <p className="text-[11px] text-muted-foreground">
+              <div
+                ref={formRef}
+                className="rounded-lg border border-neutral-900/15 bg-white/35 px-3 py-3 space-y-3"
+              >
+                <p className="text-xs text-neutral-900/85">{s.contactFormHint}</p>
+                <p className="text-[11px] text-neutral-900/80">
                   →{" "}
-                  <a className="underline text-amber-200/90" href={`mailto:${SITE_CONTACT_EMAIL}`}>
+                  <a className="underline text-neutral-950 font-medium" href={`mailto:${SITE_CONTACT_EMAIL}`}>
                     {SITE_CONTACT_EMAIL}
                   </a>
                 </p>
@@ -216,7 +224,7 @@ export function SupportChatPanel({
                       required
                       rows={4}
                       maxLength={10000}
-                      className="resize-y min-h-[100px] border border-input bg-muted/90 text-foreground shadow-sm dark:bg-muted/70"
+                      className="resize-y min-h-[100px] border border-neutral-900/20 bg-white text-neutral-950 shadow-sm"
                     />
                   </div>
                   <Button type="submit" className="w-full" disabled={formSending}>
@@ -229,14 +237,17 @@ export function SupportChatPanel({
           </div>
         </ScrollArea>
 
-        <div className="border-t border-border/60 space-y-2 px-4 py-3 shrink-0 bg-background/95">
+        <div
+          className="space-y-2 border-t border-neutral-900/15 px-4 py-3 shrink-0"
+          style={{ backgroundColor: SUPPORT_PANEL_GOLD }}
+        >
           <div className="flex gap-2">
             <Textarea
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
               placeholder={s.chatPlaceholder}
               rows={2}
-              className="min-h-[44px] resize-none text-sm border border-input bg-muted/90 text-foreground shadow-sm placeholder:text-muted-foreground dark:bg-muted/70"
+              className="min-h-[44px] resize-none border border-neutral-900/20 bg-white text-sm text-neutral-950 shadow-sm placeholder:text-neutral-500"
               disabled={loading}
               onKeyDown={(e) => {
                 if (e.key === "Enter" && !e.shiftKey) {
@@ -256,7 +267,13 @@ export function SupportChatPanel({
               {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
             </Button>
           </div>
-          <Button type="button" variant="outline" size="sm" className="w-full border-amber-500/30" onClick={scrollToForm}>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="w-full border-neutral-900/25 bg-white/30 text-neutral-950 hover:bg-white/50"
+            onClick={scrollToForm}
+          >
             {s.writeToSupport}
           </Button>
         </div>

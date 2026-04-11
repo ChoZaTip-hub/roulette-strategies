@@ -18,7 +18,7 @@ export function SupportFab() {
       >
         <Button
           type="button"
-          className="h-12 w-12 rounded-full shadow-lg p-0"
+          className="h-12 w-12 rounded-full border border-neutral-900/20 bg-[#cea82b] p-0 text-neutral-950 shadow-lg hover:bg-[#c49a28]"
           onClick={() => setSheetOpen(true)}
           aria-label={t.support.contactSupport}
           title={t.support.contactSupport}

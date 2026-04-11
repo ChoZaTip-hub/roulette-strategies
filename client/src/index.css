@@ -1023,9 +1023,10 @@
   transform-origin: center center;
 }
 
-/* Tidio: светлая схема для хоста и iframe (иначе composer может унаследовать dark-only страницы). */
+/* Tidio: светлая схема + фон хоста в цвет бренда (#cea82b). Внутри iframe стили задаёт setColorPalette. */
 #tidio-chat {
   color-scheme: light !important;
+  background-color: #cea82b !important;
 }
 
 iframe[src*="tidio.co"],

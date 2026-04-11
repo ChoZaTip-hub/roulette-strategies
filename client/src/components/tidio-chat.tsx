@@ -3,6 +3,8 @@ import { useI18n, type Language } from "@/lib/i18n";
 
 const TIDIO_PUBLIC_KEY = "htylklymlb1yt5k2pvyyaxlqtx1tv0fo";
 const TIDIO_SCRIPT_SRC = `https://code.tidio.co/${TIDIO_PUBLIC_KEY}.js`;
+/** Цвет бренда: фон/акцент виджета Tidio (панель + setColorPalette). */
+const TIDIO_WIDGET_COLOR = "#cea82b";
 
 function mapLanguageToTidio(lang: Language): string {
   switch (lang) {
@@ -46,9 +48,8 @@ type TidioChatApi = {
 
 function applyTidioLightChrome() {
   const api = (window as Window & { tidioChatApi?: TidioChatApi }).tidioChatApi;
-  // Акцент сайта на светлой теме Tidio (фон панели — из tidioChatTheme + color-scheme на iframe).
   try {
-    api?.setColorPalette?.("#d97706");
+    api?.setColorPalette?.(TIDIO_WIDGET_COLOR);
   } catch {
     /* ignore */
   }
