@@ -103,7 +103,7 @@ export default function TariffsPage() {
                       <Coins className={`${cardIcon} text-amber-500 shrink-0 mt-0.5`} />
                       <p className="min-w-0 leading-snug">
                         <span className={cardFieldLabel}>{t.strategies.price}:</span>{" "}
-                        <span className={cardFieldValue}>
+                        <span className={`${cardFieldValue} casino-gold-text`}>
                           {v.priceUnitsSnapshot} {unitsWord(v.priceUnitsSnapshot)}
                         </span>
                       </p>

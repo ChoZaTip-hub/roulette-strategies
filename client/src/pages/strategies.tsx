@@ -277,7 +277,7 @@ export default function StrategiesPage() {
                       <Coins className={`${cardIcon} text-amber-500 shrink-0 mt-0.5`} />
                       <p className="min-w-0 leading-snug">
                         <span className={cardFieldLabel}>{t.strategies.price}:</span>{" "}
-                        <span className={cardFieldValue}>
+                        <span className={`${cardFieldValue} casino-gold-text`}>
                           {v.priceUnitsSnapshot} {unitsWord(v.priceUnitsSnapshot, t.topup.units)}
                         </span>
                       </p>
@@ -385,9 +385,9 @@ export default function StrategiesPage() {
                               <Coins className={`${cardIcon} text-amber-500 shrink-0 mt-0.5`} />
                               <p className="min-w-0 leading-snug">
                                 <span className={cardFieldLabel}>{t.strategies.price}:</span>{" "}
-                                <span className={cardFieldValue}>
-                          {v.priceUnitsSnapshot} {unitsWord(v.priceUnitsSnapshot, t.topup.units)}
-                        </span>
+                                <span className={`${cardFieldValue} casino-gold-text`}>
+                                  {v.priceUnitsSnapshot} {unitsWord(v.priceUnitsSnapshot, t.topup.units)}
+                                </span>
                               </p>
                             </div>
                             <div className="flex items-start gap-1.5 sm:gap-2">
