@@ -83,7 +83,9 @@ export function MobileHamburgerMenu() {
     { title: t.nav.finances, url: "/admin/finances", icon: BadgeDollarSign },
     { title: t.nav.settings, url: "/admin/settings", icon: Settings },
   ];
-  const adminAccountItems = clientItems.filter((item) => item.url !== "/");
+  const adminAccountItems = clientItems.filter(
+    (item) => !adminItems.some((adminItem) => adminItem.url === item.url),
+  );
 
   const items = !user ? guestItems : isAdmin ? adminItems : clientItems;
 
