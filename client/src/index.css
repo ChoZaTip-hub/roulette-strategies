@@ -1023,15 +1023,23 @@
   transform-origin: center center;
 }
 
-/* Tidio widget readability fallback:
-   if widget elements are rendered in page DOM (not inside cross-origin iframe),
-   ensure message input is opaque and text remains readable. */
+/* Tidio: светлая схема для хоста и iframe (иначе composer может унаследовать dark-only страницы). */
+#tidio-chat {
+  color-scheme: light !important;
+}
+
+iframe[src*="tidio.co"],
+iframe[id*="tidio"] {
+  color-scheme: light !important;
+}
+
+/* Если элементы ввода окажутся в DOM страницы (не в iframe) — явно светлый фон и чёрный текст. */
 [id*="tidio"] input,
 [id*="tidio"] textarea,
 [class*="tidio"] input,
 [class*="tidio"] textarea {
-  background-color: hsl(var(--background)) !important;
-  color: hsl(var(--foreground)) !important;
-  border-color: hsl(var(--border)) !important;
+  background-color: #ffffff !important;
+  color: #111111 !important;
+  border: 1px solid #d4d4d4 !important;
   opacity: 1 !important;
 }

@@ -39,6 +39,34 @@ function cleanupTidioArtifacts() {
     .forEach((node) => node.remove());
 }
 
+type TidioChatApi = {
+  setColorPalette?: (hex: string) => void;
+  on?: (event: string, cb: () => void) => void;
+};
+
+function applyTidioLightChrome() {
+  const api = (window as Window & { tidioChatApi?: TidioChatApi }).tidioChatApi;
+  // Акцент сайта на светлой теме Tidio (фон панели — из tidioChatTheme + color-scheme на iframe).
+  try {
+    api?.setColorPalette?.("#d97706");
+  } catch {
+    /* ignore */
+  }
+}
+
+function whenTidioReady(run: () => void) {
+  const w = window as Window & { tidioChatApi?: TidioChatApi };
+  if (w.tidioChatApi?.setColorPalette) {
+    run();
+    return;
+  }
+  if (w.tidioChatApi?.on) {
+    w.tidioChatApi.on("ready", run);
+    return;
+  }
+  document.addEventListener("tidioChat-ready", run, { once: true });
+}
+
 export function TidioChat() {
   const { language } = useI18n();
   const prevLangRef = useRef<string | null>(null);
@@ -71,8 +99,10 @@ export function TidioChat() {
     const langChanged = prevLangRef.current !== null && prevLangRef.current !== targetLang;
 
     // Must be set before script bootstraps.
-    (document as Document & { tidioChatLang?: string; tidioChatTheme?: string }).tidioChatLang = targetLang;
-    (document as Document & { tidioChatTheme?: string }).tidioChatTheme = "light";
+    const doc = document as Document & { tidioChatLang?: string; tidioChatTheme?: string };
+    doc.tidioChatLang = targetLang;
+    doc.tidioChatTheme = "light";
+    (window as Window & { tidioChatTheme?: string }).tidioChatTheme = "light";
 
     if (langChanged) {
       cleanupTidioArtifacts();
@@ -87,6 +117,7 @@ export function TidioChat() {
       script.async = true;
       script.setAttribute("data-tidio-managed", "true");
       document.body.appendChild(script);
+      whenTidioReady(() => applyTidioLightChrome());
     }
 
     prevLangRef.current = targetLang;
