@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 export function SiteLogo({ className }: { className?: string }) {
   return (
     <img
-      src="/site-logo.png?v=4"
+      src="/site-logo.png?v=5"
       alt=""
       width={256}
       height={256}
