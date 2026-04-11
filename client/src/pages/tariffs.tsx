@@ -36,13 +36,34 @@ export default function TariffsPage() {
     refetchOnMount: "always",
   });
 
+  const buyHref = isAuthenticated ? "/strategies" : "/auth?tab=register";
+
   return (
     <div className="max-w-5xl mx-auto px-3 sm:px-4 py-4 sm:py-8">
-      <div className="mb-6 sm:mb-8">
-        <h1 className="text-xl sm:text-2xl font-display font-bold tracking-wide" data-testid="text-tariffs-title">
-          {t.tariffsPage.title}
-        </h1>
-        <p className="text-sm text-muted-foreground mt-1 max-w-2xl">{t.tariffsPage.subtitle}</p>
+      <div className="mb-6 sm:mb-8 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
+        <div className="min-w-0 flex-1">
+          <h1
+            className="inline-flex items-center gap-2 text-2xl sm:text-3xl font-display font-bold tracking-tight text-amber-500/80"
+            data-testid="text-tariffs-title"
+          >
+            <Coins className="h-5 w-5 sm:h-6 sm:w-6 shrink-0" />
+            {t.tariffsPage.title}
+          </h1>
+          <p className="text-base sm:text-sm font-description text-muted-foreground tracking-wide mt-2 max-w-2xl">
+            {t.tariffsPage.subtitle}
+          </p>
+        </div>
+        <div className="flex flex-col items-stretch sm:items-end gap-2 shrink-0 w-full sm:w-auto sm:min-w-[11rem]">
+          <Button asChild className="w-full sm:w-auto" data-testid="button-tariffs-buy">
+            <Link href={buyHref}>
+              <CreditCard className="h-4 w-4 mr-2 shrink-0" />
+              {t.tariffsPage.buyCta}
+            </Link>
+          </Button>
+          <p className="text-[11px] sm:text-xs text-muted-foreground text-center sm:text-right leading-snug max-w-md sm:max-w-xs">
+            {t.tariffsPage.payHint}
+          </p>
+        </div>
       </div>
 
       {isLoading ? (
@@ -109,27 +130,8 @@ export default function TariffsPage() {
                       size="xl"
                       centerInClosestCard
                       expandInlineOnMobile
+                      triggerLabel={t.tariffsPage.descriptionTrigger}
                     />
-                  </div>
-
-                  <div className="mt-4 pt-2">
-                    {isAuthenticated ? (
-                      <Button asChild className="w-full" variant="secondary">
-                        <Link href="/strategies">{t.tariffsPage.browseToBuy}</Link>
-                      </Button>
-                    ) : (
-                      <>
-                        <Button asChild className="w-full" data-testid={`button-tariff-pay-${s.id}`}>
-                          <Link href="/auth?tab=register">
-                            <CreditCard className="h-4 w-4 mr-2 shrink-0" />
-                            {t.tariffsPage.payButton}
-                          </Link>
-                        </Button>
-                        <p className="text-[11px] sm:text-xs text-muted-foreground mt-2 text-center leading-snug">
-                          {t.tariffsPage.payHint}
-                        </p>
-                      </>
-                    )}
                   </div>
                 </CardContent>
               </Card>

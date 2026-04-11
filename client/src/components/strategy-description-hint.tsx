@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent as ReactMouseEvent } from "react";
 import { createPortal } from "react-dom";
 import { AlertCircle } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
@@ -18,6 +18,8 @@ type StrategyDescriptionHintProps = {
    * When false, uses a centered overlay dialog (for compact toolbar / title row).
    */
   expandInlineOnMobile?: boolean;
+  /** Optional text button to the left of the icon; same toggle/hover behavior as the icon. */
+  triggerLabel?: string;
 };
 
 type TipPos = {
@@ -74,6 +76,7 @@ export default function StrategyDescriptionHint({
   size = "md",
   centerInClosestCard = false,
   expandInlineOnMobile = false,
+  triggerLabel,
 }: StrategyDescriptionHintProps) {
   const { t } = useI18n();
   const [isHovered, setIsHovered] = useState(false);
@@ -206,32 +209,55 @@ export default function StrategyDescriptionHint({
   const iconSizeClass = size === "xl" ? "h-[18px] w-[18px]" : size === "lg" ? "h-4 w-4" : "h-3.5 w-3.5";
   const descriptionAria = t.strategies.descriptionHintAria;
 
+  const handleTriggerEnter = () => {
+    if (!isMobile) {
+      clearDesktopHoverLeaveTimer();
+      setIsHovered(true);
+    }
+  };
+  const handleTriggerLeave = () => {
+    if (!isMobile) scheduleDesktopHoverClose();
+  };
+  const handleTriggerClick = (e: ReactMouseEvent<HTMLButtonElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsPinned((prev) => !prev);
+  };
+
+  const triggerRowClass = expandInlineOnMobile
+    ? "flex w-full justify-end items-center gap-2"
+    : triggerLabel
+      ? "inline-flex items-center gap-2"
+      : "inline-flex items-end";
+
   return (
     <div
       ref={rootRef}
       className={`flex flex-col gap-0 ${expandInlineOnMobile ? "w-full items-stretch" : "inline-flex items-end shrink-0"} ${className}`}
     >
-      <div className={expandInlineOnMobile ? "flex justify-end" : ""}>
+      <div className={triggerRowClass}>
+        {triggerLabel ? (
+          <button
+            type="button"
+            aria-label={descriptionAria}
+            aria-expanded={showMobileInline || showMobileOverlay}
+            className="text-xs sm:text-sm font-description text-muted-foreground hover:text-foreground underline-offset-2 hover:underline shrink-0"
+            onMouseEnter={handleTriggerEnter}
+            onMouseLeave={handleTriggerLeave}
+            onClick={handleTriggerClick}
+          >
+            {triggerLabel}
+          </button>
+        ) : null}
         <button
           ref={buttonRef}
           type="button"
           aria-label={descriptionAria}
-          aria-expanded={showMobileInline}
-          className={`inline-flex ${buttonSizeClass} items-center justify-center rounded-full border border-border/70 text-muted-foreground hover:text-foreground hover:border-border transition-colors`}
-          onMouseEnter={() => {
-            if (!isMobile) {
-              clearDesktopHoverLeaveTimer();
-              setIsHovered(true);
-            }
-          }}
-          onMouseLeave={() => {
-            if (!isMobile) scheduleDesktopHoverClose();
-          }}
-          onClick={(e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            setIsPinned((prev) => !prev);
-          }}
+          aria-expanded={showMobileInline || showMobileOverlay}
+          className={`inline-flex ${buttonSizeClass} items-center justify-center rounded-full border border-border/70 text-muted-foreground hover:text-foreground hover:border-border transition-colors shrink-0`}
+          onMouseEnter={handleTriggerEnter}
+          onMouseLeave={handleTriggerLeave}
+          onClick={handleTriggerClick}
         >
           <AlertCircle className={iconSizeClass} />
         </button>

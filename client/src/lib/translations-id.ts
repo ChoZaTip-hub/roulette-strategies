@@ -165,10 +165,10 @@ export const translationsId = {
     title: "Tarif",
     subtitle:
       "Harga strategi yang sedang dijual. Daftar ini sama dengan toko Strategi dan diperbarui saat katalog berubah.",
-    payButton: "Bayar",
+    buyCta: "Beli",
     payHint: "Membuka pendaftaran: buat akun, isi saldo, lalu beli di Strategi.",
     empty: "Belum ada strategi. Periksa lagi nanti.",
-    browseToBuy: "Beli di Strategi",
+    descriptionTrigger: "Deskripsi",
   },
   topup: {
     title: "Isi saldo unit",

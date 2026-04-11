@@ -115,8 +115,8 @@ export function MobileHamburgerMenu() {
           <SheetTitle
             className={
               isAdmin
-                ? "flex items-center gap-2 font-display font-bold casino-gold-text tracking-wide [&_svg]:text-amber-400"
-                : "flex items-center gap-2 font-classic font-semibold tracking-wide"
+                ? "flex items-center gap-2 text-sm font-description font-bold tracking-wider uppercase casino-gold-text [&_svg]:text-amber-400"
+                : "flex items-center gap-2 text-sm font-description font-bold tracking-wider uppercase text-foreground"
             }
           >
             {isAdmin ? <Shield className="h-4 w-4 shrink-0" /> : null}

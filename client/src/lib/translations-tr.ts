@@ -165,10 +165,10 @@ export const translationsTr = {
     title: "Tarifeler",
     subtitle:
       "Şu anda satışta olan stratejilerin güncel fiyatları. Liste Stratejiler mağazasıyla aynıdır ve katalog değiştikçe güncellenir.",
-    payButton: "Öde",
+    buyCta: "Satın al",
     payHint: "Kayıt sayfasına gider: hesap oluşturun, bakiye yükleyin ve Stratejiler’den satın alın.",
     empty: "Şu an listelenen strateji yok. Daha sonra tekrar deneyin.",
-    browseToBuy: "Stratejiler’den satın al",
+    descriptionTrigger: "Açıklama",
   },
   topup: {
     title: "Birim yükle",
