@@ -175,7 +175,7 @@ export default function StrategiesPage() {
   );
 
   /** Скругление как у «Смотреть стратегии» на главной (`Button` → `rounded-md`); `sm` — чуть меньше высота и `text-xs`. */
-  const goPlayButtonClassName = "gap-1 shrink-0 font-medium [&_svg]:size-3.5";
+  const goPlayButtonClassName = "gap-1 shrink-0 font-semibold [&_svg]:size-3.5";
 
   const goPlayButtonDesktop = (
     <Link href="/play">
@@ -195,12 +195,14 @@ export default function StrategiesPage() {
     </Link>
   );
 
+  const purchaseButtonClassName = "lining-nums font-extrabold tabular-nums";
+
   const purchaseButton = (
     <Button
       onClick={handlePurchase}
       disabled={purchaseMutation.isPending}
       size="sm"
-      className="lining-nums"
+      className={purchaseButtonClassName}
       data-testid="button-purchase"
     >
       {purchaseMutation.isPending ? (
@@ -209,11 +211,12 @@ export default function StrategiesPage() {
         <ShoppingCart className="mr-1.5 h-3.5 w-3.5" />
       )}
       <span className="hidden sm:inline">
-        {t.strategies.buy} {selected.size} {t.strategies.forUnits} {totalCost}{" "}
-        {unitsWord(totalCost, t.dashboard.units)}
+        {t.strategies.buy}{" "}
+        <span className="tabular-nums">{selected.size}</span> {t.strategies.forUnits}{" "}
+        <span className="tabular-nums">{totalCost}</span> {unitsWord(totalCost, t.dashboard.units)}
       </span>
       <span className="sm:hidden">
-        {t.strategies.buy} ({totalCost})
+        {t.strategies.buy} (<span className="tabular-nums">{totalCost}</span>)
       </span>
     </Button>
   );
@@ -483,7 +486,7 @@ export default function StrategiesPage() {
               onClick={handlePurchase}
               disabled={purchaseMutation.isPending}
               size="lg"
-              className="w-full shadow-lg shadow-black/40 rounded-xl lining-nums"
+              className={`w-full shadow-lg shadow-black/40 rounded-xl ${purchaseButtonClassName}`}
               data-testid="button-purchase-floating"
             >
               {purchaseMutation.isPending ? (
@@ -492,10 +495,13 @@ export default function StrategiesPage() {
                 <ShoppingCart className="mr-2 h-4 w-4" />
               )}
               <span className="hidden sm:inline">
-                {t.strategies.buy} {selected.size} {t.strategies.forUnits} {totalCost}{" "}
-                {unitsWord(totalCost, t.dashboard.units)}
+                {t.strategies.buy}{" "}
+                <span className="tabular-nums">{selected.size}</span> {t.strategies.forUnits}{" "}
+                <span className="tabular-nums">{totalCost}</span> {unitsWord(totalCost, t.dashboard.units)}
               </span>
-              <span className="sm:hidden">{t.strategies.buy} ({totalCost})</span>
+              <span className="sm:hidden">
+                {t.strategies.buy} (<span className="tabular-nums">{totalCost}</span>)
+              </span>
             </Button>
           </div>
         </div>
