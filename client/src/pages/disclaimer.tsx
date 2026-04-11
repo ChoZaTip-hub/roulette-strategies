@@ -1,4 +1,6 @@
+import { AlertTriangle } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
+import { LegalPageHeader, legalPageBodyTextClass } from "@/components/legal-page-header";
 
 type DisclaimerLang = {
   title: string;
@@ -417,11 +419,11 @@ function DisclaimerSection({
       <h2 className="text-base sm:text-lg font-display font-semibold tracking-tight text-foreground">
         {title}
       </h2>
-      <p className="text-sm font-description text-muted-foreground leading-relaxed">
-        {body}
-      </p>
+      <p className={legalPageBodyTextClass}>{body}</p>
       {bullets && bullets.length > 0 && (
-        <ul className="list-disc list-inside text-sm font-description text-muted-foreground leading-relaxed space-y-1 pl-1">
+        <ul
+          className={`list-disc list-inside space-y-1 pl-1 ${legalPageBodyTextClass}`}
+        >
           {bullets.map((item, i) => (
             <li key={i}>{item}</li>
           ))}
@@ -436,21 +438,16 @@ export default function DisclaimerPage() {
   const t = DISCLAIMER[language] ?? DISCLAIMER.en;
 
   return (
-    <div className="max-w-3xl mx-auto px-4 py-6 space-y-6">
-      <div>
-        <h1 className="text-2xl sm:text-3xl font-display font-semibold tracking-tight">
-          {t.title}
-        </h1>
-        <p className="text-xs text-muted-foreground mt-1">{t.lastUpdated}</p>
-      </div>
+    <div className="max-w-3xl mx-auto px-4 py-8 space-y-6">
+      <LegalPageHeader icon={AlertTriangle} title={t.title}>
+        <p className="mt-1 text-xs sm:text-sm text-muted-foreground font-description">{t.lastUpdated}</p>
+      </LegalPageHeader>
 
       <div className="space-y-1.5">
         <h2 className="text-lg font-display font-semibold tracking-tight text-amber-600 dark:text-amber-500">
           {t.importantNotice}
         </h2>
-        <p className="text-sm font-description text-muted-foreground leading-relaxed">
-          {t.importantNoticeIntro}
-        </p>
+        <p className={legalPageBodyTextClass}>{t.importantNoticeIntro}</p>
       </div>
 
       <DisclaimerSection title={t.notGameTitle} body={t.notGameBody} />
@@ -472,9 +469,7 @@ export default function DisclaimerPage() {
         bullets={t.responsibleBullets}
       />
 
-      <p className="text-sm font-description text-muted-foreground leading-relaxed pt-2 border-t border-border/50">
-        {t.confirm}
-      </p>
+      <p className={`${legalPageBodyTextClass} border-t border-border/50 pt-2`}>{t.confirm}</p>
     </div>
   );
 }

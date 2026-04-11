@@ -1,4 +1,6 @@
+import { Scale } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
+import { LegalPageHeader, legalPageBodyTextClass } from "@/components/legal-page-header";
 
 const TERMS_TEXT: Record<
   string,
@@ -110,22 +112,12 @@ export default function TermsPage() {
   const t = TERMS_TEXT[language] ?? TERMS_TEXT.en;
 
   return (
-    <div className="max-w-3xl mx-auto px-4 py-8 space-y-4">
-      <h1 className="text-2xl sm:text-3xl font-display font-semibold tracking-tight">
-        {t.title}
-      </h1>
-      <p className="text-sm font-description text-muted-foreground leading-relaxed">
-        {t.intro}
-      </p>
-      <p className="text-sm font-description text-muted-foreground leading-relaxed">
-        {t.nature}
-      </p>
-      <p className="text-sm font-description text-muted-foreground leading-relaxed">
-        {t.noGuarantee}
-      </p>
-      <p className="text-sm font-description text-muted-foreground leading-relaxed">
-        {t.responsibility}
-      </p>
+    <div className="max-w-3xl mx-auto px-4 py-8 space-y-6">
+      <LegalPageHeader icon={Scale} title={t.title} />
+      <p className={legalPageBodyTextClass}>{t.intro}</p>
+      <p className={legalPageBodyTextClass}>{t.nature}</p>
+      <p className={legalPageBodyTextClass}>{t.noGuarantee}</p>
+      <p className={legalPageBodyTextClass}>{t.responsibility}</p>
     </div>
   );
 }
