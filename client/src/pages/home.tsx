@@ -212,7 +212,7 @@ export default function Home() {
                     <Button
                       size="lg"
                       variant="outline"
-                      className="text-sm font-semibold border-2 border-amber-400 text-amber-200 hover:text-amber-100 hover:border-amber-300 hover:bg-amber-500/10"
+                      className="text-sm font-semibold border border-amber-400 text-amber-200 hover:text-amber-100 hover:border-amber-300 hover:bg-amber-500/10"
                       data-testid="link-login"
                     >
                       {t.home.signIn}
