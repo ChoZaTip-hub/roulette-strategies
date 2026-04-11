@@ -195,7 +195,11 @@ export default function StrategiesPage() {
     </Link>
   );
 
-  const purchaseButtonClassName = "lining-nums font-extrabold tabular-nums";
+  /** Одна типографика с текстом кнопки: без отдельных стилей у цифр (они наследуют size/font кнопки). */
+  const purchaseButtonClassName = "tabular-nums";
+
+  const purchaseLabelDesktop = `${t.strategies.buy} ${selected.size} ${t.strategies.forUnits} ${totalCost} ${unitsWord(totalCost, t.dashboard.units)}`;
+  const purchaseLabelMobile = `${t.strategies.buy} (${totalCost})`;
 
   const purchaseButton = (
     <Button
@@ -210,14 +214,8 @@ export default function StrategiesPage() {
       ) : (
         <ShoppingCart className="mr-1.5 h-3.5 w-3.5" />
       )}
-      <span className="hidden sm:inline">
-        {t.strategies.buy}{" "}
-        <span className="tabular-nums">{selected.size}</span> {t.strategies.forUnits}{" "}
-        <span className="tabular-nums">{totalCost}</span> {unitsWord(totalCost, t.dashboard.units)}
-      </span>
-      <span className="sm:hidden">
-        {t.strategies.buy} (<span className="tabular-nums">{totalCost}</span>)
-      </span>
+      <span className="hidden sm:inline">{purchaseLabelDesktop}</span>
+      <span className="sm:hidden">{purchaseLabelMobile}</span>
     </Button>
   );
 
@@ -494,14 +492,8 @@ export default function StrategiesPage() {
               ) : (
                 <ShoppingCart className="mr-2 h-4 w-4" />
               )}
-              <span className="hidden sm:inline">
-                {t.strategies.buy}{" "}
-                <span className="tabular-nums">{selected.size}</span> {t.strategies.forUnits}{" "}
-                <span className="tabular-nums">{totalCost}</span> {unitsWord(totalCost, t.dashboard.units)}
-              </span>
-              <span className="sm:hidden">
-                {t.strategies.buy} (<span className="tabular-nums">{totalCost}</span>)
-              </span>
+              <span className="hidden sm:inline">{purchaseLabelDesktop}</span>
+              <span className="sm:hidden">{purchaseLabelMobile}</span>
             </Button>
           </div>
         </div>
