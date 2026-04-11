@@ -10,6 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import StrategyDescriptionHint from "@/components/strategy-description-hint";
 import { useToast } from "@/hooks/use-toast";
+import { cn } from "@/lib/utils";
 import { ShoppingCart, Target, TrendingUp, Loader2, Coins, ChevronRight, RotateCcw } from "lucide-react";
 import type { Strategy, StrategyVersion, Wallet as WalletType } from "@shared/schema";
 
@@ -23,6 +24,23 @@ type AvailableStrategy = Strategy & {
   playedSessionId?: number;
   playedAt?: string | null;
 };
+
+function strategyPriceUnits(s: AvailableStrategy): number {
+  const raw = s.latestVersion?.priceUnitsSnapshot ?? 0;
+  const n = typeof raw === "number" ? raw : Number(raw);
+  return Number.isFinite(n) ? n : 0;
+}
+
+/** Бесплатные (0 юнитов) — первыми в сетке: слева на ПК, сверху в одноколоночном мобильном. */
+function sortFreeStrategiesFirst(list: AvailableStrategy[]): AvailableStrategy[] {
+  return [...list].sort((a, b) => {
+    const pa = strategyPriceUnits(a);
+    const pb = strategyPriceUnits(b);
+    if (pa === 0 && pb !== 0) return -1;
+    if (pa !== 0 && pb === 0) return 1;
+    return 0;
+  });
+}
 
 function formatRemainingTime(expiryIso: string | null, nowTs: number) {
   if (!expiryIso) return "";
@@ -156,24 +174,23 @@ export default function StrategiesPage() {
     </Badge>
   );
 
+  /** Скругление как у «Смотреть стратегии» на главной (`Button` → `rounded-md`); `sm` — чуть меньше высота и `text-xs`. */
+  const goPlayButtonClassName = "gap-1 shrink-0 font-medium [&_svg]:size-3.5";
+
   const goPlayButtonDesktop = (
     <Link href="/play">
-      <Button size="default" className="gap-1.5 shrink-0 h-9 px-3.5 text-sm font-medium rounded-xl" data-testid="button-strategies-go-play">
+      <Button size="sm" className={goPlayButtonClassName} data-testid="button-strategies-go-play">
         {t.strategies.goToPlay}
-        <ChevronRight className="h-4 w-4" />
+        <ChevronRight className="shrink-0" />
       </Button>
     </Link>
   );
 
   const goPlayButtonMobile = (
     <Link href="/play">
-      <Button
-        size="default"
-        className="gap-1.5 shrink-0 h-9 min-h-9 px-3.5 text-sm font-medium rounded-xl"
-        data-testid="button-strategies-go-play-mobile"
-      >
+      <Button size="sm" className={goPlayButtonClassName} data-testid="button-strategies-go-play-mobile">
         {t.strategies.goToPlay}
-        <ChevronRight className="h-4 w-4 shrink-0" />
+        <ChevronRight className="shrink-0" />
       </Button>
     </Link>
   );
@@ -239,14 +256,20 @@ export default function StrategiesPage() {
       ) : strategies && strategies.length > 0 ? (
         <>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
-            {strategies.filter((s) => !s.isPlayedOut || (s.isPlayedOut && s.canBuyNow)).map((s) => {
+            {sortFreeStrategiesFirst(
+              strategies.filter((s) => !s.isPlayedOut || (s.isPlayedOut && s.canBuyNow)),
+            ).map((s) => {
             const v = s.latestVersion;
+            const isFreeStrategy = strategyPriceUnits(s) === 0;
             return (
               <Card
                 key={s.id}
-                className={`hover-elevate cursor-pointer transition-colors casino-shimmer ${
-                  selected.has(s.id) ? "ring-2 ring-primary" : ""
-                } ${!s.canBuyNow ? "cursor-not-allowed opacity-90" : ""}`}
+                className={cn(
+                  "hover-elevate cursor-pointer transition-colors casino-shimmer",
+                  selected.has(s.id) && "ring-2 ring-primary",
+                  !s.canBuyNow && "cursor-not-allowed opacity-90",
+                  isFreeStrategy && "border-[#cea82b]/85 dark:border-[#cea82b]/70",
+                )}
                 onClick={() => s.canBuyNow && toggleSelect(s.id)}
                 data-testid={`card-strategy-${s.id}`}
               >
