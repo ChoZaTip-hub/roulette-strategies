@@ -195,8 +195,11 @@ export default function StrategiesPage() {
     </Link>
   );
 
-  /** Одна типографика с текстом кнопки: без отдельных стилей у цифр (они наследуют size/font кнопки). */
-  const purchaseButtonClassName = "tabular-nums";
+  /**
+   * Cormorant Garamond (font-classic) по умолчанию даёт oldstyle-цифры — визуально мельче букв.
+   * Одним свойством: lining-nums + tabular-nums (два класса Tailwind конфликтуют по font-variant-numeric).
+   */
+  const purchaseButtonClassName = "[font-variant-numeric:lining-nums_tabular-nums]";
 
   const purchaseLabelDesktop = `${t.strategies.buy} ${selected.size} ${t.strategies.forUnits} ${totalCost} ${unitsWord(totalCost, t.dashboard.units)}`;
   const purchaseLabelMobile = `${t.strategies.buy} (${totalCost})`;
