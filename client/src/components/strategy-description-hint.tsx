@@ -180,7 +180,7 @@ export default function StrategyDescriptionHint({
           <div
             ref={tooltipRef}
             role="tooltip"
-            className="fixed z-[9999] rounded-lg border border-border bg-popover p-3.5 text-sm sm:text-[0.9375rem] font-description leading-relaxed tracking-wide text-popover-foreground shadow-xl overflow-y-auto pointer-events-auto"
+            className="fixed z-9999 rounded-lg border border-border bg-popover p-3.5 text-sm sm:text-[0.9375rem] font-description leading-relaxed tracking-wide text-popover-foreground shadow-xl overflow-y-auto pointer-events-auto"
             style={{
               top: tipPos.top,
               left: tipPos.left,
@@ -276,7 +276,7 @@ export default function StrategyDescriptionHint({
 
       {showMobileOverlay && (
         <div
-          className="fixed inset-0 z-[120] bg-black/50 p-4 sm:hidden"
+          className="fixed inset-0 z-120 bg-black/50 p-4 sm:hidden"
           onClick={(e) => {
             e.preventDefault();
             e.stopPropagation();

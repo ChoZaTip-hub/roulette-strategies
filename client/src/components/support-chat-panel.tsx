@@ -147,7 +147,7 @@ export function SupportChatPanel({
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent
         side="right"
-        className="flex h-full max-h-[100dvh] w-full flex-col gap-0 overflow-hidden p-0 sm:max-w-md border-l border-amber-500/20 bg-background/95 backdrop-blur-md"
+        className="flex h-full max-h-dvh w-full flex-col gap-0 overflow-hidden p-0 sm:max-w-md border-l border-amber-500/20 bg-background/95 backdrop-blur-md"
       >
         <SheetHeader className="space-y-1 border-b border-border/60 px-4 py-4 text-left">
           <SheetTitle className="font-display text-amber-100">{s.contactSupport}</SheetTitle>

@@ -378,7 +378,7 @@ export default function AdminUsers() {
                 {BLOCK_KEYS.map((key) => (
                   <Button
                     key={key}
-                    variant={blockDuration === key ? "default" : "outline"}
+                    variant={blockDuration === key ? "default" : "outline-solid"}
                     size="sm"
                     className="justify-start"
                     onClick={() => setBlockDuration(key)}

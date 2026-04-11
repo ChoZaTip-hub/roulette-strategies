@@ -94,15 +94,15 @@ function LandscapeIntroOverlay({
       role="dialog"
       aria-modal="true"
       aria-labelledby="landscape-intro-hint"
-      className="fixed inset-0 z-[60] flex flex-col items-center justify-center gap-6 px-5 py-8 bg-background/75 backdrop-blur-md"
+      className="fixed inset-0 z-60 flex flex-col items-center justify-center gap-6 px-5 py-8 bg-background/75 backdrop-blur-md"
       data-testid="overlay-landscape-intro"
     >
       <div className="flex flex-col items-center gap-5 max-w-sm w-full text-center">
-        <div className="flex h-44 w-44 flex-shrink-0 items-center justify-center overflow-visible" aria-hidden>
+        <div className="flex h-44 w-44 shrink-0 items-center justify-center overflow-visible" aria-hidden>
           <div className="animate-play-phone-rotate flex items-center justify-center">
-            <div className="flex h-[8.75rem] w-[4.75rem] flex-col items-center gap-1 rounded-[1.35rem] border-[3px] border-amber-500/75 bg-card/95 px-2 pb-2 pt-2 shadow-xl">
+            <div className="flex h-35 w-19 flex-col items-center gap-1 rounded-[1.35rem] border-[3px] border-amber-500/75 bg-card/95 px-2 pb-2 pt-2 shadow-xl">
               <div className="h-2 w-10 rounded-full bg-muted-foreground/25" />
-              <div className="min-h-0 flex-1 w-full rounded-lg bg-gradient-to-b from-muted/90 to-muted/40" />
+              <div className="min-h-0 flex-1 w-full rounded-lg bg-linear-to-b from-muted/90 to-muted/40" />
               <div className="h-2 w-9 rounded-full bg-foreground/15" />
             </div>
           </div>
@@ -114,7 +114,7 @@ function LandscapeIntroOverlay({
           type="button"
           variant="secondary"
           size="lg"
-          className="min-w-[11rem]"
+          className="min-w-44"
           onClick={onClose}
           data-testid="button-landscape-intro-close"
         >
@@ -184,7 +184,7 @@ function RouletteNumber({ num, size = "md" }: { num: number; size?: "sm" | "md" 
 
   return (
     <div
-      className={`${sizeClasses[size]} rounded-full flex items-center justify-center font-bold text-white flex-shrink-0 relative ${
+      className={`${sizeClasses[size]} rounded-full flex items-center justify-center font-bold text-white shrink-0 relative ${
         color === "red" ? "bg-red-700" : color === "black" ? "bg-gray-900 dark:bg-gray-800" : "bg-green-700"
       }`}
       data-testid={`roulette-number-${num}`}
@@ -201,7 +201,7 @@ function BetChip({ amount, size = "sm" }: { amount: number; size?: "xs" | "sm" }
     language === "ru" ? `${amount} ${chipsWordRu(amount)}` : `${amount} ${t.play.chips}`;
   return (
     <div
-      className={`bet-chip ${sizeClasses} rounded-full flex items-center justify-center flex-shrink-0`}
+      className={`bet-chip ${sizeClasses} rounded-full flex items-center justify-center shrink-0`}
       title={chipTitle}
     >
       <span className="bet-chip-number">{amount}</span>
@@ -273,7 +273,7 @@ function RouletteNumberGrid({
       className={`roulette-cell ${getCellColor(num)} ${recClass} ${lastInputNumber === num ? "roulette-cell-flash" : ""} ${extraClass} flex flex-col items-center justify-center gap-0.5 text-white font-bold text-sm sm:text-base select-none disabled:opacity-50 disabled:cursor-not-allowed relative`}
       data-testid={`button-input-${num}`}
     >
-      <span className="relative z-[1] drop-shadow-[0_1px_2px_rgba(0,0,0,0.5)]">{num}</span>
+      <span className="relative z-1 drop-shadow-[0_1px_2px_rgba(0,0,0,0.5)]">{num}</span>
       {recCount > 0 && (
         <BetChip amount={chipTotal} size={num === 0 ? "xs" : "sm"} />
       )}
@@ -313,10 +313,10 @@ function RouletteNumberGrid({
           <div className="flex items-center justify-center text-white/50 text-[10px] sm:text-xs font-semibold py-1.5 sm:py-1.5 border border-white/8">{rouletteOutside.low}</div>
           <div className="flex items-center justify-center text-white/50 text-[10px] sm:text-xs font-semibold py-1.5 sm:py-1.5 border border-white/8">{rouletteOutside.even}</div>
           <div className="flex items-center justify-center py-1.5 sm:py-1.5 border border-white/8">
-            <div className="w-3 h-3 rounded-sm bg-red-600 shadow-sm" />
+            <div className="w-3 h-3 rounded-sm bg-red-600 shadow-xs" />
           </div>
           <div className="flex items-center justify-center py-1.5 sm:py-1.5 border border-white/8">
-            <div className="w-3 h-3 rounded-sm bg-gray-800 shadow-sm" />
+            <div className="w-3 h-3 rounded-sm bg-gray-800 shadow-xs" />
           </div>
           <div className="flex items-center justify-center text-white/50 text-[10px] sm:text-xs font-semibold py-1.5 sm:py-1.5 border border-white/8">{rouletteOutside.odd}</div>
           <div className="flex items-center justify-center text-white/50 text-[10px] sm:text-xs font-semibold py-1.5 sm:py-1.5 border border-white/8">{rouletteOutside.high}</div>
@@ -537,7 +537,7 @@ export default function PlayPage() {
         <div className="flex items-start justify-between gap-3 mb-4 sm:mb-6">
           <div className="min-w-0">
             <div className="flex items-center gap-2 mb-1">
-              <Flame className="h-4 w-4 sm:h-5 sm:w-5 text-amber-500 flex-shrink-0" />
+              <Flame className="h-4 w-4 sm:h-5 sm:w-5 text-amber-500 shrink-0" />
               <h1 translate="no" className="text-lg sm:text-2xl font-display font-bold tracking-wide truncate" data-testid="text-play-title">
                 {session.strategyName}
               </h1>
@@ -588,7 +588,7 @@ export default function PlayPage() {
             onClick={() => stopMutation.mutate()}
             disabled={stopMutation.isPending}
             data-testid="button-stop-session"
-            className="flex-shrink-0"
+            className="shrink-0"
           >
             <StopCircle className="mr-1.5 h-3.5 w-3.5 sm:mr-2 sm:h-4 sm:w-4" />
             <span className="hidden sm:inline">{t.play.stopSession}</span>
@@ -672,7 +672,7 @@ export default function PlayPage() {
             className="hidden max-lg:portrait:flex items-start gap-2 rounded-md border border-amber-500/35 bg-amber-500/10 px-2.5 py-2 mb-3 text-[11px] sm:text-xs text-muted-foreground font-description"
             data-testid="hint-rotate-landscape"
           >
-            <Smartphone className="h-4 w-4 flex-shrink-0 text-amber-500 mt-0.5" aria-hidden />
+            <Smartphone className="h-4 w-4 shrink-0 text-amber-500 mt-0.5" aria-hidden />
             <span>{t.play.landscapeHint}</span>
           </div>
           <div className="flex items-center gap-2 mb-2 sm:mb-3">
@@ -702,7 +702,7 @@ export default function PlayPage() {
               <CardTitle className="text-sm sm:text-base font-display tracking-wide flex items-center gap-2 flex-wrap" data-testid="text-history-title">
                 <button
                   type="button"
-                  className="inline-flex items-center justify-center rounded-md p-1 -m-1 text-muted-foreground hover:text-amber-500 hover:bg-amber-500/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-40"
+                  className="inline-flex items-center justify-center rounded-md p-1 -m-1 text-muted-foreground hover:text-amber-500 hover:bg-amber-500/10 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-40"
                   onClick={() => clearHistoryMutation.mutate()}
                   disabled={clearHistoryMutation.isPending}
                   aria-label={t.play.clearRoundHistory}
@@ -730,7 +730,7 @@ export default function PlayPage() {
                     data-testid={`history-step-${step.id}`}
                   >
                     <div className="flex items-center gap-2 sm:gap-3 min-w-0">
-                      <span className="text-[10px] sm:text-xs text-muted-foreground w-4 text-right flex-shrink-0">#{session.steps.length - idx}</span>
+                      <span className="text-[10px] sm:text-xs text-muted-foreground w-4 text-right shrink-0">#{session.steps.length - idx}</span>
                       <RouletteNumber num={step.inputNumber} size="sm" />
                       <span className="text-xs sm:text-sm text-muted-foreground truncate">
                         {fifteenActive && (step.recommendedNumbers as number[]).length === 15
@@ -738,13 +738,13 @@ export default function PlayPage() {
                           : `${step.betSize}x${(step.recommendedNumbers as number[]).length}`}
                       </span>
                     </div>
-                    <div className="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
+                    <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
                       {step.isWin ? (
                         <Badge className="bg-green-700 text-white text-[10px] sm:text-xs">{t.play.win}</Badge>
                       ) : (
                         <Badge variant="secondary" className="text-[10px] sm:text-xs">{t.play.miss}</Badge>
                       )}
-                      <span className={`text-xs sm:text-sm font-mono font-bold min-w-[2.5rem] sm:min-w-[3rem] text-right ${step.balanceAfter >= 0 ? "text-green-500" : "text-red-500"}`}>
+                      <span className={`text-xs sm:text-sm font-mono font-bold min-w-10 sm:min-w-12 text-right ${step.balanceAfter >= 0 ? "text-green-500" : "text-red-500"}`}>
                         {step.balanceAfter >= 0 ? "+" : ""}{step.balanceAfter}
                       </span>
                     </div>
@@ -782,7 +782,7 @@ export default function PlayPage() {
                 {isAdmin ? (
                   <button
                     type="button"
-                    className="absolute right-2 top-2 z-10 inline-flex h-8 w-8 items-center justify-center rounded-md border border-border/60 bg-background/90 text-muted-foreground shadow-sm hover:bg-destructive/10 hover:text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
+                    className="absolute right-2 top-2 z-10 inline-flex h-8 w-8 items-center justify-center rounded-md border border-border/60 bg-background/90 text-muted-foreground shadow-xs hover:bg-destructive/10 hover:text-destructive focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
                     aria-label={t.play.adminRemovePlayablePurchase}
                     title={t.play.adminRemovePlayablePurchase}
                     disabled={adminDiscardPurchaseMutation.isPending}

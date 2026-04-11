@@ -177,7 +177,7 @@ export function MobileHamburgerMenu() {
                   className="mt-2 w-full min-h-10 h-auto justify-start gap-3 px-3 py-2.5 text-[0.9375rem] font-semibold"
                   data-testid="mobile-menu-play-cta"
                 >
-                  <PlayCircle className="h-[1.125rem] w-[1.125rem] shrink-0" />
+                  <PlayCircle className="h-4.5 w-4.5 shrink-0" />
                   {t.nav.play}
                 </Button>
               </Link>

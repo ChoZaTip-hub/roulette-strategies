@@ -48,7 +48,7 @@ export default function TopupPage() {
         <Card>
           <CardContent className="p-4 sm:p-6">
             <div className="flex items-center gap-3 mb-2 sm:mb-4">
-              <div className="h-9 w-9 sm:h-10 sm:w-10 rounded-md bg-amber-500/15 flex items-center justify-center flex-shrink-0">
+              <div className="h-9 w-9 sm:h-10 sm:w-10 rounded-md bg-amber-500/15 flex items-center justify-center shrink-0">
                 <Coins className="h-4 w-4 sm:h-5 sm:w-5 text-amber-500" />
               </div>
               <div className="min-w-0">
@@ -133,7 +133,7 @@ export default function TopupPage() {
                       {new Date(tp.createdAt).toLocaleDateString()}
                     </p>
                   </div>
-                  <div className="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
+                  <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
                     {tp.note && <span className="text-[10px] sm:text-xs text-muted-foreground hidden sm:inline">{tp.note}</span>}
                     <Badge variant="outline" className="text-[10px] sm:text-xs">
                       {tp.paymentMethod === "CRYPTO" ? t.topup.methodCrypto : tp.paymentMethod === "ADMIN" ? t.topup.methodAdmin : t.topup.methodCard}

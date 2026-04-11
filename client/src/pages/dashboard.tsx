@@ -55,7 +55,7 @@ export default function Dashboard() {
                   <p className="text-[10px] sm:text-xs text-muted-foreground leading-snug mt-1">{t.billing.unitUsdParity}</p>
                 )}
               </div>
-              <div className="hidden sm:flex h-10 w-10 rounded-md bg-amber-500/15 items-center justify-center flex-shrink-0">
+              <div className="hidden sm:flex h-10 w-10 rounded-md bg-amber-500/15 items-center justify-center shrink-0">
                 <Coins className="h-5 w-5 text-amber-500" />
               </div>
             </div>
@@ -78,13 +78,13 @@ export default function Dashboard() {
                   <p className="text-lg sm:text-2xl font-display font-bold" data-testid="text-purchase-count">{purchases?.length ?? 0}</p>
                 )}
               </div>
-              <div className="hidden sm:flex h-10 w-10 rounded-md bg-red-600/15 items-center justify-center flex-shrink-0">
+              <div className="hidden sm:flex h-10 w-10 rounded-md bg-red-600/15 items-center justify-center shrink-0">
                 <ShoppingBag className="h-5 w-5 text-red-500" />
               </div>
             </div>
             <Link href="/strategies">
               <Button variant="outline" size="sm" className="w-full mt-2 sm:mt-3" data-testid="button-browse-strategies">
-                <span className="truncate">{t.dashboard.browse}</span> <ArrowRight className="h-3 w-3 ml-1 flex-shrink-0" />
+                <span className="truncate">{t.dashboard.browse}</span> <ArrowRight className="h-3 w-3 ml-1 shrink-0" />
               </Button>
             </Link>
           </CardContent>
@@ -103,13 +103,13 @@ export default function Dashboard() {
                   </p>
                 )}
               </div>
-              <div className="hidden sm:flex h-10 w-10 rounded-md bg-green-600/15 items-center justify-center flex-shrink-0">
+              <div className="hidden sm:flex h-10 w-10 rounded-md bg-green-600/15 items-center justify-center shrink-0">
                 <PlayCircle className="h-5 w-5 text-green-500" />
               </div>
             </div>
             <Link href="/play">
               <Button variant="outline" size="sm" className="w-full mt-2 sm:mt-3" data-testid="button-play">
-                <span className="truncate">{t.dashboard.goToPlay}</span> <ArrowRight className="h-3 w-3 ml-1 flex-shrink-0" />
+                <span className="truncate">{t.dashboard.goToPlay}</span> <ArrowRight className="h-3 w-3 ml-1 shrink-0" />
               </Button>
             </Link>
           </CardContent>
@@ -134,12 +134,12 @@ export default function Dashboard() {
                 {purchases.slice(0, 5).map((p) => (
                   <div key={p.id} className="flex items-center justify-between gap-2 p-2 rounded-md bg-muted/50">
                     <div className="flex items-center gap-2 min-w-0">
-                      <TrendingUp className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-muted-foreground flex-shrink-0" />
+                      <TrendingUp className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-muted-foreground shrink-0" />
                       <span translate="no" className="text-xs sm:text-sm font-medium truncate">
                         {p.strategyName}
                       </span>
                     </div>
-                    <Badge variant="secondary" className="text-[10px] sm:text-xs flex-shrink-0">{p.priceUnits} {t.dashboard.units}</Badge>
+                    <Badge variant="secondary" className="text-[10px] sm:text-xs shrink-0">{p.priceUnits} {t.dashboard.units}</Badge>
                   </div>
                 ))}
               </div>
@@ -166,7 +166,7 @@ export default function Dashboard() {
                 {sessions.slice(0, 5).map((s) => (
                   <div key={s.id} className="flex items-center justify-between gap-2 p-2 rounded-md bg-muted/50">
                     <div className="flex items-center gap-2 min-w-0">
-                      <PlayCircle className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-muted-foreground flex-shrink-0" />
+                      <PlayCircle className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-muted-foreground shrink-0" />
                       <span translate="no" className="text-xs sm:text-sm font-medium truncate">
                         {s.strategyName}
                       </span>
@@ -177,7 +177,7 @@ export default function Dashboard() {
                         s.status === "WON" ? "default" :
                         "secondary"
                       }
-                      className={`flex-shrink-0 text-[10px] sm:text-xs ${
+                      className={`shrink-0 text-[10px] sm:text-xs ${
                         s.status === "WON" ? "bg-green-700 text-white" :
                         s.status === "LOST" ? "bg-red-700 text-white" :
                         ""

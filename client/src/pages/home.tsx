@@ -146,12 +146,12 @@ export default function Home() {
 
   return (
     <div className="min-h-screen">
-      <section className="relative overflow-hidden pt-16 sm:pt-24 md:pt-32 lg:pt-36 pb-8 sm:pb-10 md:pb-12 lg:pb-16 min-h-[22rem] sm:min-h-[30rem] md:min-h-[38rem] lg:min-h-[min(52rem,92vh)]">
+      <section className="relative overflow-hidden pt-16 sm:pt-24 md:pt-32 lg:pt-36 pb-8 sm:pb-10 md:pb-12 lg:pb-16 min-h-88 sm:min-h-120 md:min-h-152 lg:min-h-[min(52rem,92vh)]">
         <div className="absolute inset-0 z-0 casino-hero-gradient" />
 
         <div className="absolute inset-0 overflow-hidden pointer-events-none">
-          <div className="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-amber-500/20 to-transparent" />
-          <div className="absolute bottom-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-amber-500/20 to-transparent" />
+          <div className="absolute top-0 left-0 w-full h-px bg-linear-to-r from-transparent via-amber-500/20 to-transparent" />
+          <div className="absolute bottom-0 left-0 w-full h-px bg-linear-to-r from-transparent via-amber-500/20 to-transparent" />
         </div>
 
         <div className="absolute top-1/2 right-0 translate-x-[30%] sm:translate-x-[20%] -translate-y-1/2 w-[300px] h-[300px] sm:w-[450px] sm:h-[450px] md:w-[600px] md:h-[600px] lg:w-[700px] lg:h-[700px] opacity-[0.12] pointer-events-none">
@@ -285,7 +285,7 @@ export default function Home() {
           </div>
 
           <div className="mt-8 sm:mt-10 space-y-3">
-            <div className="rounded-xl border border-border/40 shadow-sm overflow-hidden">
+            <div className="rounded-xl border border-border/40 shadow-xs overflow-hidden">
               <img
                 src="/how-to-play-green-table.png"
                 alt=""
@@ -322,7 +322,7 @@ export default function Home() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-6">
             <Card className="casino-border-glow" data-testid="card-versioned-strategies">
               <CardContent className="p-4 sm:p-6 flex gap-3 sm:gap-4">
-                <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-md bg-red-600/10 border border-red-600/20 flex items-center justify-center flex-shrink-0">
+                <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-md bg-red-600/10 border border-red-600/20 flex items-center justify-center shrink-0">
                   <Shield className="h-4 w-4 sm:h-5 sm:w-5 text-red-500" />
                 </div>
                 <div className="min-w-0">
@@ -334,7 +334,7 @@ export default function Home() {
 
             <Card className="casino-border-glow" data-testid="card-smart-progression">
               <CardContent className="p-4 sm:p-6 flex gap-3 sm:gap-4">
-                <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-md bg-amber-500/10 border border-amber-500/20 flex items-center justify-center flex-shrink-0">
+                <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-md bg-amber-500/10 border border-amber-500/20 flex items-center justify-center shrink-0">
                   <TrendingUp className="h-4 w-4 sm:h-5 sm:w-5 text-amber-500" />
                 </div>
                 <div className="min-w-0">
@@ -346,7 +346,7 @@ export default function Home() {
 
             <Card className="casino-border-glow" data-testid="card-cooldown-protection">
               <CardContent className="p-4 sm:p-6 flex gap-3 sm:gap-4">
-                <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-md bg-green-600/10 border border-green-600/20 flex items-center justify-center flex-shrink-0">
+                <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-md bg-green-600/10 border border-green-600/20 flex items-center justify-center shrink-0">
                   <Lock className="h-4 w-4 sm:h-5 sm:w-5 text-green-500" />
                 </div>
                 <div className="min-w-0">
@@ -358,7 +358,7 @@ export default function Home() {
 
             <Card className="casino-border-glow" data-testid="card-unit-economy">
               <CardContent className="p-4 sm:p-6 flex gap-3 sm:gap-4">
-                <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-md bg-purple-600/10 border border-purple-600/20 flex items-center justify-center flex-shrink-0">
+                <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-md bg-purple-600/10 border border-purple-600/20 flex items-center justify-center shrink-0">
                   <Gem className="h-4 w-4 sm:h-5 sm:w-5 text-purple-500" />
                 </div>
                 <div className="min-w-0">
@@ -379,9 +379,9 @@ export default function Home() {
               aria-hidden
             >
               <div className="absolute inset-0 box-border flex p-3 sm:p-4 md:p-5">
-                <CtaRouletteTableBackdropFitted className="min-h-0 min-w-0 flex-1 opacity-[0.28] sm:opacity-[0.32] [filter:brightness(0.5)_saturate(0.92)]" />
+                <CtaRouletteTableBackdropFitted className="min-h-0 min-w-0 flex-1 opacity-[0.28] sm:opacity-[0.32] filter-[brightness(0.5)_saturate(0.92)]" />
               </div>
-              <div className="absolute inset-0 bg-gradient-to-b from-background/88 via-background/76 to-background/88" />
+              <div className="absolute inset-0 bg-linear-to-b from-background/88 via-background/76 to-background/88" />
               <div className="absolute inset-0 rounded-md casino-hero-gradient opacity-[0.38]" />
             </div>
             <CardContent className="p-6 sm:p-12 text-center relative z-10">

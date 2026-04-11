@@ -92,14 +92,14 @@ export function CookieConsent() {
 
   return (
     <div
-      className="fixed bottom-0 left-0 right-0 z-[100] px-4 py-4 sm:px-6 bg-card/95 backdrop-blur-md border-t border-border shadow-lg"
+      className="fixed bottom-0 left-0 right-0 z-100 px-4 py-4 sm:px-6 bg-card/95 backdrop-blur-md border-t border-border shadow-lg"
       role="dialog"
       aria-label="Cookie consent"
     >
       <div className="max-w-5xl mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div className="font-description text-sm text-muted-foreground flex-1 flex flex-col gap-2">
           <p className="flex items-start gap-2 m-0">
-            <Cookie className="h-5 w-5 text-amber-500/80 flex-shrink-0 mt-0.5" aria-hidden />
+            <Cookie className="h-5 w-5 text-amber-500/80 shrink-0 mt-0.5" aria-hidden />
             <span>
               {t.message}{" "}
               <span className="text-xs sm:text-sm leading-relaxed block mt-1.5 text-muted-foreground/90">
@@ -112,7 +112,7 @@ export function CookieConsent() {
             </span>
           </p>
         </div>
-        <Button onClick={accept} size="sm" className="flex-shrink-0">
+        <Button onClick={accept} size="sm" className="shrink-0">
           {t.accept}
         </Button>
       </div>

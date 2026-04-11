@@ -94,7 +94,7 @@ export function AppSidebar() {
                 <SidebarMenuButton
                   asChild
                   isActive={location === "/"}
-                  className="[&>span:last-child]:font-bold [&>span:last-child]:casino-gold-text [&>svg]:text-amber-400 hover:[&>span:last-child]:casino-gold-text hover:[&>svg]:text-amber-400"
+                  className="[&>span:last-child]:font-bold [&>span:last-child]:casino-gold-text [&>svg]:text-amber-400 [&>span:last-child]:hover:casino-gold-text [&>svg]:hover:text-amber-400"
                 >
                   <Link href="/" data-testid="link-home">
                     <Home className="h-4 w-4" />

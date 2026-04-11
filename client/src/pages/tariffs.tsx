@@ -26,7 +26,7 @@ const cardMetaVersion = "text-sm sm:text-base text-muted-foreground";
 const cardFieldLabel = "text-xs sm:text-sm text-muted-foreground";
 const cardFieldValue = "text-sm sm:text-base font-medium";
 const cardFootnote = "mt-2 text-xs sm:text-sm text-muted-foreground";
-const cardIcon = "h-4 w-4 sm:h-5 sm:w-5 flex-shrink-0";
+const cardIcon = "h-4 w-4 sm:h-5 sm:w-5 shrink-0";
 
 export default function TariffsPage() {
   const { t, language } = useI18n();
@@ -58,7 +58,7 @@ export default function TariffsPage() {
             {t.tariffsPage.unitUsdNote}
           </p>
         </div>
-        <div className="flex flex-col items-stretch sm:items-end gap-2 shrink-0 w-full sm:w-auto sm:min-w-[11rem]">
+        <div className="flex flex-col items-stretch sm:items-end gap-2 shrink-0 w-full sm:w-auto sm:min-w-44">
           <Button asChild className="w-full sm:w-auto" data-testid="button-tariffs-buy">
             <Link href={buyHref}>
               <CreditCard className="h-4 w-4 mr-2 shrink-0" />

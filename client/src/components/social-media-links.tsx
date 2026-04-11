@@ -88,7 +88,7 @@ export function SocialMediaIconLinks({ size = "md", className, justify = "center
           className={cn(
             "inline-flex shrink-0 rounded-lg border border-amber-500/25 bg-muted/25 text-amber-100/95",
             "hover:bg-amber-500/10 hover:border-amber-400/45 hover:text-amber-50 transition-colors",
-            "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/50 focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+            "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-amber-500/50 focus-visible:ring-offset-2 focus-visible:ring-offset-background",
             box,
           )}
         >

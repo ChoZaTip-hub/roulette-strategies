@@ -1,5 +1,5 @@
 import { Switch, Route, useLocation } from "wouter";
-import { useEffect } from "react";
+import { lazy, Suspense, useEffect, type ComponentType } from "react";
 import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { useQuery } from "@tanstack/react-query";
@@ -20,30 +20,39 @@ import { Link } from "wouter";
 import type { Wallet } from "@shared/schema";
 
 import Home from "@/pages/home";
-import AuthPage from "@/pages/auth";
-import Dashboard from "@/pages/dashboard";
-import StrategiesPage from "@/pages/strategies";
-import PlayPage from "@/pages/play";
-import TopupPage from "@/pages/topup";
-import PaymentCheckoutPage from "@/pages/payment-checkout";
-import PaymentCryptoResultPage from "@/pages/payment-crypto-result";
-import AccountPage from "@/pages/account";
-import PrivacyPage from "@/pages/privacy";
-import TermsPage from "@/pages/terms";
-import DisclaimerPage from "@/pages/disclaimer";
-import ContactsPage from "@/pages/contacts";
-import RulesPage from "@/pages/rules";
-import PaymentRefundsPage from "@/pages/payment-refunds";
-import HowToPlayPage from "@/pages/how-to-play";
-import TariffsPage from "@/pages/tariffs";
-import AdminSettings from "@/pages/admin/settings";
-import AdminStrategies from "@/pages/admin/strategies";
-import AdminTables from "@/pages/admin/tables";
-import AdminUsers from "@/pages/admin/users";
-import AdminFinances from "@/pages/admin/finances";
-import NotFound from "@/pages/not-found";
 
-function ProtectedRoute({ component: Component }: { component: () => JSX.Element }) {
+const AuthPage = lazy(() => import("@/pages/auth"));
+const Dashboard = lazy(() => import("@/pages/dashboard"));
+const StrategiesPage = lazy(() => import("@/pages/strategies"));
+const PlayPage = lazy(() => import("@/pages/play"));
+const TopupPage = lazy(() => import("@/pages/topup"));
+const PaymentCheckoutPage = lazy(() => import("@/pages/payment-checkout"));
+const PaymentCryptoResultPage = lazy(() => import("@/pages/payment-crypto-result"));
+const AccountPage = lazy(() => import("@/pages/account"));
+const PrivacyPage = lazy(() => import("@/pages/privacy"));
+const TermsPage = lazy(() => import("@/pages/terms"));
+const DisclaimerPage = lazy(() => import("@/pages/disclaimer"));
+const ContactsPage = lazy(() => import("@/pages/contacts"));
+const RulesPage = lazy(() => import("@/pages/rules"));
+const PaymentRefundsPage = lazy(() => import("@/pages/payment-refunds"));
+const HowToPlayPage = lazy(() => import("@/pages/how-to-play"));
+const TariffsPage = lazy(() => import("@/pages/tariffs"));
+const AdminSettings = lazy(() => import("@/pages/admin/settings"));
+const AdminStrategies = lazy(() => import("@/pages/admin/strategies"));
+const AdminTables = lazy(() => import("@/pages/admin/tables"));
+const AdminUsers = lazy(() => import("@/pages/admin/users"));
+const AdminFinances = lazy(() => import("@/pages/admin/finances"));
+const NotFound = lazy(() => import("@/pages/not-found"));
+
+function PageRouteFallback() {
+  return (
+    <div className="flex items-center justify-center min-h-[40vh]" aria-busy="true">
+      <Loader2 className="h-8 w-8 animate-spin text-primary" aria-hidden />
+    </div>
+  );
+}
+
+function ProtectedRoute({ component: Component }: { component: ComponentType }) {
   const { isAuthenticated, isLoading } = useAuth();
   const [, navigate] = useLocation();
 
@@ -63,7 +72,7 @@ function ProtectedRoute({ component: Component }: { component: () => JSX.Element
   return <Component />;
 }
 
-function AdminRoute({ component: Component }: { component: () => JSX.Element }) {
+function AdminRoute({ component: Component }: { component: ComponentType }) {
   const { isAdmin, isLoading } = useAuth();
   const [, navigate] = useLocation();
 
@@ -93,6 +102,7 @@ function Router() {
   }, [navigate]);
 
   return (
+    <Suspense fallback={<PageRouteFallback />}>
     <Switch>
       <Route path="/" component={Home} />
       <Route path="/auth" component={AuthPage} />
@@ -145,6 +155,7 @@ function Router() {
       </Route>
       <Route component={NotFound} />
     </Switch>
+    </Suspense>
   );
 }
 
@@ -187,7 +198,7 @@ function MobileHeader() {
 
 function DesktopHeader() {
   return (
-    <header className="hidden lg:flex items-center justify-between gap-2 p-2 border-b border-border/50 sticky top-0 z-50 bg-background/95 backdrop-blur-sm" data-testid="desktop-header">
+    <header className="hidden lg:flex items-center justify-between gap-2 p-2 border-b border-border/50 sticky top-0 z-50 bg-background/95 backdrop-blur-xs" data-testid="desktop-header">
       <SidebarTrigger data-testid="button-sidebar-toggle" />
       <LanguageSwitcher />
     </header>
@@ -202,14 +213,14 @@ function AppLayout() {
 
   return (
     <SidebarProvider style={sidebarStyle as React.CSSProperties}>
-      <div className="flex w-full min-h-[100dvh] lg:h-[100dvh] lg:min-h-0 lg:max-h-[100dvh] lg:overflow-hidden">
+      <div className="flex w-full min-h-dvh lg:h-dvh lg:min-h-0 lg:max-h-dvh lg:overflow-hidden">
         <div className="hidden lg:block">
           <AppSidebar />
         </div>
         <div className="flex flex-col flex-1 min-w-0 lg:min-h-0 lg:overflow-hidden">
           <MobileHeader />
           <DesktopHeader />
-          <main className="app-scroll relative z-[1] flex-1 lg:min-h-0 lg:overflow-y-auto">
+          <main className="app-scroll relative z-1 flex-1 lg:min-h-0 lg:overflow-y-auto">
             <Router />
             <SiteFooter />
           </main>

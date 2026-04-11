@@ -582,7 +582,7 @@ export default function HowToPlayPage() {
         <div className="space-y-3">
           <button
             type="button"
-            className="block w-full rounded-xl border border-border/40 shadow-sm overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background cursor-zoom-in"
+            className="block w-full rounded-xl border border-border/40 shadow-xs overflow-hidden focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background cursor-zoom-in"
             onClick={() => setLightbox({ src: "/how-to-play-strategies.png", alt: t.sessionImageAlt })}
             aria-label={t.sessionImageAlt}
           >
@@ -609,7 +609,7 @@ export default function HowToPlayPage() {
         <div className="space-y-3 sm:col-start-2 sm:row-start-1 sm:row-span-2">
           <button
             type="button"
-            className="block w-full rounded-xl border border-border/40 shadow-sm overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background cursor-zoom-in"
+            className="block w-full rounded-xl border border-border/40 shadow-xs overflow-hidden focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background cursor-zoom-in"
             onClick={() => setLightbox({ src: "/how-to-play-green-table.png", alt: t.tableImageAlt })}
             aria-label={t.tableImageAlt}
           >

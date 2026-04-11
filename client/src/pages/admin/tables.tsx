@@ -234,7 +234,7 @@ export default function AdminTablesPage() {
             <CardTitle className="flex flex-wrap items-center gap-2">
               <Select value={selected ? String(selected.id) : undefined} onValueChange={(v) => setSelectedId(parseInt(v, 10))}>
                 <SelectTrigger
-                  className="min-w-0 w-full max-w-full sm:max-w-none sm:w-[min(100%,28rem)] font-description font-normal normal-case tracking-wide text-sm data-[placeholder]:font-description"
+                  className="min-w-0 w-full max-w-full sm:max-w-none sm:w-[min(100%,28rem)] font-description font-normal normal-case tracking-wide text-sm data-placeholder:font-description"
                   data-testid="select-admin-table"
                 >
                   <SelectValue placeholder={text.select} />

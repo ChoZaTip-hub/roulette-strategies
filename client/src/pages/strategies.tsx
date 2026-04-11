@@ -41,7 +41,7 @@ const cardMetaVersion = "text-sm sm:text-base text-muted-foreground";
 const cardFieldLabel = "text-xs sm:text-sm text-muted-foreground";
 const cardFieldValue = "text-sm sm:text-base font-medium";
 const cardFootnote = "mt-2 text-xs sm:text-sm text-muted-foreground";
-const cardIcon = "h-4 w-4 sm:h-5 sm:w-5 flex-shrink-0";
+const cardIcon = "h-4 w-4 sm:h-5 sm:w-5 shrink-0";
 
 export default function StrategiesPage() {
   const { toast } = useToast();
@@ -328,7 +328,7 @@ export default function StrategiesPage() {
                 role="separator"
                 aria-hidden
               >
-                <div className="h-0.5 w-full bg-gradient-to-r from-transparent via-amber-400/35 to-transparent rounded-full" />
+                <div className="h-0.5 w-full bg-linear-to-r from-transparent via-amber-400/35 to-transparent rounded-full" />
               </div>
               <div>
                 <div className="mb-3 sm:mb-4 flex items-center justify-between gap-2">
@@ -452,7 +452,7 @@ export default function StrategiesPage() {
 
       {showMobilePurchaseBar ? (
         <div
-          className="fixed inset-x-0 bottom-0 z-50 lg:hidden pointer-events-none px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2 bg-gradient-to-t from-background via-background/95 to-transparent"
+          className="fixed inset-x-0 bottom-0 z-50 lg:hidden pointer-events-none px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2 bg-linear-to-t from-background via-background/95 to-transparent"
           aria-live="polite"
         >
           <div className="max-w-5xl mx-auto pointer-events-auto">

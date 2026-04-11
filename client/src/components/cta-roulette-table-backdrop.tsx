@@ -7,7 +7,7 @@ function StaticBetChip({ amount, size = "sm" }: { amount: number; size?: "xs" | 
   const sizeClasses = size === "xs" ? "w-5 h-5 text-[10px]" : "w-6 h-6 sm:w-7 sm:h-7 text-xs";
   return (
     <div
-      className={`bet-chip ${sizeClasses} rounded-full flex items-center justify-center flex-shrink-0`}
+      className={`bet-chip ${sizeClasses} rounded-full flex items-center justify-center shrink-0`}
       aria-hidden
     >
       <span className="bet-chip-number">{amount}</span>
@@ -51,7 +51,7 @@ export function CtaRouletteTableBackdrop() {
         className={`roulette-cell ${getCellColor(num)} ${recCount > 0 ? "roulette-cell-recommended" : ""} ${extraClass} flex flex-col items-center justify-center gap-0.5 text-white font-bold text-sm sm:text-base select-none relative cursor-default`}
         aria-hidden
       >
-        <span className="relative z-[1] drop-shadow-[0_1px_2px_rgba(0,0,0,0.5)]">{num}</span>
+        <span className="relative z-1 drop-shadow-[0_1px_2px_rgba(0,0,0,0.5)]">{num}</span>
         {recCount > 0 ? <StaticBetChip amount={chipTotal} size={num === 0 ? "xs" : "sm"} /> : null}
       </div>
     );
@@ -93,10 +93,10 @@ export function CtaRouletteTableBackdrop() {
             {rouletteOutside.even}
           </div>
           <div className="flex items-center justify-center py-1.5 sm:py-1.5 border border-white/8">
-            <div className="w-3 h-3 rounded-sm bg-red-600 shadow-sm" />
+            <div className="w-3 h-3 rounded-sm bg-red-600 shadow-xs" />
           </div>
           <div className="flex items-center justify-center py-1.5 sm:py-1.5 border border-white/8">
-            <div className="w-3 h-3 rounded-sm bg-gray-800 shadow-sm" />
+            <div className="w-3 h-3 rounded-sm bg-gray-800 shadow-xs" />
           </div>
           <div className="flex items-center justify-center text-white/50 text-[10px] sm:text-xs font-semibold py-1.5 sm:py-1.5 border border-white/8">
             {rouletteOutside.odd}

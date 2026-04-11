@@ -110,7 +110,7 @@ export default function AdminFinances() {
             <div>
               <Label className="text-xs sm:text-sm font-medium mb-2 block">{t.adminFinances.method}</Label>
               <Select value={method} onValueChange={(v) => setMethod(v as any)}>
-                <SelectTrigger className="font-description font-normal normal-case tracking-wide text-sm data-[placeholder]:font-description">
+                <SelectTrigger className="font-description font-normal normal-case tracking-wide text-sm data-placeholder:font-description">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent className="font-description">
