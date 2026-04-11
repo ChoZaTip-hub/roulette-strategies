@@ -10,18 +10,24 @@ import {
   Crown, Gem, Lock, BarChart3, Star, Sparkles, Trophy, Layers, CircleDot, Users,
 } from "lucide-react";
 
-/** Decorative hero roulette (transparent PNG); same asset for both layers. */
+/** Decorative hero roulette: WebP для LCP (~70 kB), PNG как запасной вариант. */
 function HeroRouletteArt({ className = "", style }: { className?: string; style?: CSSProperties }) {
   return (
-    <img
-      src="/hero-roulette-wheel.png"
-      alt=""
-      role="presentation"
-      decoding="async"
-      draggable={false}
-      className={`w-full h-full object-contain select-none pointer-events-none rounded-full ${className}`}
-      style={style}
-    />
+    <picture>
+      <source type="image/webp" srcSet="/hero-roulette-wheel.webp" />
+      <img
+        src="/hero-roulette-wheel.png"
+        alt=""
+        role="presentation"
+        width={1024}
+        height={1024}
+        decoding="async"
+        fetchPriority="high"
+        draggable={false}
+        className={`w-full h-full object-contain select-none pointer-events-none rounded-full ${className}`}
+        style={style}
+      />
+    </picture>
   );
 }
 

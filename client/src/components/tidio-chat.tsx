@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useI18n, type Language } from "@/lib/i18n";
 
 const TIDIO_PUBLIC_KEY = "htylklymlb1yt5k2pvyyaxlqtx1tv0fo";
@@ -42,8 +42,31 @@ function cleanupTidioArtifacts() {
 export function TidioChat() {
   const { language } = useI18n();
   const prevLangRef = useRef<string | null>(null);
+  /** Не грузим Tidio в первые секунды: idle или максимум ~3.5s — меньше конкуренции с LCP/JS. */
+  const [allowScript, setAllowScript] = useState(false);
 
   useEffect(() => {
+    let cancelled = false;
+    const arm = () => {
+      if (!cancelled) setAllowScript(true);
+    };
+    const idleId =
+      typeof requestIdleCallback !== "undefined"
+        ? requestIdleCallback(arm, { timeout: 4000 })
+        : null;
+    const timeoutId = window.setTimeout(arm, 2800);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timeoutId);
+      if (idleId !== null && typeof cancelIdleCallback !== "undefined") {
+        cancelIdleCallback(idleId);
+      }
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!allowScript) return;
+
     const targetLang = mapLanguageToTidio(language);
     const langChanged = prevLangRef.current !== null && prevLangRef.current !== targetLang;
 
@@ -67,7 +90,7 @@ export function TidioChat() {
     }
 
     prevLangRef.current = targetLang;
-  }, [language]);
+  }, [language, allowScript]);
 
   return null;
 }

@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo, useEffect, lazy, Suspense } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@tanstack/react-query";
@@ -14,7 +14,7 @@ import { PasswordInput } from "@/components/password-input";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import PhoneNumberInput from "@/components/phone-number-input";
+import { LazyPhoneNumberInput } from "@/components/auth/lazy-phone-number-input";
 import {
   Form,
   FormControl,
@@ -26,6 +26,11 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import { Loader2, CircleDot, ArrowLeft, X } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
+
+const LoginPasswordResetPanel = lazy(async () => {
+  const m = await import("@/components/auth/login-password-reset-panel");
+  return { default: m.LoginPasswordResetPanel };
+});
 
 /** Query string from wouter (no leading `?`). */
 function parseReferralQuery(search: string): { wantsRegister: boolean; refNormalized: string } {
@@ -42,7 +47,7 @@ function LoginForm() {
   const [, navigate] = useLocation();
   const { refetch } = useAuth();
   const { toast } = useToast();
-  const { t, language } = useI18n();
+  const { t } = useI18n();
 
   const form = useForm<z.infer<typeof loginSchema>>({
     resolver: zodResolver(loginSchema),
@@ -187,125 +192,31 @@ function LoginForm() {
       </form>
 
       {resetOpen && (
-        <div className="mt-4 space-y-3">
-          {resetStep === "choose" && (
-            <>
-              <Tabs
-                value={resetMethod}
-                onValueChange={(v) => setResetMethod(v as "email" | "phone")}
-                className="w-full"
-              >
-                <TabsList className="grid w-full grid-cols-2">
-                  <TabsTrigger value="email">{t.auth.email}</TabsTrigger>
-                  <TabsTrigger value="phone">{t.auth.phone}</TabsTrigger>
-                </TabsList>
-                <TabsContent value="email">
-                  <Input
-                    type="email"
-                    value={resetContact}
-                    onChange={(e) => setResetContact(e.target.value)}
-                    placeholder={t.auth.emailPlaceholder}
-                    data-testid="input-reset-contact-email"
-                  />
-                </TabsContent>
-                <TabsContent value="phone">
-                  <PhoneNumberInput
-                    value={resetContact}
-                    onChange={setResetContact}
-                    placeholder={undefined}
-                    inputTestId="input-reset-contact-phone"
-                    language={language}
-                    defaultCountry={language === "ru" ? "RU" : language === "tr" ? "TR" : "US"}
-                    className="w-full"
-                  />
-                </TabsContent>
-              </Tabs>
-
-              <Button
-                type="button"
-                className="w-full"
-                disabled={requestResetCodeMutation.isPending || !resetContact.trim()}
-                onClick={() => requestResetCodeMutation.mutate()}
-              >
-                {requestResetCodeMutation.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-                {t.auth.sendResetCode}
-              </Button>
-
-              {resetDebugCode && (
-                <p className="text-xs text-muted-foreground">
-                  {t.auth.testResetCode}: <span className="font-mono">{resetDebugCode}</span>
-                </p>
-              )}
-            </>
-          )}
-
-          {resetStep === "code" && (
-            <>
-              <Input
-                value={resetCode}
-                onChange={(e) => setResetCode(e.target.value)}
-                placeholder={t.auth.resetCodeLabel}
-                inputMode="numeric"
-                data-testid="input-reset-code"
-              />
-              <Button
-                type="button"
-                className="w-full"
-                disabled={!resetCode.trim()}
-                onClick={() => setResetStep("newPassword")}
-              >
-                {t.auth.nextStep}
-              </Button>
-            </>
-          )}
-
-          {resetStep === "newPassword" && (
-            <>
-              <PasswordInput
-                value={resetNewPassword}
-                onChange={(e) => setResetNewPassword(e.target.value)}
-                placeholder={t.auth.passwordRegisterPlaceholder}
-                data-testid="input-reset-new-password"
-                showLabel={t.auth.showPassword}
-                hideLabel={t.auth.hidePassword}
-                autoComplete="new-password"
-              />
-              <PasswordInput
-                value={resetConfirmPassword}
-                onChange={(e) => setResetConfirmPassword(e.target.value)}
-                placeholder={t.auth.confirmPasswordLabel}
-                data-testid="input-reset-confirm-password"
-                showLabel={t.auth.showPassword}
-                hideLabel={t.auth.hidePassword}
-                autoComplete="new-password"
-              />
-              <Button
-                type="button"
-                className="w-full"
-                disabled={confirmResetPasswordMutation.isPending || !resetNewPassword.trim() || !resetConfirmPassword.trim()}
-                onClick={() => {
-                  if (resetNewPassword.length < 6) {
-                    toast({ title: t.auth.passwordTooShort, variant: "destructive" });
-                    return;
-                  }
-                  if (resetNewPassword !== resetConfirmPassword) {
-                    toast({ title: t.auth.passwordsMismatch, variant: "destructive" });
-                    return;
-                  }
-                  confirmResetPasswordMutation.mutate();
-                }}
-              >
-                {t.auth.changePasswordSubmit}
-              </Button>
-            </>
-          )}
-
-          {resetStep === "done" && (
-            <p className="text-sm text-muted-foreground">
-              {t.auth.passwordChangedReturnSignIn}
-            </p>
-          )}
-        </div>
+        <Suspense
+          fallback={
+            <div className="mt-4 flex h-32 items-center justify-center rounded-md border border-border/40 bg-muted/20">
+              <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" aria-hidden />
+            </div>
+          }
+        >
+          <LoginPasswordResetPanel
+            resetStep={resetStep}
+            setResetStep={setResetStep}
+            resetMethod={resetMethod}
+            setResetMethod={setResetMethod}
+            resetContact={resetContact}
+            setResetContact={setResetContact}
+            resetCode={resetCode}
+            setResetCode={setResetCode}
+            resetNewPassword={resetNewPassword}
+            setResetNewPassword={setResetNewPassword}
+            resetConfirmPassword={resetConfirmPassword}
+            setResetConfirmPassword={setResetConfirmPassword}
+            resetDebugCode={resetDebugCode}
+            requestResetCodeMutation={requestResetCodeMutation}
+            confirmResetPasswordMutation={confirmResetPasswordMutation}
+          />
+        </Suspense>
       )}
     </Form>
   );
@@ -446,7 +357,7 @@ function RegisterForm({ referralFromUrl }: { referralFromUrl?: string }) {
                 <FormItem>
                   <FormLabel className="font-description">{t.auth.phone}</FormLabel>
                   <FormControl>
-                    <PhoneNumberInput
+                    <LazyPhoneNumberInput
                       value={field.value ?? ""}
                       onChange={field.onChange}
                       placeholder={undefined}
