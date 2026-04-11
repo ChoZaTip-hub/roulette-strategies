@@ -202,7 +202,7 @@ export default function Home() {
                 </Link>
               ) : (
                 <>
-                  <Link href="/auth">
+                  <Link href="/auth?tab=register">
                     <Button size="lg" className="text-sm font-semibold" data-testid="link-get-started">
                       {t.home.getStarted}
                       <ChevronRight className="ml-1 h-4 w-4" />
@@ -408,7 +408,7 @@ export default function Home() {
                     </Button>
                   </Link>
                 ) : (
-                  <Link href="/auth">
+                  <Link href="/auth?tab=register">
                     <Button size="lg" className="text-sm font-semibold" data-testid="link-cta-register">
                       {t.home.createFreeAccount}
                       <ChevronRight className="ml-1 h-4 w-4" />
