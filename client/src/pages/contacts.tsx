@@ -9,7 +9,8 @@ import { useI18n } from "@/lib/i18n";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { SITE_CONTACT_EMAIL } from "@shared/schema";
-import { Mail, MessageSquare, Loader2 } from "lucide-react";
+import { Mail, MessageSquare, Loader2, Share2 } from "lucide-react";
+import { SocialMediaIconLinks } from "@/components/social-media-links";
 
 const CONTACTS_I18N: Record<
   string,
@@ -24,11 +25,13 @@ const CONTACTS_I18N: Record<
     send: string;
     success: string;
     sendFailed: string;
+    socialNetworksTitle: string;
   }
 > = {
   en: {
     title: "Contacts",
     subtitle: "Send us a message and we'll get back to you.",
+    socialNetworksTitle: "Our social networks",
     name: "Name",
     email: "Email",
     phone: "Phone",
@@ -41,6 +44,7 @@ const CONTACTS_I18N: Record<
   ru: {
     title: "Контакты",
     subtitle: "Напишите нам, и мы ответим.",
+    socialNetworksTitle: "Наши социальные сети",
     name: "Имя",
     email: "Email",
     phone: "Телефон",
@@ -53,6 +57,7 @@ const CONTACTS_I18N: Record<
   es: {
     title: "Contacto",
     subtitle: "Envíanos un mensaje y te responderemos.",
+    socialNetworksTitle: "Nuestras redes sociales",
     name: "Nombre",
     email: "Correo",
     phone: "Teléfono",
@@ -65,6 +70,7 @@ const CONTACTS_I18N: Record<
   fr: {
     title: "Contact",
     subtitle: "Envoyez-nous un message et nous vous répondrons.",
+    socialNetworksTitle: "Nos réseaux sociaux",
     name: "Nom",
     email: "Email",
     phone: "Téléphone",
@@ -77,6 +83,7 @@ const CONTACTS_I18N: Record<
   de: {
     title: "Kontakt",
     subtitle: "Senden Sie uns eine Nachricht.",
+    socialNetworksTitle: "Unsere sozialen Netzwerke",
     name: "Name",
     email: "E-Mail",
     phone: "Telefon",
@@ -89,6 +96,7 @@ const CONTACTS_I18N: Record<
   pt: {
     title: "Contactos",
     subtitle: "Envie-nos uma mensagem e responderemos.",
+    socialNetworksTitle: "As nossas redes sociais",
     name: "Nome",
     email: "Email",
     phone: "Telefone",
@@ -101,6 +109,7 @@ const CONTACTS_I18N: Record<
   zh: {
     title: "联系我们",
     subtitle: "给我们留言，我们会尽快回复。",
+    socialNetworksTitle: "我们的社交媒体",
     name: "姓名",
     email: "邮箱",
     phone: "电话",
@@ -113,6 +122,7 @@ const CONTACTS_I18N: Record<
   id: {
     title: "Kontak",
     subtitle: "Kirim pesan kepada kami, kami akan menghubungi Anda.",
+    socialNetworksTitle: "Media sosial kami",
     name: "Nama",
     email: "Email",
     phone: "Telepon",
@@ -125,6 +135,7 @@ const CONTACTS_I18N: Record<
   tr: {
     title: "İletişim",
     subtitle: "Bize mesaj gönderin, en kısa sürede yanıtlayalım.",
+    socialNetworksTitle: "Sosyal medya hesaplarımız",
     name: "Ad",
     email: "E-posta",
     phone: "Telefon",
@@ -255,6 +266,17 @@ export default function ContactsPage() {
           )}
         </CardContent>
       </Card>
+
+      <section className="mt-10 pt-10 border-t border-border/40 text-center" aria-labelledby="contacts-social-heading">
+        <h2
+          id="contacts-social-heading"
+          className="inline-flex items-center justify-center gap-2 text-lg sm:text-xl font-display font-semibold tracking-wide text-amber-500/85 mb-5"
+        >
+          <Share2 className="h-5 w-5 sm:h-6 sm:w-6 shrink-0" aria-hidden />
+          <span>{t.socialNetworksTitle}</span>
+        </h2>
+        <SocialMediaIconLinks size="lg" />
+      </section>
     </div>
   );
 }

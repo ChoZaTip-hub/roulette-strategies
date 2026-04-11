@@ -2,6 +2,7 @@ import { CircleDot } from "lucide-react";
 import { Link } from "wouter";
 import { useI18n } from "@/lib/i18n";
 import { SITE_CONTACT_EMAIL } from "@shared/schema";
+import { SocialMediaIconLinks } from "@/components/social-media-links";
 
 function scrollToTopAfterFooterNav() {
   const run = () => {
@@ -195,6 +196,9 @@ export function SiteFooter() {
               {links.paymentRefunds}
             </span>
           </Link>
+        </div>
+        <div className="pt-4 border-t border-border/20">
+          <SocialMediaIconLinks size="sm" className="gap-3.5" />
         </div>
       </div>
     </footer>
