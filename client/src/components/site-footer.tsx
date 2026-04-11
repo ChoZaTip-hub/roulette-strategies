@@ -1,4 +1,4 @@
-import { CircleDot } from "lucide-react";
+import { SiteLogo } from "@/components/site-logo";
 import { Link } from "wouter";
 import { useI18n } from "@/lib/i18n";
 import { SITE_CONTACT_EMAIL } from "@shared/schema";
@@ -136,9 +136,7 @@ export function SiteFooter() {
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex flex-col items-center sm:items-start gap-1.5" data-testid="footer-branding">
             <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-md bg-red-700 flex items-center justify-center">
-                <CircleDot className="h-4 w-4 text-white" />
-              </div>
+              <SiteLogo className="h-8 w-8" />
               <div>
                 <span className="font-display text-sm font-semibold tracking-wider">
                   SpinStrategy

@@ -15,7 +15,8 @@ import { ThemeProvider } from "@/components/theme-provider";
 import { I18nProvider } from "@/lib/i18n";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { TidioChat } from "@/components/tidio-chat";
-import { Loader2, Coins, CircleDot } from "lucide-react";
+import { Loader2, Coins } from "lucide-react";
+import { SiteLogo } from "@/components/site-logo";
 import { Link } from "wouter";
 import type { Wallet } from "@shared/schema";
 
@@ -170,10 +171,8 @@ function MobileHeader() {
   return (
     <header className="flex items-center justify-between gap-2 px-3 py-2 border-b border-border/50 sticky top-0 z-50 bg-background/95 backdrop-blur-md lg:hidden" data-testid="mobile-header">
       <Link href="/">
-        <div className="flex items-center gap-2" data-testid="mobile-logo">
-          <div className="h-7 w-7 rounded-md bg-red-700 flex items-center justify-center shrink-0">
-            <CircleDot className="h-4 w-4 text-amber-400" />
-          </div>
+          <div className="flex items-center gap-2" data-testid="mobile-logo">
+          <SiteLogo className="h-7 w-7" />
           <div className="min-w-0 flex flex-col leading-tight">
             <span className="font-display font-bold text-sm tracking-wide truncate">SpinStrategy</span>
             <span className="text-amber-500/60 text-[10px] uppercase tracking-widest truncate">PREMIUM</span>

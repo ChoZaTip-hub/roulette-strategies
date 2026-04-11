@@ -24,7 +24,8 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, CircleDot, ArrowLeft, X } from "lucide-react";
+import { Loader2, ArrowLeft, X } from "lucide-react";
+import { SiteLogo } from "@/components/site-logo";
 import { Checkbox } from "@/components/ui/checkbox";
 
 const LoginPasswordResetPanel = lazy(async () => {
@@ -559,9 +560,7 @@ export default function AuthPage() {
       <div className="absolute inset-0 casino-gradient pointer-events-none" />
       <div className="w-full max-w-md relative z-10">
         <div className="text-center mb-6 sm:mb-8">
-          <div className="inline-flex items-center justify-center w-12 h-12 sm:w-14 sm:h-14 rounded-md bg-red-700 mb-3 sm:mb-4">
-            <CircleDot className="h-6 w-6 sm:h-8 sm:w-8 text-amber-400" />
-          </div>
+          <SiteLogo className="mx-auto mb-3 sm:mb-4 h-12 w-12 sm:h-14 sm:w-14" />
           <h1 className="text-xl sm:text-2xl font-display font-bold tracking-wider" data-testid="text-auth-title">SpinStrategy</h1>
           <p className="text-sm text-muted-foreground mt-1">{t.auth.signInToAccess}</p>
         </div>

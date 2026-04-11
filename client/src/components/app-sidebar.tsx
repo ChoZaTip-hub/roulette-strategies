@@ -16,10 +16,11 @@ import {
 import { Button } from "@/components/ui/button";
 import {
   Home, LayoutDashboard, Target, PlayCircle, Wallet,
-  Settings, Users, LogOut, Shield, CircleDot, MessageSquare, ScrollText, BadgeDollarSign, Table2, Banknote,
+  Settings, Users, LogOut, Shield, MessageSquare, ScrollText, BadgeDollarSign, Table2, Banknote,
 } from "lucide-react";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
+import { SiteLogo } from "@/components/site-logo";
 
 export function AppSidebar() {
   const { user, isAdmin } = useAuth();
@@ -76,9 +77,7 @@ export function AppSidebar() {
       <SidebarHeader className="p-4">
         <Link href="/">
           <div className="flex items-center gap-2 cursor-pointer" data-testid="link-logo">
-            <div className="h-8 w-8 rounded-md bg-red-700 flex items-center justify-center">
-              <CircleDot className="h-5 w-5 text-amber-400" />
-            </div>
+            <SiteLogo className="h-8 w-8" />
             <div>
               <span className="font-display font-bold text-base leading-tight block">SpinStrategy</span>
               <span className="text-amber-500/60 text-[10px] uppercase tracking-widest leading-tight block mt-0.5">PREMIUM</span>
