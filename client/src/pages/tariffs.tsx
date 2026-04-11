@@ -97,28 +97,28 @@ export default function TariffsPage() {
                   </div>
 
                   <div className="grid grid-cols-2 gap-2 sm:gap-3 flex-1">
-                    <div className="flex items-center gap-1.5 sm:gap-2">
-                      <Coins className={`${cardIcon} text-amber-500`} />
-                      <div className="min-w-0">
-                        <p className={cardFieldLabel}>{t.strategies.price}</p>
-                        <p className={cardFieldValue}>
+                    <div className="flex items-start gap-1.5 sm:gap-2">
+                      <Coins className={`${cardIcon} text-amber-500 shrink-0 mt-0.5`} />
+                      <p className="min-w-0 leading-snug">
+                        <span className={cardFieldLabel}>{t.strategies.price}:</span>{" "}
+                        <span className={cardFieldValue}>
                           {v.priceUnitsSnapshot} {t.topup.units}
-                        </p>
-                      </div>
+                        </span>
+                      </p>
                     </div>
-                    <div className="flex items-center gap-1.5 sm:gap-2">
-                      <Target className={`${cardIcon} text-muted-foreground`} />
-                      <div className="min-w-0">
-                        <p className={cardFieldLabel}>{t.strategies.recNumbersCount}</p>
-                        <p className={cardFieldValue}>{v.recommendedCount}</p>
-                      </div>
+                    <div className="flex items-start gap-1.5 sm:gap-2">
+                      <Target className={`${cardIcon} text-muted-foreground shrink-0 mt-0.5`} />
+                      <p className="min-w-0 leading-snug">
+                        <span className={cardFieldLabel}>{t.strategies.recNumbersCount}:</span>{" "}
+                        <span className={cardFieldValue}>{v.recommendedCount}</span>
+                      </p>
                     </div>
-                    <div className="col-span-2 flex items-center gap-1.5 sm:gap-2">
-                      <TrendingUp className={`${cardIcon} text-green-500 flex-shrink-0`} />
-                      <div className="min-w-0 flex-1 flex items-baseline gap-2 flex-nowrap">
-                        <p className={`${cardFieldLabel} whitespace-nowrap`}>{t.strategies.maxWinsShort}</p>
-                        <p className={cardFieldValue}>{v.maxWins ?? 1}</p>
-                      </div>
+                    <div className="col-span-2 flex items-start gap-1.5 sm:gap-2">
+                      <TrendingUp className={`${cardIcon} text-green-500 shrink-0 mt-0.5`} />
+                      <p className="min-w-0 flex-1 leading-snug">
+                        <span className={`${cardFieldLabel} whitespace-nowrap`}>{t.strategies.maxWinsShort}:</span>{" "}
+                        <span className={cardFieldValue}>{v.maxWins ?? 1}</span>
+                      </p>
                     </div>
                   </div>
 
