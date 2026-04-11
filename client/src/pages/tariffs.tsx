@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "wouter";
 import { useI18n } from "@/lib/i18n";
+import { unitsLabelForCount } from "@/lib/ru-units-plural";
 import { useAuth } from "@/lib/auth";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -28,7 +29,7 @@ const cardFootnote = "mt-2 text-xs sm:text-sm text-muted-foreground";
 const cardIcon = "h-4 w-4 sm:h-5 sm:w-5 flex-shrink-0";
 
 export default function TariffsPage() {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
   const { isAuthenticated } = useAuth();
 
   const { data: rows, isLoading } = useQuery<CatalogStrategy[]>({
@@ -37,6 +38,7 @@ export default function TariffsPage() {
   });
 
   const buyHref = isAuthenticated ? "/strategies" : "/auth?tab=register";
+  const unitsWord = (n: number) => unitsLabelForCount(n, language, t.topup.units);
 
   return (
     <div className="max-w-5xl mx-auto px-3 sm:px-4 py-4 sm:py-8">
@@ -102,7 +104,7 @@ export default function TariffsPage() {
                       <p className="min-w-0 leading-snug">
                         <span className={cardFieldLabel}>{t.strategies.price}:</span>{" "}
                         <span className={cardFieldValue}>
-                          {v.priceUnitsSnapshot} {t.topup.units}
+                          {v.priceUnitsSnapshot} {unitsWord(v.priceUnitsSnapshot)}
                         </span>
                       </p>
                     </div>

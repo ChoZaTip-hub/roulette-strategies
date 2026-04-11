@@ -3,6 +3,7 @@ import { Link } from "wouter";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useI18n } from "@/lib/i18n";
+import { unitsLabelForCount } from "@/lib/ru-units-plural";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -141,6 +142,8 @@ export default function StrategiesPage() {
     return sum + (Number.isFinite(n) ? n : 0);
   }, 0);
 
+  const unitsWord = (n: number, fallback: string) => unitsLabelForCount(n, language, fallback);
+
   const handlePurchase = () => {
     if (selected.size === 0) return;
     purchaseMutation.mutate(Array.from(selected));
@@ -149,7 +152,7 @@ export default function StrategiesPage() {
   const renderUnitsBadge = () => (
     <Badge variant="secondary" className="text-xs sm:text-sm px-2 sm:px-3 py-1 shrink-0">
       <Coins className="h-3 w-3 mr-1 text-amber-500" />
-      {wallet?.balanceUnits ?? 0} {t.topup.units}
+      {wallet?.balanceUnits ?? 0} {unitsWord(wallet?.balanceUnits ?? 0, t.topup.units)}
     </Badge>
   );
 
@@ -189,7 +192,8 @@ export default function StrategiesPage() {
         <ShoppingCart className="mr-1.5 h-3.5 w-3.5" />
       )}
       <span className="hidden sm:inline">
-        {t.strategies.buy} {selected.size} {t.strategies.forUnits} {totalCost} {t.dashboard.units}
+        {t.strategies.buy} {selected.size} {t.strategies.forUnits} {totalCost}{" "}
+        {unitsWord(totalCost, t.dashboard.units)}
       </span>
       <span className="sm:hidden">
         {t.strategies.buy} ({totalCost})
@@ -273,7 +277,9 @@ export default function StrategiesPage() {
                       <Coins className={`${cardIcon} text-amber-500 shrink-0 mt-0.5`} />
                       <p className="min-w-0 leading-snug">
                         <span className={cardFieldLabel}>{t.strategies.price}:</span>{" "}
-                        <span className={cardFieldValue}>{v.priceUnitsSnapshot} {t.topup.units}</span>
+                        <span className={cardFieldValue}>
+                          {v.priceUnitsSnapshot} {unitsWord(v.priceUnitsSnapshot, t.topup.units)}
+                        </span>
                       </p>
                     </div>
                     <div className="flex items-start gap-1.5 sm:gap-2">
@@ -379,7 +385,9 @@ export default function StrategiesPage() {
                               <Coins className={`${cardIcon} text-amber-500 shrink-0 mt-0.5`} />
                               <p className="min-w-0 leading-snug">
                                 <span className={cardFieldLabel}>{t.strategies.price}:</span>{" "}
-                                <span className={cardFieldValue}>{v.priceUnitsSnapshot} {t.topup.units}</span>
+                                <span className={cardFieldValue}>
+                          {v.priceUnitsSnapshot} {unitsWord(v.priceUnitsSnapshot, t.topup.units)}
+                        </span>
                               </p>
                             </div>
                             <div className="flex items-start gap-1.5 sm:gap-2">
@@ -455,7 +463,8 @@ export default function StrategiesPage() {
                 <ShoppingCart className="mr-2 h-4 w-4" />
               )}
               <span className="hidden sm:inline">
-                {t.strategies.buy} {selected.size} {t.strategies.forUnits} {totalCost} {t.dashboard.units}
+                {t.strategies.buy} {selected.size} {t.strategies.forUnits} {totalCost}{" "}
+                {unitsWord(totalCost, t.dashboard.units)}
               </span>
               <span className="sm:hidden">{t.strategies.buy} ({totalCost})</span>
             </Button>
