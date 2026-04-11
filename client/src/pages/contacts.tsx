@@ -185,9 +185,9 @@ export default function ContactsPage() {
   return (
     <div className="max-w-xl mx-auto px-4 py-8">
       <div className="text-center mb-8">
-        <h1 className="inline-flex items-center gap-2 text-2xl sm:text-3xl font-display font-bold tracking-tight mb-2 text-amber-500/80">
-          <MessageSquare className="h-5 w-5 sm:h-6 sm:w-6" />
-          <span>{t.title}</span>
+        <h1 className="inline-flex items-center gap-2 text-2xl sm:text-3xl font-display font-bold tracking-tight mb-2">
+          <MessageSquare className="h-5 w-5 sm:h-6 sm:w-6 shrink-0 text-amber-500/80" aria-hidden />
+          <span className="text-white">{t.title}</span>
         </h1>
         <p className="font-description text-muted-foreground text-sm">
           {t.subtitle}
@@ -270,10 +270,10 @@ export default function ContactsPage() {
       <section className="mt-10 pt-10 border-t border-border/40 text-center" aria-labelledby="contacts-social-heading">
         <h2
           id="contacts-social-heading"
-          className="inline-flex items-center justify-center gap-2 text-lg sm:text-xl font-display font-semibold tracking-wide text-amber-500/85 mb-5"
+          className="inline-flex items-center justify-center gap-2 text-lg sm:text-xl font-display font-semibold tracking-wide mb-5"
         >
-          <Share2 className="h-5 w-5 sm:h-6 sm:w-6 shrink-0" aria-hidden />
-          <span>{t.socialNetworksTitle}</span>
+          <Share2 className="h-5 w-5 sm:h-6 sm:w-6 shrink-0 text-amber-500/85" aria-hidden />
+          <span className="text-white">{t.socialNetworksTitle}</span>
         </h2>
         <SocialMediaIconLinks size="lg" />
       </section>
