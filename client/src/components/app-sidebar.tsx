@@ -16,7 +16,7 @@ import {
 import { Button } from "@/components/ui/button";
 import {
   Home, LayoutDashboard, Target, PlayCircle, Wallet,
-  Settings, Users, LogOut, Shield, CircleDot, MessageSquare, ScrollText, BadgeDollarSign, Table2,
+  Settings, Users, LogOut, Shield, CircleDot, MessageSquare, ScrollText, BadgeDollarSign, Table2, Banknote,
 } from "lucide-react";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
@@ -95,6 +95,14 @@ export function AppSidebar() {
                   <Link href="/" data-testid="link-home">
                     <Home className="h-4 w-4" />
                     <span>{t.nav.home}</span>
+                  </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+              <SidebarMenuItem>
+                <SidebarMenuButton asChild isActive={location === "/tariffs"}>
+                  <Link href="/tariffs" data-testid="link-tariffs">
+                    <Banknote className="h-4 w-4" />
+                    <span>{t.nav.tariffs}</span>
                   </Link>
                 </SidebarMenuButton>
               </SidebarMenuItem>

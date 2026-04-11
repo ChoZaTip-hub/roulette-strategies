@@ -1503,6 +1503,26 @@ export async function registerRoutes(
     } catch (err) { next(err); }
   });
 
+  /** Public catalog: active strategies + latest published version (same pool as /strategies for logged-in users). */
+  app.get("/api/strategies/catalog", async (_req, res, next) => {
+    try {
+      const strats = await storage.getActiveStrategies();
+      const rows = strats.map((s) => ({
+        id: s.id,
+        latestVersion: {
+          nameSnapshot: s.latestVersion.nameSnapshot,
+          descriptionSnapshot: s.latestVersion.descriptionSnapshot,
+          versionNumber: s.latestVersion.versionNumber,
+          priceUnitsSnapshot: s.latestVersion.priceUnitsSnapshot,
+          recommendedCount: s.latestVersion.recommendedCount,
+          winLimit: s.latestVersion.winLimit,
+          maxWins: s.latestVersion.maxWins ?? 1,
+        },
+      }));
+      res.json(rows);
+    } catch (err) { next(err); }
+  });
+
   app.get("/api/strategies/available", requireAuth, async (req, res, next) => {
     try {
       const strats = await storage.getActiveStrategies();

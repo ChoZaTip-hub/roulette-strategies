@@ -7,6 +7,7 @@ export const translationsId = {
     home: "Beranda",
     dashboard: "Dasbor",
     strategies: "Strategi",
+    tariffs: "Tarif",
     tables: "Tabel",
     play: "Gunakan",
     topUp: "Isi saldo",
@@ -159,6 +160,15 @@ export const translationsId = {
     maxWinsShort: "Maks. menang",
     chipsWonShort: "Chip dimenangkan",
     availableUntilBuy: "Hingga pembelian berikutnya",
+  },
+  tariffsPage: {
+    title: "Tarif",
+    subtitle:
+      "Harga strategi yang sedang dijual. Daftar ini sama dengan toko Strategi dan diperbarui saat katalog berubah.",
+    payButton: "Bayar",
+    payHint: "Membuka pendaftaran: buat akun, isi saldo, lalu beli di Strategi.",
+    empty: "Belum ada strategi. Periksa lagi nanti.",
+    browseToBuy: "Beli di Strategi",
   },
   topup: {
     title: "Isi saldo unit",

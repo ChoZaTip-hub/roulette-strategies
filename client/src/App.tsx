@@ -36,6 +36,7 @@ import ContactsPage from "@/pages/contacts";
 import RulesPage from "@/pages/rules";
 import PaymentRefundsPage from "@/pages/payment-refunds";
 import HowToPlayPage from "@/pages/how-to-play";
+import TariffsPage from "@/pages/tariffs";
 import AdminSettings from "@/pages/admin/settings";
 import AdminStrategies from "@/pages/admin/strategies";
 import AdminTables from "@/pages/admin/tables";
@@ -121,6 +122,7 @@ function Router() {
         <ProtectedRoute component={AccountPage} />
       </Route>
       <Route path="/how-to-play" component={HowToPlayPage} />
+      <Route path="/tariffs" component={TariffsPage} />
       <Route path="/legal/privacy" component={PrivacyPage} />
       <Route path="/legal/terms" component={TermsPage} />
       <Route path="/legal/disclaimer" component={DisclaimerPage} />

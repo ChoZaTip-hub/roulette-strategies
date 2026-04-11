@@ -121,6 +121,15 @@ async function buildSeoSnapshots() {
         "Support channel for account, platform, and strategy usage questions.",
     },
     {
+      route: "/tariffs",
+      title: "SpinStrategy Pricing — Strategy Prices",
+      description:
+        "View current prices for active roulette strategies on SpinStrategy before you register.",
+      heading: "Strategy pricing",
+      intro:
+        "Public list of on-sale strategies and units pricing; matches the in-app Strategies catalog.",
+    },
+    {
       route: "/legal/privacy",
       title: "SpinStrategy Privacy Policy",
       description:

@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Sheet, SheetClose, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import {
   Home, LayoutDashboard, Target, PlayCircle, Wallet,
-  Settings, Users, Shield, Menu, MessageSquare, ScrollText, LogOut, BadgeDollarSign, Table2,
+  Settings, Users, Shield, Menu, MessageSquare, ScrollText, LogOut, BadgeDollarSign, Table2, Banknote,
 } from "lucide-react";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
@@ -55,6 +55,7 @@ export function MobileHamburgerMenu() {
 
   const guestItems = [
     { title: t.nav.home, url: "/", icon: Home },
+    { title: t.nav.tariffs, url: "/tariffs", icon: Banknote },
     { title: info.howTo, url: "/how-to-play", icon: PlayCircle },
     { title: info.rules, url: "/rules", icon: ScrollText },
     { title: info.contacts, url: "/contacts", icon: MessageSquare },
@@ -63,6 +64,7 @@ export function MobileHamburgerMenu() {
 
   const clientItems = [
     { title: t.nav.home, url: "/", icon: Home },
+    { title: t.nav.tariffs, url: "/tariffs", icon: Banknote },
     { title: t.nav.dashboard, url: "/dashboard", icon: LayoutDashboard },
     { title: t.nav.account, url: "/account", icon: Settings },
     { title: t.nav.strategies, url: "/strategies", icon: Target },
@@ -74,6 +76,7 @@ export function MobileHamburgerMenu() {
 
   const adminItems = [
     { title: t.nav.home, url: "/", icon: Home },
+    { title: t.nav.tariffs, url: "/tariffs", icon: Banknote },
     { title: t.nav.strategies, url: "/admin/strategies", icon: Target },
     { title: t.nav.tables, url: "/admin/tables", icon: Table2 },
     { title: t.nav.users, url: "/admin/users", icon: Users },

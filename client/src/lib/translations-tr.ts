@@ -7,6 +7,7 @@ export const translationsTr = {
     home: "Ana sayfa",
     dashboard: "Panel",
     strategies: "Stratejiler",
+    tariffs: "Tarifeler",
     tables: "Tablolar",
     play: "Oyna",
     topUp: "Bakiye yükle",
@@ -159,6 +160,15 @@ export const translationsTr = {
     maxWinsShort: "Maks. galibiyet",
     chipsWonShort: "Kazanılan fiş",
     availableUntilBuy: "Sonraki satın alıma kadar",
+  },
+  tariffsPage: {
+    title: "Tarifeler",
+    subtitle:
+      "Şu anda satışta olan stratejilerin güncel fiyatları. Liste Stratejiler mağazasıyla aynıdır ve katalog değiştikçe güncellenir.",
+    payButton: "Öde",
+    payHint: "Kayıt sayfasına gider: hesap oluşturun, bakiye yükleyin ve Stratejiler’den satın alın.",
+    empty: "Şu an listelenen strateji yok. Daha sonra tekrar deneyin.",
+    browseToBuy: "Stratejiler’den satın al",
   },
   topup: {
     title: "Birim yükle",

@@ -92,6 +92,7 @@ export default function StrategiesPage() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/strategies/available"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/strategies/catalog"] });
       queryClient.invalidateQueries({ queryKey: ["/api/wallet"] });
       queryClient.invalidateQueries({ queryKey: ["/api/purchases"] });
       queryClient.invalidateQueries({ queryKey: ["/api/purchases/playable"] });

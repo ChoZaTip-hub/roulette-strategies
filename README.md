@@ -60,6 +60,7 @@ A fullstack web application for roulette strategy management. Users can purchase
 - `GET /api/wallet` - user wallet
 - `POST /api/topups` - add units
 - `GET /api/topups` - top-up history
+- `GET /api/strategies/catalog` - public list of active strategies (name, price, description; no auth)
 - `GET /api/strategies/available` - active strategies with purchase status
 - `POST /api/strategies/purchase` - batch purchase strategies
 - `GET /api/purchases` - user purchases
