@@ -216,7 +216,7 @@ export function SupportChatPanel({
                       required
                       rows={4}
                       maxLength={10000}
-                      className="resize-y min-h-[100px]"
+                      className="resize-y min-h-[100px] border border-input bg-muted/90 text-foreground shadow-sm dark:bg-muted/70"
                     />
                   </div>
                   <Button type="submit" className="w-full" disabled={formSending}>
@@ -236,7 +236,7 @@ export function SupportChatPanel({
               onChange={(e) => setDraft(e.target.value)}
               placeholder={s.chatPlaceholder}
               rows={2}
-              className="min-h-[44px] resize-none text-sm bg-card text-foreground border-border/70 placeholder:text-muted-foreground"
+              className="min-h-[44px] resize-none text-sm border border-input bg-muted/90 text-foreground shadow-sm placeholder:text-muted-foreground dark:bg-muted/70"
               disabled={loading}
               onKeyDown={(e) => {
                 if (e.key === "Enter" && !e.shiftKey) {
