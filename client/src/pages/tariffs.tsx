@@ -43,11 +43,11 @@ export default function TariffsPage() {
       <div className="mb-6 sm:mb-8 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
         <div className="min-w-0 flex-1">
           <h1
-            className="inline-flex items-center gap-2 text-2xl sm:text-3xl font-display font-bold tracking-tight text-amber-500/80"
+            className="inline-flex items-center gap-2 text-2xl sm:text-3xl font-display font-bold tracking-tight"
             data-testid="text-tariffs-title"
           >
-            <Coins className="h-5 w-5 sm:h-6 sm:w-6 shrink-0" />
-            {t.tariffsPage.title}
+            <Coins className="h-5 w-5 sm:h-6 sm:w-6 shrink-0 text-amber-500/80" aria-hidden />
+            <span className="text-white">{t.tariffsPage.title}</span>
           </h1>
           <p className="text-base sm:text-sm font-description text-muted-foreground tracking-wide mt-2 max-w-2xl">
             {t.tariffsPage.subtitle}
@@ -64,7 +64,7 @@ export default function TariffsPage() {
             </Link>
           </Button>
           <p className="text-[11px] sm:text-xs text-muted-foreground text-center sm:text-right leading-snug max-w-md sm:max-w-xs">
-            {t.tariffsPage.payHint}
+            {isAuthenticated ? t.tariffsPage.buyLoggedInHint : t.tariffsPage.payHint}
           </p>
         </div>
       </div>

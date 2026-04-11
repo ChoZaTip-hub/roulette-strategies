@@ -169,6 +169,7 @@ export const translationsTr = {
       "1 birim = 1 USD ($): Ödeme sayfasında tutar ABD doları olarak gösterilir; bakiyenize aynı miktarda birim eklenir.",
     buyCta: "Satın al",
     payHint: "Kayıt sayfasına gider: hesap oluşturun, bakiye yükleyin ve Stratejiler’den satın alın.",
+    buyLoggedInHint: "Bakiyenizle satın almak için Stratejiler sayfası açılır.",
     empty: "Şu an listelenen strateji yok. Daha sonra tekrar deneyin.",
     descriptionTrigger: "Açıklama",
   },

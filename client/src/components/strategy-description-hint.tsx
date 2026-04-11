@@ -241,7 +241,7 @@ export default function StrategyDescriptionHint({
             type="button"
             aria-label={descriptionAria}
             aria-expanded={showMobileInline || showMobileOverlay}
-            className="text-xs sm:text-sm font-description text-muted-foreground hover:text-foreground underline-offset-2 hover:underline shrink-0"
+            className="text-xs sm:text-sm font-description font-normal text-muted-foreground hover:text-foreground underline underline-offset-2 shrink-0"
             onMouseEnter={handleTriggerEnter}
             onMouseLeave={handleTriggerLeave}
             onClick={handleTriggerClick}

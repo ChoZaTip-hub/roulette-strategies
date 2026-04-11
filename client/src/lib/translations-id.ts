@@ -169,6 +169,7 @@ export const translationsId = {
       "1 unit = 1 USD ($): Di halaman pembayaran nominal dalam dolar AS; saldo Anda bertambah sama banyak dalam unit.",
     buyCta: "Beli",
     payHint: "Membuka pendaftaran: buat akun, isi saldo, lalu beli di Strategi.",
+    buyLoggedInHint: "Membuka halaman Strategi untuk membeli dengan saldo.",
     empty: "Belum ada strategi. Periksa lagi nanti.",
     descriptionTrigger: "Deskripsi",
   },
