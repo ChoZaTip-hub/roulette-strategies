@@ -62,13 +62,13 @@ const HOW_TO_PLAY: Record<string, HowToPlayLang> = {
       {
         title: "3. Как вводить номера и читать рекомендации",
         body:
-          "Платформа не крутит рулетку сама — вы играете в стороннем казино, а сюда вводите фактические выигрышные номера, чтобы получать рекомендации.",
+          "Платформа не крутит рулетку сама — вы играете на сторонней платформе с рулеткой, а сюда вводите фактические выигрышные и выпадающие номера, чтобы получать рекомендации.",
         bullets: [
-          "После каждого спина в казино смотрите выпавший номер и находите его на зелёном столе в разделе «Играть».",
+          "После каждого спина на платформе, где вы играете, смотрите выпавший номер и находите его на зелёном столе в разделе «Играть».",
           "Нажмите на соответствующий квадрат — номер будет зафиксирован как «выигрышный» для текущего шага.",
           "В блоке «Рекомендуемые номера» появятся номера, которые стратегия предлагает поставить на следующий спин. Эти же клетки подсвечиваются золотым на столе.",
           "Под заголовком указаны: размер ставки в фишках на каждый номер и общее количество фишек на раунд.",
-          "Следующий спин в казино вы делаете уже по этим рекомендациям (по своему усмотрению), а затем снова вводите фактический выигрышный номер.",
+          "Следующий спин на вашей платформе вы делаете уже по этим рекомендациям (по своему усмотрению), а затем снова вводите фактический выигрышный номер.",
         ],
       },
       {
@@ -117,13 +117,13 @@ const HOW_TO_PLAY: Record<string, HowToPlayLang> = {
       {
         title: "3. Enter winning numbers and read recommendations",
         body:
-          "The platform does not spin the wheel itself — you play roulette in a third‑party casino and enter the actual winning numbers here to receive recommendations.",
+          "The platform does not spin the wheel itself — you play on a separate platform that offers roulette, and here you enter the actual winning numbers and the numbers that come up, to receive recommendations.",
         bullets: [
-          "After each spin in the casino, look at the winning number and find it on the green table in the “Play” section.",
+          "After each spin on the platform where you play, look at the winning number and find it on the green table in the “Play” section.",
           "Click the corresponding square — the number will be recorded as the winning result for this step.",
           "In the “Recommended numbers” block you will see the numbers suggested for the next spin. The same cells are highlighted in gold on the table.",
           "Below the title you will see the bet size in chips per number and the total number of chips for the round.",
-          "You then place bets in the casino (at your discretion) based on these recommendations and again enter the actual winning number.",
+          "For your next spin on your platform, follow these recommendations when placing bets (at your discretion), then enter the actual winning number again.",
         ],
       },
       {
@@ -173,13 +173,13 @@ const HOW_TO_PLAY: Record<string, HowToPlayLang> = {
       {
         title: "3. Introducir números ganadores y leer recomendaciones",
         body:
-          "La plataforma no hace girar la ruleta: juegas en un casino externo e introduces aquí los números ganadores reales para recibir recomendaciones.",
+          "La plataforma no hace girar la ruleta: juegas en otra plataforma con ruleta e introduces aquí los números ganadores reales y los que salen en cada tirada para recibir recomendaciones.",
         bullets: [
-          "Después de cada giro en el casino, mira el número ganador y encuéntralo en la mesa verde de la sección “Jugar”.",
+          "Después de cada giro en la plataforma donde juegas, mira el número ganador y encuéntralo en la mesa verde de la sección “Jugar”.",
           "Haz clic en el cuadro correspondiente: el número se registrará como resultado ganador de ese paso.",
           "En el bloque “Números recomendados” verás los números sugeridos para la siguiente tirada. Esas mismas casillas se resaltan en dorado en la mesa.",
           "Debajo del título se indica el tamaño de apuesta en fichas por número y el total de fichas para la ronda.",
-          "Realiza las apuestas en el casino (si así lo decides) siguiendo estas recomendaciones y vuelve a introducir el número ganador real.",
+          "En tu próximo giro en tu plataforma, apuesta ya según estas recomendaciones (si lo decides) y luego vuelve a introducir el número ganador real.",
         ],
       },
       {
@@ -229,13 +229,13 @@ const HOW_TO_PLAY: Record<string, HowToPlayLang> = {
       {
         title: "3. Saisir les numéros gagnants et lire les recommandations",
         body:
-          "La plateforme ne fait pas tourner la roue elle‑même : vous jouez dans un casino tiers et vous saisissez ici les numéros gagnants réels pour recevoir des recommandations.",
+          "La plateforme ne fait pas tourner la roue elle‑même : vous jouez sur une autre plateforme qui propose la roulette, et vous saisissez ici les numéros gagnants réels ainsi que les numéros sortis pour recevoir des recommandations.",
         bullets: [
-          "Après chaque tour dans le casino, regardez le numéro gagnant et retrouvez‑le sur la table verte dans la section « Jouer ». ",
+          "Après chaque tour sur la plateforme où vous jouez, regardez le numéro gagnant et retrouvez‑le sur la table verte dans la section « Jouer ». ",
           "Cliquez sur la case correspondante : le numéro est enregistré comme résultat gagnant pour cette étape.",
           "Dans le bloc « Numéros recommandés », vous voyez les numéros à considérer pour le prochain tour. Ces mêmes cases sont mises en surbrillance dorée sur la table.",
           "Sous le titre, le système indique la taille de mise en jetons par numéro et le nombre total de jetons pour la manche.",
-          "Placez vos mises dans le casino (si vous le souhaitez) en suivant ces recommandations, puis saisissez à nouveau le numéro gagnant réel.",
+          "Pour le prochain tour sur votre plateforme, misez déjà selon ces recommandations (à votre convenance), puis saisissez à nouveau le numéro gagnant réel.",
         ],
       },
       {
@@ -285,13 +285,13 @@ const HOW_TO_PLAY: Record<string, HowToPlayLang> = {
       {
         title: "3. Gewinnzahlen eingeben und Empfehlungen lesen",
         body:
-          "Die Plattform dreht das Rad nicht selbst – Sie spielen in einem externen Casino und geben hier die tatsächlichen Gewinnzahlen ein, um Empfehlungen zu erhalten.",
+          "Die Plattform dreht das Rad nicht selbst – Sie spielen auf einer separaten Plattform mit Roulette und geben hier die tatsächlichen Gewinnzahlen sowie die gefallenen Zahlen ein, um Empfehlungen zu erhalten.",
         bullets: [
-          "Nach jedem Spin im Casino sehen Sie sich die Gewinnzahl an und suchen diese auf dem grünen Tisch im Bereich „Spielen“. ",
+          "Nach jedem Spin auf der Plattform, auf der Sie spielen, prüfen Sie die Gewinnzahl und suchen Sie sie auf dem grünen Tisch im Bereich „Spielen“. ",
           "Klicken Sie auf das entsprechende Feld – die Zahl wird als Gewinnzahl für diesen Schritt gespeichert.",
           "Im Block „Empfohlene Zahlen“ sehen Sie die Vorschläge für den nächsten Spin. Die entsprechenden Felder werden auf dem Tisch goldfarben hervorgehoben.",
           "Unter dem Titel sehen Sie die Einsatzgröße in Chips pro Zahl und die Gesamtzahl der Chips für die Runde.",
-          "Setzen Sie im Casino (falls gewünscht) anhand dieser Empfehlungen und geben Sie anschließend wieder die tatsächliche Gewinnzahl ein.",
+          "Den nächsten Spin auf Ihrer Plattform absolvieren Sie bereits nach diesen Empfehlungen (nach eigenem Ermessen), danach geben Sie erneut die tatsächliche Gewinnzahl ein.",
         ],
       },
       {
@@ -341,13 +341,13 @@ const HOW_TO_PLAY: Record<string, HowToPlayLang> = {
       {
         title: "3. Introduzir números vencedores e seguir as recomendações",
         body:
-          "A plataforma não gira a roleta por si — joga num casino externo e introduz aqui os números vencedores reais para receber recomendações.",
+          "A plataforma não gira a roleta por si — joga noutra plataforma com roleta e introduz aqui os números vencedores reais e os que saem em cada rodada para receber recomendações.",
         bullets: [
-          "Após cada rodada no casino, veja o número vencedor e encontre‑o na mesa verde na secção “Jogar”.",
+          "Após cada rodada na plataforma onde joga, veja o número vencedor e encontre‑o na mesa verde na secção “Jogar”.",
           "Clique no quadrado correspondente — o número será registado como resultado vencedor para esse passo.",
           "No bloco “Números recomendados” verá os números sugeridos para a próxima rodada. As mesmas casas são destacadas a dourado na mesa.",
           "Por baixo do título, o sistema indica o tamanho da aposta em fichas por número e o total de fichas por ronda.",
-          "Depois faz as apostas no casino (se assim decidir) com base nessas recomendações e volta a introduzir o número vencedor real.",
+          "Na próxima rodada na sua plataforma, aposte já de acordo com estas recomendações (se assim decidir) e depois volte a introduzir o número vencedor real.",
         ],
       },
       {
@@ -397,13 +397,13 @@ const HOW_TO_PLAY: Record<string, HowToPlayLang> = {
       {
         title: "3. 输入中奖号码并查看推荐号码",
         body:
-          "平台本身不会转动轮盘——你在第三方赌场进行游戏，然后在这里输入真实的中奖号码，以获得推荐。",
+          "平台本身不会转动轮盘——你在提供轮盘的第三方平台上进行游戏，然后在这里输入真实的中奖号码以及每轮开出的号码，以获得推荐。",
         bullets: [
-          "每次在赌场结束一轮后，查看中奖号码，并在“游戏”页面的绿色牌桌上找到对应的格子。",
+          "在你进行游戏的平台上每轮结束后，查看中奖/开出号码，并在“游戏”页面的绿色牌桌上找到对应格子。",
           "点击该格子，此号码会被记录为当前步骤的中奖结果。",
           "在“推荐号码”模块中会出现下一轮建议投注的号码，牌桌上对应的格子也会以金色高亮显示。",
           "在标题下方会显示：每个号码的筹码数量，以及本轮总筹码数量。",
-          "然后你可以根据这些推荐在赌场自行决定是否下注，并在下一轮结束后再次输入真实中奖号码。",
+          "在你使用的平台上进行下一轮时，请按这些推荐下注（自行决定），然后再输入实际的中奖号码。",
         ],
       },
       {
@@ -451,13 +451,13 @@ const HOW_TO_PLAY: Record<string, HowToPlayLang> = {
       {
         title: "3. Masukkan nomor pemenang dan baca rekomendasi",
         body:
-          "Platform tidak memutar roda sendiri — Anda bermain roulette di kasino pihak ketiga dan memasukkan nomor pemenang nyata di sini untuk mendapat rekomendasi.",
+          "Platform tidak memutar roda sendiri — Anda bermain di platform lain yang menyediakan roulette dan memasukkan di sini nomor pemenang nyata serta nomor yang keluar untuk mendapat rekomendasi.",
         bullets: [
-          "Setelah setiap putaran di kasino, lihat nomor pemenang dan temukan di meja hijau di bagian “Main”.",
+          "Setelah setiap putaran di platform tempat Anda bermain, lihat nomor pemenang dan temukan di meja hijau di bagian “Main”.",
           "Klik kotak yang sesuai — nomor itu dicatat sebagai hasil menang untuk langkah ini.",
           "Di blok “Nomor yang direkomendasikan” Anda melihat nomor yang disarankan untuk putaran berikutnya. Kotak yang sama disorot emas di meja.",
           "Di bawah judul tertera ukuran taruhan dalam chip per nomor dan total chip untuk putaran.",
-          "Anda kemudian memasang taruhan di kasino (sesuai kebijaksanaan Anda) berdasarkan rekomendasi ini dan lagi memasukkan nomor pemenang nyata.",
+          "Putaran berikutnya di platform Anda lakukan mengikuti rekomendasi ini (sesuai kebijaksanaan Anda), lalu lagi masukkan nomor pemenang nyata.",
         ],
       },
       {
@@ -506,13 +506,13 @@ const HOW_TO_PLAY: Record<string, HowToPlayLang> = {
       {
         title: "3. Kazanan numarayı girin ve önerileri okuyun",
         body:
-          "Platform çarkı kendisi çevirmez — ruleti üçüncü taraf bir kumarhanede oynar, öneri almak için gerçek kazanan numarayı buraya girersiniz.",
+          "Platform çarkı kendisi çevirmez — ruleti sunan ayrı bir platformda oynarsınız; buraya gerçek kazanan numarayı ve her turda düşen numarayı girerek öneri alırsınız.",
         bullets: [
-          "Kumarhanede her turdan sonra kazanan numarayı görün ve «Oyna»daki yeşil masada bulun.",
+          "Oynadığınız platformda her turdan sonra kazanan numarayı görün ve «Oyna»daki yeşil masada bulun.",
           "İlgili kutuya tıklayın — numara bu adımın kazanan sonucu olarak kaydedilir.",
           "«Önerilen numaralar» bölümünde bir sonraki tur için önerileri görürsünüz; aynı kutular masada altın renkle vurgulanır.",
           "Başlığın altında numara başına fiş ve tur toplamı gösterilir.",
-          "Bu önerilere göre kumarhanede bahis yapıp yapmayacağınıza siz karar verirsiniz; ardından yine gerçek kazanan numarayı girersiniz.",
+          "Bir sonraki turu kendi platformunuzda bu önerilere göre oynarsınız (isteğe bağlı), ardından yine gerçek kazanan numarayı girersiniz.",
         ],
       },
       {
