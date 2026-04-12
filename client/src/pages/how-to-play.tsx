@@ -78,7 +78,7 @@ const HOW_TO_PLAY: Record<string, HowToPlayLang> = {
         bullets: [
           "Внизу экрана отображается «История раундов»: для каждого шага видны введённый номер, размер ставки, пометка «Выигрыш» или «Мимо» и изменение баланса.",
           "Если баланс достигает лимита выигрыша или другого лимита, сессия автоматически завершается и включается 24‑часовой охлаждающий период.",
-          "Вы можете остановить сессию вручную кнопкой «Остановить сессию», если хотите завершить игру раньше.",
+          "Вы можете остановить сессию вручную кнопкой «Остановить сессию», если хотите приостановить игру и продолжить её позже, по вашему усмотрению. Лимита по времени, по купленной стратегии, нет.",
           "Помните, что все рекомендации являются только подсказками. Итоговое решение о ставках вы принимаете самостоятельно.",
         ],
       },
@@ -133,7 +133,7 @@ const HOW_TO_PLAY: Record<string, HowToPlayLang> = {
         bullets: [
           "At the bottom of the screen you will see “Round history”: for each step it shows the input number, bet size, “Win” or “Miss” label, and balance change.",
           "If your balance reaches the win limit or another configured limit, the session ends automatically and a 24‑hour cooldown is activated.",
-          "You can also stop the session manually using the “Stop session” button if you want to finish earlier.",
+          "You can also stop the session manually using the “Stop session” button if you want to pause play and continue later, at your discretion. There is no time limit for the purchased strategy.",
           "Remember that all recommendations are only suggestions. The final decision about bets is always yours.",
         ],
       },
@@ -189,7 +189,7 @@ const HOW_TO_PLAY: Record<string, HowToPlayLang> = {
         bullets: [
           "En la parte inferior de la pantalla verás el “Historial de rondas”: para cada paso se muestra el número introducido, el tamaño de la apuesta, la etiqueta de “Victoria” o “Fallo” y el cambio de balance.",
           "Si el balance alcanza el límite de ganancia o de otro límite, la sesión termina automáticamente y se activa un periodo de enfriamiento de 24 horas.",
-          "También puedes detener la sesión manualmente con el botón “Parar sesión / Stop session” si deseas finalizar antes.",
+          "También puedes detener la sesión manualmente con el botón “Parar sesión / Stop session” si deseas pausar el juego y continuar más tarde, a tu criterio. No hay límite de tiempo para la estrategia comprada.",
           "Recuerda que todas las recomendaciones son solo sugerencias. La decisión final sobre las apuestas siempre es tuya.",
         ],
       },
@@ -245,7 +245,7 @@ const HOW_TO_PLAY: Record<string, HowToPlayLang> = {
         bullets: [
           "En bas de l’écran, l’« Historique des tours » affiche, pour chaque étape, le numéro saisi, la taille de la mise, l’indicateur « Gagné » ou « Raté » et la variation du solde.",
           "Si votre solde atteint la limite de gain ou un autre limite, la session se termine automatiquement et un délai de refroidissement de 24 heures est appliqué.",
-          "Vous pouvez aussi arrêter la session manuellement avec le bouton « Arrêter la session » si vous souhaitez terminer plus tôt.",
+          "Vous pouvez aussi interrompre la session manuellement avec le bouton « Arrêter la session » si vous souhaitez mettre le jeu en pause et le reprendre plus tard, à votre convenance. Il n’y a pas de limite de temps liée à la stratégie achetée.",
           "Gardez à l’esprit que toutes les recommandations sont uniquement des suggestions. La décision finale de miser vous appartient.",
         ],
       },
@@ -301,7 +301,7 @@ const HOW_TO_PLAY: Record<string, HowToPlayLang> = {
         bullets: [
           "Am unteren Bildschirmrand zeigt die „Rundenhistorie“ für jeden Schritt die eingegebene Zahl, die Einsatzgröße, den Status „Gewonnen“ oder „Verfehlt“ und die Änderung des Guthabens.",
           "Erreicht Ihr Guthaben das Gewinnlimit oder ein anderes Limit, wird die Sitzung automatisch beendet und eine Abkühlphase von 24 Stunden aktiviert.",
-          "Sie können die Sitzung auch manuell mit der Schaltfläche „Sitzung beenden“ stoppen, wenn Sie früher aufhören möchten.",
+          "Sie können die Sitzung auch manuell mit der Schaltfläche „Sitzung beenden“ anhalten, wenn Sie das Spiel unterbrechen und später fortfahren möchten — nach eigenem Ermessen. Für die gekaufte Strategie gibt es keine Zeitbegrenzung.",
           "Denken Sie daran, dass alle Empfehlungen nur Vorschläge sind. Die endgültige Entscheidung über Einsätze treffen immer Sie.",
         ],
       },
@@ -357,7 +357,7 @@ const HOW_TO_PLAY: Record<string, HowToPlayLang> = {
         bullets: [
           "Na parte inferior do ecrã verá o “Histórico de rodadas”: para cada passo são mostrados o número introduzido, o tamanho da aposta, a indicação de “Vitória” ou “Erro” e a alteração do saldo.",
           "Se o saldo atingir o limite de ganho ou de perda, a sessão termina automaticamente e é ativado um período de arrefecimento de 24 horas.",
-          "Também pode parar a sessão manualmente com o botão “Parar sessão” se quiser terminar mais cedo.",
+          "Também pode parar a sessão manualmente com o botão “Parar sessão” se quiser suspender o jogo e continuar mais tarde, à sua discrição. Não existe limite de tempo associado à estratégia comprada.",
           "Lembre‑se de que todas as recomendações são apenas sugestões. A decisão final sobre as apostas é sempre sua.",
         ],
       },
@@ -413,7 +413,7 @@ const HOW_TO_PLAY: Record<string, HowToPlayLang> = {
         bullets: [
           "在界面底部的“回合历史”中，可以看到每一步的输入号码、下注大小、“赢”或“未中”的标记以及余额变化。",
           "当余额达到预设的盈利上限或其它上限时，会话会自动结束，并开启 24 小时冷却期。",
-          "如果你希望提前结束，也可以点击“停止会话”按钮手动结束本次会话。",
+          "你也可以点击「停止会话」手动暂停会话，以便稍后继续（由你自行决定）。对所购策略没有时长限制。",
           "请记住，所有推荐号码仅为建议。是否参与游戏及如何下注完全由你自行决定。",
         ],
       },
@@ -467,7 +467,7 @@ const HOW_TO_PLAY: Record<string, HowToPlayLang> = {
         bullets: [
           "Di bagian bawah layar ada “Riwayat putaran”: untuk setiap langkah terlihat nomor yang dimasukkan, ukuran taruhan, label “Menang” atau “Meleset”, dan perubahan saldo.",
           "Jika saldo mencapai batas menang atau batas lain yang diatur, sesi berakhir otomatis dan jeda 24 jam diaktifkan.",
-          "Anda juga dapat menghentikan sesi secara manual dengan tombol “Hentikan sesi” jika ingin selesai lebih awal.",
+          "Anda juga dapat menghentikan sesi secara manual dengan tombol “Hentikan sesi” jika ingin menjeda permainan dan melanjutkannya nanti, sesuai kebijaksanaan Anda. Tidak ada batas waktu untuk strategi yang dibeli.",
           "Ingat bahwa semua rekomendasi hanya saran. Keputusan akhir tentang taruhan selalu ada di tangan Anda.",
         ],
       },
@@ -522,7 +522,7 @@ const HOW_TO_PLAY: Record<string, HowToPlayLang> = {
         bullets: [
           "Ekranın altında «Tur geçmişi» vardır: her adımda girilen numara, bahis boyutu, «Kazanç» veya «Iskalama» ve bakiye değişimi görünür.",
           "Bakiye kazanç limitine veya ayarlanan diğer limite ulaşırsa oturum otomatik biter ve 24 saatlik bekleme başlar.",
-          "Erken bitirmek için «Oturumu durdur» düğmesini de kullanabilirsiniz.",
+          "Oyunu duraklatıp daha sonra sürdürmek isterseniz «Oturumu durdur» ile oturumu elle durdurabilirsiniz; tamamen size bağlıdır. Satın aldığınız strateji için süre sınırı yoktur.",
           "Tüm öneriler yalnızca tavsiyedir; bahis kararı her zaman size aittir.",
         ],
       },
