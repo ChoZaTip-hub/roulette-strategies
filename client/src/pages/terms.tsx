@@ -11,7 +11,7 @@ const TERMS_TEXT: Record<
     intro:
       "This page describes the basic public offer and conditions for using the SpinStrategy Premium platform.",
     nature:
-      "The platform provides analytical tools and strategy recommendations for roulette in an informational and educational format only. It is not a gambling operator, casino, broker, or financial advisor and does not accept or process bets or payments on game outcomes.",
+      "The platform provides analytical tools and strategy recommendations for roulette in an informational and educational format only. It is not a gambling operator, broker, or financial advisor and does not accept or process bets or payments on game outcomes.",
     noGuarantee:
       "All strategies, recommendations and results are provided without any guarantee of winnings or profit. Past outcomes do not guarantee future results. You are solely responsible for how you use any information from the platform.",
     responsibility:
@@ -22,7 +22,7 @@ const TERMS_TEXT: Record<
     intro:
       "На этой странице описаны основные условия публичной оферты и использования платформы SpinStrategy Premium.",
     nature:
-      "Платформа предоставляет аналитические инструменты и рекомендации по стратегиям для рулетки исключительно в информационном и обучающем формате. Это не оператор азартных игр, не казино, не брокер и не финансовый консультант, и она не принимает и не обрабатывает ставки или платежи по игровым исходам.",
+      "Платформа предоставляет аналитические инструменты и рекомендации по стратегиям для рулетки исключительно в информационном и обучающем формате. Это не оператор азартных игр, не брокер и не финансовый консультант, и она не принимает и не обрабатывает ставки или платежи по игровым исходам.",
     noGuarantee:
       "Все стратегии, рекомендации и результаты предоставляются без каких‑либо гарантий выигрыша или прибыли. Прошлые результаты не гарантируют будущих. Вы самостоятельно принимаете решения о том, как использовать любую информацию с платформы.",
     responsibility:
@@ -33,7 +33,7 @@ const TERMS_TEXT: Record<
     intro:
       "Esta página describe la oferta pública básica y las condiciones de uso de la plataforma SpinStrategy Premium.",
     nature:
-      "La plataforma proporciona herramientas analíticas y recomendaciones de estrategia para la ruleta únicamente con fines informativos y educativos. No es un operador de juego, casino, bróker ni asesor financiero y no acepta ni procesa apuestas ni pagos sobre resultados de juego.",
+      "La plataforma proporciona herramientas analíticas y recomendaciones de estrategia para la ruleta únicamente con fines informativos y educativos. No es un operador de juego, bróker ni asesor financiero y no acepta ni procesa apuestas ni pagos sobre resultados de juego.",
     noGuarantee:
       "Todas las estrategias, recomendaciones y resultados se ofrecen sin ninguna garantía de ganancias o beneficios. Los resultados pasados no garantizan resultados futuros. Eres el único responsable de cómo utilizas cualquier información de la plataforma.",
     responsibility:
@@ -44,7 +44,7 @@ const TERMS_TEXT: Record<
     intro:
       "Cette page décrit l’offre publique de base et les conditions d’utilisation de la plateforme SpinStrategy Premium.",
     nature:
-      "La plateforme fournit des outils d’analyse et des recommandations de stratégies pour la roulette uniquement à des fins informatives et pédagogiques. Elle n’est ni un opérateur de jeux d’argent, ni un casino, ni un courtier, ni un conseiller financier et n’accepte ni ne traite de mises ou de paiements liés aux résultats de jeu.",
+      "La plateforme fournit des outils d’analyse et des recommandations de stratégies pour la roulette uniquement à des fins informatives et pédagogiques. Elle n’est ni un opérateur de jeux d’argent, ni un courtier, ni un conseiller financier et n’accepte ni ne traite de mises ou de paiements liés aux résultats de jeu.",
     noGuarantee:
       "Toutes les stratégies, recommandations et résultats sont fournis sans aucune garantie de gain ou de profit. Les performances passées ne garantissent pas les résultats futurs. Vous êtes seul responsable de l’usage que vous faites des informations fournies par la plateforme.",
     responsibility:
@@ -55,7 +55,7 @@ const TERMS_TEXT: Record<
     intro:
       "Auf dieser Seite werden das grundlegende öffentliche Angebot und die Nutzungsbedingungen der SpinStrategy Premium‑Plattform beschrieben.",
     nature:
-      "Die Plattform stellt Analyse‑Tools und Strategievorschläge für Roulette ausschließlich in einem informativen und schulenden Rahmen bereit. Sie ist kein Glücksspielanbieter, kein Casino, kein Broker und kein Finanzberater und nimmt keine Einsätze oder Zahlungen auf Spielergebnisse entgegen.",
+      "Die Plattform stellt Analyse‑Tools und Strategievorschläge für Roulette ausschließlich in einem informativen und schulenden Rahmen bereit. Sie ist kein Glücksspielanbieter, kein Broker und kein Finanzberater und nimmt keine Einsätze oder Zahlungen auf Spielergebnisse entgegen.",
     noGuarantee:
       "Alle Strategien, Empfehlungen und Ergebnisse werden ohne Garantie auf Gewinne oder Profit bereitgestellt. Vergangene Ergebnisse sind keine Garantie für zukünftige. Sie tragen die alleinige Verantwortung dafür, wie Sie die bereitgestellten Informationen nutzen.",
     responsibility:
@@ -66,7 +66,7 @@ const TERMS_TEXT: Record<
     intro:
       "Esta página descreve a oferta pública básica e as condições de utilização da plataforma SpinStrategy Premium.",
     nature:
-      "A plataforma fornece ferramentas de análise e recomendações de estratégias para roleta apenas em formato informativo e educativo. Não é um operador de jogo, casino, corretora nem consultor financeiro e não aceita nem processa apostas ou pagamentos sobre resultados de jogo.",
+      "A plataforma fornece ferramentas de análise e recomendações de estratégias para roleta apenas em formato informativo e educativo. Não é um operador de jogo, corretora nem consultor financeiro e não aceita nem processa apostas ou pagamentos sobre resultados de jogo.",
     noGuarantee:
       "Todas as estratégias, recomendações e resultados são fornecidos sem qualquer garantia de ganhos ou lucros. Resultados passados não garantem resultados futuros. Você é o único responsável pela forma como utiliza as informações da plataforma.",
     responsibility:
@@ -77,7 +77,7 @@ const TERMS_TEXT: Record<
     intro:
       "本页面说明使用 SpinStrategy Premium 平台的基本公开要约和使用条件。",
     nature:
-      "本平台仅以信息和教育形式提供轮盘策略分析工具和建议。平台不是赌博运营商、赌场、经纪商或金融顾问，也不接受或处理与游戏结果相关的投注或付款。",
+      "本平台仅以信息和教育形式提供轮盘策略分析工具和建议。平台不是赌博运营商、经纪商或金融顾问，也不接受或处理与游戏结果相关的投注或付款。",
     noGuarantee:
       "所有策略、建议和结果均不对盈利或收益作出任何保证。过去的结果不能保证未来表现。您对如何使用平台上的任何信息负全部责任。",
     responsibility:
@@ -88,7 +88,7 @@ const TERMS_TEXT: Record<
     intro:
       "Halaman ini menjelaskan penawaran umum dasar dan ketentuan penggunaan platform SpinStrategy Premium.",
     nature:
-      "Platform menyediakan alat analitik dan rekomendasi strategi roulette hanya dalam format informasi dan edukasi. Ini bukan operator perjudian, kasino, pialang, atau penasihat keuangan dan tidak menerima atau memproses taruhan atau pembayaran atas hasil permainan.",
+      "Platform menyediakan alat analitik dan rekomendasi strategi roulette hanya dalam format informasi dan edukasi. Ini bukan operator perjudian, pialang, atau penasihat keuangan dan tidak menerima atau memproses taruhan atau pembayaran atas hasil permainan.",
     noGuarantee:
       "Semua strategi, rekomendasi, dan hasil diberikan tanpa jaminan kemenangan atau keuntungan. Hasil masa lalu tidak menjamin hasil di masa depan. Anda sepenuhnya bertanggung jawab atas cara menggunakan informasi dari platform.",
     responsibility:
@@ -99,7 +99,7 @@ const TERMS_TEXT: Record<
     intro:
       "Bu sayfa SpinStrategy Premium platformunun temel kamu teklifi ve kullanım koşullarını açıklar.",
     nature:
-      "Platform, rulet için yalnızca bilgilendirici ve eğitim amaçlı analitik araçlar ve strateji önerileri sunar. Kumar operatörü, kumarhane, aracı kurum veya finansal danışman değildir; oyun sonuçlarına yönelik bahis veya ödeme kabul etmez veya işlemez.",
+      "Platform, rulet için yalnızca bilgilendirici ve eğitim amaçlı analitik araçlar ve strateji önerileri sunar. Kumar operatörü, aracı kurum veya finansal danışman değildir; oyun sonuçlarına yönelik bahis veya ödeme kabul etmez veya işlemez.",
     noGuarantee:
       "Tüm stratejiler, öneriler ve sonuçlar kazanç veya kar garantisi olmaksızın sunulur. Geçmiş sonuçlar geleceği garanti etmez. Platformdaki bilgileri nasıl kullandığınızdan yalnızca siz sorumlusunuz.",
     responsibility:
