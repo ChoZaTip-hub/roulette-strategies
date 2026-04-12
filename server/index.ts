@@ -80,10 +80,11 @@ app.use((req, res, next) => {
 
 const start = async () => {
   console.log(
-    "[boot] cwd=%s PORT=%s DATABASE_URL=%s NODE_ENV=%s",
+    "[boot] cwd=%s PORT=%s DATABASE_URL=%s OPENAI_API_KEY=%s NODE_ENV=%s",
     process.cwd(),
     process.env.PORT || "(default 5000)",
     process.env.DATABASE_URL ? "set" : "MISSING",
+    process.env.OPENAI_API_KEY?.trim() ? `set (len ${process.env.OPENAI_API_KEY.trim().length})` : "MISSING",
     process.env.NODE_ENV || "(unset)",
   );
 

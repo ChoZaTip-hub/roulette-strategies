@@ -1,4 +1,6 @@
-import { STRATEGY_DESCRIPTION_LOCALES } from "@shared/strategyDescription";
+import { STRATEGY_DESCRIPTION_LOCALES, type StrategyDescriptionTranslationSaveInfo } from "@shared/strategyDescription";
+
+export type { StrategyDescriptionTranslationSaveInfo };
 
 function stripJsonFence(raw: string): string {
   let s = raw.trim();
@@ -8,7 +10,7 @@ function stripJsonFence(raw: string): string {
 }
 
 function normalizeTranslations(raw: unknown, fallback: string): Record<string, string> | null {
-  if (!raw || typeof raw !== "object") return null;
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
   const o = raw as Record<string, unknown>;
   const out: Record<string, string> = {};
   const fb = fallback.trim();
@@ -22,14 +24,20 @@ function normalizeTranslations(raw: unknown, fallback: string): Record<string, s
 }
 
 /**
- * Returns a map locale → translated description, or null if the API key is missing or the model output is invalid.
+ * Calls OpenAI to build locale → description. On failure returns diagnostics (no throw).
  */
 export async function translateStrategyDescriptionToAllLanguages(
   source: string,
-): Promise<Record<string, string> | null> {
+): Promise<{ translations: Record<string, string> | null; meta: StrategyDescriptionTranslationSaveInfo }> {
   const apiKey = process.env.OPENAI_API_KEY?.trim();
   const trimmed = source.trim();
-  if (!apiKey || !trimmed) return null;
+  if (!trimmed) {
+    return { translations: null, meta: { saved: false, reason: "empty_description" } };
+  }
+  if (!apiKey) {
+    console.warn("[strategy-translate] OPENAI_API_KEY is missing or empty");
+    return { translations: null, meta: { saved: false, reason: "no_api_key" } };
+  }
 
   const keys = [...STRATEGY_DESCRIPTION_LOCALES];
   const model = process.env.OPENAI_STRATEGY_TRANSLATE_MODEL?.trim() || "gpt-4o-mini";
@@ -62,36 +70,89 @@ ${trimmed.slice(0, 6000)}
           { role: "user" as const, content: prompt },
         ],
         temperature: 0.35,
-        max_tokens: 4096,
+        max_tokens: 8192,
         response_format: { type: "json_object" },
       }),
     });
 
     if (!res.ok) {
       const errText = await res.text().catch(() => "");
-      console.error("[strategy-translate] OpenAI error", res.status, errText.slice(0, 500));
-      return null;
+      console.error("[strategy-translate] OpenAI HTTP", res.status, errText.slice(0, 600));
+      return {
+        translations: null,
+        meta: {
+          saved: false,
+          reason: "openai_http",
+          httpStatus: res.status,
+          detail: errText.slice(0, 500),
+        },
+      };
     }
 
     const data = (await res.json()) as {
-      choices?: { message?: { content?: string } }[];
+      choices?: {
+        message?: { content?: string | null };
+        finish_reason?: string;
+      }[];
+      usage?: { prompt_tokens?: number; completion_tokens?: number; total_tokens?: number };
     };
-    const raw = data.choices?.[0]?.message?.content;
-    if (typeof raw !== "string") return null;
+
+    const usage = data.usage;
+    if (usage) {
+      console.log(
+        "[strategy-translate] usage prompt=%s completion=%s total=%s",
+        String(usage.prompt_tokens ?? "?"),
+        String(usage.completion_tokens ?? "?"),
+        String(usage.total_tokens ?? "?"),
+      );
+    }
+
+    const choice0 = data.choices?.[0];
+    const finishReason = choice0?.finish_reason;
+    if (finishReason && finishReason !== "stop") {
+      console.warn("[strategy-translate] finish_reason=%s", finishReason);
+    }
+
+    const raw = choice0?.message?.content;
+    if (typeof raw !== "string" || !raw.trim()) {
+      console.error("[strategy-translate] empty message.content", JSON.stringify(choice0).slice(0, 400));
+      return {
+        translations: null,
+        meta: { saved: false, reason: "openai_no_content", detail: finishReason ? `finish_reason=${finishReason}` : undefined },
+      };
+    }
 
     let parsed: unknown;
     try {
       parsed = JSON.parse(stripJsonFence(raw));
-    } catch {
-      console.error("[strategy-translate] JSON parse failed");
-      return null;
+    } catch (e) {
+      console.error("[strategy-translate] JSON.parse failed", e);
+      return {
+        translations: null,
+        meta: {
+          saved: false,
+          reason: "openai_json_parse",
+          detail: stripJsonFence(raw).slice(0, 600),
+        },
+      };
     }
 
     const normalized = normalizeTranslations(parsed, trimmed);
-    if (!normalized) return null;
-    return normalized;
+    if (!normalized) {
+      console.error("[strategy-translate] normalized payload invalid (expected object with locale keys)");
+      return {
+        translations: null,
+        meta: { saved: false, reason: "openai_json_parse", detail: "Model JSON was not an object with locale keys." },
+      };
+    }
+
+    console.log("[strategy-translate] ok model=%s locales=%s", model, keys.length);
+    return { translations: normalized, meta: { saved: true } };
   } catch (e) {
-    console.error("[strategy-translate] request failed", e);
-    return null;
+    console.error("[strategy-translate] network/request error", e);
+    return {
+      translations: null,
+      meta: { saved: false, reason: "network", detail: e instanceof Error ? e.message : String(e) },
+    };
   }
 }

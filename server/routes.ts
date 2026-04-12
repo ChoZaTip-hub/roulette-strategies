@@ -2028,16 +2028,21 @@ export async function registerRoutes(
 
   app.post("/api/admin/strategies", requireAdmin, async (req, res, next) => {
     try {
-      const strategy = await storage.createStrategy(adminStrategyPayloadFromBody(req.body));
-      res.json(strategy);
+      const { strategy, descriptionTranslation } = await storage.createStrategy(
+        adminStrategyPayloadFromBody(req.body),
+      );
+      res.json({ strategy, descriptionTranslation });
     } catch (err) { next(err); }
   });
 
   app.put("/api/admin/strategies/:id", requireAdmin, async (req, res, next) => {
     try {
       const id = parseRouteParamId(req.params.id);
-      const strategy = await storage.updateStrategy(id, adminStrategyPayloadFromBody(req.body));
-      res.json(strategy);
+      const { strategy, descriptionTranslation } = await storage.updateStrategy(
+        id,
+        adminStrategyPayloadFromBody(req.body),
+      );
+      res.json({ strategy, descriptionTranslation });
     } catch (err) { next(err); }
   });
 

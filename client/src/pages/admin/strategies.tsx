@@ -50,6 +50,12 @@ import {
   getNumberColor,
 } from "@shared/schema";
 import type { Strategy, StrategyVersion, StrategyRule, User, Wallet as WalletType } from "@shared/schema";
+import type { StrategyDescriptionTranslationSaveInfo } from "@shared/strategyDescription";
+
+type AdminSaveStrategyResponse = {
+  strategy: Strategy;
+  descriptionTranslation: StrategyDescriptionTranslationSaveInfo;
+};
 
 function adminRecommendedCountProgressionHint(
   t: TranslationKeys["adminStrategies"],
@@ -122,7 +128,7 @@ function StrategyForm({
   const tableSelectionHydratedKey = useRef<string | null>(null);
 
   const mutation = useMutation({
-    mutationFn: async () => {
+    mutationFn: async (): Promise<AdminSaveStrategyResponse> => {
       const payload = {
         name,
         description,
@@ -137,18 +143,34 @@ function StrategyForm({
 
       if (isEdit) {
         const res = await apiRequest("PUT", `/api/admin/strategies/${strategy.id}`, payload);
-        return res.json();
-      } else {
-        const res = await apiRequest("POST", "/api/admin/strategies", payload);
-        return res.json();
+        return (await res.json()) as AdminSaveStrategyResponse;
       }
+      const res = await apiRequest("POST", "/api/admin/strategies", payload);
+      return (await res.json()) as AdminSaveStrategyResponse;
     },
-    onSuccess: () => {
+    onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ["/api/admin/strategies"] });
       queryClient.invalidateQueries({ queryKey: ["/api/strategies/available"] });
       queryClient.invalidateQueries({ queryKey: ["/api/strategies/catalog"] });
       queryClient.invalidateQueries({ queryKey: ["/api/purchases/playable"] });
-      toast({ title: isEdit ? t.adminStrategies.updated : t.adminStrategies.created });
+      const meta = data.descriptionTranslation;
+      if (description.trim() && meta && !meta.saved && meta.reason !== "empty_description") {
+        const parts = [
+          meta.reason,
+          meta.httpStatus != null ? `HTTP ${meta.httpStatus}` : "",
+          "detail" in meta && meta.detail ? meta.detail : "",
+        ].filter(Boolean);
+        toast({
+          variant: "destructive",
+          title:
+            language === "ru"
+              ? "Стратегия сохранена, но автоперевод в БД не записался"
+              : "Strategy saved, but auto-translate was not stored",
+          description: parts.join(" · ").slice(0, 900),
+        });
+      } else {
+        toast({ title: isEdit ? t.adminStrategies.updated : t.adminStrategies.created });
+      }
       onClose();
     },
     onError: (error: Error) => {

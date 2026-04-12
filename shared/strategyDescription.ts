@@ -1,3 +1,19 @@
+/** Shown to admins after POST/PUT strategy (OpenAI auto-translate outcome). */
+export type StrategyDescriptionTranslationSaveInfo =
+  | { saved: true }
+  | {
+      saved: false;
+      reason:
+        | "empty_description"
+        | "no_api_key"
+        | "openai_http"
+        | "openai_no_content"
+        | "openai_json_parse"
+        | "network";
+      httpStatus?: number;
+      detail?: string;
+    };
+
 /** Locales supported by the site UI — strategy descriptions are translated into each. */
 export const STRATEGY_DESCRIPTION_LOCALES = [
   "en",

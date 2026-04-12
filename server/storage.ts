@@ -24,6 +24,7 @@ import {
 import { pickLocalizedStrategyDescription } from "@shared/strategyDescription";
 import type { StrategyDescriptionLocale } from "@shared/strategyDescription";
 import { translateStrategyDescriptionToAllLanguages } from "./strategyDescriptionTranslate";
+import type { StrategyDescriptionTranslationSaveInfo } from "@shared/strategyDescription";
 import type { InferInsertModel } from "drizzle-orm";
 import type {
   User,
@@ -117,7 +118,7 @@ export interface IStorage {
     repurchaseCooldownHours: number;
     tables: { name: string; sortOrder: number; rules: { lastNumber: number; recommendedNumbers: number[] }[] }[];
     selectedTableIds?: number[];
-  }): Promise<Strategy>;
+  }): Promise<{ strategy: Strategy; descriptionTranslation: StrategyDescriptionTranslationSaveInfo }>;
 
   updateStrategy(id: number, data: {
     name: string;
@@ -129,7 +130,7 @@ export interface IStorage {
     repurchaseCooldownHours: number;
     tables: { name: string; sortOrder: number; rules: { lastNumber: number; recommendedNumbers: number[] }[] }[];
     selectedTableIds?: number[];
-  }): Promise<Strategy>;
+  }): Promise<{ strategy: Strategy; descriptionTranslation: StrategyDescriptionTranslationSaveInfo }>;
 
   deleteStrategy(id: number): Promise<void>;
   setStrategyActive(id: number, isActive: boolean): Promise<void>;
@@ -649,7 +650,7 @@ class DatabaseStorage implements IStorage {
     repurchaseCooldownHours: number;
     tables: { name: string; sortOrder: number; rules: { lastNumber: number; recommendedNumbers: number[] }[] }[];
     selectedTableIds?: number[];
-  }): Promise<Strategy> {
+  }): Promise<{ strategy: Strategy; descriptionTranslation: StrategyDescriptionTranslationSaveInfo }> {
     const strategyTables = await this.resolveStrategyTables(data);
     if (strategyTables.length === 0) {
       throw new Error("Select at least one rule table for this strategy.");
@@ -657,9 +658,9 @@ class DatabaseStorage implements IStorage {
     const rulesToSave = strategyTables[0]?.rules ?? [];
 
     const descTrim = data.description.trim();
-    const descriptionTranslations = descTrim
+    const { translations: descriptionTranslations, meta: descriptionTranslation } = descTrim
       ? await translateStrategyDescriptionToAllLanguages(descTrim)
-      : null;
+      : { translations: null as Record<string, string> | null, meta: { saved: false, reason: "empty_description" } as const };
 
     const [strategy] = await db
       .insert(strategies)
@@ -721,7 +722,7 @@ class DatabaseStorage implements IStorage {
       }
     }
 
-    return strategy;
+    return { strategy, descriptionTranslation };
   }
 
   async updateStrategy(id: number, data: {
@@ -734,7 +735,7 @@ class DatabaseStorage implements IStorage {
     repurchaseCooldownHours: number;
     tables: { name: string; sortOrder: number; rules: { lastNumber: number; recommendedNumbers: number[] }[] }[];
     selectedTableIds?: number[];
-  }): Promise<Strategy> {
+  }): Promise<{ strategy: Strategy; descriptionTranslation: StrategyDescriptionTranslationSaveInfo }> {
     const latestVersion = await this.getLatestVersionForStrategy(id);
     const newVersionNumber = (latestVersion?.versionNumber ?? 0) + 1;
 
@@ -745,9 +746,9 @@ class DatabaseStorage implements IStorage {
     const rulesToSave = strategyTables[0]?.rules ?? [];
 
     const descTrim = data.description.trim();
-    const descriptionTranslations = descTrim
+    const { translations: descriptionTranslations, meta: descriptionTranslation } = descTrim
       ? await translateStrategyDescriptionToAllLanguages(descTrim)
-      : null;
+      : { translations: null as Record<string, string> | null, meta: { saved: false, reason: "empty_description" } as const };
 
     const [strategy] = await db
       .update(strategies)
@@ -810,7 +811,7 @@ class DatabaseStorage implements IStorage {
       }
     }
 
-    return strategy;
+    return { strategy, descriptionTranslation };
   }
 
   async deleteStrategy(id: number): Promise<void> {
