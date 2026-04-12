@@ -41,6 +41,8 @@ type ActiveSession = GameSession & {
   recommendedNumbers: number[];
   /** Strategy preset (2,3,5,6,…); caps what is shown on the table and in the recommendation row */
   recommendedCount?: number;
+  /** Привязка сессии к конкретной строке покупки (дубликаты одной версии). */
+  strategyPurchaseId?: number | null;
 };
 
 function recommendedNumbersForPlayUi(session: ActiveSession): number[] {
@@ -364,8 +366,8 @@ export default function PlayPage() {
   });
 
   const startMutation = useMutation({
-    mutationFn: async (strategyVersionId: number) => {
-      const res = await apiRequest("POST", "/api/sessions/start", { strategyVersionId });
+    mutationFn: async (purchaseId: number) => {
+      const res = await apiRequest("POST", "/api/sessions/start", { purchaseId });
       return res.json();
     },
     onSuccess: () => {
@@ -853,7 +855,7 @@ export default function PlayPage() {
                   ) : (
                     <Button
                       className="w-full"
-                      onClick={() => startMutation.mutate(v.id)}
+                      onClick={() => startMutation.mutate(p.id)}
                       disabled={startMutation.isPending}
                       data-testid={`button-start-${p.id}`}
                     >

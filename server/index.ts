@@ -178,6 +178,18 @@ ALTER TABLE strategies DROP COLUMN IF EXISTS loss_limit_default;
   }
   try {
     await pool.query(`
+ALTER TABLE game_sessions
+  ADD COLUMN IF NOT EXISTS strategy_purchase_id integer REFERENCES strategy_purchases(id);
+`);
+    await pool.query(`
+CREATE INDEX IF NOT EXISTS idx_game_sessions_user_strategy_purchase
+  ON game_sessions (user_id, strategy_purchase_id);
+`);
+  } catch (e) {
+    console.error("Migration game_sessions strategy_purchase_id:", e);
+  }
+  try {
+    await pool.query(`
 CREATE TABLE IF NOT EXISTS dvnet_mempool_events (
   id SERIAL PRIMARY KEY,
   tx_ref TEXT NOT NULL UNIQUE,

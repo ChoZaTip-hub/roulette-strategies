@@ -301,6 +301,8 @@ export const gameSessions = pgTable("game_sessions", {
   id: serial("id").primaryKey(),
   userId: integer("user_id").notNull(),
   strategyVersionId: integer("strategy_version_id").notNull(),
+  /** Какая покупка привязана к этой сессии (несколько покупок одной версии — независимые игры). */
+  strategyPurchaseId: integer("strategy_purchase_id").references(() => strategyPurchases.id),
   status: gameSessionStatusEnum("status").notNull().default("ACTIVE"),
   stepIndex: integer("step_index").notNull().default(0),
   balanceChips: integer("balance_chips").notNull().default(0),

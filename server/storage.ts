@@ -189,7 +189,13 @@ export interface IStorage {
 
   purchaseStrategy(userId: number, strategyVersionId: number, priceUnits: number): Promise<StrategyPurchase>;
   getPurchaseByUserAndVersion(userId: number, strategyVersionId: number): Promise<StrategyPurchase | undefined>;
-  getRecommendedNumbersForPurchase(userId: number, strategyVersionId: number, lastNumber: number): Promise<number[]>;
+  getPurchaseByIdForUser(userId: number, purchaseId: number): Promise<StrategyPurchase | undefined>;
+  getRecommendedNumbersForPurchase(
+    userId: number,
+    strategyVersionId: number,
+    lastNumber: number,
+    strategyPurchaseId?: number | null,
+  ): Promise<number[]>;
   getUserPurchases(userId: number): Promise<(StrategyPurchase & { strategyName: string })[]>;
   hasUserPurchasedStrategy(userId: number, strategyId: number): Promise<boolean>;
   hasUnconsumedPurchaseForStrategy(userId: number, strategyId: number): Promise<boolean>;
@@ -197,13 +203,20 @@ export interface IStorage {
   /** Admin-only cleanup: remove one unconsumed purchase row and related ACTIVE/STOPPED sessions for that strategy version. */
   adminDiscardOwnPlayablePurchase(userId: number, purchaseId: number): Promise<boolean>;
   consumePurchaseForSessionComplete(userId: number, strategyVersionId: number, sessionStartedAt: Date): Promise<void>;
+  consumePurchaseById(userId: number, purchaseId: number): Promise<void>;
   getLastValidPurchaseExpiryForStrategy(userId: number, strategyId: number): Promise<Date | null>;
   getLastPurchaseForStrategy(userId: number, strategyId: number): Promise<{ strategyVersionId: number; purchasedAt: Date; expiresAt: Date } | null>;
   getLastValidPurchaseForStrategy(userId: number, strategyId: number): Promise<{ strategyVersionId: number; purchasedAt: Date; expiresAt: Date } | null>;
   invalidateUserStrategyPurchase(userId: number, strategyVersionId: number): Promise<void>;
   invalidateUserStrategyPurchasesByStrategy(userId: number, strategyId: number): Promise<void>;
 
-  createGameSession(userId: number, strategyVersionId: number, winLimit: number, maxWins: number): Promise<GameSession>;
+  createGameSession(
+    userId: number,
+    strategyVersionId: number,
+    winLimit: number,
+    maxWins: number,
+    strategyPurchaseId: number,
+  ): Promise<GameSession>;
   getActiveSession(userId: number): Promise<(GameSession & { strategyName: string; strategyDescription: string; steps: GameStep[]; recommendedNumbers: number[] }) | null>;
   updateGameSession(id: number, data: Partial<GameSession>): Promise<void>;
   addGameStep(data: { sessionId: number; inputNumber: number; recommendedNumbers: number[]; betSize: number; isWin: boolean; balanceAfter: number }): Promise<GameStep>;
@@ -213,6 +226,7 @@ export interface IStorage {
   clearPlayedStrategyHistory(userId: number): Promise<void>;
   getUserSessions(userId: number): Promise<(GameSession & { strategyName: string })[]>;
   getLastSessionForStrategyVersion(userId: number, strategyVersionId: number): Promise<GameSession | undefined>;
+  getLastSessionForPurchase(userId: number, strategyPurchaseId: number): Promise<GameSession | undefined>;
   resumeGameSession(sessionId: number, userId: number): Promise<GameSession | null>;
 }
 
@@ -1294,6 +1308,15 @@ class DatabaseStorage implements IStorage {
     return rows.find((p) => this.purchaseStillValid(p));
   }
 
+  async getPurchaseByIdForUser(userId: number, purchaseId: number): Promise<StrategyPurchase | undefined> {
+    const [row] = await db
+      .select()
+      .from(strategyPurchases)
+      .where(and(eq(strategyPurchases.id, purchaseId), eq(strategyPurchases.userId, userId)))
+      .limit(1);
+    return row;
+  }
+
   async getLastValidPurchaseExpiryForStrategy(userId: number, strategyId: number): Promise<Date | null> {
     const versionRows = await db
       .select({ id: strategyVersions.id })
@@ -1417,12 +1440,23 @@ class DatabaseStorage implements IStorage {
       );
   }
 
-  async getRecommendedNumbersForPurchase(userId: number, strategyVersionId: number, lastNumber: number): Promise<number[]> {
+  async getRecommendedNumbersForPurchase(
+    userId: number,
+    strategyVersionId: number,
+    lastNumber: number,
+    strategyPurchaseId?: number | null,
+  ): Promise<number[]> {
     const version = await this.getStrategyVersion(strategyVersionId);
     const cap = coerceStrategyRecommendedCount(version?.recommendedCount);
 
     const rawForLastNumber = async (): Promise<unknown> => {
-      const purchase = await this.getPurchaseByUserAndVersion(userId, strategyVersionId);
+      const purchase =
+        strategyPurchaseId != null
+          ? await this.getPurchaseByIdForUser(userId, strategyPurchaseId)
+          : await this.getPurchaseByUserAndVersion(userId, strategyVersionId);
+      if (purchase && purchase.strategyVersionId !== strategyVersionId) {
+        return [];
+      }
       if (purchase?.strategyRuleTableId) {
         const rules = await this.getStrategyRulesByTableId(purchase.strategyRuleTableId);
         const rule = pickStrategyRuleForLastNumber(rules, lastNumber);
@@ -1501,7 +1535,7 @@ class DatabaseStorage implements IStorage {
       if (!version) continue;
 
       let lastSession: { id: number; status: string; winsCount: number; maxWins: number } | null = null;
-      const last = await this.getLastSessionForStrategyVersion(userId, p.strategyVersionId);
+      const last = await this.getLastSessionForPurchase(userId, p.id);
       if (last?.status === "STOPPED") {
         lastSession = {
           id: last.id,
@@ -1537,14 +1571,13 @@ class DatabaseStorage implements IStorage {
       .limit(1);
     if (!purchase) return false;
 
-    const vid = purchase.strategyVersionId;
     const staleSessions = await db
       .select({ id: gameSessions.id })
       .from(gameSessions)
       .where(
         and(
           eq(gameSessions.userId, userId),
-          eq(gameSessions.strategyVersionId, vid),
+          eq(gameSessions.strategyPurchaseId, purchaseId),
           or(eq(gameSessions.status, "ACTIVE"), eq(gameSessions.status, "STOPPED")),
         ),
       );
@@ -1600,24 +1633,40 @@ class DatabaseStorage implements IStorage {
     await db.update(strategyPurchases).set({ consumedAt: new Date() }).where(eq(strategyPurchases.id, purchase.id));
   }
 
-  async createGameSession(userId: number, strategyVersionId: number, winLimit: number, maxWins: number): Promise<GameSession> {
+  async consumePurchaseById(userId: number, purchaseId: number): Promise<void> {
+    const purchase = await this.getPurchaseByIdForUser(userId, purchaseId);
+    if (!purchase || purchase.consumedAt) return;
+    await db.update(strategyPurchases).set({ consumedAt: new Date() }).where(eq(strategyPurchases.id, purchaseId));
+  }
+
+  async createGameSession(
+    userId: number,
+    strategyVersionId: number,
+    winLimit: number,
+    maxWins: number,
+    strategyPurchaseId: number,
+  ): Promise<GameSession> {
     // Randomly choose one of selected strategy tables for this run.
     // This table selection is applied at session start so each run may use a different table.
-    const purchase = await this.getPurchaseByUserAndVersion(userId, strategyVersionId);
-    if (purchase) {
-      let tables: { id: number; name: string; sortOrder: number; sourceAdminTableId: number | null }[] = [];
-      try {
-        tables = await this.getStrategyRuleTables(strategyVersionId);
-      } catch {
-        // strategy_rule_tables may not exist
-      }
-      if (tables.length > 0) {
-        const randomTable = tables[Math.floor(Math.random() * tables.length)];
-        await db
-          .update(strategyPurchases)
-          .set({ strategyRuleTableId: randomTable.id })
-          .where(eq(strategyPurchases.id, purchase.id));
-      }
+    const purchase = await this.getPurchaseByIdForUser(userId, strategyPurchaseId);
+    if (!purchase || purchase.strategyVersionId !== strategyVersionId) {
+      throw new Error("Invalid purchase for session");
+    }
+    if (purchase.consumedAt) {
+      throw new Error("Purchase already consumed");
+    }
+    let tables: { id: number; name: string; sortOrder: number; sourceAdminTableId: number | null }[] = [];
+    try {
+      tables = await this.getStrategyRuleTables(strategyVersionId);
+    } catch {
+      // strategy_rule_tables may not exist
+    }
+    if (tables.length > 0) {
+      const randomTable = tables[Math.floor(Math.random() * tables.length)];
+      await db
+        .update(strategyPurchases)
+        .set({ strategyRuleTableId: randomTable.id })
+        .where(eq(strategyPurchases.id, purchase.id));
     }
 
     const version = await this.getStrategyVersion(strategyVersionId);
@@ -1629,6 +1678,7 @@ class DatabaseStorage implements IStorage {
       .values({
         userId,
         strategyVersionId,
+        strategyPurchaseId,
         winLimit,
         maxWins,
         winsCount: 0,
@@ -1673,10 +1723,14 @@ class DatabaseStorage implements IStorage {
         userId,
         session.strategyVersionId,
         session.lastWinningNumber,
+        session.strategyPurchaseId,
       );
     }
 
-    const purchase = await this.getPurchaseByUserAndVersion(userId, session.strategyVersionId);
+    const purchase =
+      session.strategyPurchaseId != null
+        ? await this.getPurchaseByIdForUser(userId, session.strategyPurchaseId)
+        : await this.getPurchaseByUserAndVersion(userId, session.strategyVersionId);
     const purchaseExpiresAt = purchase ? this.getPurchaseExpiryDate(purchase) : null;
 
     return {
@@ -1791,6 +1845,16 @@ class DatabaseStorage implements IStorage {
           eq(gameSessions.strategyVersionId, strategyVersionId)
         )
       )
+      .orderBy(desc(gameSessions.startedAt))
+      .limit(1);
+    return session;
+  }
+
+  async getLastSessionForPurchase(userId: number, strategyPurchaseId: number): Promise<GameSession | undefined> {
+    const [session] = await db
+      .select()
+      .from(gameSessions)
+      .where(and(eq(gameSessions.userId, userId), eq(gameSessions.strategyPurchaseId, strategyPurchaseId)))
       .orderBy(desc(gameSessions.startedAt))
       .limit(1);
     return session;

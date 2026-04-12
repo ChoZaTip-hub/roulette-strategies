@@ -1650,26 +1650,35 @@ export async function registerRoutes(
 
   app.post("/api/sessions/start", requireAuth, async (req, res, next) => {
     try {
-      const { strategyVersionId } = req.body;
-      if (!strategyVersionId) {
-        return res.status(400).json({ message: "Strategy version ID required" });
+      const rawPurchaseId = (req.body as { purchaseId?: unknown })?.purchaseId;
+      const purchaseId =
+        typeof rawPurchaseId === "number"
+          ? rawPurchaseId
+          : typeof rawPurchaseId === "string"
+            ? parseInt(String(rawPurchaseId), 10)
+            : NaN;
+      if (!Number.isFinite(purchaseId)) {
+        return res.status(400).json({ message: "purchaseId required" });
       }
 
+      const purchase = await storage.getPurchaseByIdForUser(req.user!.id, purchaseId);
+      if (!purchase || purchase.consumedAt) {
+        return res.status(403).json({ message: "You have not purchased this strategy or it is already used" });
+      }
+
+      const strategyVersionId = purchase.strategyVersionId;
       const version = await storage.getStrategyVersion(strategyVersionId);
       if (!version) {
         return res.status(404).json({ message: "Strategy version not found" });
       }
-
-      const purchase = await storage.getPurchaseByUserAndVersion(req.user!.id, strategyVersionId);
-      if (!purchase) return res.status(403).json({ message: "You have not purchased this strategy" });
 
       const existing = await storage.getActiveSession(req.user!.id);
       if (existing) {
         return res.status(400).json({ message: "You already have an active session. Stop it first." });
       }
 
-      const lastForVersion = await storage.getLastSessionForStrategyVersion(req.user!.id, strategyVersionId);
-      if (lastForVersion?.status === "STOPPED") {
+      const lastForPurchase = await storage.getLastSessionForPurchase(req.user!.id, purchaseId);
+      if (lastForPurchase?.status === "STOPPED") {
         return res.status(400).json({
           message: "You have a stopped session for this strategy. Continue it instead of starting a new one.",
         });
@@ -1680,6 +1689,7 @@ export async function registerRoutes(
         strategyVersionId,
         version.winLimit,
         version.maxWins,
+        purchaseId,
       );
 
       res.json(session);
@@ -1776,7 +1786,12 @@ export async function registerRoutes(
         }
       }
 
-      const recommendedNumbers = await storage.getRecommendedNumbersForPurchase(req.user!.id, session.strategyVersionId, inputNumber);
+      const recommendedNumbers = await storage.getRecommendedNumbersForPurchase(
+        req.user!.id,
+        session.strategyVersionId,
+        inputNumber,
+        session.strategyPurchaseId,
+      );
 
       const step = await storage.addGameStep({
         sessionId: session.id,
@@ -1824,7 +1839,15 @@ export async function registerRoutes(
 
       if (sessionEnded) {
         try {
-          await storage.consumePurchaseForSessionComplete(req.user!.id, session.strategyVersionId, new Date(session.startedAt as any));
+          if (session.strategyPurchaseId != null) {
+            await storage.consumePurchaseById(req.user!.id, session.strategyPurchaseId);
+          } else {
+            await storage.consumePurchaseForSessionComplete(
+              req.user!.id,
+              session.strategyVersionId,
+              new Date(session.startedAt as any),
+            );
+          }
         } catch (e) {
           console.error("[purchase] failed to consume purchase for completed session", e);
         }
