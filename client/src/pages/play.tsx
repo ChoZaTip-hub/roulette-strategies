@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
-import { apiRequest, queryClient } from "@/lib/queryClient";
+import { apiRequest, queryClient, throwIfResNotOk } from "@/lib/queryClient";
 import { useI18n, chipsWordRu } from "@/lib/i18n";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -26,6 +26,7 @@ import {
 } from "@shared/schema";
 import { playChipsSound } from "@/lib/sounds";
 import type { GameSession, GameStep, StrategyPurchase, StrategyVersion } from "@shared/schema";
+import { pickLocalizedStrategyDescription } from "@shared/strategyDescription";
 
 type PurchasedStrategy = StrategyPurchase & {
   strategyName: string;
@@ -362,7 +363,16 @@ export default function PlayPage() {
   });
 
   const { data: activeSession, isLoading: sessionLoading, refetch: refetchSession } = useQuery<ActiveSession | null>({
-    queryKey: ["/api/sessions/active"],
+    queryKey: ["/api/sessions/active", language],
+    queryFn: async () => {
+      const res = await fetch(
+        `/api/sessions/active?locale=${encodeURIComponent(language)}`,
+        { credentials: "include" },
+      );
+      if (res.status === 401) return null;
+      await throwIfResNotOk(res);
+      return (await res.json()) as ActiveSession | null;
+    },
   });
 
   const startMutation = useMutation({
@@ -464,12 +474,12 @@ export default function PlayPage() {
     },
     onSuccess: async () => {
       const [activeRes, sessionsRes] = await Promise.all([
-        apiRequest("GET", "/api/sessions/active"),
+        apiRequest("GET", `/api/sessions/active?locale=${encodeURIComponent(language)}`),
         apiRequest("GET", "/api/sessions"),
       ]);
       const active = (await activeRes.json()) as ActiveSession | null;
       const sessions = (await sessionsRes.json()) as (GameSession & { strategyName: string })[];
-      queryClient.setQueryData(["/api/sessions/active"], active);
+      queryClient.setQueryData(["/api/sessions/active", language], active);
       queryClient.setQueryData(["/api/sessions"], sessions);
       toast({ title: t.play.roundHistoryCleared });
     },
@@ -777,6 +787,7 @@ export default function PlayPage() {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
           {purchased.map((p) => {
             const v = p.strategyVersion;
+            const localizedDesc = pickLocalizedStrategyDescription(v, language);
             const onCooldown = p.cooldownUntil && new Date(p.cooldownUntil) > new Date();
 
             return (
@@ -805,8 +816,8 @@ export default function PlayPage() {
                       {p.strategyName}
                     </h3>
                     <StrategyDescriptionHint
-                      text={v.descriptionSnapshot || t.strategies.infoDescription}
-                      noTranslate={Boolean(v.descriptionSnapshot?.trim())}
+                      text={localizedDesc.trim() ? localizedDesc : t.strategies.infoDescription}
+                      noTranslate={Boolean(localizedDesc.trim())}
                     />
                   </div>
                   <p className="text-xs sm:text-sm text-muted-foreground mb-3 sm:mb-4">v{v.versionNumber}</p>

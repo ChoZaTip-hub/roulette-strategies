@@ -8,12 +8,14 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import StrategyDescriptionHint from "@/components/strategy-description-hint";
 import { Coins, Target, TrendingUp, CreditCard } from "lucide-react";
+import { pickLocalizedStrategyDescription } from "@shared/strategyDescription";
 
 type CatalogStrategy = {
   id: number;
   latestVersion: {
     nameSnapshot: string;
     descriptionSnapshot: string;
+    descriptionTranslations?: Record<string, string> | null;
     versionNumber: number;
     priceUnitsSnapshot: number;
     recommendedCount: number;
@@ -81,6 +83,7 @@ export default function TariffsPage() {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
           {rows.map((s) => {
             const v = s.latestVersion;
+            const localizedDesc = pickLocalizedStrategyDescription(v, language);
             return (
               <Card
                 key={s.id}
@@ -130,8 +133,8 @@ export default function TariffsPage() {
 
                   <div className="mt-3 w-full pt-3 border-t border-border/25">
                     <StrategyDescriptionHint
-                      text={v.descriptionSnapshot?.trim() || t.strategies.infoDescription}
-                      noTranslate={Boolean(v.descriptionSnapshot?.trim())}
+                      text={localizedDesc.trim() ? localizedDesc : t.strategies.infoDescription}
+                      noTranslate={Boolean(localizedDesc.trim())}
                       size="xl"
                       centerInClosestCard
                       expandInlineOnMobile

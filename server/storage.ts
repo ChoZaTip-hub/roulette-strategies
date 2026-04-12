@@ -21,6 +21,9 @@ import {
   normalizeRouletteRecommendedNumbers,
   coerceStrategyRecommendedCount,
 } from "@shared/schema";
+import { pickLocalizedStrategyDescription } from "@shared/strategyDescription";
+import type { StrategyDescriptionLocale } from "@shared/strategyDescription";
+import { translateStrategyDescriptionToAllLanguages } from "./strategyDescriptionTranslate";
 import type { InferInsertModel } from "drizzle-orm";
 import type {
   User,
@@ -217,7 +220,10 @@ export interface IStorage {
     maxWins: number,
     strategyPurchaseId: number,
   ): Promise<GameSession>;
-  getActiveSession(userId: number): Promise<(GameSession & { strategyName: string; strategyDescription: string; steps: GameStep[]; recommendedNumbers: number[] }) | null>;
+  getActiveSession(
+    userId: number,
+    descriptionLocale?: StrategyDescriptionLocale,
+  ): Promise<(GameSession & { strategyName: string; strategyDescription: string; steps: GameStep[]; recommendedNumbers: number[] }) | null>;
   updateGameSession(id: number, data: Partial<GameSession>): Promise<void>;
   addGameStep(data: { sessionId: number; inputNumber: number; recommendedNumbers: number[]; betSize: number; isWin: boolean; balanceAfter: number }): Promise<GameStep>;
   getSessionSteps(sessionId: number): Promise<GameStep[]>;
@@ -650,6 +656,11 @@ class DatabaseStorage implements IStorage {
     }
     const rulesToSave = strategyTables[0]?.rules ?? [];
 
+    const descTrim = data.description.trim();
+    const descriptionTranslations = descTrim
+      ? await translateStrategyDescriptionToAllLanguages(descTrim)
+      : null;
+
     const [strategy] = await db
       .insert(strategies)
       .values({
@@ -668,6 +679,7 @@ class DatabaseStorage implements IStorage {
         versionNumber: 1,
         nameSnapshot: data.name,
         descriptionSnapshot: data.description,
+        descriptionTranslations,
         priceUnitsSnapshot: data.priceUnits,
         recommendedCount: data.recommendedCount,
         winLimit: data.winLimit,
@@ -732,6 +744,11 @@ class DatabaseStorage implements IStorage {
     }
     const rulesToSave = strategyTables[0]?.rules ?? [];
 
+    const descTrim = data.description.trim();
+    const descriptionTranslations = descTrim
+      ? await translateStrategyDescriptionToAllLanguages(descTrim)
+      : null;
+
     const [strategy] = await db
       .update(strategies)
       .set({
@@ -751,6 +768,7 @@ class DatabaseStorage implements IStorage {
         versionNumber: newVersionNumber,
         nameSnapshot: data.name,
         descriptionSnapshot: data.description,
+        descriptionTranslations,
         priceUnitsSnapshot: data.priceUnits,
         recommendedCount: data.recommendedCount,
         winLimit: data.winLimit,
@@ -1694,7 +1712,7 @@ class DatabaseStorage implements IStorage {
     return session;
   }
 
-  async getActiveSession(userId: number) {
+  async getActiveSession(userId: number, descriptionLocale?: StrategyDescriptionLocale) {
     const [session] = await db
       .select()
       .from(gameSessions)
@@ -1736,7 +1754,7 @@ class DatabaseStorage implements IStorage {
     return {
       ...session,
       strategyName: version?.nameSnapshot ?? "Unknown",
-      strategyDescription: version?.descriptionSnapshot ?? "",
+      strategyDescription: pickLocalizedStrategyDescription(version, descriptionLocale),
       steps,
       recommendedNumbers,
       recommendedCount: cap,

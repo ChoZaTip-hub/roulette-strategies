@@ -75,6 +75,7 @@ import {
   normalizeRouletteRecommendedNumbers,
   coerceStrategyRecommendedCount,
 } from "@shared/schema";
+import { parseStrategyDescriptionLocaleQuery } from "@shared/strategyDescription";
 import { z } from "zod";
 import { getOnlineUsersCount, getOnlineWindowSeconds } from "./online";
 
@@ -1512,6 +1513,7 @@ export async function registerRoutes(
         latestVersion: {
           nameSnapshot: s.latestVersion.nameSnapshot,
           descriptionSnapshot: s.latestVersion.descriptionSnapshot,
+          descriptionTranslations: s.latestVersion.descriptionTranslations ?? null,
           versionNumber: s.latestVersion.versionNumber,
           priceUnitsSnapshot: s.latestVersion.priceUnitsSnapshot,
           recommendedCount: s.latestVersion.recommendedCount,
@@ -1698,7 +1700,8 @@ export async function registerRoutes(
 
   app.get("/api/sessions/active", requireAuth, async (req, res, next) => {
     try {
-      const session = await storage.getActiveSession(req.user!.id);
+      const locale = parseStrategyDescriptionLocaleQuery(req.query.locale);
+      const session = await storage.getActiveSession(req.user!.id, locale);
       res.json(session);
     } catch (err) { next(err); }
   });

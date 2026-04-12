@@ -120,6 +120,14 @@ ALTER TABLE strategy_versions
   try {
     await pool.query(`
 ALTER TABLE strategy_versions
+  ADD COLUMN IF NOT EXISTS description_translations jsonb;
+`);
+  } catch (e) {
+    console.error("Migration strategy_versions description_translations:", e);
+  }
+  try {
+    await pool.query(`
+ALTER TABLE strategy_versions
   ADD COLUMN IF NOT EXISTS max_wins integer NOT NULL DEFAULT 1;
 ALTER TABLE game_sessions
   ADD COLUMN IF NOT EXISTS max_wins integer NOT NULL DEFAULT 1,

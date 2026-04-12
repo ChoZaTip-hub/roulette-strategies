@@ -9,6 +9,7 @@ import {
   serial,
   real,
   json,
+  jsonb,
   pgEnum,
   index,
 } from "drizzle-orm/pg-core";
@@ -139,6 +140,8 @@ export const strategyVersions = pgTable("strategy_versions", {
   versionNumber: integer("version_number").notNull().default(1),
   nameSnapshot: text("name_snapshot").notNull(),
   descriptionSnapshot: text("description_snapshot").notNull().default(""),
+  /** Auto-filled on admin save when OPENAI_API_KEY is set; keyed by site locale codes. */
+  descriptionTranslations: jsonb("description_translations").$type<Record<string, string> | null>(),
   priceUnitsSnapshot: integer("price_units_snapshot").notNull(),
   recommendedCount: integer("recommended_count").notNull().default(5),
   winLimit: integer("win_limit").notNull().default(50),

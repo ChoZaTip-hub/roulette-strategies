@@ -13,6 +13,7 @@ import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 import { ShoppingCart, Target, TrendingUp, Loader2, Coins, ChevronRight, RotateCcw } from "lucide-react";
 import type { Strategy, StrategyVersion, Wallet as WalletType } from "@shared/schema";
+import { pickLocalizedStrategyDescription } from "@shared/strategyDescription";
 
 type AvailableStrategy = Strategy & {
   latestVersion: StrategyVersion;
@@ -264,6 +265,7 @@ export default function StrategiesPage() {
               strategies.filter((s) => !s.isPlayedOut || (s.isPlayedOut && s.canBuyNow)),
             ).map((s) => {
             const v = s.latestVersion;
+            const localizedDesc = pickLocalizedStrategyDescription(v, language);
             const isFreeStrategy = strategyPriceUnits(s) === 0;
             return (
               <Card
@@ -335,8 +337,8 @@ export default function StrategiesPage() {
                   </p>
                   <div className="mt-3 w-full pt-3 border-t border-border/25 sm:border-t-0 sm:pt-0 sm:mt-2">
                     <StrategyDescriptionHint
-                      text={v.descriptionSnapshot || t.strategies.infoDescription}
-                      noTranslate={Boolean(v.descriptionSnapshot?.trim())}
+                      text={localizedDesc.trim() ? localizedDesc : t.strategies.infoDescription}
+                      noTranslate={Boolean(localizedDesc.trim())}
                       size="xl"
                       centerInClosestCard
                       expandInlineOnMobile
@@ -388,10 +390,11 @@ export default function StrategiesPage() {
                       const bt = b.playedAt ? new Date(b.playedAt).getTime() : 0;
                       return bt - at;
                     })
-                    .map((s) => {
-                    const v = s.latestVersion;
-                    return (
-                      <Card
+            .map((s) => {
+            const v = s.latestVersion;
+            const localizedDesc = pickLocalizedStrategyDescription(v, language);
+            return (
+              <Card
                         key={`played-${s.playedSessionId ?? s.id}-${v.id}`}
                         className="transition-colors casino-shimmer opacity-90"
                         data-testid={`card-played-strategy-${s.id}`}
@@ -451,8 +454,8 @@ export default function StrategiesPage() {
                           ) : null}
                           <div className="mt-3 w-full pt-3 border-t border-border/25 sm:border-t-0 sm:pt-0 sm:mt-2">
                             <StrategyDescriptionHint
-                              text={v.descriptionSnapshot || t.strategies.infoDescription}
-                              noTranslate={Boolean(v.descriptionSnapshot?.trim())}
+                              text={localizedDesc.trim() ? localizedDesc : t.strategies.infoDescription}
+                              noTranslate={Boolean(localizedDesc.trim())}
                               size="xl"
                               centerInClosestCard
                               expandInlineOnMobile
