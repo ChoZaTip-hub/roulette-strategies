@@ -32,7 +32,7 @@ const DISCLAIMER: Record<string, DisclaimerLang> = {
     lastUpdated: "Последнее обновление: 15 марта 2025",
     importantNotice: "⚠️ ВАЖНОЕ УВЕДОМЛЕНИЕ",
     importantNoticeIntro:
-      "Roulette Strat — это исключительно информационный сервис, предоставляющий рекомендации по ставкам в рулетке. Данный сервис НЕ является азартной игрой, казино или организатором игорной деятельности.",
+      "Roulette Strat — это исключительно информационный сервис, предоставляющий рекомендации по ставкам в рулетке. Данный сервис НЕ является азартной игрой, игорным оператором или организатором игорной деятельности.",
     notGameTitle: "🎰 Это НЕ игра",
     notGameBody:
       "Roulette Strat не проводит азартные игры и не принимает ставки. Сервис предоставляет исключительно информационные материалы — стратегии и рекомендации, которые пользователь может использовать по своему усмотрению при игре на сторонних платформах.",
@@ -74,10 +74,10 @@ const DISCLAIMER: Record<string, DisclaimerLang> = {
     lastUpdated: "Last updated: March 15, 2025",
     importantNotice: "⚠️ IMPORTANT NOTICE",
     importantNoticeIntro:
-      "Roulette Strat is an information-only service providing roulette betting recommendations. This service is NOT a game of chance, a casino, or a gambling operator.",
+      "Roulette Strat is an information-only service providing roulette betting recommendations. This service is NOT a game of chance, a gambling operator, or an organizer of gambling activities.",
     notGameTitle: "🎰 This is NOT a game",
     notGameBody:
-      "Roulette Strat does not conduct gambling or accept bets. The service provides information only — strategies and recommendations that users may use at their discretion when playing at third-party casinos.",
+      "Roulette Strat does not conduct gambling or accept bets. The service provides information only — strategies and recommendations that users may use at their discretion when playing on third-party platforms.",
     notCoercionTitle: "⚠️ This is NOT coercion",
     notCoercionBody:
       "All recommendations provided by the Service are for information only. The Service does not compel, encourage, or induce users to participate in gambling. The decision to use the recommendations is made by the user independently and voluntarily.",
@@ -116,10 +116,10 @@ const DISCLAIMER: Record<string, DisclaimerLang> = {
     lastUpdated: "Última actualización: 15 de marzo de 2025",
     importantNotice: "⚠️ AVISO IMPORTANTE",
     importantNoticeIntro:
-      "Roulette Strat es un servicio exclusivamente informativo que ofrece recomendaciones de apuestas en la ruleta. Este servicio NO es un juego de azar, un casino ni un operador de juego.",
+      "Roulette Strat es un servicio exclusivamente informativo que ofrece recomendaciones de apuestas en la ruleta. Este servicio NO es un juego de azar, un operador de juegos de azar ni un organizador de actividades de juego.",
     notGameTitle: "🎰 Esto NO es un juego",
     notGameBody:
-      "Roulette Strat no realiza juegos de azar ni acepta apuestas. El servicio proporciona únicamente material informativo: estrategias y recomendaciones que el usuario puede utilizar a su criterio en casinos de terceros.",
+      "Roulette Strat no realiza juegos de azar ni acepta apuestas. El servicio proporciona únicamente material informativo: estrategias y recomendaciones que el usuario puede utilizar a su criterio en plataformas de terceros.",
     notCoercionTitle: "⚠️ Esto NO es una coacción",
     notCoercionBody:
       "Todas las recomendaciones proporcionadas por el Servicio tienen carácter exclusivamente informativo. El Servicio no obliga, no incita ni induce a los usuarios a participar en juegos de azar. La decisión de utilizar las recomendaciones la toma el usuario de forma independiente y voluntaria.",
@@ -158,10 +158,10 @@ const DISCLAIMER: Record<string, DisclaimerLang> = {
     lastUpdated: "Dernière mise à jour : 15 mars 2025",
     importantNotice: "⚠️ AVIS IMPORTANT",
     importantNoticeIntro:
-      "Roulette Strat est un service purement informatif fournissant des recommandations de mises à la roulette. Ce service N'EST PAS un jeu d'argent, un casino ou un opérateur de jeux.",
+      "Roulette Strat est un service purement informatif fournissant des recommandations de mises à la roulette. Ce service N'EST PAS un jeu d'argent, un exploitant de jeux d'argent ni un organisateur d'activités de jeux.",
     notGameTitle: "🎰 Ce n'est PAS un jeu",
     notGameBody:
-      "Roulette Strat ne organise pas de jeux d'argent et n'accepte pas de mises. Le service fournit uniquement du contenu informatif — stratégies et recommandations que l'utilisateur peut utiliser à sa discrétion dans des casinos tiers.",
+      "Roulette Strat ne organise pas de jeux d'argent et n'accepte pas de mises. Le service fournit uniquement du contenu informatif — stratégies et recommandations que l'utilisateur peut utiliser à sa discrétion sur des plateformes tierces.",
     notCoercionTitle: "⚠️ Ce n'est PAS une incitation",
     notCoercionBody:
       "Toutes les recommandations fournies par le Service sont à titre informatif uniquement. Le Service ne contraint, n'encourage ni n'incite les utilisateurs à participer à des jeux d'argent. La décision d'utiliser les recommandations est prise par l'utilisateur de manière indépendante et volontaire.",
@@ -200,10 +200,10 @@ const DISCLAIMER: Record<string, DisclaimerLang> = {
     lastUpdated: "Zuletzt aktualisiert: 15. März 2025",
     importantNotice: "⚠️ WICHTIGER HINWEIS",
     importantNoticeIntro:
-      "Roulette Strat ist ein reiner Informationsdienst, der Empfehlungen für Roulette-Wetten bereitstellt. Dieser Dienst ist KEIN Glücksspiel, kein Casino und kein Glücksspielanbieter.",
+      "Roulette Strat ist ein reiner Informationsdienst, der Empfehlungen für Roulette-Wetten bereitstellt. Dieser Dienst ist KEIN Glücksspiel, kein Glücksspielanbieter und kein Veranstalter von Glücksspielangeboten.",
     notGameTitle: "🎰 Dies ist KEIN Spiel",
     notGameBody:
-      "Roulette Strat führt keine Glücksspiele durch und nimmt keine Wetten an. Der Dienst stellt ausschließlich Informationsmaterial bereit — Strategien und Empfehlungen, die der Nutzer nach eigenem Ermessen in Drittanbieter-Casinos nutzen kann.",
+      "Roulette Strat führt keine Glücksspiele durch und nimmt keine Wetten an. Der Dienst stellt ausschließlich Informationsmaterial bereit — Strategien und Empfehlungen, die der Nutzer nach eigenem Ermessen auf Drittanbieter-Plattformen nutzen kann.",
     notCoercionTitle: "⚠️ Dies ist KEINE Aufforderung",
     notCoercionBody:
       "Alle vom Dienst bereitgestellten Empfehlungen dienen ausschließlich zu Informationszwecken. Der Dienst nötigt, veranlasst oder verleitet Nutzer nicht zur Teilnahme an Glücksspielen. Die Entscheidung zur Nutzung der Empfehlungen trifft der Nutzer eigenständig und freiwillig.",
@@ -242,10 +242,10 @@ const DISCLAIMER: Record<string, DisclaimerLang> = {
     lastUpdated: "Última atualização: 15 de março de 2025",
     importantNotice: "⚠️ AVISO IMPORTANTE",
     importantNoticeIntro:
-      "Roulette Strat é um serviço exclusivamente informativo que fornece recomendações de apostas na roleta. Este serviço NÃO é um jogo de azar, um casino nem um operador de jogos.",
+      "Roulette Strat é um serviço exclusivamente informativo que fornece recomendações de apostas na roleta. Este serviço NÃO é um jogo de azar, um operador de jogos nem um organizador de atividades de jogo.",
     notGameTitle: "🎰 Isto NÃO é um jogo",
     notGameBody:
-      "O Roulette Strat não realiza jogos de azar nem aceita apostas. O serviço fornece apenas material informativo — estratégias e recomendações que o utilizador pode usar a seu critério em casinos de terceiros.",
+      "O Roulette Strat não realiza jogos de azar nem aceita apostas. O serviço fornece apenas material informativo — estratégias e recomendações que o utilizador pode usar a seu critério em plataformas de terceiros.",
     notCoercionTitle: "⚠️ Isto NÃO é uma coação",
     notCoercionBody:
       "Todas as recomendações fornecidas pelo Serviço têm carácter exclusivamente informativo. O Serviço não coage, não incentiva nem induz os utilizadores a participar em jogos de azar. A decisão de utilizar as recomendações é tomada pelo utilizador de forma independente e voluntária.",
@@ -284,10 +284,10 @@ const DISCLAIMER: Record<string, DisclaimerLang> = {
     lastUpdated: "最后更新：2025年3月15日",
     importantNotice: "⚠️ 重要提示",
     importantNoticeIntro:
-      "Roulette Strat 仅为信息服务平台，提供轮盘投注建议。本服务并非博彩游戏、赌场或博彩运营商。",
+      "Roulette Strat 仅为信息服务平台，提供轮盘投注建议。本服务并非博彩游戏，亦非博彩运营商或博彩活动组织者。",
     notGameTitle: "🎰 这不是游戏",
     notGameBody:
-      "Roulette Strat 不进行博彩活动，也不接受投注。本服务仅提供信息内容——策略与建议，用户可自行决定是否在第三方赌场中使用。",
+      "Roulette Strat 不进行博彩活动，也不接受投注。本服务仅提供信息内容——策略与建议，用户可自行决定是否在第三方平台中使用。",
     notCoercionTitle: "⚠️ 这不是强制行为",
     notCoercionBody:
       "本服务提供的所有建议仅供信息参考。本服务不强迫、不怂恿、不诱导用户参与博彩。是否采用相关建议由用户独立、自愿决定。",
@@ -326,10 +326,10 @@ const DISCLAIMER: Record<string, DisclaimerLang> = {
     lastUpdated: "Terakhir diperbarui: 15 Maret 2025",
     importantNotice: "⚠️ PENTING",
     importantNoticeIntro:
-      "Roulette Strat adalah layanan informasi yang memberikan rekomendasi taruhan roulette. Layanan ini BUKAN permainan judi, kasino, atau operator perjudian.",
+      "Roulette Strat adalah layanan informasi yang memberikan rekomendasi taruhan roulette. Layanan ini BUKAN permainan judi, operator perjudian, atau penyelenggara kegiatan perjudian.",
     notGameTitle: "🎰 Ini BUKAN permainan",
     notGameBody:
-      "Roulette Strat tidak menyelenggarakan perjudian atau menerima taruhan. Layanan hanya menyediakan informasi — strategi dan rekomendasi yang dapat digunakan pengguna sesuai kebijaksanaan mereka di kasino pihak ketiga.",
+      "Roulette Strat tidak menyelenggarakan perjudian atau menerima taruhan. Layanan hanya menyediakan informasi — strategi dan rekomendasi yang dapat digunakan pengguna sesuai kebijaksanaan mereka di platform pihak ketiga.",
     notCoercionTitle: "⚠️ Ini BUKAN paksaan",
     notCoercionBody:
       "Semua rekomendasi dari Layanan hanya bersifat informasi. Layanan tidak memaksa, menganjurkan, atau membujuk pengguna untuk berjudi. Keputusan menggunakan rekomendasi dibuat pengguna secara mandiri dan sukarela.",
@@ -367,10 +367,10 @@ const DISCLAIMER: Record<string, DisclaimerLang> = {
     lastUpdated: "Son güncelleme: 15 Mart 2025",
     importantNotice: "⚠️ ÖNEMLİ",
     importantNoticeIntro:
-      "Roulette Strat, rulet bahis önerileri sunan bir bilgi hizmetidir. Bu hizmet bir kumar oyunu, kumarhane veya kumar operatörü değildir.",
+      "Roulette Strat, rulet bahis önerileri sunan bir bilgi hizmetidir. Bu hizmet bir kumar oyunu, kumar operatörü veya kumar faaliyeti düzenleyicisi değildir.",
     notGameTitle: "🎰 Bu bir oyun değildir",
     notGameBody:
-      "Roulette Strat kumar düzenlemez veya bahis kabul etmez. Hizmet yalnızca bilgi — strateji ve öneriler — sunar; kullanıcılar bunları üçüncü taraf kumarhanelerde kendi takdirlerine göre kullanabilir.",
+      "Roulette Strat kumar düzenlemez veya bahis kabul etmez. Hizmet yalnızca bilgi — strateji ve öneriler — sunar; kullanıcılar bunları üçüncü taraf platformlarında kendi takdirlerine göre kullanabilir.",
     notCoercionTitle: "⚠️ Zorlama yoktur",
     notCoercionBody:
       "Hizmetten gelen tüm öneriler yalnızca bilgilendiricidir. Hizmet kullanıcıları kumar oynamaya zorlamaz, teşvik etmez veya ikna etmez. Önerileri kullanma kararı bağımsız ve gönüllüdür.",
