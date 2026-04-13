@@ -436,7 +436,7 @@ export function fifteenModeCellHighlight(
 }
 
 /**
- * Default bet ladder for presets without a dedicated ladder (2, 10, 15, 18): 24 steps, then last stake repeats.
+ * Default bet ladder for presets without a dedicated ladder (10, 15, 18): 24 steps, then last stake repeats.
  * Steps 1–4: 1 chip; 5–8: 2; 9–10: 3; 11–12: 4; then 5,6,7,8,10,12,14,16,18,20,25,30.
  */
 const BET_SIZE_SEQUENCE_DEFAULT = [
@@ -445,6 +445,16 @@ const BET_SIZE_SEQUENCE_DEFAULT = [
 
 /** Preset with exactly 5 recommended numbers: adds a 25th step at 35 chips; step 26+ stays 35. */
 const BET_SIZE_SEQUENCE_PRESET_5 = [...BET_SIZE_SEQUENCE_DEFAULT, 35];
+
+/** 2 recommended numbers: 10×1, 9×2, 9×4, 9×8, 9×16, 5×35 (51 steps, then last repeats). */
+const BET_SIZE_SEQUENCE_PRESET_2 = [
+  ...Array(10).fill(1),
+  ...Array(9).fill(2),
+  ...Array(9).fill(4),
+  ...Array(9).fill(8),
+  ...Array(9).fill(16),
+  ...Array(5).fill(35),
+];
 
 /** 3 recommended numbers — user ladder (33 steps, then last value repeats). */
 const BET_SIZE_SEQUENCE_PRESET_3 = [
@@ -462,10 +472,12 @@ const BET_SIZE_SEQUENCE_PRESET_12 = [1, 2, 3, 4, 6, 9, 15, 25, 35, 50];
 
 /**
  * Bet ladder from the strategy version “recommended numbers” preset (admin).
- * Presets 3,5,6,9,12 use dedicated ladders; 2,10,15,18 use the default 24-step ladder.
+ * Presets 2,3,5,6,9,12 use dedicated ladders; 10,15,18 use the default 24-step ladder.
  */
 function betSizeSequenceForRecommendedCount(recommendedCount: number): number[] {
   switch (recommendedCount) {
+    case 2:
+      return BET_SIZE_SEQUENCE_PRESET_2;
     case 3:
       return BET_SIZE_SEQUENCE_PRESET_3;
     case 5:

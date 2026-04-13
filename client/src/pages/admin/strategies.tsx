@@ -62,6 +62,8 @@ function adminRecommendedCountProgressionHint(
   n: number,
 ): string | null {
   switch (n) {
+    case 2:
+      return t.recommendedCountTwoProgression;
     case 3:
       return t.recommendedCountThreeProgression;
     case 5:

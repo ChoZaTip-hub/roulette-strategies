@@ -214,6 +214,27 @@ export interface IStorage {
   invalidateUserStrategyPurchase(userId: number, strategyVersionId: number): Promise<void>;
   invalidateUserStrategyPurchasesByStrategy(userId: number, strategyId: number): Promise<void>;
 
+  /** All purchase rows for admin statistics (newest first). */
+  getAdminUserPurchaseHistory(userId: number): Promise<
+    {
+      id: number;
+      purchasedAt: Date;
+      priceUnits: number;
+      consumedAt: Date | null;
+      strategyName: string;
+      strategyId: number;
+      versionNumber: number;
+    }[]
+  >;
+  /** Active catalog strategies + which strategy IDs the user has an unconsumed purchase for. */
+  getAdminUserStrategyManagement(userId: number): Promise<{
+    strategies: { id: number; name: string; priceUnits: number; latestVersionId: number }[];
+    ownedStrategyIds: number[];
+  }>;
+  adminGrantActiveStrategyToUser(userId: number, strategyId: number): Promise<StrategyPurchase>;
+  /** Removes all unconsumed purchases for this strategy (and related ACTIVE/STOPPED sessions). */
+  adminRevokeUserStrategyPlayable(userId: number, strategyId: number): Promise<number>;
+
   createGameSession(
     userId: number,
     strategyVersionId: number,
@@ -1457,6 +1478,90 @@ class DatabaseStorage implements IStorage {
           ),
         ),
       );
+  }
+
+  async getAdminUserPurchaseHistory(userId: number) {
+    const rows = await db
+      .select({
+        id: strategyPurchases.id,
+        purchasedAt: strategyPurchases.purchasedAt,
+        priceUnits: strategyPurchases.priceUnits,
+        consumedAt: strategyPurchases.consumedAt,
+        strategyName: strategyVersions.nameSnapshot,
+        strategyId: strategyVersions.strategyId,
+        versionNumber: strategyVersions.versionNumber,
+      })
+      .from(strategyPurchases)
+      .innerJoin(strategyVersions, eq(strategyPurchases.strategyVersionId, strategyVersions.id))
+      .where(eq(strategyPurchases.userId, userId))
+      .orderBy(desc(strategyPurchases.purchasedAt));
+    return rows;
+  }
+
+  async getAdminUserStrategyManagement(userId: number) {
+    const strats = await this.getActiveStrategies();
+    const strategies: { id: number; name: string; priceUnits: number; latestVersionId: number }[] = [];
+    for (const s of strats) {
+      const v = s.latestVersion as StrategyVersion | undefined;
+      if (!v?.id) continue;
+      strategies.push({
+        id: s.id,
+        name: s.name,
+        priceUnits: s.priceUnits,
+        latestVersionId: v.id,
+      });
+    }
+    const ownedStrategyIds: number[] = [];
+    for (const row of strategies) {
+      if (await this.hasUnconsumedPurchaseForStrategy(userId, row.id)) {
+        ownedStrategyIds.push(row.id);
+      }
+    }
+    return { strategies, ownedStrategyIds };
+  }
+
+  async adminGrantActiveStrategyToUser(userId: number, strategyId: number): Promise<StrategyPurchase> {
+    const [st] = await db
+      .select()
+      .from(strategies)
+      .where(and(eq(strategies.id, strategyId), eq(strategies.isActive, true)))
+      .limit(1);
+    if (!st) {
+      throw new Error("Strategy not found or inactive");
+    }
+    if (await this.hasUnconsumedPurchaseForStrategy(userId, strategyId)) {
+      throw new Error("User already has this strategy");
+    }
+    const ver = await this.getLatestVersionForStrategy(strategyId);
+    if (!ver) {
+      throw new Error("No strategy version");
+    }
+    return this.purchaseStrategy(userId, ver.id, 0);
+  }
+
+  async adminRevokeUserStrategyPlayable(userId: number, strategyId: number): Promise<number> {
+    const versionRows = await db
+      .select({ id: strategyVersions.id })
+      .from(strategyVersions)
+      .where(eq(strategyVersions.strategyId, strategyId));
+    if (versionRows.length === 0) return 0;
+    const versionIds = versionRows.map((v) => v.id);
+    const purchases = await db
+      .select({ id: strategyPurchases.id })
+      .from(strategyPurchases)
+      .where(
+        and(
+          eq(strategyPurchases.userId, userId),
+          inArray(strategyPurchases.strategyVersionId, versionIds),
+          isNull(strategyPurchases.consumedAt),
+        ),
+      );
+    let removed = 0;
+    for (const p of purchases) {
+      const ok = await this.adminDiscardOwnPlayablePurchase(userId, p.id);
+      if (ok) removed += 1;
+    }
+    return removed;
   }
 
   async getRecommendedNumbersForPurchase(

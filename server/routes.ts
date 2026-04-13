@@ -2200,5 +2200,58 @@ export async function registerRoutes(
     } catch (err) { next(err); }
   });
 
+  app.get("/api/admin/users/:id/purchase-history", requireAdmin, async (req, res, next) => {
+    try {
+      const userId = parseRouteParamId(req.params.id);
+      const rows = await storage.getAdminUserPurchaseHistory(userId);
+      res.json(rows);
+    } catch (err) { next(err); }
+  });
+
+  app.get("/api/admin/users/:id/strategy-management", requireAdmin, async (req, res, next) => {
+    try {
+      const userId = parseRouteParamId(req.params.id);
+      const data = await storage.getAdminUserStrategyManagement(userId);
+      res.json(data);
+    } catch (err) { next(err); }
+  });
+
+  app.post("/api/admin/users/:id/grant-strategy", requireAdmin, async (req, res, next) => {
+    try {
+      const userId = parseRouteParamId(req.params.id);
+      const raw = (req.body as { strategyId?: unknown })?.strategyId;
+      const strategyId =
+        typeof raw === "number" ? raw : typeof raw === "string" ? parseInt(String(raw), 10) : NaN;
+      if (!Number.isFinite(strategyId)) {
+        return res.status(400).json({ message: "strategyId required" });
+      }
+      const purchase = await storage.adminGrantActiveStrategyToUser(userId, strategyId);
+      res.json({ purchase });
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      if (msg === "Strategy not found or inactive") {
+        return res.status(404).json({ message: msg });
+      }
+      if (msg === "User already has this strategy") {
+        return res.status(400).json({ message: msg });
+      }
+      next(err);
+    }
+  });
+
+  app.post("/api/admin/users/:id/revoke-strategy", requireAdmin, async (req, res, next) => {
+    try {
+      const userId = parseRouteParamId(req.params.id);
+      const raw = (req.body as { strategyId?: unknown })?.strategyId;
+      const strategyId =
+        typeof raw === "number" ? raw : typeof raw === "string" ? parseInt(String(raw), 10) : NaN;
+      if (!Number.isFinite(strategyId)) {
+        return res.status(400).json({ message: "strategyId required" });
+      }
+      const removed = await storage.adminRevokeUserStrategyPlayable(userId, strategyId);
+      res.json({ removed });
+    } catch (err) { next(err); }
+  });
+
   return httpServer;
 }

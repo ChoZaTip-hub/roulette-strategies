@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
-import { apiRequest, queryClient } from "@/lib/queryClient";
+import { apiRequest, queryClient, throwIfResNotOk } from "@/lib/queryClient";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -12,13 +12,31 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { useI18n } from "@/lib/i18n";
-import { Users, Search, Plus, Minus, Loader2, Wallet, Trash2, Ban, ShieldOff } from "lucide-react";
+import {
+  Users, Search, Plus, Minus, Loader2, Wallet, Trash2, Ban, ShieldOff, BarChart3, X, Layers,
+} from "lucide-react";
 import type { User, Wallet as WalletType } from "@shared/schema";
 
 type AdminUser = Omit<User, "passwordHash"> & { wallet: WalletType | null };
+
+type PurchaseHistoryRow = {
+  id: number;
+  purchasedAt: string;
+  priceUnits: number;
+  consumedAt: string | null;
+  strategyName: string;
+  strategyId: number;
+  versionNumber: number;
+};
+
+type StrategyManagementPayload = {
+  strategies: { id: number; name: string; priceUnits: number; latestVersionId: number }[];
+  ownedStrategyIds: number[];
+};
 
 const BLOCK_KEYS = ["1d", "3d", "1w", "1m", "forever"] as const;
 
@@ -37,6 +55,8 @@ export default function AdminUsers() {
   const [blockDialog, setBlockDialog] = useState<AdminUser | null>(null);
   const [blockDuration, setBlockDuration] = useState("1d");
   const [deleteConfirm, setDeleteConfirm] = useState<AdminUser | null>(null);
+  const [statsUser, setStatsUser] = useState<AdminUser | null>(null);
+  const [manageUser, setManageUser] = useState<AdminUser | null>(null);
 
   const { data: users, isLoading } = useQuery<AdminUser[]>({
     queryKey: ["/api/admin/users", search],
@@ -56,6 +76,65 @@ export default function AdminUsers() {
       return res.json();
     },
     refetchInterval: 3000,
+  });
+
+  const { data: purchaseHistory, isLoading: purchaseHistoryLoading } = useQuery<PurchaseHistoryRow[]>({
+    queryKey: ["/api/admin/users/purchase-history", statsUser?.id ?? 0],
+    queryFn: async () => {
+      const res = await fetch(`/api/admin/users/${statsUser!.id}/purchase-history`, { credentials: "include" });
+      await throwIfResNotOk(res);
+      return res.json();
+    },
+    enabled: Boolean(statsUser),
+  });
+
+  const { data: strategyPanel, isLoading: strategyPanelLoading } = useQuery<StrategyManagementPayload>({
+    queryKey: ["/api/admin/users/strategy-management", manageUser?.id ?? 0],
+    queryFn: async () => {
+      const res = await fetch(`/api/admin/users/${manageUser!.id}/strategy-management`, { credentials: "include" });
+      await throwIfResNotOk(res);
+      return res.json();
+    },
+    enabled: Boolean(manageUser),
+  });
+
+  const grantStrategyMutation = useMutation({
+    mutationFn: async ({ userId, strategyId }: { userId: number; strategyId: number }) => {
+      await apiRequest("POST", `/api/admin/users/${userId}/grant-strategy`, { strategyId });
+      return { userId };
+    },
+    onSuccess: ({ userId }) => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/users/strategy-management", userId] });
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/users/purchase-history", userId] });
+      toast({ title: t.adminUsers.grantStrategySuccess });
+    },
+    onError: (error: Error) => {
+      const desc =
+        error.message === "User already has this strategy"
+          ? t.adminUsers.userAlreadyHasStrategy
+          : error.message === "Strategy not found or inactive"
+            ? t.adminUsers.strategyNotAvailable
+            : error.message;
+      toast({ title: t.adminUsers.error, description: desc, variant: "destructive" });
+    },
+  });
+
+  const revokeStrategyMutation = useMutation({
+    mutationFn: async ({ userId, strategyId }: { userId: number; strategyId: number }) => {
+      const res = await apiRequest("POST", `/api/admin/users/${userId}/revoke-strategy`, { strategyId });
+      const body = (await res.json()) as { removed: number };
+      return { userId, removed: body.removed };
+    },
+    onSuccess: ({ userId, removed }) => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/users/strategy-management", userId] });
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/users/purchase-history", userId] });
+      if (removed > 0) {
+        toast({ title: t.adminUsers.revokeStrategySuccess });
+      }
+    },
+    onError: (error: Error) => {
+      toast({ title: t.adminUsers.error, description: error.message, variant: "destructive" });
+    },
   });
 
   const topupMutation = useMutation({
@@ -191,6 +270,24 @@ export default function AdminUsers() {
                     </div>
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setStatsUser(u)}
+                      data-testid={`button-user-stats-${u.id}`}
+                    >
+                      <BarChart3 className="mr-1 h-3 w-3" />
+                      {t.adminUsers.userStatistics}
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setManageUser(u)}
+                      data-testid={`button-user-strategies-${u.id}`}
+                    >
+                      <Layers className="mr-1 h-3 w-3" />
+                      {t.adminUsers.userStrategyManagement}
+                    </Button>
                     <Button
                       variant="outline"
                       size="sm"
@@ -404,6 +501,148 @@ export default function AdminUsers() {
               {t.adminUsers.blockSubmit}
             </Button>
           </div>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog
+        open={!!statsUser}
+        onOpenChange={(open) => {
+          if (!open) setStatsUser(null);
+        }}
+      >
+        <DialogContent className="max-w-lg max-h-[90vh] flex flex-col" data-testid="dialog-user-purchase-history">
+          <DialogHeader>
+            <DialogTitle>
+              {t.adminUsers.purchaseHistoryTitle} — {statsUser?.email ?? statsUser?.phone ?? ""}
+            </DialogTitle>
+          </DialogHeader>
+          <ScrollArea className="max-h-[60vh] pr-3 -mr-1">
+            {purchaseHistoryLoading ? (
+              <Skeleton className="h-24 w-full" />
+            ) : !purchaseHistory || purchaseHistory.length === 0 ? (
+              <p className="text-sm text-muted-foreground py-4">{t.adminUsers.purchaseHistoryEmpty}</p>
+            ) : (
+              <ul className="space-y-3 text-sm">
+                {purchaseHistory.map((row) => (
+                  <li
+                    key={row.id}
+                    className="rounded-md border border-border/60 p-3"
+                    data-testid={`purchase-history-row-${row.id}`}
+                  >
+                    <div className="font-medium">{row.strategyName}</div>
+                    <div className="mt-1 grid gap-1 text-xs text-muted-foreground sm:grid-cols-2">
+                      <span>
+                        {t.adminUsers.purchaseHistoryDate}:{" "}
+                        <span className="text-foreground">{new Date(row.purchasedAt).toLocaleString()}</span>
+                      </span>
+                      <span>
+                        {t.adminUsers.purchaseHistoryVersion}:{" "}
+                        <span className="text-foreground">v{row.versionNumber}</span>
+                      </span>
+                      <span>
+                        {t.adminUsers.purchaseHistoryPrice}:{" "}
+                        <span className="text-foreground">
+                          {row.priceUnits} {t.topup.units}
+                        </span>
+                      </span>
+                      <span>
+                        {t.adminUsers.purchaseHistoryStatus}:{" "}
+                        <span className="text-foreground">
+                          {row.consumedAt ? t.adminUsers.purchaseStatusUsed : t.adminUsers.purchaseStatusPlayable}
+                        </span>
+                      </span>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </ScrollArea>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog
+        open={!!manageUser}
+        onOpenChange={(open) => {
+          if (!open) setManageUser(null);
+        }}
+      >
+        <DialogContent className="max-w-lg max-h-[90vh] flex flex-col" data-testid="dialog-user-strategy-management">
+          <DialogHeader>
+            <DialogTitle>
+              {t.adminUsers.strategyManagementTitle} — {manageUser?.email ?? manageUser?.phone ?? ""}
+            </DialogTitle>
+          </DialogHeader>
+          <ScrollArea className="max-h-[60vh] pr-3 -mr-1">
+            {strategyPanelLoading || !manageUser || !strategyPanel ? (
+              <Skeleton className="h-24 w-full" />
+            ) : strategyPanel.strategies.length === 0 ? (
+              <p className="text-sm text-muted-foreground py-4">{t.adminUsers.strategyManagementEmpty}</p>
+            ) : (
+              <ul className="space-y-2">
+                {strategyPanel.strategies.map((s) => {
+                  const owned = strategyPanel.ownedStrategyIds.includes(s.id);
+                  const grantBusy =
+                    grantStrategyMutation.isPending &&
+                    grantStrategyMutation.variables?.strategyId === s.id &&
+                    grantStrategyMutation.variables?.userId === manageUser.id;
+                  const revokeBusy =
+                    revokeStrategyMutation.isPending &&
+                    revokeStrategyMutation.variables?.strategyId === s.id &&
+                    revokeStrategyMutation.variables?.userId === manageUser.id;
+                  return (
+                    <li
+                      key={s.id}
+                      className="flex items-center justify-between gap-2 rounded-md border border-border/60 p-3"
+                      data-testid={`admin-user-strategy-row-${s.id}`}
+                    >
+                      <div className="min-w-0">
+                        <div className="font-medium truncate">{s.name}</div>
+                        <div className="text-xs text-muted-foreground">
+                          {s.priceUnits} {t.topup.units}
+                        </div>
+                      </div>
+                      <div className="flex shrink-0 items-center gap-1">
+                        {!owned && (
+                          <Button
+                            type="button"
+                            size="icon"
+                            variant="outline"
+                            className="h-8 w-8"
+                            aria-label={t.adminUsers.grantStrategyAria}
+                            title={t.adminUsers.grantStrategyAria}
+                            disabled={grantBusy}
+                            data-testid={`button-grant-strategy-${manageUser.id}-${s.id}`}
+                            onClick={() =>
+                              grantStrategyMutation.mutate({ userId: manageUser.id, strategyId: s.id })
+                            }
+                          >
+                            {grantBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
+                          </Button>
+                        )}
+                        {owned && (
+                          <Button
+                            type="button"
+                            size="icon"
+                            variant="outline"
+                            className="h-8 w-8 text-destructive hover:text-destructive"
+                            aria-label={t.adminUsers.revokeStrategyAria}
+                            title={t.adminUsers.revokeStrategyAria}
+                            disabled={revokeBusy}
+                            data-testid={`button-revoke-strategy-${manageUser.id}-${s.id}`}
+                            onClick={() =>
+                              revokeStrategyMutation.mutate({ userId: manageUser.id, strategyId: s.id })
+                            }
+                          >
+                            {revokeBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : <X className="h-4 w-4" />}
+                          </Button>
+                        )}
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </ScrollArea>
         </DialogContent>
       </Dialog>
 
