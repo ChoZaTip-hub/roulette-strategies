@@ -12,7 +12,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { useI18n } from "@/lib/i18n";
@@ -510,13 +509,16 @@ export default function AdminUsers() {
           if (!open) setStatsUser(null);
         }}
       >
-        <DialogContent className="max-w-lg max-h-[90vh] flex flex-col" data-testid="dialog-user-purchase-history">
-          <DialogHeader>
+        <DialogContent
+          className="flex max-h-[90vh] w-full max-w-lg flex-col gap-4 overflow-hidden p-6"
+          data-testid="dialog-user-purchase-history"
+        >
+          <DialogHeader className="shrink-0 space-y-0 text-left">
             <DialogTitle>
               {t.adminUsers.purchaseHistoryTitle} — {statsUser?.email ?? statsUser?.phone ?? ""}
             </DialogTitle>
           </DialogHeader>
-          <ScrollArea className="max-h-[60vh] pr-3 -mr-1">
+          <div className="min-h-0 flex-1 overflow-y-auto overscroll-y-contain pr-1">
             {purchaseHistoryLoading ? (
               <Skeleton className="h-24 w-full" />
             ) : !purchaseHistory || purchaseHistory.length === 0 ? (
@@ -556,7 +558,7 @@ export default function AdminUsers() {
                 ))}
               </ul>
             )}
-          </ScrollArea>
+          </div>
         </DialogContent>
       </Dialog>
 
@@ -566,13 +568,16 @@ export default function AdminUsers() {
           if (!open) setManageUser(null);
         }}
       >
-        <DialogContent className="max-w-lg max-h-[90vh] flex flex-col" data-testid="dialog-user-strategy-management">
-          <DialogHeader>
+        <DialogContent
+          className="flex max-h-[90vh] w-full max-w-lg flex-col gap-4 overflow-hidden p-6"
+          data-testid="dialog-user-strategy-management"
+        >
+          <DialogHeader className="shrink-0 space-y-0 text-left">
             <DialogTitle>
               {t.adminUsers.strategyManagementTitle} — {manageUser?.email ?? manageUser?.phone ?? ""}
             </DialogTitle>
           </DialogHeader>
-          <ScrollArea className="max-h-[60vh] pr-3 -mr-1">
+          <div className="min-h-0 flex-1 overflow-y-auto overscroll-y-contain pr-1">
             {strategyPanelLoading || !manageUser || !strategyPanel ? (
               <Skeleton className="h-24 w-full" />
             ) : strategyPanel.strategies.length === 0 ? (
@@ -642,7 +647,7 @@ export default function AdminUsers() {
                 })}
               </ul>
             )}
-          </ScrollArea>
+          </div>
         </DialogContent>
       </Dialog>
 
