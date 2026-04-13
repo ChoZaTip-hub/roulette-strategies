@@ -275,25 +275,33 @@ export default function StrategiesPage() {
         </div>
       ) : strategies && strategies.length > 0 ? (
         <>
-          <div className="mb-3 sm:mb-4 flex justify-end">
-            <div className="w-full max-w-full sm:w-[13.5rem] text-right">
-              <Label htmlFor="strategies-price-sort" className="mb-1 block text-xs font-medium text-muted-foreground">
-                {t.strategies.priceSortLabel}
+          <div className="mb-2 sm:mb-3 flex justify-end">
+            <div className="w-[10rem] shrink-0 sm:w-[10.5rem]" title={t.strategies.priceSortLabel}>
+              <Label htmlFor="strategies-price-sort" className="mb-2 block text-xs font-medium sm:text-sm">
+                {t.adminFinances.method}
               </Label>
               <Select value={priceSort} onValueChange={(v) => setPriceSort(v as PriceSort)}>
                 <SelectTrigger
                   id="strategies-price-sort"
-                  className={cn(
-                    "h-10 w-full border-amber-500/40 bg-card font-description text-sm shadow-sm",
-                    "focus-visible:ring-amber-500/50",
-                  )}
+                  className="h-8 min-h-8 w-full px-2 text-xs font-description font-normal normal-case tracking-wide data-placeholder:font-description sm:h-9 sm:min-h-9 sm:px-3 sm:text-sm"
                   data-testid="select-strategies-price-sort"
+                  aria-label={t.strategies.priceSortLabel}
                 >
                   <SelectValue />
                 </SelectTrigger>
-                <SelectContent align="end" position="popper" className="z-[100]">
-                  <SelectItem value="asc">{t.strategies.priceSortLowToHigh}</SelectItem>
-                  <SelectItem value="desc">{t.strategies.priceSortHighToLow}</SelectItem>
+                <SelectContent align="end" position="popper" className="z-[100] font-description">
+                  <SelectItem
+                    value="asc"
+                    className="font-description text-xs font-normal normal-case tracking-normal sm:text-sm"
+                  >
+                    {t.strategies.priceSortLowToHigh}
+                  </SelectItem>
+                  <SelectItem
+                    value="desc"
+                    className="font-description text-xs font-normal normal-case tracking-normal sm:text-sm"
+                  >
+                    {t.strategies.priceSortHighToLow}
+                  </SelectItem>
                 </SelectContent>
               </Select>
             </div>

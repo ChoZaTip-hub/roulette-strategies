@@ -160,7 +160,7 @@ export const translationsTr = {
     maxWinsShort: "Maks. galibiyet",
     chipsWonShort: "Kazanılan fiş",
     availableUntilBuy: "Sonraki satın alıma kadar",
-    priceSortLabel: "Fiyata göre sırala",
+    priceSortLabel: "Stratejileri fiyata göre sırala",
     priceSortLowToHigh: "Artan",
     priceSortHighToLow: "Azalan",
   },
