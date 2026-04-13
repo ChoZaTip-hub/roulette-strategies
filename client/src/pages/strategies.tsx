@@ -244,7 +244,7 @@ export default function StrategiesPage() {
     <div
       className={`max-w-5xl mx-auto px-3 sm:px-4 py-4 sm:py-8 ${showMobilePurchaseBar ? "pb-24 lg:pb-8" : ""}`}
     >
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 lg:gap-4 mb-4 lg:mb-8">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 lg:gap-4 mb-2 lg:mb-1">
         <div>
           <h1
             className="inline-flex items-center gap-2 text-xl sm:text-2xl font-display font-bold tracking-wide"
@@ -262,7 +262,7 @@ export default function StrategiesPage() {
         </div>
       </div>
 
-      <div className="flex justify-between items-center gap-2 mb-4 lg:hidden">
+      <div className="flex justify-between items-center gap-2 mb-0 lg:hidden">
         {renderUnitsBadge()}
         {goPlayButtonMobile}
       </div>
@@ -275,9 +275,9 @@ export default function StrategiesPage() {
         </div>
       ) : strategies && strategies.length > 0 ? (
         <>
-          <div className="mb-2 sm:mb-3 flex justify-end">
+          <div className="-mt-0.5 mb-2 flex justify-end sm:mb-3">
             <div className="w-[10rem] shrink-0 sm:w-[10.5rem]">
-              <Label htmlFor="strategies-price-sort" className="mb-2 block text-xs font-medium sm:text-sm">
+              <Label htmlFor="strategies-price-sort" className="mb-1.5 block text-xs font-medium sm:mb-2 sm:text-sm">
                 {t.strategies.priceSortLabel}
               </Label>
               <Select value={priceSort} onValueChange={(v) => setPriceSort(v as PriceSort)}>
