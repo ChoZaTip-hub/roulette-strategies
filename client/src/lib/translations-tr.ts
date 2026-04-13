@@ -358,6 +358,7 @@ export const translationsTr = {
     receivedSummary: "Alınan",
     totalSummary: "Toplam",
     mempoolTitle: "DV.net Mempool",
+    mempoolStatus: "Durum",
     mempoolStatusAll: "Tüm durumlar",
     mempoolStatusPending: "Onay bekliyor",
     mempoolStatusConfirmed: "Onaylandı",

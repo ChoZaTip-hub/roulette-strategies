@@ -38,6 +38,7 @@ type DvnetMempoolRow = {
 export default function AdminFinances() {
   const { t } = useI18n();
   const mempoolTitle = t.adminFinances.mempoolTitle ?? "DV.net Mempool";
+  const mempoolStatusLabel = t.adminFinances.mempoolStatus ?? "Status";
   const mempoolStatusAll = t.adminFinances.mempoolStatusAll ?? "All statuses";
   const mempoolStatusPending = t.adminFinances.mempoolStatusPending ?? "Pending confirmation";
   const mempoolStatusConfirmed = t.adminFinances.mempoolStatusConfirmed ?? "Confirmed";
@@ -242,19 +243,35 @@ export default function AdminFinances() {
 
       <Card className="mt-4">
         <CardHeader className="px-3 sm:px-6 pb-2 sm:pb-3">
-          <div className="flex items-center justify-between gap-3">
-            <CardTitle className="text-sm sm:text-base font-serif flex items-center gap-2">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+            <CardTitle className="text-sm sm:text-base font-serif flex items-center gap-2 shrink-0">
               <Clock3 className="h-4 w-4" /> {mempoolTitle}
             </CardTitle>
-            <div className="w-[220px] max-w-full">
+            <div className="w-full sm:w-auto sm:min-w-[12rem] shrink-0">
+              <Label className="text-xs sm:text-sm font-medium mb-2 block">{mempoolStatusLabel}</Label>
               <Select value={mempoolStatus} onValueChange={(v) => setMempoolStatus(v as any)}>
-                <SelectTrigger>
+                <SelectTrigger className="font-description font-normal normal-case tracking-wide text-sm data-placeholder:font-description">
                   <SelectValue />
                 </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="ALL">{mempoolStatusAll}</SelectItem>
-                  <SelectItem value="PENDING_CONFIRMATION">{mempoolStatusPending}</SelectItem>
-                  <SelectItem value="CONFIRMED">{mempoolStatusConfirmed}</SelectItem>
+                <SelectContent className="font-description">
+                  <SelectItem
+                    value="ALL"
+                    className="font-description font-normal normal-case tracking-normal text-sm"
+                  >
+                    {mempoolStatusAll}
+                  </SelectItem>
+                  <SelectItem
+                    value="PENDING_CONFIRMATION"
+                    className="font-description font-normal normal-case tracking-normal text-sm"
+                  >
+                    {mempoolStatusPending}
+                  </SelectItem>
+                  <SelectItem
+                    value="CONFIRMED"
+                    className="font-description font-normal normal-case tracking-normal text-sm"
+                  >
+                    {mempoolStatusConfirmed}
+                  </SelectItem>
                 </SelectContent>
               </Select>
             </div>
