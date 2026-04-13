@@ -1,10 +1,12 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "wouter";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useI18n } from "@/lib/i18n";
 import { unitsLabelForCount } from "@/lib/ru-units-plural";
 import { Card, CardContent } from "@/components/ui/card";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -32,15 +34,19 @@ function strategyPriceUnits(s: AvailableStrategy): number {
   return Number.isFinite(n) ? n : 0;
 }
 
-/** Бесплатные (0 юнитов) — первыми в сетке: слева на ПК, сверху в одноколоночном мобильном. */
-function sortFreeStrategiesFirst(list: AvailableStrategy[]): AvailableStrategy[] {
-  return [...list].sort((a, b) => {
-    const pa = strategyPriceUnits(a);
-    const pb = strategyPriceUnits(b);
-    if (pa === 0 && pb !== 0) return -1;
-    if (pa !== 0 && pb === 0) return 1;
-    return 0;
+type PriceSort = "asc" | "desc";
+
+/** Бесплатные (0 юнитов) — всегда первыми; платные — по выбранному порядку цены. */
+function sortStrategiesForDisplay(list: AvailableStrategy[], priceSort: PriceSort): AvailableStrategy[] {
+  const free = list.filter((s) => strategyPriceUnits(s) === 0);
+  const paid = list.filter((s) => strategyPriceUnits(s) !== 0);
+  free.sort((a, b) => a.id - b.id);
+  paid.sort((a, b) => {
+    const da = strategyPriceUnits(a) - strategyPriceUnits(b);
+    if (da !== 0) return priceSort === "asc" ? da : -da;
+    return a.id - b.id;
   });
+  return [...free, ...paid];
 }
 
 function formatRemainingTime(expiryIso: string | null, nowTs: number) {
@@ -88,6 +94,7 @@ export default function StrategiesPage() {
   const playedOnLabel = playedOnLabelByLang[language] ?? playedOnLabelByLang.en;
 
   const [selected, setSelected] = useState<Set<number>>(new Set());
+  const [priceSort, setPriceSort] = useState<PriceSort>("asc");
   const [nowTs, setNowTs] = useState(() => Date.now());
 
   useEffect(() => {
@@ -225,6 +232,14 @@ export default function StrategiesPage() {
 
   const showMobilePurchaseBar = selected.size > 0;
 
+  const purchasableStrategiesSorted = useMemo(() => {
+    if (!strategies?.length) return [];
+    return sortStrategiesForDisplay(
+      strategies.filter((s) => !s.isPlayedOut || (s.isPlayedOut && s.canBuyNow)),
+      priceSort,
+    );
+  }, [strategies, priceSort]);
+
   return (
     <div
       className={`max-w-5xl mx-auto px-3 sm:px-4 py-4 sm:py-8 ${showMobilePurchaseBar ? "pb-24 lg:pb-8" : ""}`}
@@ -260,10 +275,31 @@ export default function StrategiesPage() {
         </div>
       ) : strategies && strategies.length > 0 ? (
         <>
+          <div className="mb-3 sm:mb-4 flex justify-end">
+            <div className="w-full max-w-full sm:w-[13.5rem] text-right">
+              <Label htmlFor="strategies-price-sort" className="mb-1 block text-xs font-medium text-muted-foreground">
+                {t.strategies.priceSortLabel}
+              </Label>
+              <Select value={priceSort} onValueChange={(v) => setPriceSort(v as PriceSort)}>
+                <SelectTrigger
+                  id="strategies-price-sort"
+                  className={cn(
+                    "h-10 w-full border-amber-500/40 bg-card font-description text-sm shadow-sm",
+                    "focus-visible:ring-amber-500/50",
+                  )}
+                  data-testid="select-strategies-price-sort"
+                >
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent align="end" position="popper" className="z-[100]">
+                  <SelectItem value="asc">{t.strategies.priceSortLowToHigh}</SelectItem>
+                  <SelectItem value="desc">{t.strategies.priceSortHighToLow}</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
-            {sortFreeStrategiesFirst(
-              strategies.filter((s) => !s.isPlayedOut || (s.isPlayedOut && s.canBuyNow)),
-            ).map((s) => {
+            {purchasableStrategiesSorted.map((s) => {
             const v = s.latestVersion;
             const localizedDesc = pickLocalizedStrategyDescription(v, language);
             const isFreeStrategy = strategyPriceUnits(s) === 0;
