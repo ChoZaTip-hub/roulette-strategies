@@ -4,6 +4,15 @@ import { apiRequest, queryClient, throwIfResNotOk } from "@/lib/queryClient";
 import { useI18n, chipsWordRu } from "@/lib/i18n";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import {
+  AlertDialog,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Progress } from "@/components/ui/progress";
@@ -13,7 +22,6 @@ import {
   PlayCircle, StopCircle, TrendingUp,
   Loader2, RotateCcw, CircleDot, Flame, Coins, Smartphone, X,
 } from "lucide-react";
-import { useAuth } from "@/lib/auth";
 import {
   getNumberColor,
   getBetSize,
@@ -341,7 +349,7 @@ function RouletteNumberGrid({
 export default function PlayPage() {
   const { toast } = useToast();
   const { t, language } = useI18n();
-  const { isAdmin } = useAuth();
+  const [discardConfirmPurchaseId, setDiscardConfirmPurchaseId] = useState<number | null>(null);
   const rouletteOutside = {
     first12: t.play.rouletteFirst12,
     second12: t.play.rouletteSecond12,
@@ -449,18 +457,19 @@ export default function PlayPage() {
     },
   });
 
-  const adminDiscardPurchaseMutation = useMutation({
+  const discardPlayablePurchaseMutation = useMutation({
     mutationFn: async (purchaseId: number) => {
-      const res = await apiRequest("DELETE", `/api/admin/me/playable-purchases/${purchaseId}`);
+      const res = await apiRequest("DELETE", `/api/purchases/playable/${purchaseId}`);
       return res.json();
     },
     onSuccess: () => {
+      setDiscardConfirmPurchaseId(null);
       queryClient.invalidateQueries({ queryKey: ["/api/purchases/playable"] });
       queryClient.invalidateQueries({ queryKey: ["/api/sessions/active"] });
       queryClient.invalidateQueries({ queryKey: ["/api/sessions"] });
       queryClient.invalidateQueries({ queryKey: ["/api/purchases"] });
       queryClient.invalidateQueries({ queryKey: ["/api/strategies/available"] });
-      toast({ title: t.play.adminPlayablePurchaseRemoved });
+      toast({ title: t.play.discardPurchaseSuccess });
     },
     onError: (error: Error) => {
       toast({ title: t.play.error, description: error.message, variant: "destructive" });
@@ -772,6 +781,40 @@ export default function PlayPage() {
 
   return (
     <div className="max-w-5xl mx-auto px-3 sm:px-4 py-4 sm:py-8">
+      <AlertDialog
+        open={discardConfirmPurchaseId !== null}
+        onOpenChange={(open) => {
+          if (!open && !discardPlayablePurchaseMutation.isPending) setDiscardConfirmPurchaseId(null);
+        }}
+      >
+        <AlertDialogContent data-testid="dialog-discard-playable-purchase">
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t.play.discardPurchaseTitle}</AlertDialogTitle>
+            <AlertDialogDescription>{t.play.discardPurchaseMessage}</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={discardPlayablePurchaseMutation.isPending}>
+              {t.play.discardPurchaseCancel}
+            </AlertDialogCancel>
+            <Button
+              type="button"
+              variant="destructive"
+              disabled={discardPlayablePurchaseMutation.isPending}
+              data-testid="button-discard-playable-confirm"
+              onClick={() => {
+                if (discardConfirmPurchaseId != null) {
+                  discardPlayablePurchaseMutation.mutate(discardConfirmPurchaseId);
+                }
+              }}
+            >
+              {discardPlayablePurchaseMutation.isPending ? (
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              ) : null}
+              {t.play.discardPurchaseConfirm}
+            </Button>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
       <div className="mb-6 sm:mb-8">
         <h1
           className="inline-flex items-center gap-2 text-xl sm:text-2xl font-display font-bold tracking-wide"
@@ -792,24 +835,26 @@ export default function PlayPage() {
 
             return (
               <Card key={p.id} className="relative hover-elevate casino-shimmer" data-testid={`card-playable-${p.id}`}>
-                {isAdmin ? (
-                  <button
-                    type="button"
-                    className="absolute right-2 top-2 z-10 inline-flex h-8 w-8 items-center justify-center rounded-md border border-border/60 bg-background/90 text-muted-foreground shadow-xs hover:bg-destructive/10 hover:text-destructive focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
-                    aria-label={t.play.adminRemovePlayablePurchase}
-                    title={t.play.adminRemovePlayablePurchase}
-                    disabled={adminDiscardPurchaseMutation.isPending}
-                    data-testid={`button-admin-discard-purchase-${p.id}`}
-                    onClick={() => adminDiscardPurchaseMutation.mutate(p.id)}
-                  >
-                    {adminDiscardPurchaseMutation.isPending &&
-                    adminDiscardPurchaseMutation.variables === p.id ? (
-                      <Loader2 className="h-4 w-4 animate-spin" />
-                    ) : (
-                      <X className="h-4 w-4" />
-                    )}
-                  </button>
-                ) : null}
+                <button
+                  type="button"
+                  className="absolute right-2 top-2 z-10 inline-flex h-8 w-8 items-center justify-center rounded-md border border-border/60 bg-background/90 text-muted-foreground shadow-xs hover:bg-destructive/10 hover:text-destructive focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
+                  aria-label={t.play.removePlayablePurchaseAria}
+                  title={t.play.removePlayablePurchaseAria}
+                  disabled={
+                    discardPlayablePurchaseMutation.isPending &&
+                    (discardPlayablePurchaseMutation.variables === p.id ||
+                      discardConfirmPurchaseId === p.id)
+                  }
+                  data-testid={`button-discard-playable-purchase-${p.id}`}
+                  onClick={() => setDiscardConfirmPurchaseId(p.id)}
+                >
+                  {discardPlayablePurchaseMutation.isPending &&
+                  discardPlayablePurchaseMutation.variables === p.id ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : (
+                    <X className="h-4 w-4" />
+                  )}
+                </button>
                 <CardContent className="p-4 sm:p-5">
                   <div className="mb-1 flex items-center gap-1.5 pr-8 sm:pr-9">
                     <h3 translate="no" className="font-serif font-semibold text-base sm:text-lg">

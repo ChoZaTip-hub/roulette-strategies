@@ -277,6 +277,13 @@ export const translationsId = {
     rouletteHigh: "19–36",
     adminRemovePlayablePurchase: "Hapus pembelian uji (admin)",
     adminPlayablePurchaseRemoved: "Pembelian dihapus dari daftar",
+    removePlayablePurchaseAria: "Hapus strategi dari daftar",
+    discardPurchaseTitle: "Hapus strategi?",
+    discardPurchaseMessage:
+      "Anda yakin ingin menghapus strategi ini? Setelah dihapus, Anda tidak dapat menggunakannya atau memulihkannya.",
+    discardPurchaseConfirm: "Saya konfirmasi",
+    discardPurchaseCancel: "Batal",
+    discardPurchaseSuccess: "Strategi dihapus dari daftar Anda",
   },
   accountPage: {
     subtitle: "Kelola akun, kata sandi, dan pembayaran",

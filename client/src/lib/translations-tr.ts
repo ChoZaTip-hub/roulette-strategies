@@ -277,6 +277,13 @@ export const translationsTr = {
     rouletteHigh: "19–36",
     adminRemovePlayablePurchase: "Test satın alımını kaldır (yönetici)",
     adminPlayablePurchaseRemoved: "Satın alım listeden kaldırıldı",
+    removePlayablePurchaseAria: "Stratejiyi listeden kaldır",
+    discardPurchaseTitle: "Strateji kaldırılsın mı?",
+    discardPurchaseMessage:
+      "Bu stratejiyi kaldırmayı onaylıyor musunuz? Kaldırdıktan sonra kullanamaz veya geri yükleyemezsiniz.",
+    discardPurchaseConfirm: "Onaylıyorum",
+    discardPurchaseCancel: "İptal",
+    discardPurchaseSuccess: "Strateji listenizden kaldırıldı",
   },
   accountPage: {
     subtitle: "Hesap, şifre ve ödemeleri yönetin",
