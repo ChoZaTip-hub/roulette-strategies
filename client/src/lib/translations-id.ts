@@ -160,9 +160,9 @@ export const translationsId = {
     maxWinsShort: "Maks. menang",
     chipsWonShort: "Chip dimenangkan",
     availableUntilBuy: "Hingga pembelian berikutnya",
-    priceSortLabel: "Urutkan strategi menurut harga",
-    priceSortLowToHigh: "Naik",
-    priceSortHighToLow: "Turun",
+    priceSortLabel: "Urutkan menurut harga",
+    priceSortLowToHigh: "Terendah ke tertinggi",
+    priceSortHighToLow: "Tertinggi ke terendah",
   },
   tariffsPage: {
     title: "Tarif",

@@ -276,16 +276,15 @@ export default function StrategiesPage() {
       ) : strategies && strategies.length > 0 ? (
         <>
           <div className="mb-2 sm:mb-3 flex justify-end">
-            <div className="w-[10rem] shrink-0 sm:w-[10.5rem]" title={t.strategies.priceSortLabel}>
+            <div className="w-[10rem] shrink-0 sm:w-[10.5rem]">
               <Label htmlFor="strategies-price-sort" className="mb-2 block text-xs font-medium sm:text-sm">
-                {t.adminFinances.method}
+                {t.strategies.priceSortLabel}
               </Label>
               <Select value={priceSort} onValueChange={(v) => setPriceSort(v as PriceSort)}>
                 <SelectTrigger
                   id="strategies-price-sort"
                   className="h-8 min-h-8 w-full px-2 text-xs font-description font-normal normal-case tracking-wide data-placeholder:font-description sm:h-9 sm:min-h-9 sm:px-3 sm:text-sm"
                   data-testid="select-strategies-price-sort"
-                  aria-label={t.strategies.priceSortLabel}
                 >
                   <SelectValue />
                 </SelectTrigger>
