@@ -1486,7 +1486,10 @@ export async function registerRoutes(
           },
         ],
         channel: [cardChannel],
-        type: "payment-page",
+        // Keep API contract aligned with provider example request.
+        type: "json",
+        payment_mode: "OPEN",
+        expired_time: "",
         callback_url: urls.callback,
         success_redirect_url: urls.success,
         failed_redirect_url: urls.failed,
