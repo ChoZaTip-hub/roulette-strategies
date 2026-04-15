@@ -12,8 +12,12 @@ const TIDIO_OFFSET_STORAGE_KEY = "tidio-widget-extra-bottom-px";
 const DRAG_THRESHOLD_PX = 12;
 /** Базовый отступ снизу (px) до кнопки Tidio; поверх него добавляется сохранённый сдвиг. */
 const TIDIO_BASE_BOTTOM_PX = 24;
-/** Пока панель выше этого (px), не перекрываем iframe — скролл и жесты остаются внутри Tidio. */
-const LAUNCHER_MAX_HEIGHT_PX = 220;
+/**
+ * Пока iframe «компактный», рисуем невидимый оверлей для тапа/перетаскивания.
+ * Реальный лаунчер Tidio на мобильных часто 250–400px по высоте; 220px давало hitbox=null → скроллилась страница.
+ */
+const LAUNCHER_MAX_AREA_PX = 200_000;
+const LAUNCHER_MAX_HEIGHT_PX = 520;
 
 function mapLanguageToTidio(lang: Language): string {
   switch (lang) {
@@ -102,6 +106,8 @@ function maxTidioExtraBottom(): number {
 function findTidioIframe(): HTMLIFrameElement | null {
   return (
     document.querySelector<HTMLIFrameElement>("#tidio-chat-iframe") ??
+    document.querySelector<HTMLIFrameElement>("#tidio iframe") ??
+    document.querySelector<HTMLIFrameElement>('[id^="tidio"] iframe') ??
     document.querySelector<HTMLIFrameElement>('iframe[src*="tidio"]') ??
     null
   );
@@ -131,6 +137,9 @@ export function TidioChat() {
 
   const dragRef = useRef<{ startY: number; startOffset: number } | null>(null);
   const movedPastThresholdRef = useRef(false);
+  /** Пока палец на оверлее — блокируем скролл документа (touchmove passive:false). */
+  const overlayCaptureRef = useRef(false);
+  const docTouchBlockRef = useRef<((ev: TouchEvent) => void) | null>(null);
   const extraBottomRef = useRef(extraBottom);
   extraBottomRef.current = extraBottom;
 
@@ -146,7 +155,8 @@ export function TidioChat() {
       setHitbox((p) => (p === null ? p : null));
       return;
     }
-    if (r.height > LAUNCHER_MAX_HEIGHT_PX) {
+    const area = r.width * r.height;
+    if (r.height > LAUNCHER_MAX_HEIGHT_PX || area > LAUNCHER_MAX_AREA_PX) {
       setHitbox((p) => (p === null ? p : null));
       return;
     }
@@ -304,12 +314,19 @@ export function TidioChat() {
   const onOverlayPointerDown = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
     e.preventDefault();
     e.stopPropagation();
+    overlayCaptureRef.current = true;
+    const blockDocScroll = (ev: TouchEvent) => {
+      ev.preventDefault();
+    };
+    docTouchBlockRef.current = blockDocScroll;
+    document.addEventListener("touchmove", blockDocScroll, { passive: false, capture: true });
     e.currentTarget.setPointerCapture(e.pointerId);
     dragRef.current = { startY: e.clientY, startOffset: extraBottomRef.current };
     movedPastThresholdRef.current = false;
   }, []);
 
   const onOverlayPointerMove = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
+    if (overlayCaptureRef.current) e.preventDefault();
     if (!dragRef.current) return;
     const dy = dragRef.current.startY - e.clientY;
     if (Math.abs(dy) > DRAG_THRESHOLD_PX) movedPastThresholdRef.current = true;
@@ -318,8 +335,18 @@ export function TidioChat() {
     setExtraBottom(next);
   }, []);
 
+  const detachDocTouchBlock = useCallback(() => {
+    const fn = docTouchBlockRef.current;
+    if (fn) {
+      document.removeEventListener("touchmove", fn, { capture: true });
+      docTouchBlockRef.current = null;
+    }
+  }, []);
+
   const onOverlayPointerUp = useCallback(
     (e: React.PointerEvent<HTMLDivElement>) => {
+      overlayCaptureRef.current = false;
+      detachDocTouchBlock();
       try {
         e.currentTarget.releasePointerCapture(e.pointerId);
       } catch {
@@ -345,8 +372,16 @@ export function TidioChat() {
         /* ignore */
       }
     },
-    [persistOffset, syncHitbox],
+    [persistOffset, syncHitbox, detachDocTouchBlock],
   );
+
+  useEffect(() => {
+    return () => {
+      const fn = docTouchBlockRef.current;
+      if (fn) document.removeEventListener("touchmove", fn, { capture: true });
+      docTouchBlockRef.current = null;
+    };
+  }, []);
 
   const overlay =
     tidioReady && hitbox && typeof document !== "undefined"
@@ -354,13 +389,13 @@ export function TidioChat() {
           <div
             role="presentation"
             aria-hidden
-            className="fixed touch-none rounded-full"
+            className="fixed rounded-full touch-none"
             style={{
               left: hitbox.left,
               top: hitbox.top,
               width: hitbox.size,
               height: hitbox.size,
-              zIndex: 2147483000,
+              zIndex: 2147483646,
               opacity: 0,
               background: "transparent",
               boxShadow: "none",
@@ -368,12 +403,18 @@ export function TidioChat() {
               margin: 0,
               padding: 0,
               pointerEvents: "auto",
+              touchAction: "none",
+              overscrollBehavior: "none",
             }}
             data-testid="tidio-launcher-hit-overlay"
             onPointerDown={onOverlayPointerDown}
             onPointerMove={onOverlayPointerMove}
             onPointerUp={onOverlayPointerUp}
             onPointerCancel={onOverlayPointerUp}
+            onLostPointerCapture={() => {
+              overlayCaptureRef.current = false;
+              detachDocTouchBlock();
+            }}
           />,
           document.body,
         )
