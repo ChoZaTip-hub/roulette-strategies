@@ -275,11 +275,11 @@ export default function StrategiesPage() {
         </div>
       ) : strategies && strategies.length > 0 ? (
         <>
-          <div className="-mt-0.5 mb-2 flex justify-end sm:mb-3">
+          <div className="-mt-0.5 mb-2 flex items-center justify-start gap-2 sm:mb-3 sm:gap-3">
+            <Label htmlFor="strategies-price-sort" className="shrink-0 text-xs font-medium sm:text-sm">
+              {t.strategies.priceSortLabel}
+            </Label>
             <div className="w-[10rem] shrink-0 sm:w-[10.5rem]">
-              <Label htmlFor="strategies-price-sort" className="mb-1.5 block text-xs font-medium sm:mb-2 sm:text-sm">
-                {t.strategies.priceSortLabel}
-              </Label>
               <Select value={priceSort} onValueChange={(v) => setPriceSort(v as PriceSort)}>
                 <SelectTrigger
                   id="strategies-price-sort"
