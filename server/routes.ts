@@ -1396,6 +1396,21 @@ export async function registerRoutes(
         paymentMethod: "CARD",
         note: `Esmartlink pending esmartlink:order:${orderId}`,
       });
+      const customerName = (() => {
+        const source = (user.email || user.phone || "").trim();
+        const localPart = source.includes("@") ? source.split("@")[0] : source;
+        const words = localPart
+          .replace(/[^A-Za-z\s]/g, " ")
+          .split(/\s+/)
+          .filter(Boolean);
+        const normalized = words.join(" ").trim();
+        return (normalized || "Customer").slice(0, 120);
+      })();
+      const customerPhone = (() => {
+        const digits = (user.phone || "").replace(/\D/g, "");
+        if (digits.length >= 5 && digits.length <= 15) return digits;
+        return "08123456789";
+      })();
       const origin = resolveEsmartlinkOrigin();
       const urls = buildEsmartlinkReturnUrls(origin);
       const authBasic = Buffer.from(`${username}:${password}`).toString("base64");
@@ -1404,9 +1419,9 @@ export async function registerRoutes(
         amount: body.amount,
         description: `Top-up ${body.amount} units`,
         customer: {
-          name: (user.email || user.phone || `user-${user.id}`).slice(0, 120),
+          name: customerName,
           email: user.email || `user${user.id}@your-domain.com`,
-          phone: user.phone || "0000000000",
+          phone: customerPhone,
         },
         item: [
           {
