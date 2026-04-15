@@ -353,8 +353,6 @@ export const translationsTr = {
     aiUnavailable: "Sunucuda asistan yapılandırılmamış. Aşağıdaki formu kullanın.",
     chatError: "Yanıt alınamadı. Tekrar deneyin veya formu kullanın.",
     suggestedContact: "Net değilse form üzerinden bize ulaşın.",
-    tidioDragHandleHint:
-      "Sohbet düğmesini taşımak için yukarı veya aşağı sürükleyin. Konum bu cihazda kaydedilir. Sayfa kaydırması değişmez.",
   },
   adminFinances: {
     title: "Finans",

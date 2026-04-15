@@ -362,8 +362,6 @@ export type TranslationKeys = {
     aiUnavailable: string;
     chatError: string;
     suggestedContact: string;
-    /** Tidio drag handle + optional in-app support FAB: vertical reposition hint. */
-    tidioDragHandleHint: string;
   };
   adminFinances: {
     title: string;
@@ -874,8 +872,6 @@ const en: TranslationKeys = {
       "The assistant is not configured on this server. Please use the form below — we’ll respond by email.",
     chatError: "Could not get a reply. Try again or use the form below.",
     suggestedContact: "If this doesn’t help, contact us using the form.",
-    tidioDragHandleHint:
-      "Drag up or down to move the chat button. Position is saved on this device. Page scroll is unchanged.",
   },
   adminFinances: {
     title: "Finances",
@@ -1386,8 +1382,6 @@ const ru: TranslationKeys = {
       "Помощник на сервере не настроен. Напишите через форму ниже — ответим на почту.",
     chatError: "Не удалось получить ответ. Повторите попытку или используйте форму.",
     suggestedContact: "Если ответа нет — напишите через форму ниже.",
-    tidioDragHandleHint:
-      "Потащите вверх или вниз, чтобы сдвинуть кнопку чата. Положение сохранится на этом устройстве. Скролл страницы не меняется.",
   },
   adminFinances: {
     title: "Финансы",
@@ -1898,8 +1892,6 @@ const es: TranslationKeys = {
       "El asistente no está configurado en el servidor. Usa el formulario — responderemos por correo.",
     chatError: "No se pudo obtener respuesta. Reintenta o usa el formulario.",
     suggestedContact: "Si no ayuda, contáctanos con el formulario.",
-    tidioDragHandleHint:
-      "Arrastra arriba o abajo para mover el botón del chat. La posición se guarda en este dispositivo. El desplazamiento de la página no cambia.",
   },
   adminFinances: {
     title: "Finanzas",
@@ -2103,8 +2095,6 @@ const fr: TranslationKeys = {
       "L’assistant n’est pas configuré sur ce serveur. Utilisez le formulaire — réponse par e-mail.",
     chatError: "Impossible d’obtenir une réponse. Réessayez ou utilisez le formulaire.",
     suggestedContact: "Sinon, contactez-nous via le formulaire.",
-    tidioDragHandleHint:
-      "Glissez vers le haut ou le bas pour déplacer le bouton du chat. La position est enregistrée sur cet appareil. Le défilement de la page reste inchangé.",
   },
   adminFinances: { title: "Finances", subtitle: "Suivi des recharges et crédits", search: "Recherche", searchPlaceholder: "Rechercher par e‑mail ou téléphone...", method: "Moyen", methodAll: "Tous", dateFrom: "Du", dateTo: "Au", topups: "Recharges", empty: "Aucune transaction pour le moment", receivedSummary: "Reçu", totalSummary: "Total", mempoolTitle: "DV.net Mempool", mempoolStatus: "Statut", mempoolStatusAll: "Tous les statuts", mempoolStatusPending: "En attente de confirmation", mempoolStatusConfirmed: "Confirmé", mempoolUserPrefix: "utilisateur", mempoolNoUser: "sans utilisateur", mempoolNoEvents: "Aucun événement mempool pour la période sélectionnée", mempoolTopupPrefix: "recharge" },
   adminUsers: { delete: "Supprimer", block: "Bloquer", unblock: "Débloquer", addUnits: "Ajouter des unités", addUnitsTo: "Ajouter des unités à", currentBalance: "Solde actuel", amountLabel: "Montant", add: "Ajouter", searchPlaceholder: "Rechercher par e‑mail...", balanceLabel: "Solde", joinedLabel: "Inscription", noUsersTitle: "Aucun utilisateur trouvé", noUsersMatch: "Aucun utilisateur ne correspond à votre recherche.", noUsersYet: "Aucun utilisateur enregistré pour le moment.", onlineNow: "En ligne", onlineWindow: (seconds) => `dernières ${seconds}s`, blockDialogTitle: "Bloquer l'utilisateur", blockDialogHint: "sélectionnez la durée du blocage :", durationLabel: "Durée", duration1d: "1 jour", duration3d: "3 jours", duration1w: "1 semaine", duration1m: "1 mois", durationForever: "Définitivement", blockSubmit: "Bloquer", deleteConfirmTitle: "Supprimer l'utilisateur ?", deleteConfirmMessage: "Êtes-vous sûr de vouloir supprimer cet utilisateur ? Toutes les données seront définitivement supprimées.", cancel: "Annuler", blockedUntil: "Bloqué jusqu'au", userDeleted: "Utilisateur supprimé", userBlocked: "Utilisateur bloqué", userUnblocked: "Utilisateur débloqué", deductUnits: "Retirer des unités", deductUnitsFrom: "Retirer des unités à", deduct: "Retirer", unitsDeducted: "Unités retirées", insufficientBalance: "Solde insuffisant", unitsAdded: "Unités ajoutées", userStatistics: "Statistiques", userStrategyManagement: "Gestion des stratégies", purchaseHistoryTitle: "Achats de stratégies", purchaseHistoryEmpty: "Aucun achat enregistré.", purchaseHistoryDate: "Date", purchaseHistoryStrategy: "Stratégie", purchaseHistoryVersion: "Version", purchaseHistoryPrice: "Prix (unités)", purchaseHistoryStatus: "Statut", purchaseStatusPlayable: "Disponible", purchaseStatusUsed: "Terminée / consommée", strategyManagementTitle: "Stratégies actives sur le site", strategyManagementEmpty: "Aucune stratégie active.", grantStrategySuccess: "Stratégie ajoutée à l’utilisateur", revokeStrategySuccess: "Stratégie retirée de l’utilisateur", grantStrategyAria: "Ajouter la stratégie", revokeStrategyAria: "Retirer la stratégie", userAlreadyHasStrategy: "L’utilisateur possède déjà cette stratégie", strategyNotAvailable: "Stratégie introuvable ou inactive", error: "Erreur" },
@@ -2147,8 +2137,6 @@ const de: TranslationKeys = {
     aiUnavailable: "Assistent auf dem Server nicht konfiguriert. Bitte Formular nutzen.",
     chatError: "Keine Antwort. Erneut versuchen oder Formular nutzen.",
     suggestedContact: "Sonst Kontakt über das Formular.",
-    tidioDragHandleHint:
-      "Nach oben oder unten ziehen, um den Chat-Button zu verschieben. Die Position wird auf diesem Gerät gespeichert. Seiten-Scroll bleibt gleich.",
   },
   adminFinances: { title: "Finanzen", subtitle: "Aufladungen und Gutschriften verfolgen", search: "Suche", searchPlaceholder: "Nach E‑Mail oder Telefon suchen...", method: "Methode", methodAll: "Alle", dateFrom: "Von", dateTo: "Bis", topups: "Aufladungen", empty: "Noch keine Transaktionen", receivedSummary: "Eingegangen", totalSummary: "Gesamt", mempoolTitle: "DV.net Mempool", mempoolStatus: "Status", mempoolStatusAll: "Alle Status", mempoolStatusPending: "Wartet auf Bestätigung", mempoolStatusConfirmed: "Bestätigt", mempoolUserPrefix: "benutzer", mempoolNoUser: "ohne benutzer", mempoolNoEvents: "Keine Mempool-Ereignisse im gewählten Zeitraum", mempoolTopupPrefix: "aufladung" },
   adminUsers: { delete: "Löschen", block: "Sperren", unblock: "Entsperren", addUnits: "Einheiten hinzufügen", addUnitsTo: "Einheiten hinzufügen für", currentBalance: "Aktuelles Guthaben", amountLabel: "Betrag", add: "Hinzufügen", searchPlaceholder: "Nach E‑Mail suchen...", balanceLabel: "Guthaben", joinedLabel: "Registriert", noUsersTitle: "Keine Benutzer gefunden", noUsersMatch: "Keine Benutzer entsprechen Ihrer Suche.", noUsersYet: "Noch keine registrierten Benutzer.", onlineNow: "Jetzt online", onlineWindow: (seconds) => `letzte ${seconds}s`, blockDialogTitle: "Benutzer sperren", blockDialogHint: "Sperrdauer wählen:", durationLabel: "Dauer", duration1d: "1 Tag", duration3d: "3 Tage", duration1w: "1 Woche", duration1m: "1 Monat", durationForever: "Dauerhaft", blockSubmit: "Sperren", deleteConfirmTitle: "Benutzer löschen?", deleteConfirmMessage: "Sind Sie sicher, dass Sie diesen Benutzer löschen möchten? Alle Daten werden dauerhaft entfernt.", cancel: "Abbrechen", blockedUntil: "Gesperrt bis", userDeleted: "Benutzer gelöscht", userBlocked: "Benutzer gesperrt", userUnblocked: "Benutzer entsperrt", deductUnits: "Einheiten abziehen", deductUnitsFrom: "Einheiten abziehen von", deduct: "Abziehen", unitsDeducted: "Einheiten abgezogen", insufficientBalance: "Unzureichendes Guthaben", unitsAdded: "Einheiten hinzugefügt", userStatistics: "Statistik", userStrategyManagement: "Strategien verwalten", purchaseHistoryTitle: "Strategiekäufe", purchaseHistoryEmpty: "Keine Käufe erfasst.", purchaseHistoryDate: "Datum", purchaseHistoryStrategy: "Strategie", purchaseHistoryVersion: "Version", purchaseHistoryPrice: "Preis (Einheiten)", purchaseHistoryStatus: "Status", purchaseStatusPlayable: "In Bibliothek", purchaseStatusUsed: "Verbraucht / beendet", strategyManagementTitle: "Aktive Strategien auf der Website", strategyManagementEmpty: "Keine aktiven Strategien.", grantStrategySuccess: "Strategie dem Benutzer gutgeschrieben", revokeStrategySuccess: "Strategie beim Benutzer entfernt", grantStrategyAria: "Strategie gewähren", revokeStrategyAria: "Strategie entfernen", userAlreadyHasStrategy: "Benutzer hat diese Strategie bereits", strategyNotAvailable: "Strategie nicht gefunden oder inaktiv", error: "Fehler" },
@@ -2191,8 +2179,6 @@ const pt: TranslationKeys = {
     aiUnavailable: "Assistente não configurado no servidor. Use o formulário.",
     chatError: "Sem resposta. Tente de novo ou use o formulário.",
     suggestedContact: "Se não ajudar, contacte-nos pelo formulário.",
-    tidioDragHandleHint:
-      "Arraste para cima ou para baixo para mover o botão do chat. A posição fica guardada neste dispositivo. O scroll da página não muda.",
   },
   adminFinances: { title: "Finanças", subtitle: "Acompanhe recargas e créditos", search: "Buscar", searchPlaceholder: "Buscar por e‑mail ou telefone...", method: "Método", methodAll: "Todos", dateFrom: "De", dateTo: "Até", topups: "Recargas", empty: "Ainda não há transações", receivedSummary: "Recebido", totalSummary: "Total", mempoolTitle: "DV.net Mempool", mempoolStatus: "Estado", mempoolStatusAll: "Todos os status", mempoolStatusPending: "Aguardando confirmação", mempoolStatusConfirmed: "Confirmado", mempoolUserPrefix: "usuário", mempoolNoUser: "sem usuário", mempoolNoEvents: "Sem eventos mempool no período selecionado", mempoolTopupPrefix: "recarga" },
   adminUsers: { delete: "Excluir", block: "Bloquear", unblock: "Desbloquear", addUnits: "Adicionar unidades", addUnitsTo: "Adicionar unidades para", currentBalance: "Saldo atual", amountLabel: "Quantidade", add: "Adicionar", searchPlaceholder: "Pesquisar por e‑mail...", balanceLabel: "Saldo", joinedLabel: "Cadastro", noUsersTitle: "Nenhum usuário encontrado", noUsersMatch: "Nenhum usuário corresponde à sua pesquisa.", noUsersYet: "Ainda não há usuários registrados.", onlineNow: "Online agora", onlineWindow: (seconds) => `últimos ${seconds}s`, blockDialogTitle: "Bloquear usuário", blockDialogHint: "selecione a duração do bloqueio:", durationLabel: "Duração", duration1d: "1 dia", duration3d: "3 dias", duration1w: "1 semana", duration1m: "1 mês", durationForever: "Para sempre", blockSubmit: "Bloquear", deleteConfirmTitle: "Excluir usuário?", deleteConfirmMessage: "Tem certeza que deseja excluir este usuário? Todos os dados serão removidos permanentemente.", cancel: "Cancelar", blockedUntil: "Bloqueado até", userDeleted: "Usuário excluído", userBlocked: "Usuário bloqueado", userUnblocked: "Usuário desbloqueado", deductUnits: "Debitar unidades", deductUnitsFrom: "Debitar unidades de", deduct: "Debitar", unitsDeducted: "Unidades debitadas", insufficientBalance: "Saldo insuficiente", unitsAdded: "Unidades adicionadas", userStatistics: "Estatísticas", userStrategyManagement: "Gerir estratégias", purchaseHistoryTitle: "Compras de estratégias", purchaseHistoryEmpty: "Nenhuma compra registada.", purchaseHistoryDate: "Data", purchaseHistoryStrategy: "Estratégia", purchaseHistoryVersion: "Versão", purchaseHistoryPrice: "Preço (unidades)", purchaseHistoryStatus: "Estado", purchaseStatusPlayable: "Na biblioteca", purchaseStatusUsed: "Usada / concluída", strategyManagementTitle: "Estratégias ativas no site", strategyManagementEmpty: "Sem estratégias ativas.", grantStrategySuccess: "Estratégia atribuída ao utilizador", revokeStrategySuccess: "Estratégia removida do utilizador", grantStrategyAria: "Atribuir estratégia", revokeStrategyAria: "Remover estratégia do utilizador", userAlreadyHasStrategy: "O utilizador já tem esta estratégia", strategyNotAvailable: "Estratégia não encontrada ou inativa", error: "Erro" },
@@ -2234,8 +2220,6 @@ const zh: TranslationKeys = {
     aiUnavailable: "服务器未配置智能助手，请使用下方表单。",
     chatError: "无法获取回复，请重试或使用表单。",
     suggestedContact: "若未解决，请通过表单联系我们。",
-    tidioDragHandleHint:
-      "上下拖动可移动聊天按钮；位置会保存在本机。页面滚动不受影响。",
   },
   adminFinances: { title: "财务", subtitle: "查看充值与入账", search: "搜索", searchPlaceholder: "按邮箱或手机号搜索...", method: "方式", methodAll: "全部", dateFrom: "从", dateTo: "到", topups: "充值记录", empty: "暂无交易", receivedSummary: "已入账", totalSummary: "总计", mempoolTitle: "DV.net Mempool", mempoolStatus: "状态", mempoolStatusAll: "全部状态", mempoolStatusPending: "待确认", mempoolStatusConfirmed: "已确认", mempoolUserPrefix: "用户", mempoolNoUser: "无用户", mempoolNoEvents: "所选时间段暂无 mempool 事件", mempoolTopupPrefix: "充值" },
   adminUsers: { delete: "删除", block: "封禁", unblock: "解除封禁", addUnits: "添加单位", addUnitsTo: "为以下用户添加单位：", currentBalance: "当前余额", amountLabel: "数量", add: "添加", searchPlaceholder: "按邮箱搜索...", balanceLabel: "余额", joinedLabel: "注册日期", noUsersTitle: "未找到用户", noUsersMatch: "没有符合搜索条件的用户。", noUsersYet: "暂无已注册用户。", onlineNow: "当前在线", onlineWindow: (seconds) => `最近 ${seconds} 秒`, blockDialogTitle: "封禁用户", blockDialogHint: "选择封禁时长：", durationLabel: "时长", duration1d: "1天", duration3d: "3天", duration1w: "1周", duration1m: "1个月", durationForever: "永久", blockSubmit: "封禁", deleteConfirmTitle: "删除用户？", deleteConfirmMessage: "确定要删除此用户吗？所有数据将被永久删除。", cancel: "取消", blockedUntil: "封禁至", userDeleted: "用户已删除", userBlocked: "用户已封禁", userUnblocked: "用户已解除封禁", deductUnits: "扣除单位", deductUnitsFrom: "从用户扣除单位", deduct: "扣除", unitsDeducted: "已扣除单位", insufficientBalance: "余额不足", unitsAdded: "单位已添加", userStatistics: "统计", userStrategyManagement: "策略管理", purchaseHistoryTitle: "策略购买记录", purchaseHistoryEmpty: "暂无购买记录。", purchaseHistoryDate: "日期", purchaseHistoryStrategy: "策略", purchaseHistoryVersion: "版本", purchaseHistoryPrice: "价格（单位）", purchaseHistoryStatus: "状态", purchaseStatusPlayable: "可用", purchaseStatusUsed: "已用完/已结束", strategyManagementTitle: "网站当前上架中的策略", strategyManagementEmpty: "暂无激活策略。", grantStrategySuccess: "已为用户添加策略", revokeStrategySuccess: "已从用户移除策略", grantStrategyAria: "添加策略", revokeStrategyAria: "移除用户策略", userAlreadyHasStrategy: "用户已拥有该策略", strategyNotAvailable: "策略不存在或未激活", error: "错误" },

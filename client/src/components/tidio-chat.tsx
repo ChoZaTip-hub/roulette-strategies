@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { GripVertical } from "lucide-react";
 import { useI18n, type Language } from "@/lib/i18n";
 
 const TIDIO_PUBLIC_KEY = "htylklymlb1yt5k2pvyyaxlqtx1tv0fo";
@@ -9,12 +8,12 @@ const TIDIO_SCRIPT_SRC = `https://code.tidio.co/${TIDIO_PUBLIC_KEY}.js`;
 const TIDIO_WIDGET_COLOR = "#cea82b";
 
 const TIDIO_OFFSET_STORAGE_KEY = "tidio-widget-extra-bottom-px";
-/** Порог сдвига пальцем: ниже — считаем тапом по Tidio, не двигаем виджет. */
+/** Порог вертикального сдвига: ниже — считаем тапом, вызываем open(). */
 const DRAG_THRESHOLD_PX = 12;
 /** Базовый отступ снизу (px) до кнопки Tidio; поверх него добавляется сохранённый сдвиг. */
 const TIDIO_BASE_BOTTOM_PX = 24;
-/** Ручка визуально над кнопкой: доп. подъём от низа кнопки (px). */
-const DRAG_HANDLE_LIFT_PX = 76;
+/** Пока панель выше этого (px), не перекрываем iframe — скролл и жесты остаются внутри Tidio. */
+const LAUNCHER_MAX_HEIGHT_PX = 220;
 
 function mapLanguageToTidio(lang: Language): string {
   switch (lang) {
@@ -55,6 +54,7 @@ type TidioChatApi = {
   on?: (event: string, cb: () => void) => void;
   adjustStyles?: (css: string) => string | number | null | undefined;
   removeStyles?: (hash: string | number) => void;
+  open?: () => void;
 };
 
 function applyTidioLightChrome() {
@@ -99,8 +99,26 @@ function maxTidioExtraBottom(): number {
   return Math.max(0, Math.round(window.innerHeight * 0.65) - 96);
 }
 
+function findTidioIframe(): HTMLIFrameElement | null {
+  return (
+    document.querySelector<HTMLIFrameElement>("#tidio-chat-iframe") ??
+    document.querySelector<HTMLIFrameElement>('iframe[src*="tidio"]') ??
+    null
+  );
+}
+
+type Hitbox = { left: number; top: number; size: number };
+
+function hitboxClose(a: Hitbox, b: Hitbox, eps = 1) {
+  return (
+    Math.abs(a.left - b.left) < eps &&
+    Math.abs(a.top - b.top) < eps &&
+    Math.abs(a.size - b.size) < eps
+  );
+}
+
 export function TidioChat() {
-  const { language, t } = useI18n();
+  const { language } = useI18n();
   const prevLangRef = useRef<string | null>(null);
   const [allowScript, setAllowScript] = useState(false);
   const [tidioReady, setTidioReady] = useState(false);
@@ -109,10 +127,38 @@ export function TidioChat() {
   );
   const styleHashRef = useRef<string | number | null>(null);
 
+  const [hitbox, setHitbox] = useState<Hitbox | null>(null);
+
   const dragRef = useRef<{ startY: number; startOffset: number } | null>(null);
   const movedPastThresholdRef = useRef(false);
   const extraBottomRef = useRef(extraBottom);
   extraBottomRef.current = extraBottom;
+
+  const syncHitbox = useCallback(() => {
+    if (!tidioReady) return;
+    const el = findTidioIframe();
+    if (!el) {
+      setHitbox((p) => (p === null ? p : null));
+      return;
+    }
+    const r = el.getBoundingClientRect();
+    if (r.width < 8 || r.height < 8) {
+      setHitbox((p) => (p === null ? p : null));
+      return;
+    }
+    if (r.height > LAUNCHER_MAX_HEIGHT_PX) {
+      setHitbox((p) => (p === null ? p : null));
+      return;
+    }
+    const size = Math.max(r.width, r.height);
+    const cx = r.left + r.width / 2;
+    const cy = r.top + r.height / 2;
+    const next: Hitbox = { left: cx - size / 2, top: cy - size / 2, size };
+    setHitbox((prev) => {
+      if (prev && hitboxClose(prev, next)) return prev;
+      return next;
+    });
+  }, [tidioReady]);
 
   useEffect(() => {
     const onResize = () => setExtraBottom((v) => clamp(v, 0, maxTidioExtraBottom()));
@@ -215,6 +261,37 @@ export function TidioChat() {
     };
   }, [extraBottom, tidioReady]);
 
+  useEffect(() => {
+    if (!tidioReady) return;
+    syncHitbox();
+    let ro: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== "undefined") {
+      ro = new ResizeObserver(() => syncHitbox());
+      try {
+        ro.observe(document.documentElement);
+      } catch {
+        /* ignore */
+      }
+      const iframe = findTidioIframe();
+      if (iframe) {
+        try {
+          ro.observe(iframe);
+        } catch {
+          /* ignore */
+        }
+      }
+    }
+    window.addEventListener("scroll", syncHitbox, true);
+    window.addEventListener("resize", syncHitbox);
+    const intervalId = window.setInterval(syncHitbox, 350);
+    return () => {
+      ro?.disconnect();
+      window.removeEventListener("scroll", syncHitbox, true);
+      window.removeEventListener("resize", syncHitbox);
+      window.clearInterval(intervalId);
+    };
+  }, [tidioReady, extraBottom, syncHitbox]);
+
   const persistOffset = useCallback((n: number) => {
     const c = clamp(n, 0, maxTidioExtraBottom());
     try {
@@ -224,7 +301,7 @@ export function TidioChat() {
     }
   }, []);
 
-  const onDragPointerDown = useCallback((e: React.PointerEvent<HTMLButtonElement>) => {
+  const onOverlayPointerDown = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
     e.preventDefault();
     e.stopPropagation();
     e.currentTarget.setPointerCapture(e.pointerId);
@@ -232,7 +309,7 @@ export function TidioChat() {
     movedPastThresholdRef.current = false;
   }, []);
 
-  const onDragPointerMove = useCallback((e: React.PointerEvent<HTMLButtonElement>) => {
+  const onOverlayPointerMove = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
     if (!dragRef.current) return;
     const dy = dragRef.current.startY - e.clientY;
     if (Math.abs(dy) > DRAG_THRESHOLD_PX) movedPastThresholdRef.current = true;
@@ -241,50 +318,66 @@ export function TidioChat() {
     setExtraBottom(next);
   }, []);
 
-  const onDragPointerUp = useCallback(
-    (e: React.PointerEvent<HTMLButtonElement>) => {
+  const onOverlayPointerUp = useCallback(
+    (e: React.PointerEvent<HTMLDivElement>) => {
       try {
         e.currentTarget.releasePointerCapture(e.pointerId);
       } catch {
         /* ignore */
       }
+      const wasDrag = movedPastThresholdRef.current;
       dragRef.current = null;
-      if (movedPastThresholdRef.current) {
+      movedPastThresholdRef.current = false;
+
+      if (wasDrag) {
         setExtraBottom((v) => {
           const c = clamp(v, 0, maxTidioExtraBottom());
           persistOffset(c);
           return c;
         });
+        requestAnimationFrame(syncHitbox);
+        return;
       }
-      movedPastThresholdRef.current = false;
+
+      try {
+        (window as Window & { tidioChatApi?: TidioChatApi }).tidioChatApi?.open?.();
+      } catch {
+        /* ignore */
+      }
     },
-    [persistOffset],
+    [persistOffset, syncHitbox],
   );
 
-  const handleNode =
-    tidioReady && typeof document !== "undefined"
+  const overlay =
+    tidioReady && hitbox && typeof document !== "undefined"
       ? createPortal(
-          <button
-            type="button"
-            className="fixed flex h-10 w-10 cursor-grab touch-none items-center justify-center rounded-full border border-neutral-900/25 bg-[#cea82b] text-neutral-950 shadow-md active:cursor-grabbing"
+          <div
+            role="presentation"
+            aria-hidden
+            className="fixed touch-none rounded-full"
             style={{
-              right: "1rem",
-              bottom: `calc(${TIDIO_BASE_BOTTOM_PX + DRAG_HANDLE_LIFT_PX}px + env(safe-area-inset-bottom, 0px) + ${extraBottom}px)`,
+              left: hitbox.left,
+              top: hitbox.top,
+              width: hitbox.size,
+              height: hitbox.size,
               zIndex: 2147483000,
+              opacity: 0,
+              background: "transparent",
+              boxShadow: "none",
+              border: "none",
+              margin: 0,
+              padding: 0,
+              pointerEvents: "auto",
             }}
-            aria-label={t.support.tidioDragHandleHint}
-            title={t.support.tidioDragHandleHint}
-            onPointerDown={onDragPointerDown}
-            onPointerMove={onDragPointerMove}
-            onPointerUp={onDragPointerUp}
-            onPointerCancel={onDragPointerUp}
-            data-testid="tidio-vertical-drag-handle"
-          >
-            <GripVertical className="h-5 w-5 shrink-0 opacity-90" aria-hidden />
-          </button>,
+            data-testid="tidio-launcher-hit-overlay"
+            onPointerDown={onOverlayPointerDown}
+            onPointerMove={onOverlayPointerMove}
+            onPointerUp={onOverlayPointerUp}
+            onPointerCancel={onOverlayPointerUp}
+          />,
           document.body,
         )
       : null;
 
-  return handleNode;
+  return overlay;
 }

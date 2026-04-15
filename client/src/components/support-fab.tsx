@@ -94,7 +94,6 @@ export function SupportFab() {
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
         onPointerCancel={onPointerUp}
-        title={t.support.tidioDragHandleHint}
       >
         <Button
           type="button"
