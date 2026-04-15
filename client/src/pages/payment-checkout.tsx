@@ -122,11 +122,8 @@ export default function PaymentCheckoutPage() {
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        const providerHint =
-          data && typeof data === "object" && data.details && typeof data.details.message === "string"
-            ? ` (${data.details.message})`
-            : "";
-        setCardError(typeof data.message === "string" ? `${data.message}${providerHint}` : pc.cardUnavailable);
+        // Use server `message` only — it already includes provider context; appending `details.message` duplicated text (e.g. "Payment Channel Not Found").
+        setCardError(typeof data.message === "string" && data.message ? data.message : pc.cardUnavailable);
         return;
       }
       if (typeof data.payUrl === "string" && data.payUrl) {
