@@ -353,6 +353,8 @@ export const translationsId = {
     aiUnavailable: "Asisten belum dikonfigurasi di server. Gunakan formulir di bawah.",
     chatError: "Tidak ada balasan. Coba lagi atau gunakan formulir.",
     suggestedContact: "Jika belum jelas, hubungi kami lewat formulir.",
+    tidioDragHandleHint:
+      "Seret ke atas atau bawah untuk memindahkan tombol chat. Posisi disimpan di perangkat ini. Gulir halaman tidak berubah.",
   },
   adminFinances: {
     title: "Keuangan",
