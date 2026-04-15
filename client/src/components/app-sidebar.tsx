@@ -16,7 +16,7 @@ import {
 import { Button } from "@/components/ui/button";
 import {
   Home, LayoutDashboard, Target, PlayCircle, Wallet,
-  Settings, Users, LogOut, Shield, MessageSquare, ScrollText, BadgeDollarSign, Table2, Banknote,
+  Settings, Users, UserPlus, LogOut, Shield, MessageSquare, ScrollText, BadgeDollarSign, Table2, Banknote,
 } from "lucide-react";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
@@ -40,6 +40,7 @@ export function AppSidebar() {
     { title: t.nav.strategies, url: "/admin/strategies", icon: Target },
     { title: t.nav.tables, url: "/admin/tables", icon: Table2 },
     { title: t.nav.users, url: "/admin/users", icon: Users },
+    { title: t.nav.referrals, url: "/admin/referrals", icon: UserPlus },
     { title: t.nav.finances, url: "/admin/finances", icon: BadgeDollarSign },
     { title: t.nav.settings, url: "/admin/settings", icon: Settings },
   ];

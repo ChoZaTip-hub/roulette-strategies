@@ -42,6 +42,7 @@ const AdminSettings = lazy(() => import("@/pages/admin/settings"));
 const AdminStrategies = lazy(() => import("@/pages/admin/strategies"));
 const AdminTables = lazy(() => import("@/pages/admin/tables"));
 const AdminUsers = lazy(() => import("@/pages/admin/users"));
+const AdminReferrals = lazy(() => import("@/pages/admin/referrals"));
 const AdminFinances = lazy(() => import("@/pages/admin/finances"));
 const NotFound = lazy(() => import("@/pages/not-found"));
 
@@ -153,6 +154,9 @@ function Router() {
       </Route>
       <Route path="/admin/users">
         <AdminRoute component={AdminUsers} />
+      </Route>
+      <Route path="/admin/referrals">
+        <AdminRoute component={AdminReferrals} />
       </Route>
       <Route component={NotFound} />
     </Switch>

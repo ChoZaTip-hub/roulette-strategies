@@ -1,9 +1,10 @@
-import { eq, desc, asc, and, or, sql, ilike, inArray, gte, lt, isNull, lte, ne } from "drizzle-orm";
+import { eq, desc, asc, and, or, sql, ilike, inArray, gte, lt, isNull, lte, ne, sum } from "drizzle-orm";
 import { randomBytes } from "crypto";
 import { db } from "./db";
 import {
   users,
   referralRewards,
+  referralIndirectRewards,
   deletedRegistrationBlocks,
   strategies,
   strategyVersions,
@@ -21,6 +22,12 @@ import {
   normalizeRouletteRecommendedNumbers,
   coerceStrategyRecommendedCount,
 } from "@shared/schema";
+import {
+  referralTierPercentForIndex,
+  clampTotalReferralPercent,
+  indirectPercentForDepth,
+  MAX_REFERRAL_UPLINE_DEPTH,
+} from "@shared/referral";
 import { pickLocalizedStrategyDescription } from "@shared/strategyDescription";
 import type { StrategyDescriptionLocale } from "@shared/strategyDescription";
 import { translateStrategyDescriptionToAllLanguages } from "./strategyDescriptionTranslate";
@@ -75,15 +82,9 @@ function pickStrategyRuleForLastNumber(
   });
 }
 
-/**
- * k = 1-based index of this payout among the referrer's referrals who completed
- * a first confirmed top-up (not “registered only”). Same ordering as rows in referral_rewards.
- */
+/** @deprecated use referralTierPercentForIndex from @shared/referral */
 export function referralPercentForIndex(k: number): number {
-  if (k >= 50) return 10;
-  if (k >= 25) return 5;
-  if (k >= 10) return 3;
-  return 2;
+  return referralTierPercentForIndex(k);
 }
 
 export interface IStorage {
@@ -97,7 +98,49 @@ export interface IStorage {
     invitedCount: number;
     rewardedReferralsCount: number;
     unitsEarnedFromReferrals: number;
+    unitsEarnedFromDirectReferrals: number;
+    unitsEarnedFromIndirectReferrals: number;
     nextReferralPercent: number;
+    nextTierPercent: number;
+    nextAdminBonusPercent: number;
+  }>;
+  getAdminReferralSummaries(search?: string): Promise<
+    {
+      id: number;
+      email: string | null;
+      phone: string | null;
+      referralCode: string;
+      invitedCount: number;
+      rewardedDirectCount: number;
+      unitsFromDirect: number;
+      unitsFromIndirect: number;
+      adminBonusPercent: number;
+      nextTierPercent: number;
+      nextTotalPercent: number;
+    }[]
+  >;
+  getAdminReferralUserDetail(userId: number): Promise<{
+    user: {
+      id: number;
+      email: string | null;
+      phone: string | null;
+      referralCode: string;
+      referredByUserId: number | null;
+      adminBonusPercent: number;
+    };
+    invitedCount: number;
+    rewardedDirectCount: number;
+    unitsFromDirect: number;
+    unitsFromIndirect: number;
+    nextTierPercent: number;
+    nextTotalPercent: number;
+    invitees: {
+      id: number;
+      email: string | null;
+      phone: string | null;
+      createdAt: Date;
+      firstTopupRewarded: boolean;
+    }[];
   }>;
   ensureAllUsersHaveReferralCodes(): Promise<void>;
   updateUser(id: number, data: Partial<User>): Promise<void>;
@@ -315,7 +358,11 @@ class DatabaseStorage implements IStorage {
     invitedCount: number;
     rewardedReferralsCount: number;
     unitsEarnedFromReferrals: number;
+    unitsEarnedFromDirectReferrals: number;
+    unitsEarnedFromIndirectReferrals: number;
     nextReferralPercent: number;
+    nextTierPercent: number;
+    nextAdminBonusPercent: number;
   }> {
     const user = await this.getUser(userId);
     if (!user) {
@@ -329,19 +376,227 @@ class DatabaseStorage implements IStorage {
 
     const rewards = await db.select().from(referralRewards).where(eq(referralRewards.referrerUserId, userId));
     const rewardedReferralsCount = rewards.length;
-    const unitsEarnedFromReferrals = rewards.reduce((sum, r) => sum + r.unitsGranted, 0);
-    const nextReferralPercent = referralPercentForIndex(rewardedReferralsCount + 1);
+    const unitsFromDirect = rewards.reduce((acc, r) => acc + r.unitsGranted, 0);
+    const [indirectRow] = await db
+      .select({ s: sum(referralIndirectRewards.unitsGranted) })
+      .from(referralIndirectRewards)
+      .where(eq(referralIndirectRewards.beneficiaryUserId, userId));
+    const unitsFromIndirect = Number(indirectRow?.s ?? 0);
+    const unitsEarnedFromReferrals = unitsFromDirect + unitsFromIndirect;
+    const adminBonus = user.referralAdminBonusPercent ?? 0;
+    const nextTierPercent = referralTierPercentForIndex(rewardedReferralsCount + 1);
+    const nextReferralPercent = clampTotalReferralPercent(nextTierPercent, adminBonus);
 
     return {
       referralCode: user.referralCode,
       invitedCount,
       rewardedReferralsCount,
       unitsEarnedFromReferrals,
+      unitsEarnedFromDirectReferrals: unitsFromDirect,
+      unitsEarnedFromIndirectReferrals: unitsFromIndirect,
       nextReferralPercent,
+      nextTierPercent,
+      nextAdminBonusPercent: adminBonus,
     };
   }
 
-  /** After invitee's first confirmed top-up: credit referrer (idempotent via referral_rewards). */
+  async getAdminReferralSummaries(search?: string) {
+    const raw = search?.trim() ?? "";
+    const pattern = raw ? `%${raw}%` : null;
+    const phoneDigits = raw.replace(/[^\d]/g, "");
+    const searchCond =
+      pattern && phoneDigits.length >= 3
+        ? or(ilike(users.email, pattern), ilike(users.phone, `%${phoneDigits}%`))!
+        : pattern
+          ? or(ilike(users.email, pattern), ilike(users.phone, pattern))!
+          : undefined;
+    const base = db
+      .select({
+        id: users.id,
+        email: users.email,
+        phone: users.phone,
+        referralCode: users.referralCode,
+        adminBonusPercent: users.referralAdminBonusPercent,
+      })
+      .from(users)
+      .orderBy(desc(users.id));
+    const rows = searchCond ? await base.where(searchCond) : await base;
+
+    const result: {
+      id: number;
+      email: string | null;
+      phone: string | null;
+      referralCode: string;
+      invitedCount: number;
+      rewardedDirectCount: number;
+      unitsFromDirect: number;
+      unitsFromIndirect: number;
+      adminBonusPercent: number;
+      nextTierPercent: number;
+      nextTotalPercent: number;
+    }[] = [];
+    for (const u of rows) {
+      const [invitedRow] = await db
+        .select({ c: sql<number>`count(*)::int` })
+        .from(users)
+        .where(eq(users.referredByUserId, u.id));
+      const invitedCount = Number(invitedRow?.c ?? 0);
+      const rewards = await db.select().from(referralRewards).where(eq(referralRewards.referrerUserId, u.id));
+      const rewardedDirectCount = rewards.length;
+      const unitsFromDirect = rewards.reduce((s, r) => s + r.unitsGranted, 0);
+      const [indirectRow] = await db
+        .select({ s: sum(referralIndirectRewards.unitsGranted) })
+        .from(referralIndirectRewards)
+        .where(eq(referralIndirectRewards.beneficiaryUserId, u.id));
+      const unitsFromIndirect = Number(indirectRow?.s ?? 0);
+      const adminBonus = u.adminBonusPercent ?? 0;
+      const nextTierPercent = referralTierPercentForIndex(rewardedDirectCount + 1);
+      result.push({
+        id: u.id,
+        email: u.email,
+        phone: u.phone,
+        referralCode: u.referralCode,
+        invitedCount,
+        rewardedDirectCount,
+        unitsFromDirect,
+        unitsFromIndirect,
+        adminBonusPercent: adminBonus,
+        nextTierPercent,
+        nextTotalPercent: clampTotalReferralPercent(nextTierPercent, adminBonus),
+      });
+    }
+    return result;
+  }
+
+  async getAdminReferralUserDetail(userId: number) {
+    const user = await this.getUser(userId);
+    if (!user) throw new Error("User not found");
+    const [invitedRow] = await db
+      .select({ c: sql<number>`count(*)::int` })
+      .from(users)
+      .where(eq(users.referredByUserId, userId));
+    const invitedCount = Number(invitedRow?.c ?? 0);
+    const rewards = await db.select().from(referralRewards).where(eq(referralRewards.referrerUserId, userId));
+    const rewardedDirectCount = rewards.length;
+    const unitsFromDirect = rewards.reduce((s, r) => s + r.unitsGranted, 0);
+    const [indirectRow] = await db
+      .select({ s: sum(referralIndirectRewards.unitsGranted) })
+      .from(referralIndirectRewards)
+      .where(eq(referralIndirectRewards.beneficiaryUserId, userId));
+    const unitsFromIndirect = Number(indirectRow?.s ?? 0);
+    const adminBonus = user.referralAdminBonusPercent ?? 0;
+    const nextTierPercent = referralTierPercentForIndex(rewardedDirectCount + 1);
+    const inviteeRows = await db
+      .select({
+        id: users.id,
+        email: users.email,
+        phone: users.phone,
+        createdAt: users.createdAt,
+      })
+      .from(users)
+      .where(eq(users.referredByUserId, userId))
+      .orderBy(desc(users.createdAt));
+    const invitees = await Promise.all(
+      inviteeRows.map(async (row) => {
+        const [rw] = await db
+          .select({ id: referralRewards.id })
+          .from(referralRewards)
+          .where(eq(referralRewards.inviteeUserId, row.id))
+          .limit(1);
+        return {
+          id: row.id,
+          email: row.email,
+          phone: row.phone,
+          createdAt: row.createdAt,
+          firstTopupRewarded: !!rw,
+        };
+      }),
+    );
+    return {
+      user: {
+        id: user.id,
+        email: user.email,
+        phone: user.phone,
+        referralCode: user.referralCode,
+        referredByUserId: user.referredByUserId ?? null,
+        adminBonusPercent: adminBonus,
+      },
+      invitedCount,
+      rewardedDirectCount,
+      unitsFromDirect,
+      unitsFromIndirect,
+      nextTierPercent,
+      nextTotalPercent: clampTotalReferralPercent(nextTierPercent, adminBonus),
+      invitees,
+    };
+  }
+
+  /**
+   * Multi-level: first top-up of `inviteeId` pays small % to referrers above the direct parent (depth 2+).
+   * Idempotent per (invitee, depth).
+   */
+  private async processIndirectReferralBonuses(
+    inviteeId: number,
+    topupId: number,
+    unitsAmount: number,
+  ): Promise<void> {
+    if (unitsAmount <= 0) return;
+    const invitee = await this.getUser(inviteeId);
+    if (!invitee?.referredByUserId) return;
+
+    const directReferrer = await this.getUser(invitee.referredByUserId);
+    if (!directReferrer) return;
+
+    let uplineId: number | null = directReferrer.referredByUserId;
+    let depth = 2;
+
+    while (uplineId != null && depth <= MAX_REFERRAL_UPLINE_DEPTH) {
+      if (uplineId === inviteeId) break;
+      const pct = indirectPercentForDepth(depth);
+      if (pct > 0) {
+        const [existing] = await db
+          .select({ id: referralIndirectRewards.id })
+          .from(referralIndirectRewards)
+          .where(
+            and(
+              eq(referralIndirectRewards.sourceInviteeUserId, inviteeId),
+              eq(referralIndirectRewards.depth, depth),
+            ),
+          )
+          .limit(1);
+        if (!existing) {
+          const unitsGranted = Math.floor((unitsAmount * pct) / 100);
+          await db.transaction(async (tx) => {
+            await tx.insert(referralIndirectRewards).values({
+              beneficiaryUserId: uplineId!,
+              sourceInviteeUserId: inviteeId,
+              depth,
+              topupId,
+              percentUsed: pct,
+              unitsGranted,
+            });
+            if (unitsGranted > 0) {
+              const [w] = await tx.select().from(wallets).where(eq(wallets.userId, uplineId!)).limit(1);
+              if (w) {
+                await tx
+                  .update(wallets)
+                  .set({ balanceUnits: w.balanceUnits + unitsGranted })
+                  .where(eq(wallets.userId, uplineId!));
+              } else {
+                await tx.insert(wallets).values({ userId: uplineId!, balanceUnits: unitsGranted });
+              }
+            }
+          });
+        }
+      }
+
+      const next = await this.getUser(uplineId);
+      uplineId = next?.referredByUserId ?? null;
+      depth++;
+    }
+  }
+
+  /** After invitee's first confirmed top-up: credit direct referrer + uplines (idempotent). */
   private async processReferralBonusAfterTopup(topupId: number): Promise<void> {
     const topup = await this.getTopupById(topupId);
     if (!topup || topup.status !== "CONFIRMED") return;
@@ -349,13 +604,6 @@ class DatabaseStorage implements IStorage {
 
     const invitee = await this.getUser(topup.userId);
     if (!invitee?.referredByUserId) return;
-
-    const [existingReward] = await db
-      .select()
-      .from(referralRewards)
-      .where(eq(referralRewards.inviteeUserId, invitee.id))
-      .limit(1);
-    if (existingReward) return;
 
     const [firstConfirmed] = await db
       .select({ id: unitTopups.id })
@@ -365,41 +613,55 @@ class DatabaseStorage implements IStorage {
       .limit(1);
     if (!firstConfirmed || firstConfirmed.id !== topupId) return;
 
-    const referrerId = invitee.referredByUserId;
-    if (referrerId === invitee.id) return;
-
-    const referrer = await this.getUser(referrerId);
-    if (!referrer) return;
-
-    const prior = await db
-      .select({ id: referralRewards.id })
+    const [existingReward] = await db
+      .select()
       .from(referralRewards)
-      .where(eq(referralRewards.referrerUserId, referrerId));
-    const k = prior.length + 1;
-    const percent = referralPercentForIndex(k);
-    const unitsGranted = Math.floor((topup.unitsAmount * percent) / 100);
+      .where(eq(referralRewards.inviteeUserId, invitee.id))
+      .limit(1);
 
-    await db.transaction(async (tx) => {
-      await tx.insert(referralRewards).values({
-        referrerUserId: referrerId,
-        inviteeUserId: invitee.id,
-        topupId: topup.id,
-        unitsGranted,
-        percentUsed: percent,
-        sourceUnitsAmount: topup.unitsAmount,
-      });
-      if (unitsGranted > 0) {
-        const [w] = await tx.select().from(wallets).where(eq(wallets.userId, referrerId)).limit(1);
-        if (w) {
-          await tx
-            .update(wallets)
-            .set({ balanceUnits: w.balanceUnits + unitsGranted })
-            .where(eq(wallets.userId, referrerId));
-        } else {
-          await tx.insert(wallets).values({ userId: referrerId, balanceUnits: unitsGranted });
+    if (!existingReward) {
+      const referrerId = invitee.referredByUserId;
+      if (referrerId === invitee.id) return;
+
+      const referrer = await this.getUser(referrerId);
+      if (!referrer) return;
+
+      const prior = await db
+        .select({ id: referralRewards.id })
+        .from(referralRewards)
+        .where(eq(referralRewards.referrerUserId, referrerId));
+      const k = prior.length + 1;
+      const tierPercent = referralTierPercentForIndex(k);
+      const adminBonus = referrer.referralAdminBonusPercent ?? 0;
+      const totalPercent = clampTotalReferralPercent(tierPercent, adminBonus);
+      const unitsGranted = Math.floor((topup.unitsAmount * totalPercent) / 100);
+
+      await db.transaction(async (tx) => {
+        await tx.insert(referralRewards).values({
+          referrerUserId: referrerId,
+          inviteeUserId: invitee.id,
+          topupId: topup.id,
+          unitsGranted,
+          percentUsed: tierPercent,
+          adminBonusPercent: adminBonus,
+          totalPercentApplied: totalPercent,
+          sourceUnitsAmount: topup.unitsAmount,
+        });
+        if (unitsGranted > 0) {
+          const [w] = await tx.select().from(wallets).where(eq(wallets.userId, referrerId)).limit(1);
+          if (w) {
+            await tx
+              .update(wallets)
+              .set({ balanceUnits: w.balanceUnits + unitsGranted })
+              .where(eq(wallets.userId, referrerId));
+          } else {
+            await tx.insert(wallets).values({ userId: referrerId, balanceUnits: unitsGranted });
+          }
         }
-      }
-    });
+      });
+    }
+
+    await this.processIndirectReferralBonuses(invitee.id, topup.id, topup.unitsAmount);
   }
 
   async createUser(data: InsertUser & { referredByUserId?: number | null }): Promise<User> {
@@ -430,6 +692,7 @@ class DatabaseStorage implements IStorage {
         role: users.role,
         referralCode: users.referralCode,
         referredByUserId: users.referredByUserId,
+        referralAdminBonusPercent: users.referralAdminBonusPercent,
         preferredPaymentMethod: users.preferredPaymentMethod,
         cardBrand: users.cardBrand,
         cardLast4: users.cardLast4,
@@ -461,6 +724,7 @@ class DatabaseStorage implements IStorage {
       role: r.role,
       referralCode: r.referralCode,
       referredByUserId: r.referredByUserId,
+      referralAdminBonusPercent: r.referralAdminBonusPercent ?? 0,
       preferredPaymentMethod: r.preferredPaymentMethod,
       cardBrand: r.cardBrand,
       cardLast4: r.cardLast4,
@@ -518,6 +782,12 @@ class DatabaseStorage implements IStorage {
         }
       }
     }
+    await db.delete(referralIndirectRewards).where(
+      or(
+        eq(referralIndirectRewards.beneficiaryUserId, id),
+        eq(referralIndirectRewards.sourceInviteeUserId, id),
+      ),
+    );
     await db.delete(referralRewards).where(
       or(eq(referralRewards.inviteeUserId, id), eq(referralRewards.referrerUserId, id)),
     );

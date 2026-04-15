@@ -812,6 +812,8 @@ export async function registerRoutes(
         referralRewardedCount: referral.rewardedReferralsCount,
         referralUnitsEarned: referral.unitsEarnedFromReferrals,
         referralNextPercent: referral.nextReferralPercent,
+        referralNextTierPercent: referral.nextTierPercent,
+        referralAdminBonusPercent: referral.nextAdminBonusPercent,
       });
     } catch (err) { next(err); }
   });
@@ -2102,6 +2104,53 @@ export async function registerRoutes(
       const users = await storage.getAllUsers(search);
       res.json(users);
     } catch (err) { next(err); }
+  });
+
+  app.get("/api/admin/referrals", requireAdmin, async (req, res, next) => {
+    try {
+      const search = typeof req.query.search === "string" ? req.query.search : undefined;
+      const rows = await storage.getAdminReferralSummaries(search);
+      res.json(rows);
+    } catch (err) { next(err); }
+  });
+
+  app.get("/api/admin/referrals/users/:id", requireAdmin, async (req, res, next) => {
+    try {
+      const userId = parseRouteParamId(req.params.id);
+      if (!Number.isFinite(userId) || userId < 1) {
+        return res.status(400).json({ message: "Invalid user id" });
+      }
+      const detail = await storage.getAdminReferralUserDetail(userId);
+      res.json(detail);
+    } catch (err) {
+      if (err instanceof Error && err.message === "User not found") {
+        return res.status(404).json({ message: "User not found" });
+      }
+      next(err);
+    }
+  });
+
+  app.patch("/api/admin/referrals/users/:id", requireAdmin, async (req, res, next) => {
+    try {
+      const userId = parseRouteParamId(req.params.id);
+      if (!Number.isFinite(userId) || userId < 1) {
+        return res.status(400).json({ message: "Invalid user id" });
+      }
+      const bodySchema = z.object({
+        referralAdminBonusPercent: z.coerce.number().min(-100).max(100),
+      });
+      const body = bodySchema.parse(req.body);
+      const target = await storage.getUser(userId);
+      if (!target) return res.status(404).json({ message: "User not found" });
+      await storage.updateUser(userId, { referralAdminBonusPercent: body.referralAdminBonusPercent });
+      const detail = await storage.getAdminReferralUserDetail(userId);
+      res.json(detail);
+    } catch (err) {
+      if (err instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid body", issues: err.issues });
+      }
+      next(err);
+    }
   });
 
   app.post("/api/admin/users/:id/topup", requireAdmin, async (req, res, next) => {

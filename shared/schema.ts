@@ -12,6 +12,7 @@ import {
   jsonb,
   pgEnum,
   index,
+  unique,
 } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
@@ -28,6 +29,11 @@ export const users = pgTable("users", {
   referralCode: varchar("referral_code", { length: 10 }).notNull().unique(),
   /** User who referred this account (optional). FK enforced in DB migrations (self-ref avoids TS circular inference). */
   referredByUserId: integer("referred_by_user_id"),
+  /**
+   * Extra percentage points added by admin to this user's direct-referral tier (can be negative).
+   * Effective % = clamp(tier(k) + this, 0..100) on each payout.
+   */
+  referralAdminBonusPercent: real("referral_admin_bonus_percent").notNull().default(0),
   preferredPaymentMethod: text("preferred_payment_method").notNull().default("CARD"),
   cardBrand: text("card_brand"),
   cardLast4: text("card_last4"),
@@ -246,12 +252,41 @@ export const referralRewards = pgTable("referral_rewards", {
     .notNull()
     .references(() => unitTopups.id, { onDelete: "restrict" }),
   unitsGranted: integer("units_granted").notNull(),
+  /** Tier ladder percent (2/3/5/10) at payout time. */
   percentUsed: integer("percent_used").notNull(),
+  /** Admin bonus snapshot (percentage points) at payout time. */
+  adminBonusPercent: real("admin_bonus_percent").notNull().default(0),
+  /** Tier + admin, clamped 0..100 — actual % applied to top-up units. */
+  totalPercentApplied: real("total_percent_applied").notNull().default(0),
   sourceUnitsAmount: integer("source_units_amount").notNull(),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 
 export type ReferralReward = typeof referralRewards.$inferSelect;
+
+/** First-top-up share for upline (depth ≥ 2): one row per (invitee, depth). */
+export const referralIndirectRewards = pgTable(
+  "referral_indirect_rewards",
+  {
+    id: serial("id").primaryKey(),
+    beneficiaryUserId: integer("beneficiary_user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    sourceInviteeUserId: integer("source_invitee_user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    depth: integer("depth").notNull(),
+    topupId: integer("topup_id")
+      .notNull()
+      .references(() => unitTopups.id, { onDelete: "restrict" }),
+    percentUsed: real("percent_used").notNull(),
+    unitsGranted: integer("units_granted").notNull(),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+  },
+  (t) => [index("referral_indirect_beneficiary_idx").on(t.beneficiaryUserId), unique("referral_indirect_invitee_depth_uidx").on(t.sourceInviteeUserId, t.depth)],
+);
+
+export type ReferralIndirectReward = typeof referralIndirectRewards.$inferSelect;
 
 /** Email/phone identifiers of accounts removed by admin; blocks re-registration with the same credentials. */
 export const deletedRegistrationBlocks = pgTable("deleted_registration_blocks", {

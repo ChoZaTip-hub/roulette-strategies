@@ -33,7 +33,16 @@ type AccountData = {
   referralRewardedCount?: number;
   referralUnitsEarned?: number;
   referralNextPercent?: number;
+  referralNextTierPercent?: number;
+  referralAdminBonusPercent?: number;
 };
+
+function formatReferralPct(n: number): string {
+  if (!Number.isFinite(n)) return "0";
+  const rounded = Math.round(n * 100) / 100;
+  if (Number.isInteger(rounded)) return String(rounded);
+  return String(rounded);
+}
 
 type ContactField = "email" | "phone";
 
@@ -326,9 +335,22 @@ export default function AccountPage() {
                 <p className="text-muted-foreground">{a.referralEarned}</p>
                 <p className="font-medium tabular-nums text-base">{account.referralUnitsEarned ?? 0}</p>
               </div>
-              <div>
+              <div className="sm:col-span-2">
                 <p className="text-muted-foreground">{a.referralNextBonus}</p>
-                <p className="font-medium tabular-nums text-base">{account.referralNextPercent ?? 2}%</p>
+                <p className="font-medium tabular-nums text-base">
+                  {(() => {
+                    const tier = account.referralNextTierPercent ?? 2;
+                    const bonus = account.referralAdminBonusPercent ?? 0;
+                    const total = account.referralNextPercent ?? tier;
+                    if (Math.abs(bonus) < 1e-9) {
+                      return `${formatReferralPct(total)}%`;
+                    }
+                    return a.referralNextBonusFormula
+                      .replace("{tier}", formatReferralPct(tier))
+                      .replace("{bonus}", formatReferralPct(bonus))
+                      .replace("{total}", formatReferralPct(total));
+                  })()}
+                </p>
               </div>
             </div>
             <p className="text-xs text-muted-foreground leading-relaxed border-t pt-3">{a.referralTierNote}</p>
