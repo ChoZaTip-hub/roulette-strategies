@@ -104,7 +104,6 @@ export default function TopupPage() {
             </div>
             <p className="text-[10px] sm:text-xs text-muted-foreground mt-2">
               {t.topup.minimumByPayment
-                .replace("{min}", String(minToContinue))
                 .replace("{card}", String(cardMin))
                 .replace("{crypto}", String(cryptoMin))}
             </p>

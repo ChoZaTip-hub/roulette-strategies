@@ -189,7 +189,7 @@ export const translationsId = {
     methodAdmin: "Penyesuaian admin",
     amountToAdd: "Jumlah yang ditambahkan",
     minimumByPayment:
-      "Lanjut ke pembayaran: minimal {min} unit. Minimum kartu: {card}. Minimum kripto: {crypto}.",
+      "Minimum pembayaran: kartu: {card} unit. Kripto: {crypto}.",
     history: "Riwayat isi saldo",
     noTopupsYet: "Belum ada isi saldo",
     unitsAdded: "Unit ditambahkan ke saldo Anda",

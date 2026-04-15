@@ -189,7 +189,7 @@ export const translationsTr = {
     methodAdmin: "Yönetici düzeltmesi",
     amountToAdd: "Eklenecek tutar",
     minimumByPayment:
-      "Ödemeye devam için en az {min} birim. Kart minimumu: {card}. Kripto minimumu: {crypto}.",
+      "Ödeme minimumu: kartla: {card} birim. Kripto: {crypto}.",
     history: "Yükleme geçmişi",
     noTopupsYet: "Henüz yükleme yok",
     unitsAdded: "Birimler bakiyenize eklendi",
