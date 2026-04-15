@@ -1452,12 +1452,13 @@ export async function registerRoutes(
       const username = process.env.ESMARTLINK_USERNAME?.trim();
       const password = process.env.ESMARTLINK_PASSWORD?.trim();
       const cardChannel = process.env.ESMARTLINK_CARD_CHANNEL?.trim();
+      /** IDR per 1 site unit for Pakar card flow (rupiah sent as `amount`). Override with ESMARTLINK_AMOUNT_MULTIPLIER. */
       const amountMultiplierRaw = process.env.ESMARTLINK_AMOUNT_MULTIPLIER?.trim();
-      const amountMultiplierParsed = Number(amountMultiplierRaw || "100");
+      const amountMultiplierParsed = Number(amountMultiplierRaw || "18200");
       const amountMultiplier =
         Number.isFinite(amountMultiplierParsed) && amountMultiplierParsed > 0
           ? Math.round(amountMultiplierParsed)
-          : 100;
+          : 18200;
       const baseUrl = (process.env.ESMARTLINK_BASE_URL?.trim() || "https://payment-service-sbx.pakar-digital.com").replace(/\/$/, "");
       /** Pakar API: only `"json"` or `"payment-page"`. Default `payment-page` returns `data.payment_url` for redirect. */
       const rawReqType = process.env.ESMARTLINK_REQUEST_TYPE?.trim().toLowerCase();
@@ -1502,9 +1503,9 @@ export async function registerRoutes(
       const urls = buildEsmartlinkReturnUrls(origin);
       const authBasic = Buffer.from(`${username}:${password}`).toString("base64");
       const providerAmount = Math.round(body.amount * amountMultiplier);
-      if (!Number.isFinite(providerAmount) || providerAmount < 1000) {
+      if (!Number.isFinite(providerAmount) || providerAmount < 1) {
         return res.status(400).json({
-          message: `Amount is too low for card provider (minimum 1000 after multiplier ${amountMultiplier})`,
+          message: "Invalid amount for card provider",
         });
       }
       // amount must equal sum(item.amount * item.qty); single line item matches providerAmount.
