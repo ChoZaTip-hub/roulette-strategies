@@ -170,6 +170,14 @@ const esmartlinkCallbackSchema = z.object({
   }),
 });
 
+/** Pakar PUT /api/payment/update-order/{transaction_id} — query params (VA_BRI + PENDING only per provider). */
+const esmartlinkUpdateOrderBodySchema = z.object({
+  amount: z.coerce.number().int().positive(),
+  description: z.string().min(1),
+  payment_code: z.string().min(1),
+  expired_time: z.string().min(1),
+});
+
 const passwordResetStore = new Map<
   string,
   { code: string; expiresAt: number }
@@ -1670,6 +1678,130 @@ export async function registerRoutes(
     } catch (err) {
       if (err instanceof z.ZodError) {
         return res.status(400).json({ message: "Invalid callback body", issues: err.issues });
+      }
+      next(err);
+    }
+  });
+
+  const esmartlinkGetConfig = (): { baseUrl: string; authHeader: string } | null => {
+    const username = process.env.ESMARTLINK_USERNAME?.trim();
+    const password = process.env.ESMARTLINK_PASSWORD?.trim();
+    const baseUrl = (process.env.ESMARTLINK_BASE_URL?.trim() || "https://payment-service-sbx.pakar-digital.com").replace(
+      /\/$/,
+      "",
+    );
+    if (!username || !password) return null;
+    return {
+      baseUrl,
+      authHeader: `Basic ${Buffer.from(`${username}:${password}`).toString("base64")}`,
+    };
+  };
+
+  /** Ensures this transaction_id was created for a pending top-up of the logged-in user (note contains esmartlink:tx:…). */
+  const esmartlinkAssertUserTransaction = async (userId: number, transactionId: string) => {
+    const tid = transactionId.trim();
+    if (!tid) return undefined;
+    const topup = await storage.getTopupByNoteToken(`esmartlink:tx:${tid}`);
+    if (!topup || topup.userId !== userId) return undefined;
+    return topup;
+  };
+
+  app.get("/api/payments/esmartlink/inquiry/:transactionId", requireAuth, async (req, res, next) => {
+    try {
+      const cfg = esmartlinkGetConfig();
+      if (!cfg) {
+        return res.status(503).json({ message: "Esmartlink is not configured: set ESMARTLINK_USERNAME, ESMARTLINK_PASSWORD" });
+      }
+      const transactionId = typeof req.params.transactionId === "string" ? req.params.transactionId.trim() : "";
+      if (!transactionId) {
+        return res.status(400).json({ message: "transactionId is required" });
+      }
+      const owned = await esmartlinkAssertUserTransaction(req.user!.id, transactionId);
+      if (!owned) {
+        return res.status(404).json({ message: "Transaction not found" });
+      }
+
+      const url = `${cfg.baseUrl}/api/payment/inquiry-order/${encodeURIComponent(transactionId)}`;
+      const r = await fetch(url, {
+        method: "GET",
+        headers: {
+          Authorization: cfg.authHeader,
+          Accept: "application/json",
+        },
+      });
+      const data = await r.json().catch(() => null);
+      return res.status(r.status).json(data ?? { message: "Empty response from provider" });
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  app.post("/api/payments/esmartlink/cancel/:transactionId", requireAuth, async (req, res, next) => {
+    try {
+      const cfg = esmartlinkGetConfig();
+      if (!cfg) {
+        return res.status(503).json({ message: "Esmartlink is not configured: set ESMARTLINK_USERNAME, ESMARTLINK_PASSWORD" });
+      }
+      const transactionId = typeof req.params.transactionId === "string" ? req.params.transactionId.trim() : "";
+      if (!transactionId) {
+        return res.status(400).json({ message: "transactionId is required" });
+      }
+      const owned = await esmartlinkAssertUserTransaction(req.user!.id, transactionId);
+      if (!owned) {
+        return res.status(404).json({ message: "Transaction not found" });
+      }
+
+      const url = `${cfg.baseUrl}/api/payment/cancel-order/${encodeURIComponent(transactionId)}`;
+      const r = await fetch(url, {
+        method: "POST",
+        headers: {
+          Authorization: cfg.authHeader,
+          Accept: "application/json",
+          "Content-Type": "application/json",
+        },
+      });
+      const data = await r.json().catch(() => null);
+      return res.status(r.status).json(data ?? { message: "Empty response from provider" });
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  app.put("/api/payments/esmartlink/update-order/:transactionId", requireAuth, async (req, res, next) => {
+    try {
+      const cfg = esmartlinkGetConfig();
+      if (!cfg) {
+        return res.status(503).json({ message: "Esmartlink is not configured: set ESMARTLINK_USERNAME, ESMARTLINK_PASSWORD" });
+      }
+      const transactionId = typeof req.params.transactionId === "string" ? req.params.transactionId.trim() : "";
+      if (!transactionId) {
+        return res.status(400).json({ message: "transactionId is required" });
+      }
+      const owned = await esmartlinkAssertUserTransaction(req.user!.id, transactionId);
+      if (!owned) {
+        return res.status(404).json({ message: "Transaction not found" });
+      }
+
+      const body = esmartlinkUpdateOrderBodySchema.parse(req.body ?? {});
+      const u = new URL(`${cfg.baseUrl}/api/payment/update-order/${encodeURIComponent(transactionId)}`);
+      u.searchParams.set("amount", String(body.amount));
+      u.searchParams.set("description", body.description);
+      u.searchParams.set("payment_code", body.payment_code);
+      u.searchParams.set("expired_time", body.expired_time);
+
+      const r = await fetch(u.toString(), {
+        method: "PUT",
+        headers: {
+          Authorization: cfg.authHeader,
+          Accept: "application/json",
+          "Content-Type": "application/json",
+        },
+      });
+      const data = await r.json().catch(() => null);
+      return res.status(r.status).json(data ?? { message: "Empty response from provider" });
+    } catch (err) {
+      if (err instanceof z.ZodError) {
+        return res.status(400).json({ message: err.errors[0]?.message ?? "Invalid body" });
       }
       next(err);
     }

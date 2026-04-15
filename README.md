@@ -72,6 +72,9 @@ A fullstack web application for roulette strategy management. Users can purchase
 - `GET /api/sessions` - session history
 - Admin routes: `/api/admin/settings`, `/api/admin/strategies`, `/api/admin/users`
 - `POST /api/payments/esmartlink/callback` — Esmartlink (Pakar Digital) payment webhook; verifies callback signature (see below)
+- `GET /api/payments/esmartlink/inquiry/:transactionId` — proxy to Pakar **Inquiry Order** (`GET /api/payment/inquiry-order/{transaction_id}`); **auth required**; only if this user’s pending top-up note contains `esmartlink:tx:{transactionId}`
+- `POST /api/payments/esmartlink/cancel/:transactionId` — proxy to **Cancel Order** (`POST /api/payment/cancel-order/{transaction_id}`); same ownership rule
+- `PUT /api/payments/esmartlink/update-order/:transactionId` — proxy to **Update Order** (`PUT` with query params `amount`, `description`, `payment_code`, `expired_time`); Pakar allows this only when status is **PENDING** and channel is **VA_BRI**; JSON body: `{ "amount", "description", "payment_code", "expired_time" }`; same ownership rule
 
 ### Esmartlink (card payments, Pakar Digital)
 
