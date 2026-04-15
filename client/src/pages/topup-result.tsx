@@ -10,7 +10,7 @@ type TopupResultPageProps = {
 };
 
 export default function TopupResultPage({ status }: TopupResultPageProps) {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
   const [loc] = useLocation();
 
   const payloadStatus = useMemo(() => {
@@ -20,10 +20,85 @@ export default function TopupResultPage({ status }: TopupResultPageProps) {
   }, [loc]);
 
   const isSuccess = status === "success";
-  const title = isSuccess ? "Payment received" : "Payment not completed";
+  const copyByLang: Record<
+    string,
+    {
+      successTitle: string;
+      failedTitle: string;
+      successDesc: string;
+      failedDesc: string;
+      statusLabel: string;
+    }
+  > = {
+    en: {
+      successTitle: "Payment received",
+      failedTitle: "Payment not completed",
+      successDesc: "If the provider already sent SUCCESS callback, units will appear in your balance shortly.",
+      failedDesc: "Please try again or use another method.",
+      statusLabel: "Status",
+    },
+    ru: {
+      successTitle: "Оплата получена",
+      failedTitle: "Платёж не завершён",
+      successDesc: "Если провайдер уже отправил callback SUCCESS, юниты скоро появятся на балансе.",
+      failedDesc: "Попробуйте снова или используйте другой способ оплаты.",
+      statusLabel: "Статус",
+    },
+    es: {
+      successTitle: "Pago recibido",
+      failedTitle: "Pago no completado",
+      successDesc: "Si el proveedor ya envió el callback SUCCESS, las unidades aparecerán pronto en tu saldo.",
+      failedDesc: "Inténtalo de nuevo o usa otro método de pago.",
+      statusLabel: "Estado",
+    },
+    fr: {
+      successTitle: "Paiement reçu",
+      failedTitle: "Paiement non finalisé",
+      successDesc: "Si le fournisseur a déjà envoyé le callback SUCCESS, les unités apparaîtront bientôt sur votre solde.",
+      failedDesc: "Réessayez ou utilisez une autre méthode de paiement.",
+      statusLabel: "Statut",
+    },
+    de: {
+      successTitle: "Zahlung erhalten",
+      failedTitle: "Zahlung nicht abgeschlossen",
+      successDesc: "Wenn der Anbieter bereits den SUCCESS-Callback gesendet hat, erscheinen die Einheiten in Kürze in deinem Guthaben.",
+      failedDesc: "Bitte versuche es erneut oder nutze eine andere Zahlungsmethode.",
+      statusLabel: "Status",
+    },
+    pt: {
+      successTitle: "Pagamento recebido",
+      failedTitle: "Pagamento não concluído",
+      successDesc: "Se o provedor já enviou o callback SUCCESS, as unidades aparecerão em breve no seu saldo.",
+      failedDesc: "Tente novamente ou use outro método de pagamento.",
+      statusLabel: "Status",
+    },
+    zh: {
+      successTitle: "支付已收到",
+      failedTitle: "支付未完成",
+      successDesc: "如果服务商已发送 SUCCESS 回调，单位很快会到账。",
+      failedDesc: "请重试或使用其他支付方式。",
+      statusLabel: "状态",
+    },
+    tr: {
+      successTitle: "Odeme alindi",
+      failedTitle: "Odeme tamamlanmadi",
+      successDesc: "Saglayici SUCCESS callback gonderdiyse birimleriniz kisa surede bakiyenize yansir.",
+      failedDesc: "Lutfen tekrar deneyin veya baska bir odeme yontemi kullanin.",
+      statusLabel: "Durum",
+    },
+    id: {
+      successTitle: "Pembayaran diterima",
+      failedTitle: "Pembayaran belum selesai",
+      successDesc: "Jika penyedia sudah mengirim callback SUCCESS, unit akan segera masuk ke saldo Anda.",
+      failedDesc: "Silakan coba lagi atau gunakan metode pembayaran lain.",
+      statusLabel: "Status",
+    },
+  };
+  const c = copyByLang[language] ?? copyByLang.en;
+  const title = isSuccess ? c.successTitle : c.failedTitle;
   const desc = isSuccess
-    ? "If the provider already sent SUCCESS callback, units will appear in your balance shortly."
-    : `Please try again or use another method.${payloadStatus ? ` Status: ${payloadStatus}` : ""}`;
+    ? c.successDesc
+    : `${c.failedDesc}${payloadStatus ? ` ${c.statusLabel}: ${payloadStatus}` : ""}`;
 
   return (
     <div className="max-w-lg mx-auto px-3 sm:px-4 py-6 sm:py-10">
