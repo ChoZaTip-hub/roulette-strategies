@@ -19,6 +19,7 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import { Skeleton } from "@/components/ui/skeleton";
 import { KeyRound, Mail, Smartphone, Loader2, Users, Copy, Link2, Settings } from "lucide-react";
+import { ReferralProgramPyramid } from "@/components/referral-program-pyramid";
 
 function buildReferralRegistrationUrl(referralCode: string): string {
   const params = new URLSearchParams({ tab: "register", ref: referralCode });
@@ -353,6 +354,7 @@ export default function AccountPage() {
                 </p>
               </div>
             </div>
+            <ReferralProgramPyramid />
             <p className="text-xs text-muted-foreground leading-relaxed border-t pt-3">{a.referralTierNote}</p>
           </CardContent>
         </Card>
