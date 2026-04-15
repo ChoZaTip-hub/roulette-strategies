@@ -165,7 +165,9 @@ export default function PaymentCheckoutPage() {
             <p className="text-2xl font-display font-bold casino-gold-text">
               +{units} {t.topup.units}
             </p>
-            <p className="text-[11px] sm:text-xs text-muted-foreground leading-snug px-1">{t.billing.unitUsdParity}</p>
+            <p className="text-[11px] sm:text-xs text-muted-foreground leading-snug px-1">
+              {method === "CARD" ? t.billing.unitIdrParity : t.billing.unitUsdParity}
+            </p>
           </div>
 
           <div>

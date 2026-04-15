@@ -23,6 +23,8 @@ export const translationsTr = {
   billing: {
     unitUsdParity:
       "1 birim = 1 USD. Ödeme sayfasında tutar ABD doları olarak gösterilir; bakiyenize aynı miktarda birim eklenir.",
+    unitIdrParity:
+      "1 birim = 18200 IDR: Ödeme sayfasında tutar IDR olarak gösterilir; bakiyenize aynı sayıda birim eklenir.",
   },
   auth: {
     signIn: "Giriş yap",
