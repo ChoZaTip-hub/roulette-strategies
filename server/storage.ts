@@ -312,6 +312,30 @@ export interface IStorage {
 }
 
 class DatabaseStorage implements IStorage {
+  private siteSettingsColumnsEnsured = false;
+
+  /**
+   * Backward-compatible guard:
+   * some deployments may run new app code before SQL migration 012.
+   * Ensure columns exist so /api/admin/settings doesn't fail on SELECT.
+   */
+  private async ensureSiteSettingsColumns(): Promise<void> {
+    if (this.siteSettingsColumnsEnsured) return;
+    await db.execute(
+      sql`ALTER TABLE site_settings ADD COLUMN IF NOT EXISTS min_units_purchase_card integer NOT NULL DEFAULT 10`,
+    );
+    await db.execute(
+      sql`ALTER TABLE site_settings ADD COLUMN IF NOT EXISTS min_units_purchase_crypto integer NOT NULL DEFAULT 10`,
+    );
+    await db.execute(sql`
+      UPDATE site_settings
+      SET
+        min_units_purchase_card = COALESCE(min_units_purchase_card, min_units_purchase),
+        min_units_purchase_crypto = COALESCE(min_units_purchase_crypto, min_units_purchase)
+    `);
+    this.siteSettingsColumnsEnsured = true;
+  }
+
   async getUser(id: number): Promise<User | undefined> {
     const [user] = await db.select().from(users).where(eq(users.id, id));
     return user;
@@ -824,6 +848,7 @@ class DatabaseStorage implements IStorage {
   }
 
   async getSettings(): Promise<SiteSettings> {
+    await this.ensureSiteSettingsColumns();
     const [settings] = await db.select().from(siteSettings);
     if (!settings) {
       const [created] = await db.insert(siteSettings).values({}).returning();
