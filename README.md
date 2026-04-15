@@ -84,7 +84,7 @@ Configure the create-order API and the **callback** used to confirm top-ups.
 |----------|---------|
 | `ESMARTLINK_USERNAME` | Basic auth user for `POST …/api/payment/create-order` |
 | `ESMARTLINK_PASSWORD` | Basic auth password |
-| `ESMARTLINK_CARD_CHANNEL` | Channel id (e.g. `VA_CIMB`) |
+| `ESMARTLINK_CARD_CHANNEL` | **Exact** channel code Pakar assigned to your merchant (from their dashboard / docs). Wrong value → API error **Payment Channel Not Found** (e.g. `CC_VISA` only works if that channel is enabled for your account and environment). |
 | `ESMARTLINK_BASE_URL` | Default `https://payment-service-sbx.pakar-digital.com` |
 | `ESMARTLINK_AMOUNT_MULTIPLIER` | **IDR per 1 site unit** sent as Pakar `amount` (default **`18200`**). Example: 10 units → `amount` **182000** (rupiah). Override if the acquirer rate changes. |
 | `ESMARTLINK_EMAIL_CREDENTIAL` | **Merchant `email_credential`** used to verify callback signatures (alias: `ESMARTLINK_WEBHOOK_SECRET`) |
@@ -101,6 +101,8 @@ Configure the create-order API and the **callback** used to confirm top-ups.
 Set `APP_PUBLIC_URL` / `RENDER_EXTERNAL_URL` so the server builds the same origin users use in the browser.
 
 **Callback body** (JSON): outer `status` / `code` / `message` plus nested `data` with `order_id`, `amount`, `channel`, `transaction_time`, `transaction_id`, `signature`, etc.
+
+**Troubleshooting — `Payment Channel Not Found`:** Pakar returns this when `ESMARTLINK_CARD_CHANNEL` does not match a channel enabled for your merchant, or when sandbox credentials are used with a production base URL (or the reverse). Copy the channel identifier from the Pakar merchant panel; do not guess codes like `CC_VISA` unless Pakar confirmed them for your integration.
 
 **Signature:** `data.signature` is hex-encoded **SHA256** of the concatenation (no separators):
 

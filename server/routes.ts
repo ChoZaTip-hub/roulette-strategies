@@ -1618,8 +1618,16 @@ export async function registerRoutes(
       });
       const providerMessage =
         esObj && typeof esObj.message === "string" ? esObj.message : null;
+      const channelNotFound =
+        typeof providerMessage === "string" &&
+        providerMessage.toLowerCase().includes("payment channel not found");
+      const message = channelNotFound
+        ? `Esmartlink: channel "${cardChannel}" is not enabled for this merchant or environment. Set ESMARTLINK_CARD_CHANNEL to the exact channel code from your Pakar dashboard; use the same environment (sandbox vs production) as ESMARTLINK_BASE_URL and your API credentials.`
+        : providerMessage
+          ? `Failed to create Esmartlink payment: ${providerMessage}`
+          : "Failed to create Esmartlink payment";
       return res.status(502).json({
-        message: providerMessage ? `Failed to create Esmartlink payment: ${providerMessage}` : "Failed to create Esmartlink payment",
+        message,
         details: esData,
       });
     } catch (err) {
