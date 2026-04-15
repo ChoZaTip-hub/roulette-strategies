@@ -89,7 +89,7 @@ Configure the create-order API and the **callback** used to confirm top-ups.
 | `ESMARTLINK_BASE_URL` | Default `https://payment-service-sbx.pakar-digital.com` |
 | `ESMARTLINK_AMOUNT_MULTIPLIER` | **IDR per 1 site unit** sent as Pakar `amount` (default **`18200`**). Example: 10 units → `amount` **182000** (rupiah). Override if the acquirer rate changes. |
 | `ESMARTLINK_EMAIL_CREDENTIAL` | **Merchant `email_credential`** used to verify callback signatures (alias: `ESMARTLINK_WEBHOOK_SECRET`) |
-| `ESMARTLINK_REQUEST_TYPE` | `json` or `payment-page` (default **`payment-page`**). `payment-page` → provider returns `data.payment_url` (redirect). `json` → VA/QRIS response with `data.payment_details` (no URL); checkout page shows code / QR. |
+| `ESMARTLINK_REQUEST_TYPE` | Default **`payment-page`**: Pakar must return **`data.payment_url`**; checkout **redirects** to that hosted payment page. If the API responds without `payment_url` (e.g. VA-only payload), use a channel/product that exposes a hosted URL or ask Pakar — this app does not collect VA numbers on-site. |
 | `ESMARTLINK_PAYMENT_MODE` | Optional. For VA: **`CLOSE`** (default) = fixed IDR amount (unit top-up). **`OPEN`** = Pakar requires order `amount` **0** (open/variable flows only). Omit or use `CLOSE` for normal top-ups. |
 | `ESMARTLINK_EXPIRED_TIME` | Optional. ISO 8601 expiry, or empty string `""` if unset (default empty). |
 

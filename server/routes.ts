@@ -1584,29 +1584,15 @@ export async function registerRoutes(
         });
       }
 
-      // type "json": VA / QRIS — no payment_url; return instructions for client.
-      const pdRaw = data?.payment_details;
-      const pd = pdRaw && typeof pdRaw === "object" ? (pdRaw as Record<string, unknown>) : null;
-      if (apiOk && data && !paymentUrl && (transactionId || pd)) {
-        await persistTxNote();
-        return res.json({
-          payUrl: null,
-          orderId,
-          mode: "json",
-          transactionId: transactionId ?? null,
-          provider: {
-            channel: data.channel,
-            payment_details: pd
-              ? {
-                  amount: pd.amount,
-                  expired_time: pd.expired_time,
-                  transaction_description: pd.transaction_description,
-                  payment_code: typeof pd.payment_code === "string" ? pd.payment_code : undefined,
-                  qr_string: typeof pd.qr_string === "string" ? pd.qr_string : undefined,
-                  payment_system: pd.payment_system,
-                }
-              : null,
-          },
+      // Hosted checkout only: we require `data.payment_url` for redirect. If Pakar returns only VA/QR details, use a channel that exposes payment_url for `type: payment-page`, or ask Pakar.
+      if (apiOk && data && !paymentUrl) {
+        await storage.expireTopupById(pending.id, {
+          note: `Esmartlink create no payment_url esmartlink:order:${orderId}`,
+        });
+        return res.status(502).json({
+          message:
+            "Esmartlink: hosted payment URL (payment_url) was not returned. Checkout only redirects to the provider page. Use create-order type payment-page (default) and a channel that returns payment_url, or contact Pakar to enable hosted checkout for your merchant.",
+          details: esData,
         });
       }
 

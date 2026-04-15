@@ -14,18 +14,6 @@ type BillingMinUnits = {
   minUnitsPurchaseCrypto: number;
 };
 
-type EsmartlinkJsonProvider = {
-  channel?: unknown;
-  payment_details: {
-    amount?: unknown;
-    expired_time?: unknown;
-    transaction_description?: unknown;
-    payment_code?: string;
-    qr_string?: string;
-    payment_system?: unknown;
-  } | null;
-};
-
 export default function PaymentCheckoutPage() {
   const { t } = useI18n();
   const pc = t.paymentCheckout;
@@ -52,7 +40,6 @@ export default function PaymentCheckoutPage() {
   const [configHint, setConfigHint] = useState(false);
   const [cryptoLoading, setCryptoLoading] = useState(false);
   const [cardLoading, setCardLoading] = useState(false);
-  const [esmartlinkProvider, setEsmartlinkProvider] = useState<EsmartlinkJsonProvider | null>(null);
 
   if (!Number.isFinite(units) || units < minContinue) {
     return (
@@ -111,7 +98,6 @@ export default function PaymentCheckoutPage() {
 
   const handleCardClick = async () => {
     setCardError(null);
-    setEsmartlinkProvider(null);
     setCardLoading(true);
     try {
       const res = await fetch("/api/payments/esmartlink/create", {
@@ -122,16 +108,11 @@ export default function PaymentCheckoutPage() {
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        // Use server `message` only — it already includes provider context; appending `details.message` duplicated text (e.g. "Payment Channel Not Found").
         setCardError(typeof data.message === "string" && data.message ? data.message : pc.cardUnavailable);
         return;
       }
       if (typeof data.payUrl === "string" && data.payUrl) {
         window.location.href = data.payUrl;
-        return;
-      }
-      if (data.mode === "json" && data.provider && typeof data.provider === "object") {
-        setEsmartlinkProvider(data.provider as EsmartlinkJsonProvider);
         return;
       }
       setCardError(pc.cardUnavailable);
@@ -173,7 +154,6 @@ export default function PaymentCheckoutPage() {
               value={method}
               onValueChange={(v) => {
                 setMethod(v === "CRYPTO" ? "CRYPTO" : "CARD");
-                setEsmartlinkProvider(null);
               }}
               className="grid grid-cols-1 gap-2"
             >
@@ -201,36 +181,6 @@ export default function PaymentCheckoutPage() {
                 <Alert variant="destructive">
                   <AlertTitle>{pc.cardUnavailable}</AlertTitle>
                   <AlertDescription className="text-sm mt-1">{cardError}</AlertDescription>
-                </Alert>
-              ) : null}
-              {esmartlinkProvider?.payment_details &&
-              (esmartlinkProvider.payment_details.payment_code || esmartlinkProvider.payment_details.qr_string) ? (
-                <Alert className="border-amber-500/30 bg-amber-500/5">
-                  <AlertTitle className="text-sm">{pc.payCard}</AlertTitle>
-                  <AlertDescription className="text-sm mt-2 space-y-3">
-                    <p className="text-muted-foreground">{pc.esmartlinkJsonHint}</p>
-                    {esmartlinkProvider.payment_details.expired_time ? (
-                      <p className="text-xs text-muted-foreground">
-                        {String(esmartlinkProvider.payment_details.expired_time)}
-                      </p>
-                    ) : null}
-                    {esmartlinkProvider.payment_details.payment_code ? (
-                      <div>
-                        <Label className="text-xs text-muted-foreground">{pc.esmartlinkVaCode}</Label>
-                        <pre className="mt-1 p-2 rounded-md bg-muted/50 text-sm font-mono overflow-x-auto">
-                          {esmartlinkProvider.payment_details.payment_code}
-                        </pre>
-                      </div>
-                    ) : null}
-                    {esmartlinkProvider.payment_details.qr_string ? (
-                      <div>
-                        <Label className="text-xs text-muted-foreground">{pc.esmartlinkQrString}</Label>
-                        <pre className="mt-1 p-2 rounded-md bg-muted/50 text-[10px] sm:text-xs font-mono whitespace-pre-wrap break-all max-h-40 overflow-y-auto">
-                          {esmartlinkProvider.payment_details.qr_string}
-                        </pre>
-                      </div>
-                    ) : null}
-                  </AlertDescription>
                 </Alert>
               ) : null}
               <Button
