@@ -834,9 +834,15 @@ class DatabaseStorage implements IStorage {
 
   async updateSettings(data: Partial<SiteSettings>): Promise<SiteSettings> {
     const current = await this.getSettings();
+    const payload: Partial<SiteSettings> = { ...data };
+    if (payload.minUnitsPurchaseCard !== undefined || payload.minUnitsPurchaseCrypto !== undefined) {
+      const card = payload.minUnitsPurchaseCard ?? current.minUnitsPurchaseCard;
+      const crypto = payload.minUnitsPurchaseCrypto ?? current.minUnitsPurchaseCrypto;
+      payload.minUnitsPurchase = Math.min(Math.max(1, card), Math.max(1, crypto));
+    }
     const [updated] = await db
       .update(siteSettings)
-      .set(data)
+      .set(payload)
       .where(eq(siteSettings.id, current.id))
       .returning();
     return updated;

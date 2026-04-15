@@ -198,7 +198,10 @@ export type AdminRuleTableRule = typeof adminRuleTableRules.$inferSelect;
 export const siteSettings = pgTable("site_settings", {
   id: serial("id").primaryKey(),
   ethPerUnit: real("eth_per_unit").notNull().default(0.001),
+  /** @deprecated Use minUnitsPurchaseCard / minUnitsPurchaseCrypto; kept for DB compatibility */
   minUnitsPurchase: integer("min_units_purchase").notNull().default(10),
+  minUnitsPurchaseCard: integer("min_units_purchase_card").notNull().default(10),
+  minUnitsPurchaseCrypto: integer("min_units_purchase_crypto").notNull().default(10),
   availableStrategiesPercent: integer("available_strategies_percent").notNull().default(50),
   dailyResetTimeUtc: text("daily_reset_time_utc").notNull().default("00:00"),
   freeStrategyWinLimit: integer("free_strategy_win_limit").notNull().default(50),

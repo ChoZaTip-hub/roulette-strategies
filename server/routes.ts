@@ -1214,6 +1214,14 @@ export async function registerRoutes(
 
   app.post("/api/topups", requireAuth, async (req, res, next) => {
     try {
+      // Legacy endpoint that credited the wallet immediately (no payment gateway).
+      // Disabled in production — real top-ups must go through Esmartlink / DV.net flows.
+      if (process.env.ALLOW_UNSAFE_DIRECT_TOPUPS !== "true") {
+        return res.status(403).json({
+          message:
+            "Direct top-up is disabled. Use the payment page (/payment) to add units after card or crypto payment.",
+        });
+      }
       const { unitsAmount, paymentMethod, cardBrand, cardLast4 } = req.body;
       if (!unitsAmount || unitsAmount < 10) {
         return res.status(400).json({ message: "Minimum 10 units" });
@@ -1245,6 +1253,19 @@ export async function registerRoutes(
     } catch (err) { next(err); }
   });
 
+  /** Public minimum unit amounts for card vs crypto (checkout + top-up page). */
+  app.get("/api/billing/min-units", async (_req, res, next) => {
+    try {
+      const s = await storage.getSettings();
+      res.json({
+        minUnitsPurchaseCard: Math.max(1, s.minUnitsPurchaseCard),
+        minUnitsPurchaseCrypto: Math.max(1, s.minUnitsPurchaseCrypto),
+      });
+    } catch (err) {
+      next(err);
+    }
+  });
+
   /**
    * Creates a DV.net payment wallet and returns pay_url.
    * store_external_id MUST be the logged-in user's id (string) so
@@ -1267,6 +1288,20 @@ export async function registerRoutes(
         amount: z.union([z.string().min(1), z.number()]),
       });
       const parsedBody = bodySchema.parse(req.body);
+
+      const settings = await storage.getSettings();
+      const minCrypto = Math.max(1, settings.minUnitsPurchaseCrypto);
+      const rawAmt = parsedBody.amount;
+      const units =
+        typeof rawAmt === "string"
+          ? parseInt(String(rawAmt).trim(), 10)
+          : Math.floor(Number(rawAmt));
+      if (!Number.isFinite(units) || units < minCrypto) {
+        return res.status(400).json({
+          message: `Minimum crypto top-up is ${minCrypto} units`,
+        });
+      }
+
       const storeExternalId = String(req.user!.id);
 
       const payStorePrefix = process.env.DVNET_PAY_STORE_PREFIX?.trim().replace(/\/$/, "");
@@ -1274,7 +1309,7 @@ export async function registerRoutes(
         const u = new URL(`${payStorePrefix}/${encodeURIComponent(storeExternalId)}`);
         // DV.net "form without API" demo passes the payment amount via URL query params.
         // We set it so that user's chosen units == amount in USD (1:1).
-        u.searchParams.set("amount", String(parsedBody.amount));
+        u.searchParams.set("amount", String(units));
         u.searchParams.set("store_external_id", storeExternalId);
         const origin = resolvePublicAppOrigin() ?? resolveRequestOrigin(req);
         if (origin) {
@@ -1299,7 +1334,7 @@ export async function registerRoutes(
       const origin = resolvePublicAppOrigin() ?? resolveRequestOrigin(req);
       const returnUrls = origin ? buildCryptoReturnUrls(origin) : null;
       const walletPayload: Record<string, unknown> = {
-        amount: parsedBody.amount,
+        amount: units,
         store_external_id: storeExternalId,
       };
       if (returnUrls) {
@@ -1372,9 +1407,17 @@ export async function registerRoutes(
   app.post("/api/payments/esmartlink/create", requireAuth, async (req, res, next) => {
     try {
       const bodySchema = z.object({
-        amount: z.coerce.number().int().min(10),
+        amount: z.coerce.number().int().min(1),
       });
       const body = bodySchema.parse(req.body ?? {});
+
+      const settings = await storage.getSettings();
+      const minCard = Math.max(1, settings.minUnitsPurchaseCard);
+      if (body.amount < minCard) {
+        return res.status(400).json({
+          message: `Minimum card top-up is ${minCard} units`,
+        });
+      }
 
       const username = process.env.ESMARTLINK_USERNAME?.trim();
       const password = process.env.ESMARTLINK_PASSWORD?.trim();

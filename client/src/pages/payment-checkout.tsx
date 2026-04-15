@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { Link, useLocation } from "wouter";
 import { useI18n } from "@/lib/i18n";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -7,6 +8,11 @@ import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { ArrowLeft, CreditCard, Loader2, Wallet } from "lucide-react";
+
+type BillingMinUnits = {
+  minUnitsPurchaseCard: number;
+  minUnitsPurchaseCrypto: number;
+};
 
 export default function PaymentCheckoutPage() {
   const { t } = useI18n();
@@ -20,15 +26,27 @@ export default function PaymentCheckoutPage() {
     return Number.isFinite(n) ? n : NaN;
   }, [loc]);
 
+  const { data: minUnits } = useQuery<BillingMinUnits>({
+    queryKey: ["/api/billing/min-units"],
+    placeholderData: { minUnitsPurchaseCard: 10, minUnitsPurchaseCrypto: 10 },
+  });
+  const cardMin = minUnits?.minUnitsPurchaseCard ?? 10;
+  const cryptoMin = minUnits?.minUnitsPurchaseCrypto ?? 10;
+  const minContinue = Math.min(cardMin, cryptoMin);
+
   const [method, setMethod] = useState<"CARD" | "CRYPTO">("CARD");
   const [cryptoError, setCryptoError] = useState<string | null>(null);
   const [cardError, setCardError] = useState<string | null>(null);
   const [configHint, setConfigHint] = useState(false);
+  const [cryptoLoading, setCryptoLoading] = useState(false);
+  const [cardLoading, setCardLoading] = useState(false);
 
-  if (!Number.isFinite(units) || units < 10) {
+  if (!Number.isFinite(units) || units < minContinue) {
     return (
       <div className="max-w-lg mx-auto px-3 py-8 text-center">
-        <p className="text-sm text-muted-foreground mb-4">{pc.invalidAmount}</p>
+        <p className="text-sm text-muted-foreground mb-4">
+          {pc.invalidAmount.replace("{min}", String(minContinue))}
+        </p>
         <Button asChild variant="outline">
           <Link href="/payment">{pc.back}</Link>
         </Button>
@@ -68,9 +86,6 @@ export default function PaymentCheckoutPage() {
       setCryptoError(pc.dvnetError);
     }
   };
-
-  const [cryptoLoading, setCryptoLoading] = useState(false);
-  const [cardLoading, setCardLoading] = useState(false);
 
   const handleCryptoClick = async () => {
     setCryptoLoading(true);
@@ -157,13 +172,22 @@ export default function PaymentCheckoutPage() {
 
           {method === "CARD" && (
             <div className="space-y-3">
+              {units < cardMin ? (
+                <p className="text-xs text-muted-foreground">
+                  {pc.minForCard.replace("{n}", String(cardMin))}
+                </p>
+              ) : null}
               {cardError ? (
                 <Alert variant="destructive">
                   <AlertTitle>{pc.cardUnavailable}</AlertTitle>
                   <AlertDescription className="text-sm mt-1">{cardError}</AlertDescription>
                 </Alert>
               ) : null}
-              <Button className="w-full" disabled={cardLoading} onClick={handleCardClick}>
+              <Button
+                className="w-full"
+                disabled={cardLoading || units < cardMin}
+                onClick={handleCardClick}
+              >
                 {cardLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : pc.confirmCard}
               </Button>
             </div>
@@ -171,6 +195,11 @@ export default function PaymentCheckoutPage() {
 
           {method === "CRYPTO" && (
             <div className="space-y-3">
+              {units < cryptoMin ? (
+                <p className="text-xs text-muted-foreground">
+                  {pc.minForCrypto.replace("{n}", String(cryptoMin))}
+                </p>
+              ) : null}
               <p className="text-xs text-muted-foreground">{pc.cryptoHint}</p>
               {configHint && (
                 <Alert variant="destructive" className="border-amber-600/40 bg-amber-950/20">
@@ -184,7 +213,11 @@ export default function PaymentCheckoutPage() {
                   <AlertDescription className="text-sm mt-1">{cryptoError}</AlertDescription>
                 </Alert>
               )}
-              <Button className="w-full" disabled={cryptoLoading} onClick={handleCryptoClick}>
+              <Button
+                className="w-full"
+                disabled={cryptoLoading || units < cryptoMin}
+                onClick={handleCryptoClick}
+              >
                 {cryptoLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : pc.continueCrypto}
               </Button>
             </div>

@@ -11,6 +11,11 @@ import { Label } from "@/components/ui/label";
 import { History, Plus, Coins, Wallet } from "lucide-react";
 import type { Wallet as WalletType, UnitTopup } from "@shared/schema";
 
+type BillingMinUnits = {
+  minUnitsPurchaseCard: number;
+  minUnitsPurchaseCrypto: number;
+};
+
 export default function TopupPage() {
   const [, navigate] = useLocation();
   const { t } = useI18n();
@@ -20,13 +25,22 @@ export default function TopupPage() {
     queryKey: ["/api/wallet"],
   });
 
+  const { data: minUnits } = useQuery<BillingMinUnits>({
+    queryKey: ["/api/billing/min-units"],
+    placeholderData: { minUnitsPurchaseCard: 10, minUnitsPurchaseCrypto: 10 },
+  });
+
   const { data: topups, isLoading: topupsLoading } = useQuery<UnitTopup[]>({
     queryKey: ["/api/topups"],
   });
 
+  const cardMin = minUnits?.minUnitsPurchaseCard ?? 10;
+  const cryptoMin = minUnits?.minUnitsPurchaseCrypto ?? 10;
+  const minToContinue = Math.min(cardMin, cryptoMin);
+
   const goToCheckout = () => {
     const n = parseInt(amount, 10);
-    if (!Number.isFinite(n) || n < 10) return;
+    if (!Number.isFinite(n) || n < minToContinue) return;
     navigate(`/payment/checkout?amount=${n}`);
   };
 
@@ -75,20 +89,25 @@ export default function TopupPage() {
               <Input
                 id="amount"
                 type="number"
-                min="10"
+                min={minToContinue}
                 value={amount}
                 onChange={(e) => setAmount(e.target.value)}
                 data-testid="input-topup-amount"
               />
               <Button
                 onClick={goToCheckout}
-                disabled={parseInt(amount, 10) < 10}
+                disabled={parseInt(amount, 10) < minToContinue}
                 data-testid="button-topup-submit"
               >
                 <Plus className="h-4 w-4" />
               </Button>
             </div>
-            <p className="text-[10px] sm:text-xs text-muted-foreground mt-2">{t.topup.minimum}</p>
+            <p className="text-[10px] sm:text-xs text-muted-foreground mt-2">
+              {t.topup.minimumByPayment
+                .replace("{min}", String(minToContinue))
+                .replace("{card}", String(cardMin))
+                .replace("{crypto}", String(cryptoMin))}
+            </p>
             <div className="flex flex-wrap gap-1.5 sm:gap-2 mt-3">
               {[50, 100, 250, 500, 1000].map((v) => (
                 <Button

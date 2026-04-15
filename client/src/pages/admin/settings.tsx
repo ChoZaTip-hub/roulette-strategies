@@ -24,7 +24,8 @@ import { useI18n } from "@/lib/i18n";
 
 const settingsFormSchema = z.object({
   ethPerUnit: z.coerce.number().min(0.0001),
-  minUnitsPurchase: z.coerce.number().int().min(1),
+  minUnitsPurchaseCard: z.coerce.number().int().min(1),
+  minUnitsPurchaseCrypto: z.coerce.number().int().min(1),
   dailyResetTimeUtc: z.string(),
 });
 
@@ -42,7 +43,8 @@ export default function AdminSettings() {
     resolver: zodResolver(settingsFormSchema),
     defaultValues: {
       ethPerUnit: 0.001,
-      minUnitsPurchase: 10,
+      minUnitsPurchaseCard: 10,
+      minUnitsPurchaseCrypto: 10,
       dailyResetTimeUtc: "00:00",
     },
   });
@@ -51,7 +53,8 @@ export default function AdminSettings() {
     if (settings) {
       form.reset({
         ethPerUnit: settings.ethPerUnit,
-        minUnitsPurchase: settings.minUnitsPurchase,
+        minUnitsPurchaseCard: settings.minUnitsPurchaseCard,
+        minUnitsPurchaseCrypto: settings.minUnitsPurchaseCrypto,
         dailyResetTimeUtc: settings.dailyResetTimeUtc,
       });
     }
@@ -108,12 +111,25 @@ export default function AdminSettings() {
                 />
                 <FormField
                   control={form.control}
-                  name="minUnitsPurchase"
+                  name="minUnitsPurchaseCard"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>{t.adminSettings.minUnitsPurchase}</FormLabel>
+                      <FormLabel>{t.adminSettings.minUnitsPurchaseCard}</FormLabel>
                       <FormControl>
-                        <Input type="number" data-testid="input-min-units" {...field} />
+                        <Input type="number" data-testid="input-min-units-card" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="minUnitsPurchaseCrypto"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>{t.adminSettings.minUnitsPurchaseCrypto}</FormLabel>
+                      <FormControl>
+                        <Input type="number" data-testid="input-min-units-crypto" {...field} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
