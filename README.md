@@ -84,7 +84,8 @@ Configure the create-order API and the **callback** used to confirm top-ups.
 |----------|---------|
 | `ESMARTLINK_USERNAME` | Basic auth user for `POST …/api/payment/create-order` |
 | `ESMARTLINK_PASSWORD` | Basic auth password |
-| `ESMARTLINK_CARD_CHANNEL` | **Exact** channel code Pakar assigned to your merchant (from their dashboard / docs). Wrong value → API error **Payment Channel Not Found** (e.g. `CC_VISA` only works if that channel is enabled for your account and environment). |
+| `ESMARTLINK_CHANNEL` | **Exact** channel code Pakar enabled for your merchant (dashboard / integration email). Preferred name; see alias below. |
+| `ESMARTLINK_CARD_CHANNEL` | Alias of **`ESMARTLINK_CHANNEL`** (same value). Historically named “card” but used for any Pakar channel (VA, QRIS, card, etc.). |
 | `ESMARTLINK_BASE_URL` | Default `https://payment-service-sbx.pakar-digital.com` |
 | `ESMARTLINK_AMOUNT_MULTIPLIER` | **IDR per 1 site unit** sent as Pakar `amount` (default **`18200`**). Example: 10 units → `amount` **182000** (rupiah). Override if the acquirer rate changes. |
 | `ESMARTLINK_EMAIL_CREDENTIAL` | **Merchant `email_credential`** used to verify callback signatures (alias: `ESMARTLINK_WEBHOOK_SECRET`) |
@@ -102,7 +103,12 @@ Set `APP_PUBLIC_URL` / `RENDER_EXTERNAL_URL` so the server builds the same origi
 
 **Callback body** (JSON): outer `status` / `code` / `message` plus nested `data` with `order_id`, `amount`, `channel`, `transaction_time`, `transaction_id`, `signature`, etc.
 
-**Troubleshooting — `Payment Channel Not Found`:** Pakar returns this when `ESMARTLINK_CARD_CHANNEL` does not match a channel enabled for your merchant, or when sandbox credentials are used with a production base URL (or the reverse). Copy the channel identifier from the Pakar merchant panel; do not guess codes like `CC_VISA` unless Pakar confirmed them for your integration.
+**Troubleshooting — `Payment Channel Not Found` (code 2):**
+
+1. **Wrong channel string** — Use only codes Pakar shows for *your* merchant (not examples from docs).
+2. **Sandbox vs production mismatch** — `ESMARTLINK_BASE_URL` must match your credentials: sandbox host (e.g. `payment-service-sbx…`) with sandbox Basic Auth user/password; production host with production credentials. Mixing them often rejects *every* channel, including `VA_CIMB`.
+3. **Channels not provisioned** — If Pakar never enabled VA/card for your contract, no code will work until they activate channels on their side.
+4. **Ask Pakar** — Send them your merchant ID, the exact `ESMARTLINK_BASE_URL` you use, and ask for the list of enabled `channel` codes and the correct environment.
 
 **Signature:** `data.signature` is hex-encoded **SHA256** of the concatenation (no separators):
 

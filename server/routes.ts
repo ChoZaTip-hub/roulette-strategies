@@ -1451,7 +1451,9 @@ export async function registerRoutes(
 
       const username = process.env.ESMARTLINK_USERNAME?.trim();
       const password = process.env.ESMARTLINK_PASSWORD?.trim();
-      const cardChannel = process.env.ESMARTLINK_CARD_CHANNEL?.trim();
+      /** Pakar payment channel id (VA, card, etc.). Prefer `ESMARTLINK_CHANNEL`; `ESMARTLINK_CARD_CHANNEL` is a legacy alias. */
+      const cardChannel =
+        process.env.ESMARTLINK_CHANNEL?.trim() || process.env.ESMARTLINK_CARD_CHANNEL?.trim();
       /** IDR per 1 site unit for Pakar card flow (rupiah sent as `amount`). Override with ESMARTLINK_AMOUNT_MULTIPLIER. */
       const amountMultiplierRaw = process.env.ESMARTLINK_AMOUNT_MULTIPLIER?.trim();
       const amountMultiplierParsed = Number(amountMultiplierRaw || "18200");
@@ -1470,7 +1472,8 @@ export async function registerRoutes(
       const expiredTime = process.env.ESMARTLINK_EXPIRED_TIME?.trim() ?? "";
       if (!username || !password || !cardChannel) {
         return res.status(503).json({
-          message: "Esmartlink is not configured: set ESMARTLINK_USERNAME, ESMARTLINK_PASSWORD, ESMARTLINK_CARD_CHANNEL",
+          message:
+            "Esmartlink is not configured: set ESMARTLINK_USERNAME, ESMARTLINK_PASSWORD, and ESMARTLINK_CHANNEL (or ESMARTLINK_CARD_CHANNEL)",
         });
       }
 
@@ -1606,6 +1609,7 @@ export async function registerRoutes(
       console.error("[esmartlink] create-order failed", {
         status: esRes.status,
         orderId,
+        baseUrl,
         channel: cardChannel,
         requestType,
         amount: body.amount,
@@ -1622,7 +1626,7 @@ export async function registerRoutes(
         typeof providerMessage === "string" &&
         providerMessage.toLowerCase().includes("payment channel not found");
       const message = channelNotFound
-        ? `Esmartlink: channel "${cardChannel}" is not enabled for this merchant or environment. Set ESMARTLINK_CARD_CHANNEL to the exact channel code from your Pakar dashboard; use the same environment (sandbox vs production) as ESMARTLINK_BASE_URL and your API credentials.`
+        ? `Esmartlink: channel "${cardChannel}" was rejected by Pakar (Payment Channel Not Found). Set ESMARTLINK_CHANNEL to a code listed for your merchant in the Pakar dashboard. If several codes (e.g. CC_* and VA_*) all fail, your Basic Auth user/password usually do not match this environment: use the same sandbox vs production host as ESMARTLINK_BASE_URL (${baseUrl}), or ask Pakar support which merchant ID and channels are enabled.`
         : providerMessage
           ? `Failed to create Esmartlink payment: ${providerMessage}`
           : "Failed to create Esmartlink payment";
