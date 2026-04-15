@@ -29,6 +29,7 @@ const PlayPage = lazy(() => import("@/pages/play"));
 const TopupPage = lazy(() => import("@/pages/topup"));
 const PaymentCheckoutPage = lazy(() => import("@/pages/payment-checkout"));
 const PaymentCryptoResultPage = lazy(() => import("@/pages/payment-crypto-result"));
+const TopupResultPage = lazy(() => import("@/pages/topup-result"));
 const AccountPage = lazy(() => import("@/pages/account"));
 const PrivacyPage = lazy(() => import("@/pages/privacy"));
 const TermsPage = lazy(() => import("@/pages/terms"));
@@ -128,6 +129,12 @@ function Router() {
       </Route>
       <Route path="/payment/crypto/result">
         <ProtectedRoute component={PaymentCryptoResultPage} />
+      </Route>
+      <Route path="/topup/success">
+        <TopupResultPage status="success" />
+      </Route>
+      <Route path="/topup/failed">
+        <TopupResultPage status="failed" />
       </Route>
       <Route path="/account">
         <ProtectedRoute component={AccountPage} />

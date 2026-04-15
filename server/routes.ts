@@ -130,6 +130,23 @@ const dvnetSuccessWebhookSchema = z.object({
     store_external_id: z.string().optional(),
   }).optional(),
 });
+const esmartlinkCallbackSchema = z.object({
+  status: z.string().optional(),
+  code: z.union([z.string(), z.number()]).optional(),
+  message: z.string().optional(),
+  data: z.object({
+    transaction_id: z.string().optional(),
+    signature: z.string().optional(),
+    order_id: z.string(),
+    channel: z.string(),
+    payment_code: z.string().optional(),
+    amount: z.union([z.string(), z.number()]),
+    issuer: z.string().optional(),
+    payment_mode: z.string().optional(),
+    transaction_time: z.string(),
+    status: z.string(),
+  }),
+});
 
 const passwordResetStore = new Map<
   string,
@@ -505,6 +522,16 @@ export async function registerRoutes(
   const buildCryptoReturnUrls = (origin: string) => ({
     success: `${origin}/payment/crypto/result?status=success`,
     cancel: `${origin}/payment/crypto/result?status=cancelled`,
+  });
+  const resolveEsmartlinkOrigin = (): string => {
+    const fromEnv = resolvePublicAppOrigin();
+    if (fromEnv) return fromEnv;
+    return "https://your-domain.com";
+  };
+  const buildEsmartlinkReturnUrls = (origin: string) => ({
+    callback: `${origin}/api/payments/esmartlink/callback`,
+    success: `${origin}/topup/success`,
+    failed: `${origin}/topup/failed`,
   });
   const resolveRequestOrigin = (req: Request): string | null => {
     const host = req.get("host");
@@ -1341,6 +1368,146 @@ export async function registerRoutes(
 
   app.post("/api/payments/dvnet/create", requireAuth, createDvnetPaymentWallet);
   app.post("/api/payments/crypto/create", requireAuth, createDvnetPaymentWallet);
+
+  app.post("/api/payments/esmartlink/create", requireAuth, async (req, res, next) => {
+    try {
+      const bodySchema = z.object({
+        amount: z.coerce.number().int().min(10),
+      });
+      const body = bodySchema.parse(req.body ?? {});
+
+      const username = process.env.ESMARTLINK_USERNAME?.trim();
+      const password = process.env.ESMARTLINK_PASSWORD?.trim();
+      const cardChannel = process.env.ESMARTLINK_CARD_CHANNEL?.trim();
+      const baseUrl = (process.env.ESMARTLINK_BASE_URL?.trim() || "https://payment-service-sbx.pakar-digital.com").replace(/\/$/, "");
+      if (!username || !password || !cardChannel) {
+        return res.status(503).json({
+          message: "Esmartlink is not configured: set ESMARTLINK_USERNAME, ESMARTLINK_PASSWORD, ESMARTLINK_CARD_CHANNEL",
+        });
+      }
+
+      const user = await storage.getUser(req.user!.id);
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      const orderId = `TOPUP-${user.id}-${Date.now()}-${Math.floor(Math.random() * 100000)}`;
+      const pending = await storage.createPendingTopup(user.id, body.amount, {
+        paymentMethod: "CARD",
+        note: `Esmartlink pending esmartlink:order:${orderId}`,
+      });
+      const origin = resolveEsmartlinkOrigin();
+      const urls = buildEsmartlinkReturnUrls(origin);
+      const authBasic = Buffer.from(`${username}:${password}`).toString("base64");
+      const payload = {
+        order_id: orderId,
+        amount: body.amount,
+        description: `Top-up ${body.amount} units`,
+        customer: {
+          name: (user.email || user.phone || `user-${user.id}`).slice(0, 120),
+          email: user.email || `user${user.id}@your-domain.com`,
+          phone: user.phone || "0000000000",
+        },
+        item: [
+          {
+            name: `${body.amount} units`,
+            amount: body.amount,
+            qty: 1,
+          },
+        ],
+        channel: [cardChannel],
+        type: "payment-page",
+        callback_url: urls.callback,
+        success_redirect_url: urls.success,
+        failed_redirect_url: urls.failed,
+        return_url: urls.failed,
+      };
+
+      const esRes = await fetch(`${baseUrl}/api/payment/create-order`, {
+        method: "POST",
+        headers: {
+          Authorization: `Basic ${authBasic}`,
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify(payload),
+      });
+      const esData = await esRes.json().catch(() => null);
+      const paymentUrl = esData && typeof esData === "object" ? (esData as any)?.data?.payment_url : null;
+      const transactionId = esData && typeof esData === "object" ? (esData as any)?.data?.transaction_id : null;
+
+      if (!esRes.ok || !paymentUrl || typeof paymentUrl !== "string") {
+        await storage.expireTopupById(pending.id, {
+          note: `Esmartlink create failed esmartlink:order:${orderId}`,
+        });
+        return res.status(502).json({
+          message: "Failed to create Esmartlink payment",
+          details: esData,
+        });
+      }
+
+      if (typeof transactionId === "string" && transactionId.trim()) {
+        await storage.updateTopupNoteById(
+          pending.id,
+          `Esmartlink pending esmartlink:order:${orderId} esmartlink:tx:${transactionId}`,
+        );
+      }
+
+      return res.json({
+        payUrl: paymentUrl,
+        orderId,
+      });
+    } catch (err) {
+      if (err instanceof z.ZodError) {
+        return res.status(400).json({ message: err.errors[0]?.message ?? "Invalid body" });
+      }
+      next(err);
+    }
+  });
+
+  app.post("/api/payments/esmartlink/callback", async (req, res, next) => {
+    try {
+      const parsed = esmartlinkCallbackSchema.parse(req.body ?? {});
+      const secret = process.env.ESMARTLINK_EMAIL_CREDENTIAL?.trim();
+      if (!secret) {
+        return res.status(503).json({ message: "ESMARTLINK_EMAIL_CREDENTIAL is not configured" });
+      }
+
+      const payload = parsed.data;
+      const expectedSignature = crypto
+        .createHash("sha256")
+        .update(`${payload.order_id}${payload.amount}${payload.channel}${payload.transaction_time}${secret}`)
+        .digest("hex");
+      const receivedSignature = (payload.signature || "").toLowerCase();
+      if (!receivedSignature || !safeCompare(receivedSignature, expectedSignature)) {
+        return res.status(401).json({ message: "Invalid signature" });
+      }
+
+      const topup = await storage.getTopupByNoteToken(`esmartlink:order:${payload.order_id}`);
+      if (!topup) {
+        return res.status(404).json({ message: "Top-up not found for order_id" });
+      }
+
+      const paymentStatus = String(payload.status || "").toUpperCase();
+      const txSuffix = payload.transaction_id ? ` esmartlink:tx:${payload.transaction_id}` : "";
+      if (paymentStatus === "SUCCESS") {
+        await storage.confirmTopupById(topup.id, {
+          note: `Esmartlink success esmartlink:order:${payload.order_id}${txSuffix}`,
+        });
+      } else if (["FAILED", "EXPIRED", "CANCELED", "CANCELLED"].includes(paymentStatus)) {
+        await storage.expireTopupById(topup.id, {
+          note: `Esmartlink ${paymentStatus.toLowerCase()} esmartlink:order:${payload.order_id}${txSuffix}`,
+        });
+      }
+
+      return res.json({ ok: true });
+    } catch (err) {
+      if (err instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid callback body", issues: err.issues });
+      }
+      next(err);
+    }
+  });
 
   app.post("/api/dvnet/webhook/mempool", async (req, res, next) => {
     try {

@@ -202,10 +202,18 @@ export interface IStorage {
     amount: number,
     opts?: string | { note?: string; paymentMethod?: UnitTopup["paymentMethod"]; createdByAdminId?: number | null }
   ): Promise<UnitTopup>;
+  createPendingTopup(
+    userId: number,
+    amount: number,
+    opts?: { note?: string; paymentMethod?: UnitTopup["paymentMethod"] }
+  ): Promise<UnitTopup>;
   /** Records a negative ADMIN top-up and debits the wallet; does not trigger referral bonuses. */
   createAdminDeduction(userId: number, amount: number, createdByAdminId: number): Promise<UnitTopup>;
   getTopupById(topupId: number): Promise<UnitTopup | undefined>;
+  updateTopupNoteById(topupId: number, note: string): Promise<UnitTopup | undefined>;
   confirmTopupById(topupId: number, opts?: { note?: string }): Promise<UnitTopup | undefined>;
+  expireTopupById(topupId: number, opts?: { note?: string }): Promise<UnitTopup | undefined>;
+  getTopupByNoteToken(token: string): Promise<UnitTopup | undefined>;
   getTopups(userId: number): Promise<UnitTopup[]>;
   getAdminTopups(filters?: {
     search?: string;
@@ -1344,6 +1352,24 @@ class DatabaseStorage implements IStorage {
     return topup;
   }
 
+  async createPendingTopup(
+    userId: number,
+    amount: number,
+    opts?: { note?: string; paymentMethod?: UnitTopup["paymentMethod"] },
+  ): Promise<UnitTopup> {
+    const [topup] = await db
+      .insert(unitTopups)
+      .values({
+        userId,
+        unitsAmount: amount,
+        status: "PENDING",
+        paymentMethod: opts?.paymentMethod ?? "CARD",
+        note: opts?.note?.trim() || "Pending top-up",
+      })
+      .returning();
+    return topup;
+  }
+
   async createAdminDeduction(
     userId: number,
     amount: number,
@@ -1384,6 +1410,15 @@ class DatabaseStorage implements IStorage {
     return row;
   }
 
+  async updateTopupNoteById(topupId: number, note: string): Promise<UnitTopup | undefined> {
+    const [updated] = await db
+      .update(unitTopups)
+      .set({ note: note.trim() || null })
+      .where(eq(unitTopups.id, topupId))
+      .returning();
+    return updated;
+  }
+
   async confirmTopupById(
     topupId: number,
     opts?: { note?: string },
@@ -1410,6 +1445,37 @@ class DatabaseStorage implements IStorage {
     }
 
     return updated;
+  }
+
+  async expireTopupById(
+    topupId: number,
+    opts?: { note?: string },
+  ): Promise<UnitTopup | undefined> {
+    const existing = await this.getTopupById(topupId);
+    if (!existing) return undefined;
+    if (existing.status !== "PENDING") return existing;
+
+    const [updated] = await db
+      .update(unitTopups)
+      .set({
+        status: "EXPIRED",
+        note: opts?.note?.trim() || existing.note,
+      })
+      .where(eq(unitTopups.id, topupId))
+      .returning();
+    return updated;
+  }
+
+  async getTopupByNoteToken(token: string): Promise<UnitTopup | undefined> {
+    const t = token.trim();
+    if (!t) return undefined;
+    const [row] = await db
+      .select()
+      .from(unitTopups)
+      .where(ilike(unitTopups.note, `%${t}%`))
+      .orderBy(desc(unitTopups.createdAt))
+      .limit(1);
+    return row;
   }
 
   async getTopups(userId: number): Promise<UnitTopup[]> {

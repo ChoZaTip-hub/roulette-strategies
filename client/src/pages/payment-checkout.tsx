@@ -6,7 +6,6 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { ArrowLeft, CreditCard, Loader2, Wallet } from "lucide-react";
 
 export default function PaymentCheckoutPage() {
@@ -23,8 +22,8 @@ export default function PaymentCheckoutPage() {
 
   const [method, setMethod] = useState<"CARD" | "CRYPTO">("CARD");
   const [cryptoError, setCryptoError] = useState<string | null>(null);
+  const [cardError, setCardError] = useState<string | null>(null);
   const [configHint, setConfigHint] = useState(false);
-  const [cardStubOpen, setCardStubOpen] = useState(false);
 
   if (!Number.isFinite(units) || units < 10) {
     return (
@@ -71,6 +70,7 @@ export default function PaymentCheckoutPage() {
   };
 
   const [cryptoLoading, setCryptoLoading] = useState(false);
+  const [cardLoading, setCardLoading] = useState(false);
 
   const handleCryptoClick = async () => {
     setCryptoLoading(true);
@@ -78,6 +78,33 @@ export default function PaymentCheckoutPage() {
       await startCrypto();
     } finally {
       setCryptoLoading(false);
+    }
+  };
+
+  const handleCardClick = async () => {
+    setCardError(null);
+    setCardLoading(true);
+    try {
+      const res = await fetch("/api/payments/esmartlink/create", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ amount: units }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setCardError(typeof data.message === "string" ? data.message : pc.cardUnavailable);
+        return;
+      }
+      if (typeof data.payUrl === "string" && data.payUrl) {
+        window.location.href = data.payUrl;
+        return;
+      }
+      setCardError(pc.cardUnavailable);
+    } catch {
+      setCardError(pc.cardUnavailable);
+    } finally {
+      setCardLoading(false);
     }
   };
 
@@ -126,14 +153,14 @@ export default function PaymentCheckoutPage() {
 
           {method === "CARD" && (
             <div className="space-y-3">
-              <Label className="text-xs text-muted-foreground">
-                {pc.cardUnavailable}
-              </Label>
-              <Button
-                className="w-full"
-                onClick={() => setCardStubOpen(true)}
-              >
-                {pc.continueCardStub}
+              {cardError ? (
+                <Alert variant="destructive">
+                  <AlertTitle>{pc.cardUnavailable}</AlertTitle>
+                  <AlertDescription className="text-sm mt-1">{cardError}</AlertDescription>
+                </Alert>
+              ) : null}
+              <Button className="w-full" disabled={cardLoading} onClick={handleCardClick}>
+                {cardLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : pc.confirmCard}
               </Button>
             </div>
           )}
@@ -161,21 +188,6 @@ export default function PaymentCheckoutPage() {
         </CardContent>
       </Card>
 
-      <Dialog open={cardStubOpen} onOpenChange={setCardStubOpen}>
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle>{pc.cardStubTitle}</DialogTitle>
-            <DialogDescription>
-              {pc.cardStubDescription}
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
-            <Button type="button" onClick={() => setCardStubOpen(false)}>
-              {pc.cardStubOk}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
     </div>
   );
 }
