@@ -21,6 +21,28 @@ function parseRouteParamId(param: string | string[] | undefined): number {
   return parseInt(String(raw ?? ""), 10);
 }
 
+/**
+ * Esmartlink (Pakar Digital) order callback: verify `data.signature` as SHA256 hex of the concatenation
+ *   order_id + amount + channel + transaction_time + email_credential
+ * where `email_credential` is the merchant credential from the provider (env: ESMARTLINK_EMAIL_CREDENTIAL or ESMARTLINK_WEBHOOK_SECRET).
+ */
+function normalizeEsmartlinkAmountForSignature(amount: string | number): string {
+  if (typeof amount === "number" && Number.isFinite(amount)) {
+    return String(Math.trunc(amount));
+  }
+  return String(amount).trim();
+}
+
+function buildEsmartlinkSignaturePlaintext(
+  orderId: string,
+  amount: string | number,
+  channel: string,
+  transactionTime: string,
+  emailCredential: string,
+): string {
+  return `${orderId}${normalizeEsmartlinkAmountForSignature(amount)}${channel}${transactionTime}${emailCredential}`;
+}
+
 /** Builds a typed payload for create/update strategy from admin JSON body */
 function adminStrategyPayloadFromBody(body: unknown): AdminStrategyPayload {
   const raw =
@@ -1554,18 +1576,26 @@ export async function registerRoutes(
   app.post("/api/payments/esmartlink/callback", async (req, res, next) => {
     try {
       const parsed = esmartlinkCallbackSchema.parse(req.body ?? {});
-      const secret = process.env.ESMARTLINK_EMAIL_CREDENTIAL?.trim();
+      const secret =
+        process.env.ESMARTLINK_EMAIL_CREDENTIAL?.trim() || process.env.ESMARTLINK_WEBHOOK_SECRET?.trim();
       if (!secret) {
-        return res.status(503).json({ message: "ESMARTLINK_EMAIL_CREDENTIAL is not configured" });
+        return res.status(503).json({
+          message:
+            "Callback signing secret not configured: set ESMARTLINK_EMAIL_CREDENTIAL (or ESMARTLINK_WEBHOOK_SECRET)",
+        });
       }
 
       const payload = parsed.data;
-      const expectedSignature = crypto
-        .createHash("sha256")
-        .update(`${payload.order_id}${payload.amount}${payload.channel}${payload.transaction_time}${secret}`)
-        .digest("hex");
-      const receivedSignature = (payload.signature || "").toLowerCase();
-      if (!receivedSignature || !safeCompare(receivedSignature, expectedSignature)) {
+      const plaintext = buildEsmartlinkSignaturePlaintext(
+        payload.order_id,
+        payload.amount,
+        payload.channel,
+        payload.transaction_time,
+        secret,
+      );
+      const expectedSignature = crypto.createHash("sha256").update(plaintext, "utf8").digest("hex");
+      const receivedSignature = (payload.signature || "").trim().toLowerCase();
+      if (!receivedSignature || !safeCompareHex(receivedSignature, expectedSignature)) {
         return res.status(401).json({ message: "Invalid signature" });
       }
 

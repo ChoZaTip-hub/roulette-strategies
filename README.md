@@ -71,6 +71,34 @@ A fullstack web application for roulette strategy management. Users can purchase
 - `POST /api/sessions/stop` - stop session
 - `GET /api/sessions` - session history
 - Admin routes: `/api/admin/settings`, `/api/admin/strategies`, `/api/admin/users`
+- `POST /api/payments/esmartlink/callback` — Esmartlink (Pakar Digital) payment webhook; verifies callback signature (see below)
+
+### Esmartlink (card payments, Pakar Digital)
+
+Configure the create-order API and the **callback** used to confirm top-ups.
+
+| Variable | Purpose |
+|----------|---------|
+| `ESMARTLINK_USERNAME` | Basic auth user for `POST …/api/payment/create-order` |
+| `ESMARTLINK_PASSWORD` | Basic auth password |
+| `ESMARTLINK_CARD_CHANNEL` | Channel id (e.g. `VA_CIMB`) |
+| `ESMARTLINK_BASE_URL` | Default `https://payment-service-sbx.pakar-digital.com` |
+| `ESMARTLINK_AMOUNT_MULTIPLIER` | Multiply unit amount before sending to provider (default `100`; provider `amount` is often in smallest currency units) |
+| `ESMARTLINK_EMAIL_CREDENTIAL` | **Merchant `email_credential`** used to verify callback signatures (alias: `ESMARTLINK_WEBHOOK_SECRET`) |
+
+**Callback URL** (must match what you register with the provider and what is sent as `callback_url` on create-order):
+
+`https://<your-public-app-origin>/api/payments/esmartlink/callback`
+
+Set `APP_PUBLIC_URL` / `RENDER_EXTERNAL_URL` so the server builds the same origin users use in the browser.
+
+**Callback body** (JSON): outer `status` / `code` / `message` plus nested `data` with `order_id`, `amount`, `channel`, `transaction_time`, `transaction_id`, `signature`, etc.
+
+**Signature:** `data.signature` is hex-encoded **SHA256** of the concatenation (no separators):
+
+`order_id` + `amount` + `channel` + `transaction_time` + `email_credential`
+
+Compare to a local SHA256 of the same string using `ESMARTLINK_EMAIL_CREDENTIAL` as `email_credential`. On success, `data.status` is typically `SUCCESS` and the matching pending top-up is confirmed.
 
 ## Deployment order (recommended counts / play UI)
 
