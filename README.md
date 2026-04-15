@@ -90,7 +90,7 @@ Configure the create-order API and the **callback** used to confirm top-ups.
 | `ESMARTLINK_AMOUNT_MULTIPLIER` | **IDR per 1 site unit** sent as Pakar `amount` (default **`18200`**). Example: 10 units → `amount` **182000** (rupiah). Override if the acquirer rate changes. |
 | `ESMARTLINK_EMAIL_CREDENTIAL` | **Merchant `email_credential`** used to verify callback signatures (alias: `ESMARTLINK_WEBHOOK_SECRET`) |
 | `ESMARTLINK_REQUEST_TYPE` | `json` or `payment-page` (default **`payment-page`**). `payment-page` → provider returns `data.payment_url` (redirect). `json` → VA/QRIS response with `data.payment_details` (no URL); checkout page shows code / QR. |
-| `ESMARTLINK_PAYMENT_MODE` | Optional. For VA channels: default is **`OPEN`**. Set to **`CLOSE`** if you need the closed mode explicitly. |
+| `ESMARTLINK_PAYMENT_MODE` | Optional. For VA: **`CLOSE`** (default) = fixed IDR amount (unit top-up). **`OPEN`** = Pakar requires order `amount` **0** (open/variable flows only). Omit or use `CLOSE` for normal top-ups. |
 | `ESMARTLINK_EXPIRED_TIME` | Optional. ISO 8601 expiry, or empty string `""` if unset (default empty). |
 
 **Create-order request** matches Pakar docs: `order_id`, `amount` (int, equals sum of `item.amount * item.qty`), `customer`, `item[]`, `channel[]`, `type`, `callback_url`, `success_redirect_url`, `failed_redirect_url`, optional `expired_time`, optional `payment_mode` (VA), and `return_url` when `type` is `payment-page`.

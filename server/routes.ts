@@ -1466,9 +1466,12 @@ export async function registerRoutes(
       const rawReqType = process.env.ESMARTLINK_REQUEST_TYPE?.trim().toLowerCase();
       const requestType: "json" | "payment-page" =
         rawReqType === "json" || rawReqType === "payment-page" ? rawReqType : "payment-page";
-      /** VA channels: `OPEN` vs `CLOSE`. Default `OPEN`; set `ESMARTLINK_PAYMENT_MODE=CLOSE` to override. */
+      /**
+       * VA: `CLOSE` = fixed nominal (our unit→IDR top-up). `OPEN` = Pakar requires root `amount` 0 (open/variable flow).
+       * Default `CLOSE`. Set `ESMARTLINK_PAYMENT_MODE=OPEN` only if Pakar configured an open-amount flow for your channel.
+       */
       const paymentModeRaw = process.env.ESMARTLINK_PAYMENT_MODE?.trim().toUpperCase();
-      const paymentMode: "OPEN" | "CLOSE" = paymentModeRaw === "CLOSE" ? "CLOSE" : "OPEN";
+      const paymentMode: "OPEN" | "CLOSE" = paymentModeRaw === "OPEN" ? "OPEN" : "CLOSE";
       const expiredTime = process.env.ESMARTLINK_EXPIRED_TIME?.trim() ?? "";
       if (!username || !password || !cardChannel) {
         return res.status(503).json({
@@ -1511,10 +1514,11 @@ export async function registerRoutes(
           message: "Invalid amount for card provider",
         });
       }
-      // amount must equal sum(item.amount * item.qty); single line item matches providerAmount.
+      // Root `amount` must equal sum(item.amount * item.qty). Pakar: OPEN / QR-STATIC → root amount must be 0.
+      const lineAmount = paymentMode === "OPEN" ? 0 : providerAmount;
       const payload: Record<string, unknown> = {
         order_id: orderId,
-        amount: providerAmount,
+        amount: lineAmount,
         description: `Top-up ${body.amount} units`,
         customer: {
           name: customerName,
@@ -1524,7 +1528,7 @@ export async function registerRoutes(
         item: [
           {
             name: `${body.amount} units`,
-            amount: providerAmount,
+            amount: lineAmount,
             qty: 1,
           },
         ],
