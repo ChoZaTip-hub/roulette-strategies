@@ -1770,6 +1770,9 @@ export async function registerRoutes(
           const totalStake = betPerNumber * 15;
           if (isWin) {
             newBalance += betPerNumber * 36 - totalStake;
+            // Multiplier should grow only after consecutive misses,
+            // so any win breaks the miss streak.
+            newFifteenMisses = 0;
             if (newFifteenAwaiting) {
               newFifteenAwaiting = false;
             } else {
