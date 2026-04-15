@@ -1437,11 +1437,22 @@ export async function registerRoutes(
       const transactionId = esData && typeof esData === "object" ? (esData as any)?.data?.transaction_id : null;
 
       if (!esRes.ok || !paymentUrl || typeof paymentUrl !== "string") {
+        console.error("[esmartlink] create-order failed", {
+          status: esRes.status,
+          orderId,
+          channel: cardChannel,
+          amount: body.amount,
+          response: esData,
+        });
         await storage.expireTopupById(pending.id, {
           note: `Esmartlink create failed esmartlink:order:${orderId}`,
         });
+        const providerMessage =
+          esData && typeof esData === "object" && typeof (esData as any).message === "string"
+            ? (esData as any).message
+            : null;
         return res.status(502).json({
-          message: "Failed to create Esmartlink payment",
+          message: providerMessage ? `Failed to create Esmartlink payment: ${providerMessage}` : "Failed to create Esmartlink payment",
           details: esData,
         });
       }

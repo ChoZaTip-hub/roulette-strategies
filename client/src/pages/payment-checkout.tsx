@@ -93,7 +93,11 @@ export default function PaymentCheckoutPage() {
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        setCardError(typeof data.message === "string" ? data.message : pc.cardUnavailable);
+        const providerHint =
+          data && typeof data === "object" && data.details && typeof data.details.message === "string"
+            ? ` (${data.details.message})`
+            : "";
+        setCardError(typeof data.message === "string" ? `${data.message}${providerHint}` : pc.cardUnavailable);
         return;
       }
       if (typeof data.payUrl === "string" && data.payUrl) {
