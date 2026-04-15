@@ -457,7 +457,7 @@ export const translationsId = {
     adminBonusLabel: "% dari admin",
     totalEffective: "berlaku pada pembayaran langsung berikutnya",
     bonusHint: "Ditambahkan ke persentase tingkat (mis. +3 atau −1).",
-    saveBonus: "Tambah %",
+    saveBonus: "Terapkan",
     bonusSaved: "Tersimpan",
     inviteesTitle: "Diundang",
     inviteesEmpty: "Belum ada undangan.",

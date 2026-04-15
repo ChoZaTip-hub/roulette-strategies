@@ -457,7 +457,7 @@ export const translationsTr = {
     adminBonusLabel: "% yöneticiden",
     totalEffective: "bir sonraki doğrudan ödemede geçerli",
     bonusHint: "Kademe yüzdesine eklenir veya çıkarılır (ör. +3 veya −1).",
-    saveBonus: "Ekle %",
+    saveBonus: "Uygula",
     bonusSaved: "Kaydedildi",
     inviteesTitle: "Davet edilenler",
     inviteesEmpty: "Henüz davet yok.",

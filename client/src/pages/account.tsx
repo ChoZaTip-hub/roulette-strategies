@@ -265,6 +265,82 @@ export default function AccountPage() {
         <Card>
           <CardContent className="p-4 sm:p-6 space-y-4">
             <div className="flex items-center gap-2">
+              <Mail className="h-4 w-4 text-primary" />
+              <h2 className={accountSectionHeadingClass}>{a.emailFieldLabel}</h2>
+              {account.email ? (
+                <Badge variant="secondary" className="ml-2">{a.emailSet}</Badge>
+              ) : (
+                <Badge variant="secondary" className="ml-2">{a.emailNotSet}</Badge>
+              )}
+            </div>
+
+            <div className="space-y-2">
+              <Label>{a.emailFieldLabel}</Label>
+              <Input
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder={t.auth.emailPlaceholder}
+                data-testid="input-email"
+              />
+            </div>
+
+            <Button
+              className="w-full sm:w-auto inline-flex items-center gap-2"
+              onClick={() => startEmailChange()}
+              disabled={requestContactCodeMutation.isPending || !email.trim()}
+              data-testid="button-save-email"
+            >
+              {requestContactCodeMutation.isPending &&
+              requestContactCodeMutation.variables?.field === "email" ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : null}
+              {a.saveEmail}
+            </Button>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardContent className="p-4 sm:p-6 space-y-4">
+            <div className="flex items-center gap-2">
+              <Smartphone className="h-4 w-4 text-primary" />
+              <h2 className={accountSectionHeadingClass}>{a.phoneFieldLabel}</h2>
+              {account.phone ? (
+                <Badge variant="secondary" className="ml-2">{a.phoneSet}</Badge>
+              ) : (
+                <Badge variant="secondary" className="ml-2">{a.phoneNotSet}</Badge>
+              )}
+            </div>
+
+            <div className="space-y-2">
+              <Label>{a.phoneFieldLabel}</Label>
+              <Input
+                type="tel"
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+                placeholder=""
+                data-testid="input-phone"
+              />
+            </div>
+
+            <Button
+              className="w-full sm:w-auto inline-flex items-center gap-2"
+              onClick={() => startPhoneChange()}
+              disabled={requestContactCodeMutation.isPending || !phone.trim()}
+              data-testid="button-save-phone"
+            >
+              {requestContactCodeMutation.isPending &&
+              requestContactCodeMutation.variables?.field === "phone" ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : null}
+              {a.savePhone}
+            </Button>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardContent className="p-4 sm:p-6 space-y-4">
+            <div className="flex items-center gap-2">
               <Users className="h-4 w-4 text-primary" />
               <h2 className={accountSectionHeadingClass}>{a.referralSection}</h2>
             </div>
@@ -356,82 +432,6 @@ export default function AccountPage() {
             </div>
             <ReferralProgramPyramid />
             <p className="text-xs text-muted-foreground leading-relaxed border-t pt-3">{a.referralTierNote}</p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardContent className="p-4 sm:p-6 space-y-4">
-            <div className="flex items-center gap-2">
-              <Mail className="h-4 w-4 text-primary" />
-              <h2 className={accountSectionHeadingClass}>{a.emailFieldLabel}</h2>
-              {account.email ? (
-                <Badge variant="secondary" className="ml-2">{a.emailSet}</Badge>
-              ) : (
-                <Badge variant="secondary" className="ml-2">{a.emailNotSet}</Badge>
-              )}
-            </div>
-
-            <div className="space-y-2">
-              <Label>{a.emailFieldLabel}</Label>
-              <Input
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder={t.auth.emailPlaceholder}
-                data-testid="input-email"
-              />
-            </div>
-
-            <Button
-              className="w-full sm:w-auto inline-flex items-center gap-2"
-              onClick={() => startEmailChange()}
-              disabled={requestContactCodeMutation.isPending || !email.trim()}
-              data-testid="button-save-email"
-            >
-              {requestContactCodeMutation.isPending &&
-              requestContactCodeMutation.variables?.field === "email" ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              ) : null}
-              {a.saveEmail}
-            </Button>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardContent className="p-4 sm:p-6 space-y-4">
-            <div className="flex items-center gap-2">
-              <Smartphone className="h-4 w-4 text-primary" />
-              <h2 className={accountSectionHeadingClass}>{a.phoneFieldLabel}</h2>
-              {account.phone ? (
-                <Badge variant="secondary" className="ml-2">{a.phoneSet}</Badge>
-              ) : (
-                <Badge variant="secondary" className="ml-2">{a.phoneNotSet}</Badge>
-              )}
-            </div>
-
-            <div className="space-y-2">
-              <Label>{a.phoneFieldLabel}</Label>
-              <Input
-                type="tel"
-                value={phone}
-                onChange={(e) => setPhone(e.target.value)}
-                placeholder=""
-                data-testid="input-phone"
-              />
-            </div>
-
-            <Button
-              className="w-full sm:w-auto inline-flex items-center gap-2"
-              onClick={() => startPhoneChange()}
-              disabled={requestContactCodeMutation.isPending || !phone.trim()}
-              data-testid="button-save-phone"
-            >
-              {requestContactCodeMutation.isPending &&
-              requestContactCodeMutation.variables?.field === "phone" ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              ) : null}
-              {a.savePhone}
-            </Button>
           </CardContent>
         </Card>
 
