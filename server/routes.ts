@@ -1464,9 +1464,9 @@ export async function registerRoutes(
       const rawReqType = process.env.ESMARTLINK_REQUEST_TYPE?.trim().toLowerCase();
       const requestType: "json" | "payment-page" =
         rawReqType === "json" || rawReqType === "payment-page" ? rawReqType : "payment-page";
+      /** VA channels: `OPEN` vs `CLOSE`. Default `OPEN`; set `ESMARTLINK_PAYMENT_MODE=CLOSE` to override. */
       const paymentModeRaw = process.env.ESMARTLINK_PAYMENT_MODE?.trim().toUpperCase();
-      const paymentMode =
-        paymentModeRaw === "OPEN" || paymentModeRaw === "CLOSE" ? paymentModeRaw : null;
+      const paymentMode: "OPEN" | "CLOSE" = paymentModeRaw === "CLOSE" ? "CLOSE" : "OPEN";
       const expiredTime = process.env.ESMARTLINK_EXPIRED_TIME?.trim() ?? "";
       if (!username || !password || !cardChannel) {
         return res.status(503).json({
@@ -1531,10 +1531,8 @@ export async function registerRoutes(
         success_redirect_url: urls.success,
         failed_redirect_url: urls.failed,
         expired_time: expiredTime,
+        payment_mode: paymentMode,
       };
-      if (paymentMode) {
-        payload.payment_mode = paymentMode;
-      }
       if (requestType === "payment-page") {
         payload.return_url = urls.success;
       }
