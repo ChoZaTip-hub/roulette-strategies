@@ -31,7 +31,7 @@ export default function TopupPage() {
   };
 
   return (
-    <div className="max-w-3xl mx-auto px-3 sm:px-4 py-4 sm:py-8">
+    <div className="max-w-5xl mx-auto px-3 sm:px-4 py-4 sm:py-8">
       <div className="mb-6 sm:mb-8">
         <h1
           className="inline-flex items-center gap-2 text-xl sm:text-2xl font-display font-bold tracking-wide"
@@ -121,30 +121,42 @@ export default function TopupPage() {
           ) : topups && topups.length > 0 ? (
             <div className="space-y-1.5 sm:space-y-2">
               {topups.map((tp) => (
-                <div key={tp.id} className="flex items-center justify-between gap-2 sm:gap-3 p-2 sm:p-3 rounded-md bg-muted/50">
-                  <div className="min-w-0">
+                <div
+                  key={tp.id}
+                  className="flex flex-col gap-2 p-2 sm:p-3 rounded-md bg-muted/50 border border-border/40"
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0 shrink-0">
+                      <p
+                        className={`text-xs sm:text-sm font-medium ${tp.unitsAmount < 0 ? "text-destructive" : ""}`}
+                      >
+                        {tp.unitsAmount > 0 ? "+" : ""}
+                        {tp.unitsAmount} {t.topup.units}
+                      </p>
+                      <p className="text-[10px] sm:text-xs text-muted-foreground">
+                        {new Date(tp.createdAt).toLocaleDateString()}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-1.5 sm:gap-2 shrink-0 flex-wrap justify-end">
+                      <Badge variant="outline" className="text-[10px] sm:text-xs">
+                        {tp.paymentMethod === "CRYPTO" ? t.topup.methodCrypto : tp.paymentMethod === "ADMIN" ? t.topup.methodAdmin : t.topup.methodCard}
+                      </Badge>
+                      <Badge
+                        variant={tp.status === "CONFIRMED" ? "default" : "secondary"}
+                        className={`text-[10px] sm:text-xs ${tp.status === "CONFIRMED" ? "bg-green-700 text-white" : ""}`}
+                      >
+                        {tp.status}
+                      </Badge>
+                    </div>
+                  </div>
+                  {tp.note ? (
                     <p
-                      className={`text-xs sm:text-sm font-medium ${tp.unitsAmount < 0 ? "text-destructive" : ""}`}
+                      className="text-[10px] sm:text-xs text-muted-foreground font-mono break-all [display:-webkit-box] [-webkit-line-clamp:2] [-webkit-box-orient:vertical] overflow-hidden leading-snug pr-0.5"
+                      title={tp.note}
                     >
-                      {tp.unitsAmount > 0 ? "+" : ""}
-                      {tp.unitsAmount} {t.topup.units}
+                      {tp.note}
                     </p>
-                    <p className="text-[10px] sm:text-xs text-muted-foreground">
-                      {new Date(tp.createdAt).toLocaleDateString()}
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-                    {tp.note && <span className="text-[10px] sm:text-xs text-muted-foreground hidden sm:inline">{tp.note}</span>}
-                    <Badge variant="outline" className="text-[10px] sm:text-xs">
-                      {tp.paymentMethod === "CRYPTO" ? t.topup.methodCrypto : tp.paymentMethod === "ADMIN" ? t.topup.methodAdmin : t.topup.methodCard}
-                    </Badge>
-                    <Badge
-                      variant={tp.status === "CONFIRMED" ? "default" : "secondary"}
-                      className={`text-[10px] sm:text-xs ${tp.status === "CONFIRMED" ? "bg-green-700 text-white" : ""}`}
-                    >
-                      {tp.status}
-                    </Badge>
-                  </div>
+                  ) : null}
                 </div>
               ))}
             </div>
