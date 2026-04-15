@@ -216,6 +216,10 @@ export const translationsTr = {
     invalidAmount: "Geçersiz tutar. Bu sayfa için minimum: {min} birim.",
     minForCard: "Kart ile minimum: {n} birim.",
     minForCrypto: "Kripto ile minimum: {n} birim.",
+    esmartlinkJsonHint:
+      "Ödemeyi aşağıdaki sanal hesap veya QR ile tamamlayın. Bakiye, sağlayıcı onayından sonra (callback) yansır.",
+    esmartlinkVaCode: "Sanal hesap / ödeme kodu",
+    esmartlinkQrString: "QRIS / QR metni",
     continueHint: "Tutarı girin ve sonraki adımda kart veya kripto için + düğmesine basın.",
     cardUnavailable: "Kart ödemesi geçici olarak kullanılamıyor.",
     continueCardStub: "Devam",

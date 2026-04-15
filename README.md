@@ -85,6 +85,11 @@ Configure the create-order API and the **callback** used to confirm top-ups.
 | `ESMARTLINK_BASE_URL` | Default `https://payment-service-sbx.pakar-digital.com` |
 | `ESMARTLINK_AMOUNT_MULTIPLIER` | Multiply unit amount before sending to provider (default `100`; provider `amount` is often in smallest currency units) |
 | `ESMARTLINK_EMAIL_CREDENTIAL` | **Merchant `email_credential`** used to verify callback signatures (alias: `ESMARTLINK_WEBHOOK_SECRET`) |
+| `ESMARTLINK_REQUEST_TYPE` | `json` or `payment-page` (default **`payment-page`**). `payment-page` → provider returns `data.payment_url` (redirect). `json` → VA/QRIS response with `data.payment_details` (no URL); checkout page shows code / QR. |
+| `ESMARTLINK_PAYMENT_MODE` | Optional. For VA channels: `OPEN` or `CLOSE` (provider default is `CLOSE`). Omit env to let the provider default apply. |
+| `ESMARTLINK_EXPIRED_TIME` | Optional. ISO 8601 expiry, or empty string `""` if unset (default empty). |
+
+**Create-order request** matches Pakar docs: `order_id`, `amount` (int, equals sum of `item.amount * item.qty`), `customer`, `item[]`, `channel[]`, `type`, `callback_url`, `success_redirect_url`, `failed_redirect_url`, optional `expired_time`, optional `payment_mode` (VA), and `return_url` when `type` is `payment-page`.
 
 **Callback URL** (must match what you register with the provider and what is sent as `callback_url` on create-order):
 

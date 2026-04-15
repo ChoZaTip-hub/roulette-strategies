@@ -216,6 +216,10 @@ export const translationsId = {
     invalidAmount: "Jumlah tidak valid. Minimum untuk membuka halaman ini: {min} unit.",
     minForCard: "Minimum dengan kartu: {n} unit.",
     minForCrypto: "Minimum dengan kripto: {n} unit.",
+    esmartlinkJsonHint:
+      "Selesaikan pembayaran dengan rekening virtual atau QR di bawah. Saldo diperbarui setelah penyedia mengonfirmasi (callback).",
+    esmartlinkVaCode: "Virtual account / kode pembayaran",
+    esmartlinkQrString: "QRIS / string QR",
     continueHint: "Masukkan jumlah dan ketuk + untuk memilih kartu atau kripto di langkah berikutnya.",
     cardUnavailable: "Pembayaran kartu sementara tidak tersedia.",
     continueCardStub: "Lanjut",

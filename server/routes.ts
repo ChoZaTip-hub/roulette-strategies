@@ -1451,6 +1451,14 @@ export async function registerRoutes(
           ? Math.round(amountMultiplierParsed)
           : 100;
       const baseUrl = (process.env.ESMARTLINK_BASE_URL?.trim() || "https://payment-service-sbx.pakar-digital.com").replace(/\/$/, "");
+      /** Pakar API: only `"json"` or `"payment-page"`. Default `payment-page` returns `data.payment_url` for redirect. */
+      const rawReqType = process.env.ESMARTLINK_REQUEST_TYPE?.trim().toLowerCase();
+      const requestType: "json" | "payment-page" =
+        rawReqType === "json" || rawReqType === "payment-page" ? rawReqType : "payment-page";
+      const paymentModeRaw = process.env.ESMARTLINK_PAYMENT_MODE?.trim().toUpperCase();
+      const paymentMode =
+        paymentModeRaw === "OPEN" || paymentModeRaw === "CLOSE" ? paymentModeRaw : null;
+      const expiredTime = process.env.ESMARTLINK_EXPIRED_TIME?.trim() ?? "";
       if (!username || !password || !cardChannel) {
         return res.status(503).json({
           message: "Esmartlink is not configured: set ESMARTLINK_USERNAME, ESMARTLINK_PASSWORD, ESMARTLINK_CARD_CHANNEL",
@@ -1491,7 +1499,8 @@ export async function registerRoutes(
           message: `Amount is too low for card provider (minimum 1000 after multiplier ${amountMultiplier})`,
         });
       }
-      const payload = {
+      // amount must equal sum(item.amount * item.qty); single line item matches providerAmount.
+      const payload: Record<string, unknown> = {
         order_id: orderId,
         amount: providerAmount,
         description: `Top-up ${body.amount} units`,
@@ -1508,15 +1517,18 @@ export async function registerRoutes(
           },
         ],
         channel: [cardChannel],
-        // Keep API contract aligned with provider example request.
-        type: "json",
-        payment_mode: "OPEN",
-        expired_time: "",
+        type: requestType,
         callback_url: urls.callback,
         success_redirect_url: urls.success,
         failed_redirect_url: urls.failed,
-        return_url: urls.failed,
+        expired_time: expiredTime,
       };
+      if (paymentMode) {
+        payload.payment_mode = paymentMode;
+      }
+      if (requestType === "payment-page") {
+        payload.return_url = urls.success;
+      }
 
       const esRes = await fetch(`${baseUrl}/api/payment/create-order`, {
         method: "POST",
@@ -1528,42 +1540,80 @@ export async function registerRoutes(
         body: JSON.stringify(payload),
       });
       const esData = await esRes.json().catch(() => null);
-      const paymentUrl = esData && typeof esData === "object" ? (esData as any)?.data?.payment_url : null;
-      const transactionId = esData && typeof esData === "object" ? (esData as any)?.data?.transaction_id : null;
+      const esObj = esData && typeof esData === "object" ? (esData as Record<string, unknown>) : null;
+      const dataRaw = esObj?.data;
+      const data = dataRaw && typeof dataRaw === "object" ? (dataRaw as Record<string, unknown>) : null;
+      const topStatus = esObj?.status != null ? String(esObj.status).toLowerCase() : "";
+      const apiOk =
+        esRes.ok &&
+        esObj &&
+        (topStatus === "success" || esObj.code === 0 || esObj.code === "0");
+      const paymentUrl = data && typeof data.payment_url === "string" ? data.payment_url : null;
+      const transactionId = data && typeof data.transaction_id === "string" ? data.transaction_id : null;
 
-      if (!esRes.ok || !paymentUrl || typeof paymentUrl !== "string") {
-        console.error("[esmartlink] create-order failed", {
-          status: esRes.status,
+      const persistTxNote = async () => {
+        if (transactionId?.trim()) {
+          await storage.updateTopupNoteById(
+            pending.id,
+            `Esmartlink pending esmartlink:order:${orderId} esmartlink:tx:${transactionId}`,
+          );
+        }
+      };
+
+      if (apiOk && data && paymentUrl) {
+        await persistTxNote();
+        return res.json({
+          payUrl: paymentUrl,
           orderId,
-          channel: cardChannel,
-          amount: body.amount,
-          providerAmount,
-          amountMultiplier,
-          response: esData,
-        });
-        await storage.expireTopupById(pending.id, {
-          note: `Esmartlink create failed esmartlink:order:${orderId}`,
-        });
-        const providerMessage =
-          esData && typeof esData === "object" && typeof (esData as any).message === "string"
-            ? (esData as any).message
-            : null;
-        return res.status(502).json({
-          message: providerMessage ? `Failed to create Esmartlink payment: ${providerMessage}` : "Failed to create Esmartlink payment",
-          details: esData,
+          mode: "payment-page",
+          transactionId: transactionId ?? null,
         });
       }
 
-      if (typeof transactionId === "string" && transactionId.trim()) {
-        await storage.updateTopupNoteById(
-          pending.id,
-          `Esmartlink pending esmartlink:order:${orderId} esmartlink:tx:${transactionId}`,
-        );
+      // type "json": VA / QRIS — no payment_url; return instructions for client.
+      const pdRaw = data?.payment_details;
+      const pd = pdRaw && typeof pdRaw === "object" ? (pdRaw as Record<string, unknown>) : null;
+      if (apiOk && data && !paymentUrl && (transactionId || pd)) {
+        await persistTxNote();
+        return res.json({
+          payUrl: null,
+          orderId,
+          mode: "json",
+          transactionId: transactionId ?? null,
+          provider: {
+            channel: data.channel,
+            payment_details: pd
+              ? {
+                  amount: pd.amount,
+                  expired_time: pd.expired_time,
+                  transaction_description: pd.transaction_description,
+                  payment_code: typeof pd.payment_code === "string" ? pd.payment_code : undefined,
+                  qr_string: typeof pd.qr_string === "string" ? pd.qr_string : undefined,
+                  payment_system: pd.payment_system,
+                }
+              : null,
+          },
+        });
       }
 
-      return res.json({
-        payUrl: paymentUrl,
+      console.error("[esmartlink] create-order failed", {
+        status: esRes.status,
         orderId,
+        channel: cardChannel,
+        requestType,
+        amount: body.amount,
+        providerAmount,
+        amountMultiplier,
+        response: esData,
+      });
+      await storage.expireTopupById(pending.id, {
+        note: `Esmartlink create failed esmartlink:order:${orderId}`,
+      });
+      const providerMessage =
+        esObj && typeof esObj.message === "string" ? esObj.message : null;
+      return res.status(502).json({
+        message: providerMessage ? `Failed to create Esmartlink payment: ${providerMessage}` : "Failed to create Esmartlink payment",
+        details: esData,
       });
     } catch (err) {
       if (err instanceof z.ZodError) {
