@@ -58,7 +58,7 @@ A fullstack web application for roulette strategy management. Users can purchase
 - `POST /api/auth/logout` - logout
 - `GET /api/auth/me` - current user
 - `GET /api/wallet` - user wallet
-- `POST /api/topups` - add units
+- `POST /api/topups` - **disabled by default** (returns 403); legacy instant credit only if `ALLOW_UNSAFE_DIRECT_TOPUPS=true`. Use payment flows to add units.
 - `GET /api/topups` - top-up history
 - `GET /api/strategies/catalog` - public list of active strategies (name, price, description; no auth)
 - `GET /api/strategies/available` - active strategies with purchase status
