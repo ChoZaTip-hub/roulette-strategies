@@ -32,6 +32,8 @@ type ReferralDetail = {
     phone: string | null;
     referralCode: string;
     referredByUserId: number | null;
+    referredByEmail: string | null;
+    referredByPhone: string | null;
     adminBonusPercent: number;
   };
   invitedCount: number;
@@ -55,6 +57,16 @@ function displayName(email: string | null, phone: string | null): string {
   const p = phone?.trim();
   if (p) return p;
   return "—";
+}
+
+function displayReferrer(
+  referredByUserId: number,
+  referredByEmail: string | null,
+  referredByPhone: string | null,
+): string {
+  const label = displayName(referredByEmail, referredByPhone);
+  if (label !== "—") return label;
+  return `#${referredByUserId}`;
 }
 
 function formatPct(n: number): string {
@@ -212,8 +224,15 @@ export default function AdminReferrals() {
                     <span className="font-mono">{detail.user.referralCode}</span>
                   </p>
                   {detail.user.referredByUserId != null && (
-                    <p className="text-xs text-muted-foreground">
-                      {ar.referredBy}: #{detail.user.referredByUserId}
+                    <p className="text-xs text-muted-foreground break-all">
+                      {ar.referredBy}:{" "}
+                      <span className="text-foreground font-medium">
+                        {displayReferrer(
+                          detail.user.referredByUserId,
+                          detail.user.referredByEmail,
+                          detail.user.referredByPhone,
+                        )}
+                      </span>
                     </p>
                   )}
                 </div>

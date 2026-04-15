@@ -126,6 +126,8 @@ export interface IStorage {
       phone: string | null;
       referralCode: string;
       referredByUserId: number | null;
+      referredByEmail: string | null;
+      referredByPhone: string | null;
       adminBonusPercent: number;
     };
     invitedCount: number;
@@ -512,6 +514,15 @@ class DatabaseStorage implements IStorage {
         };
       }),
     );
+    let referredByEmail: string | null = null;
+    let referredByPhone: string | null = null;
+    if (user.referredByUserId != null) {
+      const refUser = await this.getUser(user.referredByUserId);
+      if (refUser) {
+        referredByEmail = refUser.email ?? null;
+        referredByPhone = refUser.phone ?? null;
+      }
+    }
     return {
       user: {
         id: user.id,
@@ -519,6 +530,8 @@ class DatabaseStorage implements IStorage {
         phone: user.phone,
         referralCode: user.referralCode,
         referredByUserId: user.referredByUserId ?? null,
+        referredByEmail,
+        referredByPhone,
         adminBonusPercent: adminBonus,
       },
       invitedCount,
