@@ -1379,6 +1379,12 @@ export async function registerRoutes(
       const username = process.env.ESMARTLINK_USERNAME?.trim();
       const password = process.env.ESMARTLINK_PASSWORD?.trim();
       const cardChannel = process.env.ESMARTLINK_CARD_CHANNEL?.trim();
+      const amountMultiplierRaw = process.env.ESMARTLINK_AMOUNT_MULTIPLIER?.trim();
+      const amountMultiplierParsed = Number(amountMultiplierRaw || "100");
+      const amountMultiplier =
+        Number.isFinite(amountMultiplierParsed) && amountMultiplierParsed > 0
+          ? Math.round(amountMultiplierParsed)
+          : 100;
       const baseUrl = (process.env.ESMARTLINK_BASE_URL?.trim() || "https://payment-service-sbx.pakar-digital.com").replace(/\/$/, "");
       if (!username || !password || !cardChannel) {
         return res.status(503).json({
@@ -1414,9 +1420,15 @@ export async function registerRoutes(
       const origin = resolveEsmartlinkOrigin();
       const urls = buildEsmartlinkReturnUrls(origin);
       const authBasic = Buffer.from(`${username}:${password}`).toString("base64");
+      const providerAmount = Math.round(body.amount * amountMultiplier);
+      if (!Number.isFinite(providerAmount) || providerAmount < 1000) {
+        return res.status(400).json({
+          message: `Amount is too low for card provider (minimum 1000 after multiplier ${amountMultiplier})`,
+        });
+      }
       const payload = {
         order_id: orderId,
-        amount: body.amount,
+        amount: providerAmount,
         description: `Top-up ${body.amount} units`,
         customer: {
           name: customerName,
@@ -1426,7 +1438,7 @@ export async function registerRoutes(
         item: [
           {
             name: `${body.amount} units`,
-            amount: body.amount,
+            amount: providerAmount,
             qty: 1,
           },
         ],
@@ -1457,6 +1469,8 @@ export async function registerRoutes(
           orderId,
           channel: cardChannel,
           amount: body.amount,
+          providerAmount,
+          amountMultiplier,
           response: esData,
         });
         await storage.expireTopupById(pending.id, {
