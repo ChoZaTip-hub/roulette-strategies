@@ -225,29 +225,7 @@ export default function AdminFinances() {
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4 min-w-0 w-full">
-              <div className="min-w-0 max-w-full">
-                <Label className="text-xs sm:text-sm font-medium mb-2 block">{t.adminFinances.dateFrom}</Label>
-                <div className="min-w-0 w-full max-w-full overflow-hidden rounded-md border border-input bg-background shadow-xs">
-                  <Input
-                    type="date"
-                    value={fromDate}
-                    onChange={(e) => setFromDate(e.target.value)}
-                    className="w-full min-w-0 max-w-full border-0 bg-transparent font-description shadow-none focus-visible:ring-0 focus-visible:ring-offset-0 h-9 px-2.5 sm:px-3 text-sm"
-                  />
-                </div>
-              </div>
-              <div className="min-w-0 max-w-full">
-                <Label className="text-xs sm:text-sm font-medium mb-2 block">{t.adminFinances.dateTo}</Label>
-                <div className="min-w-0 w-full max-w-full overflow-hidden rounded-md border border-input bg-background shadow-xs">
-                  <Input
-                    type="date"
-                    value={toDate}
-                    onChange={(e) => setToDate(e.target.value)}
-                    className="w-full min-w-0 max-w-full border-0 bg-transparent font-description shadow-none focus-visible:ring-0 focus-visible:ring-offset-0 h-9 px-2.5 sm:px-3 text-sm"
-                  />
-                </div>
-              </div>
-              <div className="min-w-0 max-w-full">
+              <div className="min-w-0 max-w-full md:col-start-3">
                 <Label className="text-xs sm:text-sm font-medium mb-2 block">
                   {t.adminFinances.topupCreditLabel ?? "Credit status"}
                 </Label>
@@ -270,6 +248,31 @@ export default function AdminFinances() {
                     </SelectItem>
                   </SelectContent>
                 </Select>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4 min-w-0 w-full">
+              <div className="min-w-0 max-w-full">
+                <Label className="text-xs sm:text-sm font-medium mb-2 block">{t.adminFinances.dateFrom}</Label>
+                <div className="min-w-0 w-full max-w-full overflow-hidden rounded-md border border-input bg-background shadow-xs">
+                  <Input
+                    type="date"
+                    value={fromDate}
+                    onChange={(e) => setFromDate(e.target.value)}
+                    className="w-full min-w-0 max-w-full border-0 bg-transparent font-description shadow-none focus-visible:ring-0 focus-visible:ring-offset-0 h-9 px-2.5 sm:px-3 text-sm"
+                  />
+                </div>
+              </div>
+              <div className="min-w-0 max-w-full">
+                <Label className="text-xs sm:text-sm font-medium mb-2 block">{t.adminFinances.dateTo}</Label>
+                <div className="min-w-0 w-full max-w-full overflow-hidden rounded-md border border-input bg-background shadow-xs">
+                  <Input
+                    type="date"
+                    value={toDate}
+                    onChange={(e) => setToDate(e.target.value)}
+                    className="w-full min-w-0 max-w-full border-0 bg-transparent font-description shadow-none focus-visible:ring-0 focus-visible:ring-offset-0 h-9 px-2.5 sm:px-3 text-sm"
+                  />
+                </div>
               </div>
             </div>
           </div>
