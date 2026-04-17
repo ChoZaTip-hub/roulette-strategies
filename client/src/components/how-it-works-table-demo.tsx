@@ -97,8 +97,8 @@ function ReadOnlyRouletteGrid({
   };
 
   return (
-    <div className="roulette-table-border rounded-md" data-testid="how-it-works-demo-table">
-      <div className="roulette-table rounded-sm p-2 sm:p-4">
+    <div className="roulette-table-border w-full rounded-none rounded-b-xl border-x-0" data-testid="how-it-works-demo-table">
+      <div className="roulette-table w-full rounded-sm p-2 sm:p-4">
         <div
           className="grid"
           style={{
@@ -147,7 +147,7 @@ function ReadOnlyRouletteGrid({
 
         {recommendedNumbers.length > 0 && highlightedText ? (
           <div className="mt-3 flex items-center gap-2 px-1">
-            <div className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" aria-hidden />
+            <div className="w-2 h-2 rounded-full bg-amber-400 shrink-0" aria-hidden />
             <span className="text-amber-300/80 text-xs font-medium tracking-wide">{highlightedText}</span>
           </div>
         ) : null}
@@ -178,9 +178,9 @@ export function HowItWorksTableDemo() {
   const totalChips = chipsPerNumber * recommended.length;
 
   return (
-    <div className="pointer-events-none select-none max-w-3xl mx-auto space-y-4 sm:space-y-6">
-      <Card className="casino-border-glow text-left">
-        <CardHeader className="px-3 sm:px-6 pb-2 sm:pb-3 pt-3 sm:pt-6">
+    <div className="home-how-it-works-demo pointer-events-none select-none w-full space-y-0">
+      <Card className="casino-border-glow w-full rounded-t-xl rounded-b-none border-x-0 border-b text-left shadow-sm">
+        <CardHeader className="px-3 sm:px-5 pb-2 sm:pb-3 pt-3 sm:pt-5">
           <CardTitle className="text-sm sm:text-base flex items-center gap-2 flex-wrap">
             <CircleDot className="h-4 w-4 text-amber-500 shrink-0" />
             <span className="font-display tracking-wide">{t.play.recommendedNumbers}</span>
@@ -189,7 +189,7 @@ export function HowItWorksTableDemo() {
             </Badge>
           </CardTitle>
         </CardHeader>
-        <CardContent className="px-3 sm:px-6 pb-3 sm:pb-6">
+        <CardContent className="px-3 sm:px-5 pb-3 sm:pb-5">
           <div className="flex flex-wrap gap-1.5 sm:gap-2">
             {recommended.map((n, i) => (
               <DemoRouletteNumber key={`${i}-${n}`} num={n} size="lg" />
@@ -210,7 +210,7 @@ export function HowItWorksTableDemo() {
         </CardContent>
       </Card>
 
-      <div>
+      <div className="w-full px-3 sm:px-5 pt-1 sm:pt-2">
         <h2 className="text-base sm:text-lg font-display font-semibold tracking-wide mb-2 sm:mb-3">
           {t.play.enterWinningNumber}
         </h2>

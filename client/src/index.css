@@ -514,6 +514,11 @@
   }
 }
 
+/* Home “How it works” demo (main page only): gold ring without pulse animation */
+.home-how-it-works-demo .roulette-cell-recommended::after {
+  animation: none !important;
+}
+
 @utility bet-chip {
   .roulette-cell-recommended & {
     position: relative;
