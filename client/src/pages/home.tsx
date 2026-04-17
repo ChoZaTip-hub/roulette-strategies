@@ -225,29 +225,27 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="pt-6 sm:pt-8 md:pt-10 pb-2 sm:pb-3 px-3 sm:px-6">
-        <div className="max-w-5xl mx-auto">
+      <section className="relative pt-6 sm:pt-8 md:pt-10 pb-2 sm:pb-3 px-3 sm:px-6 overflow-hidden">
+        {/* Soft color blobs behind the glass so backdrop-filter reads clearly (glassmorphism) */}
+        <div className="pointer-events-none absolute inset-0 -z-0 overflow-hidden" aria-hidden>
+          <div className="absolute -top-24 left-[5%] h-64 w-64 rounded-full bg-amber-500/18 blur-3xl" />
+          <div className="absolute top-1/2 -right-8 h-56 w-56 -translate-y-1/2 rounded-full bg-red-500/12 blur-3xl" />
+          <div className="absolute -bottom-20 left-1/3 h-48 w-72 -translate-x-1/2 rounded-full bg-amber-400/10 blur-3xl" />
+        </div>
+        <div className="relative z-10 max-w-5xl mx-auto">
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
-            <Card className="casino-border-glow overflow-visible">
-              <CardContent className="p-3 sm:p-6">
-                <StatItem value="5" label={t.home.numbersCovered} icon={CircleDot} testId="stat-numbers" />
-              </CardContent>
-            </Card>
-            <Card className="casino-border-glow overflow-visible">
-              <CardContent className="p-3 sm:p-6">
-                <StatItem value="25" label={t.home.progressionSteps} icon={Layers} testId="stat-steps" />
-              </CardContent>
-            </Card>
-            <Card className="casino-border-glow overflow-visible">
-              <CardContent className="p-3 sm:p-6">
-                <StatItem value="36x" label={profitLabel} icon={Trophy} testId="stat-profit" />
-              </CardContent>
-            </Card>
-            <Card className="casino-border-glow overflow-visible">
-              <CardContent className="p-3 sm:p-6">
-                <StatItem value="1000+" label={usersLabel} icon={Users} testId="stat-users" />
-              </CardContent>
-            </Card>
+            <div className="home-stat-glass rounded-2xl p-3 sm:p-6 overflow-visible">
+              <StatItem value="5" label={t.home.numbersCovered} icon={CircleDot} testId="stat-numbers" />
+            </div>
+            <div className="home-stat-glass rounded-2xl p-3 sm:p-6 overflow-visible">
+              <StatItem value="25" label={t.home.progressionSteps} icon={Layers} testId="stat-steps" />
+            </div>
+            <div className="home-stat-glass rounded-2xl p-3 sm:p-6 overflow-visible">
+              <StatItem value="36x" label={profitLabel} icon={Trophy} testId="stat-profit" />
+            </div>
+            <div className="home-stat-glass rounded-2xl p-3 sm:p-6 overflow-visible">
+              <StatItem value="1000+" label={usersLabel} icon={Users} testId="stat-users" />
+            </div>
           </div>
         </div>
       </section>
