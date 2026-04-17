@@ -466,6 +466,12 @@ export default function Home() {
           </Card>
         </div>
       </section>
+
+        {/* Плавный сход к подвалу (hero ↔ контент без градиента, как сейчас) */}
+        <div
+          className="pointer-events-none absolute bottom-0 left-0 right-0 z-[5] h-28 sm:h-36 md:h-44 bg-linear-to-b from-transparent via-background/30 to-background"
+          aria-hidden
+        />
       </div>
 
       {/* Global footer is rendered from App layout */}
