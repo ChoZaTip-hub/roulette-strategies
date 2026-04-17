@@ -221,26 +221,30 @@ export default function AdminFinances() {
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4 min-w-0 w-full">
-              <div className="min-w-0">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4 min-w-0 w-full">
+              <div className="min-w-0 max-w-full">
                 <Label className="text-xs sm:text-sm font-medium mb-2 block">{t.adminFinances.dateFrom}</Label>
-                <Input
-                  type="date"
-                  value={fromDate}
-                  onChange={(e) => setFromDate(e.target.value)}
-                  className="w-full min-w-0 max-w-full font-description"
-                />
+                <div className="min-w-0 w-full max-w-full overflow-hidden rounded-md border border-input bg-background shadow-xs">
+                  <Input
+                    type="date"
+                    value={fromDate}
+                    onChange={(e) => setFromDate(e.target.value)}
+                    className="w-full min-w-0 max-w-full border-0 bg-transparent font-description shadow-none focus-visible:ring-0 focus-visible:ring-offset-0 h-9 px-2.5 sm:px-3 text-sm"
+                  />
+                </div>
               </div>
-              <div className="min-w-0">
+              <div className="min-w-0 max-w-full">
                 <Label className="text-xs sm:text-sm font-medium mb-2 block">{t.adminFinances.dateTo}</Label>
-                <Input
-                  type="date"
-                  value={toDate}
-                  onChange={(e) => setToDate(e.target.value)}
-                  className="w-full min-w-0 max-w-full font-description"
-                />
+                <div className="min-w-0 w-full max-w-full overflow-hidden rounded-md border border-input bg-background shadow-xs">
+                  <Input
+                    type="date"
+                    value={toDate}
+                    onChange={(e) => setToDate(e.target.value)}
+                    className="w-full min-w-0 max-w-full border-0 bg-transparent font-description shadow-none focus-visible:ring-0 focus-visible:ring-offset-0 h-9 px-2.5 sm:px-3 text-sm"
+                  />
+                </div>
               </div>
-              <div className="min-w-0 sm:col-span-2 md:col-span-1">
+              <div className="min-w-0 max-w-full">
                 <Label className="text-xs sm:text-sm font-medium mb-2 block">
                   {t.adminFinances.topupCreditLabel ?? "Credit status"}
                 </Label>
@@ -300,13 +304,17 @@ export default function AdminFinances() {
                       key={row.id}
                       className="flex flex-row items-start sm:items-center justify-between gap-3 p-3 rounded-md bg-muted/40 min-w-0"
                     >
-                      <div className="min-w-0 flex-1 pr-2">
+                      <div className="min-w-0 flex-1 pr-2 overflow-hidden">
                         <div className="text-sm font-medium break-all sm:truncate leading-snug">
                           {row.userEmail}
                         </div>
-                        <div className="text-[11px] text-muted-foreground mt-1">
-                          {new Date(row.createdAt).toLocaleString()}
-                          {row.note ? ` · ${row.note}` : ""}
+                        <div className="text-[11px] text-muted-foreground mt-1 min-w-0 space-y-1">
+                          <div className="min-w-0">{new Date(row.createdAt).toLocaleString()}</div>
+                          {row.note ? (
+                            <div className="min-w-0 max-w-full break-words [overflow-wrap:anywhere] leading-snug text-pretty [word-break:break-word]">
+                              {row.note}
+                            </div>
+                          ) : null}
                         </div>
                       </div>
                       <div className="flex flex-col gap-1.5 items-end shrink-0 sm:flex-row sm:items-center sm:gap-2">

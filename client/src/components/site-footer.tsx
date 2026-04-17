@@ -131,7 +131,10 @@ export function SiteFooter() {
   const links = LEGAL_LINKS[language] ?? LEGAL_LINKS.en;
 
   return (
-    <footer id="site-footer" className="py-8 px-4 border-t border-border/30 mt-8">
+    <footer id="site-footer" className="mt-8 px-4 pb-8 pt-5">
+      <div className="flex w-full justify-center px-0 sm:px-0 pb-6" aria-hidden>
+        <div className="home-gold-section-rule shrink-0" />
+      </div>
       <div className="max-w-5xl mx-auto space-y-4">
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex flex-col items-center sm:items-start gap-1.5" data-testid="footer-branding">
