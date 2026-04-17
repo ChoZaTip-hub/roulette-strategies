@@ -253,7 +253,7 @@ export default function Home() {
       {/* Единый фон с размытыми блобами до конца контента */}
       <div className="relative bg-background home-scroll-pane">
         <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden>
-          <div className="absolute top-4 left-[2%] h-72 w-72 rounded-full bg-amber-400/22 blur-[64px]" />
+          <div className="absolute top-12 left-[2%] h-72 w-72 rounded-full bg-amber-400/22 blur-[64px]" />
           <div className="absolute top-[8%] right-[5%] h-56 w-56 rounded-full bg-amber-500/12 blur-[52px]" />
           <div className="absolute top-1/3 -right-12 h-64 w-64 -translate-y-1/2 rounded-full bg-red-500/16 blur-[56px]" />
           <div className="absolute top-[42%] left-[12%] h-48 w-64 rounded-full bg-slate-900/25 blur-[48px]" />
