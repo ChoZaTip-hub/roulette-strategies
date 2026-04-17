@@ -372,15 +372,15 @@
   transform: translateZ(0);
 }
 
-/** Frosted glass (iOS-style): slightly brighter white tint on dark bg */
+/** Frosted glass (iOS-style): translucent layer + backdrop blur */
 @utility home-stat-glass {
-  background-color: hsl(0 0% 100% / 0.12);
+  background-color: hsl(0 0% 100% / 0.07);
   backdrop-filter: blur(22px);
   -webkit-backdrop-filter: blur(22px);
-  border: 1px solid hsl(0 0% 100% / 0.2);
+  border: 1px solid hsl(0 0% 100% / 0.14);
   box-shadow:
     0 8px 32px hsl(0 0% 0% / 0.2),
-    inset 0 1px 0 hsl(0 0% 100% / 0.14);
+    inset 0 1px 0 hsl(0 0% 100% / 0.09);
   /* Own layer: cheaper scroll than repainting blur against the full page each frame */
   transform: translateZ(0);
 }
