@@ -228,9 +228,10 @@ export default function Home() {
       <section className="relative pt-6 sm:pt-8 md:pt-10 pb-2 sm:pb-3 px-3 sm:px-6 overflow-hidden">
         {/* Soft color blobs behind the glass so backdrop-filter reads clearly (glassmorphism) */}
         <div className="pointer-events-none absolute inset-0 -z-0 overflow-hidden" aria-hidden>
-          <div className="absolute -top-24 left-[5%] h-64 w-64 rounded-full bg-amber-500/18 blur-3xl" />
-          <div className="absolute top-1/2 -right-8 h-56 w-56 -translate-y-1/2 rounded-full bg-red-500/12 blur-3xl" />
-          <div className="absolute -bottom-20 left-1/3 h-48 w-72 -translate-x-1/2 rounded-full bg-amber-400/10 blur-3xl" />
+          <div className="absolute -top-28 left-[2%] h-72 w-72 rounded-full bg-amber-400/22 blur-[64px]" />
+          <div className="absolute top-1/3 -right-12 h-64 w-64 -translate-y-1/2 rounded-full bg-red-500/16 blur-[56px]" />
+          <div className="absolute -bottom-24 left-[40%] h-56 w-80 -translate-x-1/2 rounded-full bg-amber-300/14 blur-[52px]" />
+          <div className="absolute bottom-0 left-[8%] h-40 w-40 rounded-full bg-slate-900/35 blur-[48px]" />
         </div>
         <div className="relative z-10 max-w-5xl mx-auto">
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
