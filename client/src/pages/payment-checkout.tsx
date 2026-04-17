@@ -36,10 +36,8 @@ export default function PaymentCheckoutPage() {
 
   const [method, setMethod] = useState<"CARD" | "CRYPTO">("CARD");
   const [cryptoError, setCryptoError] = useState<string | null>(null);
-  const [cardError, setCardError] = useState<string | null>(null);
   const [configHint, setConfigHint] = useState(false);
   const [cryptoLoading, setCryptoLoading] = useState(false);
-  const [cardLoading, setCardLoading] = useState(false);
 
   if (!Number.isFinite(units) || units < minContinue) {
     return (
@@ -96,33 +94,6 @@ export default function PaymentCheckoutPage() {
     }
   };
 
-  const handleCardClick = async () => {
-    setCardError(null);
-    setCardLoading(true);
-    try {
-      const res = await fetch("/api/payments/esmartlink/create", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify({ amount: units }),
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        setCardError(typeof data.message === "string" && data.message ? data.message : pc.cardUnavailable);
-        return;
-      }
-      if (typeof data.payUrl === "string" && data.payUrl) {
-        window.location.href = data.payUrl;
-        return;
-      }
-      setCardError(pc.cardUnavailable);
-    } catch {
-      setCardError(pc.cardUnavailable);
-    } finally {
-      setCardLoading(false);
-    }
-  };
-
   return (
     <div className="max-w-lg mx-auto px-3 sm:px-4 py-4 sm:py-8">
       <Button variant="ghost" size="sm" className="mb-4 -ml-2 text-muted-foreground" asChild>
@@ -143,9 +114,11 @@ export default function PaymentCheckoutPage() {
             <p className="text-2xl font-display font-bold casino-gold-text">
               +{units} {t.topup.units}
             </p>
-            <p className="text-[11px] sm:text-xs text-muted-foreground leading-snug px-1">
-              {method === "CARD" ? t.billing.unitIdrParity : t.billing.unitUsdParity}
-            </p>
+            {method === "CRYPTO" ? (
+              <p className="text-[11px] sm:text-xs text-muted-foreground leading-snug px-1">
+                {t.billing.unitUsdParity}
+              </p>
+            ) : null}
           </div>
 
           <div>
@@ -172,23 +145,13 @@ export default function PaymentCheckoutPage() {
 
           {method === "CARD" && (
             <div className="space-y-3">
-              {units < cardMin ? (
-                <p className="text-xs text-muted-foreground">
-                  {pc.minForCard.replace("{n}", String(cardMin))}
-                </p>
-              ) : null}
-              {cardError ? (
-                <Alert variant="destructive">
-                  <AlertTitle>{pc.cardUnavailable}</AlertTitle>
-                  <AlertDescription className="text-sm mt-1">{cardError}</AlertDescription>
-                </Alert>
-              ) : null}
-              <Button
-                className="w-full"
-                disabled={cardLoading || units < cardMin}
-                onClick={handleCardClick}
-              >
-                {cardLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : pc.confirmCard}
+              <Alert className="border-amber-500/35 bg-amber-500/5 text-amber-950 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-50">
+                <AlertDescription className="text-center text-sm sm:text-base font-medium leading-relaxed text-amber-800 dark:text-amber-100">
+                  {pc.cardDisabledNotice}
+                </AlertDescription>
+              </Alert>
+              <Button className="w-full" type="button" disabled>
+                {pc.confirmCard}
               </Button>
             </div>
           )}
