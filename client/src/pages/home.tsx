@@ -188,12 +188,12 @@ export default function Home() {
 
   return (
     <div className="min-h-screen">
-      <section className="relative overflow-hidden pt-10 sm:pt-16 md:pt-20 lg:pt-24 pb-8 sm:pb-10 md:pb-12 lg:pb-16 min-h-88 sm:min-h-120 md:min-h-152 lg:min-h-[min(52rem,92vh)]">
+      {/* overflow-x-hidden: рулетка не вылезает по X; по Y не режем — иначе блобы с -bottom* дают «полоску» */}
+      <section className="relative overflow-x-hidden pt-10 sm:pt-16 md:pt-20 lg:pt-24 pb-8 sm:pb-10 md:pb-12 lg:pb-16 min-h-88 sm:min-h-120 md:min-h-152 lg:min-h-[min(52rem,92vh)]">
         <div className="absolute inset-0 z-0 casino-hero-gradient" />
 
-        <div className="absolute inset-0 overflow-hidden pointer-events-none">
+        <div className="absolute inset-0 overflow-x-hidden pointer-events-none">
           <div className="absolute top-0 left-0 w-full h-px bg-linear-to-r from-transparent via-amber-500/20 to-transparent" />
-          <div className="absolute bottom-0 left-0 w-full h-px bg-linear-to-r from-transparent via-amber-500/12 to-transparent opacity-60" />
         </div>
 
         <div className="absolute top-1/2 right-0 translate-x-[30%] sm:translate-x-[20%] -translate-y-1/2 w-[300px] h-[300px] sm:w-[450px] sm:h-[450px] md:w-[600px] md:h-[600px] lg:w-[700px] lg:h-[700px] opacity-[0.12] pointer-events-none">
@@ -260,34 +260,33 @@ export default function Home() {
           </div>
         </div>
 
-        {/* Плавный сход героя в фон страницы — без резкой границы с блоком ниже */}
+        {/* Мягче и ниже, чем резкий from-background — меньше видимой «полосы» на стыке */}
         <div
-          className="pointer-events-none absolute bottom-0 left-0 right-0 z-[5] h-32 sm:h-44 md:h-56 bg-linear-to-t from-background from-[8%] via-background/40 to-transparent"
+          className="pointer-events-none absolute bottom-0 left-0 right-0 z-[5] h-40 sm:h-52 md:h-64 bg-linear-to-t from-background/95 from-[18%] via-background/25 via-[55%] to-transparent"
           aria-hidden
         />
 
         {/*
-          Тот же янтарный блоб, что и у блока карточек (-top-24 left-[5%]), зеркально снизу hero —
-          свечение уходит вниз без «обрыва» слева (поверх затухания, z выше fade).
+          Зеркало блоба блока карточек; при overflow-y visible размытие уходит вниз без обрезки.
         */}
         <div
-          className="pointer-events-none absolute -bottom-24 left-[5%] h-64 w-64 rounded-full bg-amber-500/18 blur-3xl z-[6]"
+          className="pointer-events-none absolute -bottom-28 left-[5%] h-72 w-72 rounded-full bg-amber-500/22 blur-3xl z-[6]"
           aria-hidden
         />
         <div
-          className="pointer-events-none absolute -bottom-36 left-[2%] h-80 w-80 rounded-full bg-amber-400/10 blur-3xl z-[6]"
+          className="pointer-events-none absolute -bottom-40 left-[1%] h-96 w-96 rounded-full bg-amber-400/12 blur-3xl z-[6]"
           aria-hidden
         />
       </section>
 
-      {/* Единый фон с размытыми блобами до конца контента (без «швов» между секциями) */}
-      <div className="relative bg-background home-scroll-pane">
-        <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden>
-          <div className="absolute -top-24 left-[5%] h-64 w-64 rounded-full bg-amber-500/18 blur-3xl" />
-          <div className="absolute top-[32%] -right-8 h-56 w-56 -translate-y-1/2 rounded-full bg-red-500/12 blur-3xl" />
-          <div className="absolute top-[52%] left-[12%] h-48 w-72 rounded-full bg-amber-400/10 blur-3xl" />
-          <div className="absolute bottom-[22%] right-[12%] h-52 w-52 rounded-full bg-amber-500/10 blur-3xl" />
-          <div className="absolute -bottom-20 left-[33%] h-44 w-44 -translate-x-1/2 rounded-full bg-slate-900/20 blur-3xl" />
+      {/* Лёгкий overlap + тот же фон — убирает субпиксельный шов между секциями */}
+      <div className="relative -mt-px overflow-x-hidden bg-background home-scroll-pane pt-px">
+        <div className="pointer-events-none absolute inset-0 overflow-visible" aria-hidden>
+          <div className="absolute -top-32 left-[5%] h-72 w-72 rounded-full bg-amber-500/24 blur-3xl" />
+          <div className="absolute top-[32%] -right-8 h-56 w-56 -translate-y-1/2 rounded-full bg-red-500/15 blur-3xl" />
+          <div className="absolute top-[52%] left-[12%] h-48 w-72 rounded-full bg-amber-400/14 blur-3xl" />
+          <div className="absolute bottom-[22%] right-[12%] h-52 w-52 rounded-full bg-amber-500/13 blur-3xl" />
+          <div className="absolute -bottom-20 left-[33%] h-44 w-44 -translate-x-1/2 rounded-full bg-slate-900/24 blur-3xl" />
         </div>
 
       <section className="relative z-10 pt-6 sm:pt-8 md:pt-10 pb-2 sm:pb-3 px-3 sm:px-6">
