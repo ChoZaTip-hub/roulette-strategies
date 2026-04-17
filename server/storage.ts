@@ -218,15 +218,26 @@ export interface IStorage {
   getAdminTopups(filters?: {
     search?: string;
     paymentMethod?: UnitTopup["paymentMethod"];
+    status?: UnitTopup["status"];
     from?: Date;
     to?: Date; // exclusive
   }): Promise<(UnitTopup & { userEmail: string })[]>;
   getAdminTopupsSummary(filters?: {
     search?: string;
     paymentMethod?: UnitTopup["paymentMethod"];
+    status?: UnitTopup["status"];
     from?: Date;
     to?: Date; // exclusive
-  }): Promise<{ totalAll: number; totalConfirmed: number; countAll: number; countConfirmed: number }>;
+  }): Promise<{
+    totalAll: number;
+    totalConfirmed: number;
+    totalPending: number;
+    totalExpired: number;
+    countAll: number;
+    countConfirmed: number;
+    countPending: number;
+    countExpired: number;
+  }>;
   upsertDvnetMempoolEvent(data: {
     txRef: string;
     userId?: number | null;
@@ -1520,11 +1531,13 @@ class DatabaseStorage implements IStorage {
   async getAdminTopups(filters?: {
     search?: string;
     paymentMethod?: UnitTopup["paymentMethod"];
+    status?: UnitTopup["status"];
     from?: Date;
     to?: Date; // exclusive
   }) {
     const search = filters?.search?.trim();
     const method = filters?.paymentMethod;
+    const status = filters?.status;
     const from = filters?.from;
     const to = filters?.to;
 
@@ -1534,6 +1547,7 @@ class DatabaseStorage implements IStorage {
       whereParts.push(or(ilike(users.email, pattern), ilike(users.phone, pattern))!);
     }
     if (method) whereParts.push(eq(unitTopups.paymentMethod, method as any));
+    if (status) whereParts.push(eq(unitTopups.status, status));
     if (from) whereParts.push(gte(unitTopups.createdAt, from));
     if (to) whereParts.push(lt(unitTopups.createdAt, to));
 
@@ -1559,11 +1573,13 @@ class DatabaseStorage implements IStorage {
   async getAdminTopupsSummary(filters?: {
     search?: string;
     paymentMethod?: UnitTopup["paymentMethod"];
+    status?: UnitTopup["status"];
     from?: Date;
     to?: Date; // exclusive
   }) {
     const search = filters?.search?.trim();
     const method = filters?.paymentMethod;
+    const status = filters?.status;
     const from = filters?.from;
     const to = filters?.to;
 
@@ -1573,6 +1589,7 @@ class DatabaseStorage implements IStorage {
       whereParts.push(or(ilike(users.email, pattern), ilike(users.phone, pattern))!);
     }
     if (method) whereParts.push(eq(unitTopups.paymentMethod, method as any));
+    if (status) whereParts.push(eq(unitTopups.status, status));
     if (from) whereParts.push(gte(unitTopups.createdAt, from));
     if (to) whereParts.push(lt(unitTopups.createdAt, to));
 
@@ -1580,8 +1597,12 @@ class DatabaseStorage implements IStorage {
       .select({
         totalAll: sql<number>`coalesce(sum(${unitTopups.unitsAmount}), 0)`,
         totalConfirmed: sql<number>`coalesce(sum(case when ${unitTopups.status} = 'CONFIRMED' then ${unitTopups.unitsAmount} else 0 end), 0)`,
+        totalPending: sql<number>`coalesce(sum(case when ${unitTopups.status} = 'PENDING' then ${unitTopups.unitsAmount} else 0 end), 0)`,
+        totalExpired: sql<number>`coalesce(sum(case when ${unitTopups.status} = 'EXPIRED' then ${unitTopups.unitsAmount} else 0 end), 0)`,
         countAll: sql<number>`count(*)`,
         countConfirmed: sql<number>`sum(case when ${unitTopups.status} = 'CONFIRMED' then 1 else 0 end)`,
+        countPending: sql<number>`sum(case when ${unitTopups.status} = 'PENDING' then 1 else 0 end)`,
+        countExpired: sql<number>`sum(case when ${unitTopups.status} = 'EXPIRED' then 1 else 0 end)`,
       })
       .from(unitTopups)
       .innerJoin(users, eq(users.id, unitTopups.userId))
@@ -1591,8 +1612,12 @@ class DatabaseStorage implements IStorage {
       row ?? {
         totalAll: 0,
         totalConfirmed: 0,
+        totalPending: 0,
+        totalExpired: 0,
         countAll: 0,
         countConfirmed: 0,
+        countPending: 0,
+        countExpired: 0,
       }
     );
   }

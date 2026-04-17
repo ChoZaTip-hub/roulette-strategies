@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { useI18n } from "@/lib/i18n";
+import { useI18n, type Language } from "@/lib/i18n";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -35,8 +35,51 @@ type DvnetMempoolRow = {
   confirmedAt: string | null;
 };
 
+type TopupCreditFilter = "CONFIRMED" | "PENDING" | "EXPIRED";
+
+type PeriodSummary = {
+  totalAll: number;
+  totalConfirmed: number;
+  totalPending: number;
+  totalExpired: number;
+  countAll: number;
+  countConfirmed: number;
+  countPending: number;
+  countExpired: number;
+};
+
+const LOCALE_BY_LANGUAGE: Record<Language, string> = {
+  en: "en-US",
+  ru: "ru-RU",
+  es: "es-ES",
+  fr: "fr-FR",
+  de: "de-DE",
+  pt: "pt-BR",
+  zh: "zh-CN",
+  id: "id-ID",
+  tr: "tr-TR",
+};
+
+function formatMonthYearWords(ym: string, language: Language): string {
+  const [y, m] = ym.split("-").map((x) => parseInt(x, 10));
+  const d = new Date(y, m - 1, 1);
+  return new Intl.DateTimeFormat(LOCALE_BY_LANGUAGE[language] ?? "en-US", {
+    month: "long",
+    year: "numeric",
+  }).format(d);
+}
+
+function currentLocalMonthYm(): string {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+}
+
+function signedUnits(n: number): string {
+  return n > 0 ? `+${n}` : `${n}`;
+}
+
 export default function AdminFinances() {
-  const { t } = useI18n();
+  const { language, t } = useI18n();
   const mempoolTitle = t.adminFinances.mempoolTitle ?? "DV.net Mempool";
   const mempoolStatusLabel = t.adminFinances.mempoolStatus ?? "Status";
   const mempoolStatusAll = t.adminFinances.mempoolStatusAll ?? "All statuses";
@@ -47,24 +90,28 @@ export default function AdminFinances() {
   const mempoolNoEvents = t.adminFinances.mempoolNoEvents ?? "No mempool events for selected period";
   const mempoolTopupPrefix = t.adminFinances.mempoolTopupPrefix ?? "topup";
   const receivedSummary = t.adminFinances.receivedSummary ?? "Received";
-  const totalSummary = t.adminFinances.totalSummary ?? "Total";
   const [search, setSearch] = useState("");
   const [method, setMethod] = useState<"ALL" | AdminTopupRow["paymentMethod"]>("ALL");
   const [fromDate, setFromDate] = useState<string>("");
   const [toDate, setToDate] = useState<string>("");
   const [mempoolStatus, setMempoolStatus] = useState<"ALL" | "PENDING_CONFIRMATION" | "CONFIRMED">("ALL");
+  const [topupCredit, setTopupCredit] = useState<TopupCreditFilter>("CONFIRMED");
 
-  type Summary = { totalAll: number; totalConfirmed: number; countAll: number; countConfirmed: number };
-
-  const { data, isLoading } = useQuery<{ rows: AdminTopupRow[]; summary: Summary }>({
-    queryKey: ["/api/admin/finances/topups", search, method, fromDate, toDate],
+  const { data, isLoading } = useQuery<{
+    rows: AdminTopupRow[];
+    summary: PeriodSummary;
+    monthSummary: { monthYm: string; totalAll: number };
+  }>({
+    queryKey: ["/api/admin/finances/topups", search, method, fromDate, toDate, topupCredit, currentLocalMonthYm()],
     queryFn: async () => {
       const params = new URLSearchParams();
       if (search.trim()) params.set("search", search.trim());
       if (method !== "ALL") params.set("paymentMethod", method);
       if (fromDate) params.set("from", fromDate);
       if (toDate) params.set("to", toDate);
-      const url = `/api/admin/finances/topups${params.toString() ? `?${params.toString()}` : ""}`;
+      params.set("status", topupCredit);
+      params.set("monthYm", currentLocalMonthYm());
+      const url = `/api/admin/finances/topups?${params.toString()}`;
       const res = await fetch(url, { credentials: "include" });
       if (!res.ok) throw new Error("Failed to fetch finances");
       return res.json();
@@ -86,117 +133,172 @@ export default function AdminFinances() {
     },
   });
 
+  const creditLineLabel =
+    topupCredit === "CONFIRMED"
+      ? receivedSummary
+      : topupCredit === "PENDING"
+        ? (t.adminFinances.pendingSummary ?? "Pending")
+        : (t.adminFinances.expiredSummary ?? "Cancelled");
+
+  const creditLineAmount = data?.summary
+    ? topupCredit === "CONFIRMED"
+      ? data.summary.totalConfirmed
+      : topupCredit === "PENDING"
+        ? data.summary.totalPending
+        : data.summary.totalExpired
+    : 0;
+
+  const monthSummaryYm = data?.monthSummary?.monthYm ?? currentLocalMonthYm();
+  const monthWords = formatMonthYearWords(monthSummaryYm, language);
+  const totalMonthBadgeText = (t.adminFinances.totalSummaryForMonth ?? "Total for {month}").replace(
+    "{month}",
+    monthWords,
+  );
+
+  const topupStatusLabel = (status: string) => {
+    if (status === "CONFIRMED") return t.adminFinances.topupStatusConfirmed ?? "CONFIRMED";
+    if (status === "PENDING") return t.adminFinances.topupStatusPending ?? "PENDING";
+    if (status === "EXPIRED") return t.adminFinances.topupStatusExpired ?? "EXPIRED";
+    return status;
+  };
+
   return (
-    <div className="max-w-6xl mx-auto px-3 sm:px-4 py-4 sm:py-8">
-      <div className="mb-6 sm:mb-8">
+    <div className="max-w-6xl mx-auto px-3 sm:px-4 py-4 sm:py-8 min-w-0 overflow-x-hidden">
+      <div className="mb-6 sm:mb-8 min-w-0">
         <h1 className="text-xl sm:text-2xl font-display font-bold tracking-wide">{t.adminFinances.title}</h1>
         <p className="text-sm text-muted-foreground">{t.adminFinances.subtitle}</p>
       </div>
 
-      <Card className="mb-4">
-        <CardContent className="p-4 sm:p-6">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4">
-            <div className="md:col-span-2">
-              <Label className="text-xs sm:text-sm font-medium mb-2 block">{t.adminFinances.search}</Label>
-              <div className="relative">
-                <Search className="h-4 w-4 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2" />
-                <Input
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                  className="pl-9"
-                  placeholder={t.adminFinances.searchPlaceholder}
-                />
+      <Card className="mb-4 min-w-0 max-w-full">
+        <CardContent className="p-4 sm:p-6 min-w-0 max-w-full overflow-hidden">
+          <div className="flex flex-col gap-3 sm:gap-4 min-w-0">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4 min-w-0">
+              <div className="md:col-span-2 min-w-0">
+                <Label className="text-xs sm:text-sm font-medium mb-2 block">{t.adminFinances.search}</Label>
+                <div className="relative min-w-0">
+                  <Search className="h-4 w-4 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <Input
+                    value={search}
+                    onChange={(e) => setSearch(e.target.value)}
+                    className="pl-9 w-full min-w-0 max-w-full"
+                    placeholder={t.adminFinances.searchPlaceholder}
+                  />
+                </div>
+              </div>
+              <div className="min-w-0">
+                <Label className="text-xs sm:text-sm font-medium mb-2 block">{t.adminFinances.method}</Label>
+                <Select value={method} onValueChange={(v) => setMethod(v as "ALL" | AdminTopupRow["paymentMethod"])}>
+                  <SelectTrigger className="w-full min-w-0 max-w-full font-description font-normal normal-case tracking-wide text-sm data-placeholder:font-description">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent className="font-description">
+                    <SelectItem
+                      value="ALL"
+                      className="font-description font-normal normal-case tracking-normal text-sm"
+                    >
+                      {t.adminFinances.methodAll}
+                    </SelectItem>
+                    <SelectItem
+                      value="CARD"
+                      className="font-description font-normal normal-case tracking-normal text-sm"
+                    >
+                      {t.topup.methodCard}
+                    </SelectItem>
+                    <SelectItem
+                      value="CRYPTO"
+                      className="font-description font-normal normal-case tracking-normal text-sm"
+                    >
+                      {t.topup.methodCrypto}
+                    </SelectItem>
+                    <SelectItem
+                      value="ADMIN"
+                      className="font-description font-normal normal-case tracking-normal text-sm"
+                    >
+                      {t.topup.methodAdmin}
+                    </SelectItem>
+                  </SelectContent>
+                </Select>
               </div>
             </div>
-            <div>
-              <Label className="text-xs sm:text-sm font-medium mb-2 block">{t.adminFinances.method}</Label>
-              <Select value={method} onValueChange={(v) => setMethod(v as any)}>
-                <SelectTrigger className="font-description font-normal normal-case tracking-wide text-sm data-placeholder:font-description">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent className="font-description">
-                  <SelectItem
-                    value="ALL"
-                    className="font-description font-normal normal-case tracking-normal text-sm"
-                  >
-                    {t.adminFinances.methodAll}
-                  </SelectItem>
-                  <SelectItem
-                    value="CARD"
-                    className="font-description font-normal normal-case tracking-normal text-sm"
-                  >
-                    {t.topup.methodCard}
-                  </SelectItem>
-                  <SelectItem
-                    value="CRYPTO"
-                    className="font-description font-normal normal-case tracking-normal text-sm"
-                  >
-                    {t.topup.methodCrypto}
-                  </SelectItem>
-                  <SelectItem
-                    value="ADMIN"
-                    className="font-description font-normal normal-case tracking-normal text-sm"
-                  >
-                    {t.topup.methodAdmin}
-                  </SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
 
-            <div>
-              <Label className="text-xs sm:text-sm font-medium mb-2 block">{t.adminFinances.dateFrom}</Label>
-              <Input
-                type="date"
-                value={fromDate}
-                onChange={(e) => setFromDate(e.target.value)}
-                className="w-full"
-              />
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4 min-w-0 w-full">
+              <div className="min-w-0">
+                <Label className="text-xs sm:text-sm font-medium mb-2 block">{t.adminFinances.dateFrom}</Label>
+                <Input
+                  type="date"
+                  value={fromDate}
+                  onChange={(e) => setFromDate(e.target.value)}
+                  className="w-full min-w-0 max-w-full font-description"
+                />
+              </div>
+              <div className="min-w-0">
+                <Label className="text-xs sm:text-sm font-medium mb-2 block">{t.adminFinances.dateTo}</Label>
+                <Input
+                  type="date"
+                  value={toDate}
+                  onChange={(e) => setToDate(e.target.value)}
+                  className="w-full min-w-0 max-w-full font-description"
+                />
+              </div>
+              <div className="min-w-0 sm:col-span-2 md:col-span-1">
+                <Label className="text-xs sm:text-sm font-medium mb-2 block">
+                  {t.adminFinances.topupCreditLabel ?? "Credit status"}
+                </Label>
+                <Select
+                  value={topupCredit}
+                  onValueChange={(v) => setTopupCredit(v as TopupCreditFilter)}
+                >
+                  <SelectTrigger className="w-full min-w-0 max-w-full font-description font-normal normal-case tracking-wide text-sm data-placeholder:font-description">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent className="font-description">
+                    <SelectItem value="CONFIRMED" className="font-description font-normal text-sm">
+                      {t.adminFinances.topupCreditSuccess ?? "Successful"}
+                    </SelectItem>
+                    <SelectItem value="PENDING" className="font-description font-normal text-sm">
+                      {t.adminFinances.topupCreditPending ?? "Pending"}
+                    </SelectItem>
+                    <SelectItem value="EXPIRED" className="font-description font-normal text-sm">
+                      {t.adminFinances.topupCreditExpired ?? "Cancelled"}
+                    </SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
             </div>
-
-            <div>
-              <Label className="text-xs sm:text-sm font-medium mb-2 block">{t.adminFinances.dateTo}</Label>
-              <Input
-                type="date"
-                value={toDate}
-                onChange={(e) => setToDate(e.target.value)}
-                className="w-full"
-              />
-            </div>
-
           </div>
         </CardContent>
       </Card>
 
-      <Card>
+      <Card className="min-w-0 max-w-full">
         <CardHeader className="px-3 sm:px-6 pb-2 sm:pb-3">
           <CardTitle className="text-sm sm:text-base font-serif flex items-center gap-2">
-            <Coins className="h-4 w-4" /> {t.adminFinances.topups}
+            <Coins className="h-4 w-4 shrink-0" /> {t.adminFinances.topups}
           </CardTitle>
         </CardHeader>
-        <CardContent className="px-3 sm:px-6 pb-3 sm:pb-6">
+        <CardContent className="px-3 sm:px-6 pb-3 sm:pb-6 min-w-0">
           {isLoading ? (
             <div className="space-y-3">
-              {[1, 2, 3, 4].map((i) => <Skeleton key={i} className="h-12 w-full" />)}
+              {[1, 2, 3, 4].map((i) => <Skeleton key={i} className="h-12 w-full min-w-0" />)}
             </div>
           ) : data ? (
             <>
-              <div className="mb-4">
-                <div className="flex flex-wrap gap-2">
-                  <Badge variant="secondary" className="text-[10px] sm:text-xs">
-                    {receivedSummary}: +{data.summary.totalConfirmed} {t.topup.units}
+              <div className="mb-4 min-w-0">
+                <div className="flex flex-wrap gap-2 min-w-0">
+                  <Badge variant="secondary" className="text-[10px] sm:text-xs max-w-full whitespace-normal">
+                    {creditLineLabel}: {signedUnits(creditLineAmount)} {t.topup.units}
                   </Badge>
-                  <Badge variant="outline" className="text-[10px] sm:text-xs">
-                    {totalSummary}: {data.summary.totalAll} {t.topup.units}
+                  <Badge variant="outline" className="text-[10px] sm:text-xs max-w-full whitespace-normal">
+                    {totalMonthBadgeText}: {data.monthSummary?.totalAll ?? 0} {t.topup.units}
                   </Badge>
                 </div>
               </div>
 
               {data.rows.length > 0 ? (
-                <div className="space-y-2">
+                <div className="space-y-2 min-w-0">
                   {data.rows.map((row) => (
                     <div
                       key={row.id}
-                      className="flex flex-row items-start sm:items-center justify-between gap-3 p-3 rounded-md bg-muted/40"
+                      className="flex flex-row items-start sm:items-center justify-between gap-3 p-3 rounded-md bg-muted/40 min-w-0"
                     >
                       <div className="min-w-0 flex-1 pr-2">
                         <div className="text-sm font-medium break-all sm:truncate leading-snug">
@@ -225,7 +327,7 @@ export default function AdminFinances() {
                           variant={row.status === "CONFIRMED" ? "default" : "secondary"}
                           className={`text-[10px] sm:text-xs w-fit ${row.status === "CONFIRMED" ? "bg-green-700 text-white" : ""}`}
                         >
-                          {row.status}
+                          {topupStatusLabel(row.status)}
                         </Badge>
                       </div>
                     </div>
@@ -241,16 +343,16 @@ export default function AdminFinances() {
         </CardContent>
       </Card>
 
-      <Card className="mt-4">
+      <Card className="mt-4 min-w-0 max-w-full">
         <CardHeader className="px-3 sm:px-6 pb-2 sm:pb-3">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-            <CardTitle className="text-sm sm:text-base font-serif flex items-center gap-2 shrink-0">
-              <Clock3 className="h-4 w-4" /> {mempoolTitle}
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between min-w-0">
+            <CardTitle className="text-sm sm:text-base font-serif flex items-center gap-2 shrink-0 min-w-0">
+              <Clock3 className="h-4 w-4 shrink-0" /> {mempoolTitle}
             </CardTitle>
-            <div className="w-full sm:w-auto sm:min-w-[12rem] shrink-0">
+            <div className="w-full sm:w-auto sm:min-w-[12rem] shrink-0 min-w-0">
               <Label className="text-xs sm:text-sm font-medium mb-2 block">{mempoolStatusLabel}</Label>
-              <Select value={mempoolStatus} onValueChange={(v) => setMempoolStatus(v as any)}>
-                <SelectTrigger className="font-description font-normal normal-case tracking-wide text-sm data-placeholder:font-description">
+              <Select value={mempoolStatus} onValueChange={(v) => setMempoolStatus(v as typeof mempoolStatus)}>
+                <SelectTrigger className="w-full min-w-0 max-w-full font-description font-normal normal-case tracking-wide text-sm data-placeholder:font-description">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent className="font-description">
@@ -277,15 +379,18 @@ export default function AdminFinances() {
             </div>
           </div>
         </CardHeader>
-        <CardContent className="px-3 sm:px-6 pb-3 sm:pb-6">
+        <CardContent className="px-3 sm:px-6 pb-3 sm:pb-6 min-w-0">
           {mempoolLoading ? (
             <div className="space-y-3">
-              {[1, 2, 3].map((i) => <Skeleton key={i} className="h-12 w-full" />)}
+              {[1, 2, 3].map((i) => <Skeleton key={i} className="h-12 w-full min-w-0" />)}
             </div>
           ) : mempoolData?.rows?.length ? (
-            <div className="space-y-2">
+            <div className="space-y-2 min-w-0">
               {mempoolData.rows.map((row) => (
-                <div key={row.id} className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-3 p-3 rounded-md bg-muted/40">
+                <div
+                  key={row.id}
+                  className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-3 p-3 rounded-md bg-muted/40 min-w-0"
+                >
                   <div className="min-w-0">
                     <div className="text-sm font-medium truncate">{row.txRef}</div>
                     <div className="text-[11px] text-muted-foreground">
@@ -296,7 +401,7 @@ export default function AdminFinances() {
                       {` · ${new Date(row.createdAt).toLocaleString()}`}
                     </div>
                   </div>
-                  <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap sm:justify-end">
+                  <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap sm:justify-end shrink-0">
                     <Badge
                       variant={row.status === "CONFIRMED" ? "default" : "secondary"}
                       className={`text-[10px] sm:text-xs ${row.status === "CONFIRMED" ? "bg-green-700 text-white" : ""}`}
@@ -304,20 +409,19 @@ export default function AdminFinances() {
                       {row.status === "CONFIRMED" ? mempoolStatusConfirmed : mempoolStatusPending}
                     </Badge>
                     {row.topupId ? (
-                      <Badge variant="outline" className="text-[10px] sm:text-xs">{mempoolTopupPrefix} #{row.topupId}</Badge>
+                      <Badge variant="outline" className="text-[10px] sm:text-xs">
+                        {mempoolTopupPrefix} #{row.topupId}
+                      </Badge>
                     ) : null}
                   </div>
                 </div>
               ))}
             </div>
           ) : (
-            <p className="text-xs sm:text-sm text-muted-foreground text-center py-6">
-              {mempoolNoEvents}
-            </p>
+            <p className="text-xs sm:text-sm text-muted-foreground text-center py-6">{mempoolNoEvents}</p>
           )}
         </CardContent>
       </Card>
     </div>
   );
 }
-

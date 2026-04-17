@@ -182,8 +182,9 @@ export default function StrategiesPage() {
     </Badge>
   );
 
-  /** Скругление как у «Смотреть стратегии» на главной (`Button` → `rounded-md`); `sm` — чуть меньше высота и `text-xs`. */
-  const goPlayButtonClassName = "gap-1 shrink-0 font-semibold [&_svg]:size-3.5";
+  /** Чуть ниже по высоте, чем `size="sm"` по умолчанию; иконка чуть компактнее. */
+  const goPlayButtonClassName =
+    "gap-0.5 shrink-0 font-semibold !min-h-7 h-7 py-0.5 px-2.5 text-[11px] sm:text-xs [&_svg]:size-3";
 
   const goPlayButtonDesktop = (
     <Link href="/play">
@@ -244,7 +245,7 @@ export default function StrategiesPage() {
     <div
       className={`max-w-5xl mx-auto px-3 sm:px-4 py-4 sm:py-8 ${showMobilePurchaseBar ? "pb-24 lg:pb-8" : ""}`}
     >
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 lg:gap-4 mb-2 lg:mb-1">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 lg:gap-4 mb-3 lg:mb-4">
         <div>
           <h1
             className="inline-flex items-center gap-2 text-xl sm:text-2xl font-display font-bold tracking-wide"
@@ -262,7 +263,7 @@ export default function StrategiesPage() {
         </div>
       </div>
 
-      <div className="flex justify-between items-center gap-2 mb-0 lg:hidden">
+      <div className="flex justify-between items-center gap-2 mb-4 lg:hidden">
         {renderUnitsBadge()}
         {goPlayButtonMobile}
       </div>
@@ -275,7 +276,7 @@ export default function StrategiesPage() {
         </div>
       ) : strategies && strategies.length > 0 ? (
         <>
-          <div className="-mt-0.5 mb-2 flex items-center justify-start gap-2 sm:mb-3 sm:gap-3">
+          <div className="mt-1 mb-3 flex items-center justify-start gap-2 sm:mt-2 sm:mb-4 sm:gap-3 lg:mt-3">
             <Label htmlFor="strategies-price-sort" className="shrink-0 text-xs font-medium sm:text-sm">
               {t.strategies.priceSortLabel}
             </Label>

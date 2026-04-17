@@ -1938,7 +1938,10 @@ export async function registerRoutes(
       const fromStr = typeof req.query.from === "string" ? req.query.from : undefined; // YYYY-MM-DD
       const toStr = typeof req.query.to === "string" ? req.query.to : undefined; // YYYY-MM-DD (inclusive)
       const month = typeof req.query.month === "string" ? req.query.month : undefined; // YYYY-MM
+      const statusRaw = typeof req.query.status === "string" ? req.query.status : undefined;
+      const monthYmRaw = typeof req.query.monthYm === "string" ? req.query.monthYm : undefined;
       const method = paymentMethod ? z.enum(["CARD", "CRYPTO", "ADMIN"]).parse(paymentMethod) : undefined;
+      const status = statusRaw ? z.enum(["CONFIRMED", "PENDING", "EXPIRED"]).parse(statusRaw) : undefined;
 
       let from: Date | undefined = undefined;
       let to: Date | undefined = undefined; // exclusive
@@ -1960,9 +1963,28 @@ export async function registerRoutes(
         }
       }
 
-      const rows = await storage.getAdminTopups({ search, paymentMethod: method as any, from, to });
+      const monthYm =
+        monthYmRaw && /^\d{4}-\d{2}$/.test(monthYmRaw.trim()) ? monthYmRaw.trim() : (() => {
+          const d = new Date();
+          return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}`;
+        })();
+      const monthFrom = new Date(`${monthYm}-01T00:00:00.000Z`);
+      const monthTo = new Date(monthFrom.getTime());
+      monthTo.setUTCMonth(monthTo.getUTCMonth() + 1);
+
+      const rows = await storage.getAdminTopups({ search, paymentMethod: method as any, from, to, status });
       const summary = await storage.getAdminTopupsSummary({ search, paymentMethod: method as any, from, to });
-      res.json({ rows, summary });
+      const monthSummaryRow = await storage.getAdminTopupsSummary({
+        search,
+        paymentMethod: method as any,
+        from: monthFrom,
+        to: monthTo,
+      });
+      res.json({
+        rows,
+        summary,
+        monthSummary: { monthYm, totalAll: monthSummaryRow.totalAll },
+      });
     } catch (err) { next(err); }
   });
 

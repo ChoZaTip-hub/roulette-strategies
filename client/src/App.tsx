@@ -95,6 +95,20 @@ function AdminRoute({ component: Component }: { component: ComponentType }) {
   return <Component />;
 }
 
+function ScrollToTop() {
+  const [pathname] = useLocation();
+
+  useEffect(() => {
+    const main = document.querySelector("main.app-scroll");
+    if (main instanceof HTMLElement) {
+      main.scrollTo(0, 0);
+    }
+    window.scrollTo(0, 0);
+  }, [pathname]);
+
+  return null;
+}
+
 function Router() {
   const [, navigate] = useLocation();
 
@@ -106,6 +120,7 @@ function Router() {
 
   return (
     <Suspense fallback={<PageRouteFallback />}>
+      <ScrollToTop />
     <Switch>
       <Route path="/" component={Home} />
       <Route path="/auth" component={AuthPage} />

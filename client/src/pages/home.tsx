@@ -177,7 +177,7 @@ export default function Home() {
 
   return (
     <div className="min-h-screen">
-      <section className="relative overflow-hidden pt-10 sm:pt-16 md:pt-20 lg:pt-24 pb-8 sm:pb-10 md:pb-12 lg:pb-16 min-h-88 sm:min-h-120 md:min-h-152 lg:min-h-[min(52rem,92vh)]">
+      <section className="relative overflow-hidden pt-10 sm:pt-16 md:pt-20 lg:pt-24 pb-8 sm:pb-10 md:pb-12 lg:pb-16 min-h-88 sm:min-h-120 md:min-h-152 lg:min-h-[min(52rem,92vh)] mobile-portrait:flex mobile-portrait:min-h-[min(92dvh,40rem)] mobile-portrait:flex-col mobile-portrait:pt-7 mobile-portrait:pb-10 mobile-portrait:sm:min-h-[min(90dvh,42rem)]">
         <div className="absolute inset-0 z-0 casino-hero-gradient" />
 
         <div className="absolute inset-0 overflow-hidden pointer-events-none">
@@ -185,38 +185,54 @@ export default function Home() {
           <div className="absolute bottom-0 left-0 w-full h-px bg-linear-to-r from-transparent via-amber-500/20 to-transparent" />
         </div>
 
-        <div className="absolute top-1/2 right-0 translate-x-[30%] sm:translate-x-[20%] -translate-y-1/2 w-[300px] h-[300px] sm:w-[450px] sm:h-[450px] md:w-[600px] md:h-[600px] lg:w-[700px] lg:h-[700px] opacity-[0.12] pointer-events-none">
+        <div className="absolute top-1/2 right-0 translate-x-[30%] sm:translate-x-[20%] -translate-y-1/2 w-[300px] h-[300px] sm:w-[450px] sm:h-[450px] md:w-[600px] md:h-[600px] lg:w-[700px] lg:h-[700px] opacity-[0.12] pointer-events-none mobile-portrait:hidden">
           <HeroRouletteArt className="animate-spin-slow" />
         </div>
 
-        <div className="absolute top-1/2 left-0 -translate-x-[60%] -translate-y-1/2 w-[200px] h-[200px] sm:w-[300px] sm:h-[300px] md:w-[400px] md:h-[400px] opacity-[0.06] pointer-events-none">
+        <div className="absolute top-1/2 left-0 -translate-x-[60%] -translate-y-1/2 w-[200px] h-[200px] sm:w-[300px] sm:h-[300px] md:w-[400px] md:h-[400px] opacity-[0.06] pointer-events-none mobile-portrait:hidden">
           <HeroRouletteArt className="animate-spin-slow" style={{ animationDirection: "reverse", animationDuration: "30s" }} />
         </div>
 
-        <div className="absolute top-10 left-[10%] w-2 h-2 rounded-full bg-amber-500/30 animate-pulse-glow" />
-        <div className="absolute top-20 right-[15%] w-1.5 h-1.5 rounded-full bg-red-500/30 animate-pulse-glow" style={{ animationDelay: "1s" }} />
-        <div className="absolute bottom-20 left-[20%] w-1 h-1 rounded-full bg-amber-400/40 animate-pulse-glow" style={{ animationDelay: "2s" }} />
+        <div className="absolute top-10 left-[10%] w-2 h-2 rounded-full bg-amber-500/30 animate-pulse-glow mobile-portrait:top-16 mobile-portrait:left-1/2 mobile-portrait:-translate-x-1/2" />
+        <div className="absolute top-20 right-[15%] w-1.5 h-1.5 rounded-full bg-red-500/30 animate-pulse-glow mobile-portrait:top-24 mobile-portrait:right-auto mobile-portrait:left-[62%]" style={{ animationDelay: "1s" }} />
+        <div className="absolute bottom-20 left-[20%] w-1 h-1 rounded-full bg-amber-400/40 animate-pulse-glow mobile-portrait:bottom-28 mobile-portrait:left-1/2 mobile-portrait:-translate-x-1/2" style={{ animationDelay: "2s" }} />
 
-        <div className="relative max-w-5xl mx-auto px-4 sm:px-6 z-10">
-          <div className="max-w-3xl">
-            <div className="inline-flex items-center gap-2 px-3 sm:px-4 py-1.5 rounded-full border border-amber-500/25 bg-amber-500/5 text-amber-400/90 text-xs sm:text-sm font-display font-bold tracking-[0.12em] sm:tracking-[0.18em] uppercase mb-3 sm:mb-6" data-testid="badge-premium">
-              <Crown className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0" />
-              <span>{t.home.premiumPlatform}</span>
+        <div className="relative z-10 mx-auto flex w-full max-w-5xl flex-1 flex-col px-4 sm:px-6 mobile-portrait:justify-center mobile-portrait:px-4">
+          <div className="max-w-3xl mobile-portrait:mx-auto mobile-portrait:flex mobile-portrait:max-w-[min(100%,24rem)] mobile-portrait:flex-col mobile-portrait:items-center mobile-portrait:text-center">
+            <div
+              className="mb-3 inline-flex items-center gap-2 rounded-full border border-amber-500/25 bg-amber-500/5 px-3 py-1.5 text-xs font-display font-bold tracking-[0.12em] text-amber-400/90 uppercase sm:mb-6 sm:px-4 sm:text-sm sm:tracking-[0.18em] mobile-portrait:mb-3 mobile-portrait:max-w-[95vw] mobile-portrait:justify-center"
+              data-testid="badge-premium"
+            >
+              <Crown className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
+              <span className="text-balance">{t.home.premiumPlatform}</span>
             </div>
 
-            <h1 className="text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-display font-bold tracking-tight mb-3 sm:mb-4 text-white leading-[1.1]" data-testid="heading-hero">
-              {heroHeadline.line1}
+            <div
+              className="pointer-events-none relative mb-3 hidden h-[min(42vw,11.5rem)] w-[min(42vw,11.5rem)] shrink-0 opacity-[0.32] mobile-portrait:block"
+              aria-hidden
+            >
+              <HeroRouletteArt className="animate-spin-slow" />
+            </div>
+
+            <h1
+              className="mb-3 text-3xl font-display font-bold tracking-tight text-white leading-[1.12] sm:mb-4 sm:text-5xl md:text-6xl lg:text-7xl mobile-portrait:px-1 mobile-portrait:text-[1.65rem] mobile-portrait:leading-[1.18] mobile-portrait:sm:text-[1.85rem]"
+              data-testid="heading-hero"
+            >
+              <span className="text-balance">{heroHeadline.line1}</span>
               <br />
-              <span className="casino-gold-text">{heroHeadline.line2}</span>
+              <span className="casino-gold-text text-balance">{heroHeadline.line2}</span>
             </h1>
 
-            <div className="casino-divider max-w-[150px] sm:max-w-[200px] my-4 sm:my-6" />
+            <div className="casino-divider my-4 max-w-[150px] sm:my-6 sm:max-w-[200px] mobile-portrait:mx-auto mobile-portrait:my-3" />
 
-            <p className="text-sm sm:text-lg md:text-xl font-description text-gray-400 max-w-xl mb-6 sm:mb-10 leading-relaxed font-light" data-testid="text-hero-description">
+            <p
+              className="mb-6 max-w-xl font-description text-sm leading-relaxed font-light text-gray-400 sm:mb-10 sm:text-lg md:text-xl mobile-portrait:mb-5 mobile-portrait:max-w-[22rem] mobile-portrait:text-sm mobile-portrait:leading-relaxed"
+              data-testid="text-hero-description"
+            >
               {t.home.heroDescription}
             </p>
 
-            <div className="flex flex-wrap gap-3 sm:gap-4">
+            <div className="flex flex-wrap gap-3 sm:gap-4 mobile-portrait:w-full mobile-portrait:max-w-[19rem] mobile-portrait:flex-col mobile-portrait:items-stretch mobile-portrait:gap-3 mobile-portrait:[&_a]:block mobile-portrait:[&_a]:w-full mobile-portrait:[&_button]:w-full">
               {isAuthenticated ? (
                 <Link href="/strategies">
                   <Button size="lg" data-testid="link-get-started">

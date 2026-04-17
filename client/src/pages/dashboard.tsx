@@ -60,8 +60,14 @@ export default function Dashboard() {
               </div>
             </div>
             <Link href="/payment">
-              <Button variant="outline" size="sm" className="w-full mt-2 sm:mt-3" data-testid="button-topup">
-                <Plus className="h-3 w-3 mr-1" /> <span className="hidden sm:inline">{t.dashboard.topUp}</span><span className="sm:hidden">+</span>
+              <Button
+                variant="outline"
+                size="sm"
+                className="w-full mt-2 sm:mt-3 flex items-center justify-center gap-2"
+                data-testid="button-topup"
+              >
+                <Plus className="h-5 w-5 shrink-0" aria-hidden />
+                <span className="text-xs font-medium">{t.dashboard.topUp}</span>
               </Button>
             </Link>
           </CardContent>
