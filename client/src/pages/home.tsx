@@ -47,15 +47,15 @@ function FeatureCard({
   testId: string;
 }) {
   return (
-    <Card className="casino-border-glow casino-shimmer" data-testid={testId}>
-      <CardContent className="p-5 sm:p-8 text-center">
+    <div className="home-stat-glass rounded-2xl overflow-hidden" data-testid={testId}>
+      <div className="p-5 sm:p-8 text-center">
         <div className="w-11 h-11 sm:w-14 sm:h-14 rounded-md bg-amber-500/10 border border-amber-500/20 flex items-center justify-center mx-auto mb-3 sm:mb-5">
           <Icon className="h-5 w-5 sm:h-7 sm:w-7 text-amber-500" />
         </div>
         <h3 className="font-display text-base sm:text-lg font-semibold mb-2 sm:mb-3 tracking-wide">{title}</h3>
         <p className="text-base sm:text-sm font-description text-muted-foreground leading-relaxed">{description}</p>
-      </CardContent>
-    </Card>
+      </div>
+    </div>
   );
 }
 
@@ -152,7 +152,7 @@ export default function Home() {
 
   return (
     <div className="min-h-screen">
-      <section className="relative overflow-hidden pt-16 sm:pt-24 md:pt-32 lg:pt-36 pb-8 sm:pb-10 md:pb-12 lg:pb-16 min-h-88 sm:min-h-120 md:min-h-152 lg:min-h-[min(52rem,92vh)]">
+      <section className="relative overflow-hidden pt-10 sm:pt-16 md:pt-20 lg:pt-24 pb-8 sm:pb-10 md:pb-12 lg:pb-16 min-h-88 sm:min-h-120 md:min-h-152 lg:min-h-[min(52rem,92vh)]">
         <div className="absolute inset-0 z-0 casino-hero-gradient" />
 
         <div className="absolute inset-0 overflow-hidden pointer-events-none">
@@ -174,7 +174,7 @@ export default function Home() {
 
         <div className="relative max-w-5xl mx-auto px-4 sm:px-6 z-10">
           <div className="max-w-3xl">
-            <div className="inline-flex items-center gap-2 px-3 sm:px-4 py-1.5 rounded-full border border-amber-500/25 bg-amber-500/5 text-amber-400/90 text-xs sm:text-sm font-display font-bold tracking-[0.12em] sm:tracking-[0.18em] uppercase mb-4 sm:mb-8" data-testid="badge-premium">
+            <div className="inline-flex items-center gap-2 px-3 sm:px-4 py-1.5 rounded-full border border-amber-500/25 bg-amber-500/5 text-amber-400/90 text-xs sm:text-sm font-display font-bold tracking-[0.12em] sm:tracking-[0.18em] uppercase mb-3 sm:mb-6" data-testid="badge-premium">
               <Crown className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0" />
               <span>{t.home.premiumPlatform}</span>
             </div>
@@ -225,15 +225,22 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="relative pt-6 sm:pt-8 md:pt-10 pb-2 sm:pb-3 px-3 sm:px-6 overflow-hidden">
-        {/* Soft color blobs behind the glass so backdrop-filter reads clearly (glassmorphism) */}
-        <div className="pointer-events-none absolute inset-0 -z-0 overflow-hidden" aria-hidden>
+      {/* Единый фон с размытыми блобами до конца контента (без «швов» между секциями) */}
+      <div className="relative bg-background">
+        <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden>
           <div className="absolute -top-28 left-[2%] h-72 w-72 rounded-full bg-amber-400/22 blur-[64px]" />
+          <div className="absolute top-[8%] right-[5%] h-56 w-56 rounded-full bg-amber-500/12 blur-[52px]" />
           <div className="absolute top-1/3 -right-12 h-64 w-64 -translate-y-1/2 rounded-full bg-red-500/16 blur-[56px]" />
-          <div className="absolute -bottom-24 left-[40%] h-56 w-80 -translate-x-1/2 rounded-full bg-amber-300/14 blur-[52px]" />
-          <div className="absolute bottom-0 left-[8%] h-40 w-40 rounded-full bg-slate-900/35 blur-[48px]" />
+          <div className="absolute top-[42%] left-[12%] h-48 w-64 rounded-full bg-slate-900/25 blur-[48px]" />
+          <div className="absolute top-[58%] right-[18%] h-52 w-52 rounded-full bg-amber-300/14 blur-[52px]" />
+          <div className="absolute bottom-[28%] left-[35%] h-56 w-80 -translate-x-1/2 rounded-full bg-amber-300/14 blur-[52px]" />
+          <div className="absolute -bottom-24 left-[40%] h-56 w-80 -translate-x-1/2 rounded-full bg-red-500/10 blur-[48px]" />
+          <div className="absolute bottom-[12%] left-[8%] h-40 w-40 rounded-full bg-slate-900/35 blur-[48px]" />
+          <div className="absolute bottom-0 right-[10%] h-44 w-56 rounded-full bg-amber-400/16 blur-[56px]" />
         </div>
-        <div className="relative z-10 max-w-5xl mx-auto">
+
+      <section className="relative z-10 pt-6 sm:pt-8 md:pt-10 pb-2 sm:pb-3 px-3 sm:px-6">
+        <div className="max-w-5xl mx-auto">
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
             <div className="home-stat-glass rounded-2xl p-3 sm:p-6 overflow-visible">
               <StatItem value="5" label={t.home.numbersCovered} icon={CircleDot} testId="stat-numbers" />
@@ -251,7 +258,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="py-6 sm:py-10 md:py-14 px-3 sm:px-6">
+      <section className="relative z-10 py-6 sm:py-10 md:py-14 px-3 sm:px-6">
         <div className="max-w-5xl mx-auto">
           <div className="text-center mb-6 sm:mb-10">
             <div className="inline-flex items-center gap-2 text-amber-500/80 text-lg sm:text-xl md:text-2xl font-display font-bold tracking-tight mb-3 sm:mb-4">
@@ -307,7 +314,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="py-6 sm:py-10 md:py-12 px-3 sm:px-6">
+      <section className="relative z-10 py-6 sm:py-10 md:py-12 px-3 sm:px-6">
         <div className="max-w-5xl mx-auto">
           <div className="text-center mb-6 sm:mb-10">
             <div className="inline-flex items-center gap-2 text-amber-500/80 text-lg sm:text-xl md:text-2xl font-display font-bold tracking-tight mb-3 sm:mb-4">
@@ -325,8 +332,8 @@ export default function Home() {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-6">
-            <Card className="casino-border-glow" data-testid="card-versioned-strategies">
-              <CardContent className="p-4 sm:p-6 flex gap-3 sm:gap-4">
+            <div className="home-stat-glass rounded-2xl overflow-hidden" data-testid="card-versioned-strategies">
+              <div className="p-4 sm:p-6 flex gap-3 sm:gap-4">
                 <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-md bg-red-600/10 border border-red-600/20 flex items-center justify-center shrink-0">
                   <Shield className="h-4 w-4 sm:h-5 sm:w-5 text-red-500" />
                 </div>
@@ -334,11 +341,11 @@ export default function Home() {
                   <h3 className="font-display text-base sm:text-lg font-semibold mb-2 sm:mb-3 tracking-wide">{t.home.versionedStrategies}</h3>
                   <p className="text-base sm:text-sm font-description text-muted-foreground leading-relaxed">{t.home.versionedStrategiesDesc}</p>
                 </div>
-              </CardContent>
-            </Card>
+              </div>
+            </div>
 
-            <Card className="casino-border-glow" data-testid="card-smart-progression">
-              <CardContent className="p-4 sm:p-6 flex gap-3 sm:gap-4">
+            <div className="home-stat-glass rounded-2xl overflow-hidden" data-testid="card-smart-progression">
+              <div className="p-4 sm:p-6 flex gap-3 sm:gap-4">
                 <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-md bg-amber-500/10 border border-amber-500/20 flex items-center justify-center shrink-0">
                   <TrendingUp className="h-4 w-4 sm:h-5 sm:w-5 text-amber-500" />
                 </div>
@@ -346,11 +353,11 @@ export default function Home() {
                   <h3 className="font-display text-base sm:text-lg font-semibold mb-2 sm:mb-3 tracking-wide">{t.home.smartProgression}</h3>
                   <p className="text-base sm:text-sm font-description text-muted-foreground leading-relaxed">{t.home.smartProgressionDesc}</p>
                 </div>
-              </CardContent>
-            </Card>
+              </div>
+            </div>
 
-            <Card className="casino-border-glow" data-testid="card-cooldown-protection">
-              <CardContent className="p-4 sm:p-6 flex gap-3 sm:gap-4">
+            <div className="home-stat-glass rounded-2xl overflow-hidden" data-testid="card-cooldown-protection">
+              <div className="p-4 sm:p-6 flex gap-3 sm:gap-4">
                 <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-md bg-green-600/10 border border-green-600/20 flex items-center justify-center shrink-0">
                   <Lock className="h-4 w-4 sm:h-5 sm:w-5 text-green-500" />
                 </div>
@@ -358,11 +365,11 @@ export default function Home() {
                   <h3 className="font-display text-base sm:text-lg font-semibold mb-2 sm:mb-3 tracking-wide">{t.home.cooldownProtection}</h3>
                   <p className="text-base sm:text-sm font-description text-muted-foreground leading-relaxed">{t.home.cooldownProtectionDesc}</p>
                 </div>
-              </CardContent>
-            </Card>
+              </div>
+            </div>
 
-            <Card className="casino-border-glow" data-testid="card-unit-economy">
-              <CardContent className="p-4 sm:p-6 flex gap-3 sm:gap-4">
+            <div className="home-stat-glass rounded-2xl overflow-hidden" data-testid="card-unit-economy">
+              <div className="p-4 sm:p-6 flex gap-3 sm:gap-4">
                 <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-md bg-purple-600/10 border border-purple-600/20 flex items-center justify-center shrink-0">
                   <Gem className="h-4 w-4 sm:h-5 sm:w-5 text-purple-500" />
                 </div>
@@ -370,13 +377,13 @@ export default function Home() {
                   <h3 className="font-display text-base sm:text-lg font-semibold mb-2 sm:mb-3 tracking-wide">{t.home.unitBasedEconomy}</h3>
                   <p className="text-base sm:text-sm font-description text-muted-foreground leading-relaxed">{t.home.unitBasedEconomyDesc}</p>
                 </div>
-              </CardContent>
-            </Card>
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
-      <section className="py-6 sm:py-10 md:py-12 px-3 sm:px-6">
+      <section className="relative z-10 py-6 sm:py-10 md:py-12 px-3 sm:px-6">
         <div className="max-w-3xl mx-auto">
           <Card className="casino-border-glow overflow-hidden relative">
             <div
@@ -419,6 +426,7 @@ export default function Home() {
           </Card>
         </div>
       </section>
+      </div>
 
       {/* Global footer is rendered from App layout */}
     </div>
