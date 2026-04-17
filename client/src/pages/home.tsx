@@ -157,7 +157,7 @@ export default function Home() {
 
         <div className="absolute inset-0 overflow-hidden pointer-events-none">
           <div className="absolute top-0 left-0 w-full h-px bg-linear-to-r from-transparent via-amber-500/20 to-transparent" />
-          <div className="absolute bottom-0 left-0 w-full h-px bg-linear-to-r from-transparent via-amber-500/20 to-transparent" />
+          <div className="absolute bottom-0 left-0 w-full h-px bg-linear-to-r from-transparent via-amber-500/12 to-transparent opacity-60" />
         </div>
 
         <div className="absolute top-1/2 right-0 translate-x-[30%] sm:translate-x-[20%] -translate-y-1/2 w-[300px] h-[300px] sm:w-[450px] sm:h-[450px] md:w-[600px] md:h-[600px] lg:w-[700px] lg:h-[700px] opacity-[0.12] pointer-events-none">
@@ -223,6 +223,12 @@ export default function Home() {
             </div>
           </div>
         </div>
+
+        {/* Плавный сход героя в фон страницы — без резкой границы с блоком ниже */}
+        <div
+          className="pointer-events-none absolute bottom-0 left-0 right-0 z-[5] h-32 sm:h-44 md:h-56 bg-linear-to-t from-background from-[8%] via-background/40 to-transparent"
+          aria-hidden
+        />
       </section>
 
       {/* Единый фон с размытыми блобами до конца контента (без «швов» между секциями) */}
