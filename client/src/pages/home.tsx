@@ -188,12 +188,12 @@ export default function Home() {
 
   return (
     <div className="min-h-screen">
-      {/* overflow-x-hidden: рулетка не вылезает по X; по Y не режем — иначе блобы с -bottom* дают «полоску» */}
-      <section className="relative overflow-x-hidden pt-10 sm:pt-16 md:pt-20 lg:pt-24 pb-8 sm:pb-10 md:pb-12 lg:pb-16 min-h-88 sm:min-h-120 md:min-h-152 lg:min-h-[min(52rem,92vh)]">
+      <section className="relative overflow-hidden pt-10 sm:pt-16 md:pt-20 lg:pt-24 pb-8 sm:pb-10 md:pb-12 lg:pb-16 min-h-88 sm:min-h-120 md:min-h-152 lg:min-h-[min(52rem,92vh)]">
         <div className="absolute inset-0 z-0 casino-hero-gradient" />
 
-        <div className="absolute inset-0 overflow-x-hidden pointer-events-none">
+        <div className="absolute inset-0 overflow-hidden pointer-events-none">
           <div className="absolute top-0 left-0 w-full h-px bg-linear-to-r from-transparent via-amber-500/20 to-transparent" />
+          <div className="absolute bottom-0 left-0 w-full h-px bg-linear-to-r from-transparent via-amber-500/20 to-transparent" />
         </div>
 
         <div className="absolute top-1/2 right-0 translate-x-[30%] sm:translate-x-[20%] -translate-y-1/2 w-[300px] h-[300px] sm:w-[450px] sm:h-[450px] md:w-[600px] md:h-[600px] lg:w-[700px] lg:h-[700px] opacity-[0.12] pointer-events-none">
@@ -259,34 +259,20 @@ export default function Home() {
             </div>
           </div>
         </div>
-
-        {/* Мягче и ниже, чем резкий from-background — меньше видимой «полосы» на стыке */}
-        <div
-          className="pointer-events-none absolute bottom-0 left-0 right-0 z-[5] h-40 sm:h-52 md:h-64 bg-linear-to-t from-background/95 from-[18%] via-background/25 via-[55%] to-transparent"
-          aria-hidden
-        />
-
-        {/*
-          Зеркало блоба блока карточек; при overflow-y visible размытие уходит вниз без обрезки.
-        */}
-        <div
-          className="pointer-events-none absolute -bottom-28 left-[5%] h-72 w-72 rounded-full bg-amber-500/22 blur-3xl z-[6]"
-          aria-hidden
-        />
-        <div
-          className="pointer-events-none absolute -bottom-40 left-[1%] h-96 w-96 rounded-full bg-amber-400/12 blur-3xl z-[6]"
-          aria-hidden
-        />
       </section>
 
-      {/* Лёгкий overlap + тот же фон — убирает субпиксельный шов между секциями */}
-      <div className="relative -mt-px overflow-x-hidden bg-background home-scroll-pane pt-px">
-        <div className="pointer-events-none absolute inset-0 overflow-visible" aria-hidden>
-          <div className="absolute -top-32 left-[5%] h-72 w-72 rounded-full bg-amber-500/24 blur-3xl" />
-          <div className="absolute top-[32%] -right-8 h-56 w-56 -translate-y-1/2 rounded-full bg-red-500/15 blur-3xl" />
-          <div className="absolute top-[52%] left-[12%] h-48 w-72 rounded-full bg-amber-400/14 blur-3xl" />
-          <div className="absolute bottom-[22%] right-[12%] h-52 w-52 rounded-full bg-amber-500/13 blur-3xl" />
-          <div className="absolute -bottom-20 left-[33%] h-44 w-44 -translate-x-1/2 rounded-full bg-slate-900/24 blur-3xl" />
+      {/* Единый фон с размытыми блобами до конца контента */}
+      <div className="relative bg-background home-scroll-pane">
+        <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden>
+          <div className="absolute -top-28 left-[2%] h-72 w-72 rounded-full bg-amber-400/22 blur-[64px]" />
+          <div className="absolute top-[8%] right-[5%] h-56 w-56 rounded-full bg-amber-500/12 blur-[52px]" />
+          <div className="absolute top-1/3 -right-12 h-64 w-64 -translate-y-1/2 rounded-full bg-red-500/16 blur-[56px]" />
+          <div className="absolute top-[42%] left-[12%] h-48 w-64 rounded-full bg-slate-900/25 blur-[48px]" />
+          <div className="absolute top-[58%] right-[18%] h-52 w-52 rounded-full bg-amber-300/14 blur-[52px]" />
+          <div className="absolute bottom-[28%] left-[35%] h-56 w-80 -translate-x-1/2 rounded-full bg-amber-300/14 blur-[52px]" />
+          <div className="absolute -bottom-24 left-[40%] h-56 w-80 -translate-x-1/2 rounded-full bg-red-500/10 blur-[48px]" />
+          <div className="absolute bottom-[12%] left-[8%] h-40 w-40 rounded-full bg-slate-900/35 blur-[48px]" />
+          <div className="absolute bottom-0 right-[10%] h-44 w-56 rounded-full bg-amber-400/16 blur-[56px]" />
         </div>
 
       <section className="relative z-10 pt-6 sm:pt-8 md:pt-10 pb-2 sm:pb-3 px-3 sm:px-6">
@@ -480,12 +466,6 @@ export default function Home() {
           </Card>
         </div>
       </section>
-
-        {/* Плавный сход к подвалу — тот же фон страницы, без резкой границы */}
-        <div
-          className="pointer-events-none absolute bottom-0 left-0 right-0 z-[5] h-28 sm:h-36 md:h-44 bg-linear-to-b from-transparent via-background/30 to-background"
-          aria-hidden
-        />
       </div>
 
       {/* Global footer is rendered from App layout */}
