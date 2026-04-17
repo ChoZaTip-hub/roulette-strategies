@@ -3,6 +3,7 @@ import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { CtaRouletteTableBackdropFitted } from "@/components/cta-roulette-table-backdrop";
+import { HowItWorksTableDemo } from "@/components/how-it-works-table-demo";
 import { useAuth } from "@/lib/auth";
 import { useI18n } from "@/lib/i18n";
 import {
@@ -149,18 +150,6 @@ export default function Home() {
   };
   const profitLabel = profitLabelByLang[language] ?? profitLabelByLang.en;
   const usersLabel = usersLabelByLang[language] ?? usersLabelByLang.en;
-
-  /** Preload below-fold illustration so decode doesn’t “pop” on first scroll. */
-  useEffect(() => {
-    const link = document.createElement("link");
-    link.rel = "preload";
-    link.as = "image";
-    link.href = "/how-to-play-green-table.png";
-    document.head.appendChild(link);
-    return () => {
-      link.remove();
-    };
-  }, []);
 
   /**
    * Defer heavy CTA roulette DOM (hundreds of nodes + ResizeObserver) until idle.
@@ -333,17 +322,8 @@ export default function Home() {
           </div>
 
           <div className="mt-8 sm:mt-10 space-y-3">
-            <div className="rounded-xl border border-border/40 shadow-xs overflow-hidden">
-              <img
-                src="/how-to-play-green-table.png"
-                alt=""
-                width={1024}
-                height={569}
-                loading="eager"
-                decoding="async"
-                fetchPriority="low"
-                className="w-full h-auto max-w-[1024px] mx-auto block [image-rendering:high-quality]"
-              />
+            <div className="rounded-xl border border-border/40 bg-card/30 shadow-xs overflow-hidden px-2 py-4 sm:px-4 sm:py-6">
+              <HowItWorksTableDemo />
             </div>
             <p className="text-xs text-muted-foreground text-center font-description">
               {t.home.howItWorksIllustrationCaption}
