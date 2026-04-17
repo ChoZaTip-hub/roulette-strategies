@@ -359,9 +359,9 @@
   );
 }
 
-/** Тонкая золотая линия между hero и контентом, контентом и подвалом */
+/** Тонкая золотая линия на всю ширину колонки (hero / подвал); высота 1px не трогать */
 @utility home-gold-section-rule {
-  width: min(72vw, 28rem);
+  width: 100%;
   height: 1px;
   border-radius: 9999px;
   background: linear-gradient(

@@ -248,11 +248,12 @@ export default function Home() {
             </div>
           </div>
         </div>
-      </section>
 
-      <div className="relative z-10 flex w-full justify-center px-4 sm:px-6 py-1.5 sm:py-2" aria-hidden>
-        <div className="home-gold-section-rule shrink-0" />
-      </div>
+        {/* Линия ровно на стыке hero и следующего блока (без зазора под секцией) */}
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20" aria-hidden>
+          <div className="home-gold-section-rule" />
+        </div>
+      </section>
 
       {/* Единый фон с размытыми блобами до конца контента */}
       <div className="relative bg-background home-scroll-pane">
