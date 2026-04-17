@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -150,6 +150,42 @@ export default function Home() {
   const profitLabel = profitLabelByLang[language] ?? profitLabelByLang.en;
   const usersLabel = usersLabelByLang[language] ?? usersLabelByLang.en;
 
+  /** Preload below-fold illustration so decode doesn’t “pop” on first scroll. */
+  useEffect(() => {
+    const link = document.createElement("link");
+    link.rel = "preload";
+    link.as = "image";
+    link.href = "/how-to-play-green-table.png";
+    document.head.appendChild(link);
+    return () => {
+      link.remove();
+    };
+  }, []);
+
+  /**
+   * Defer heavy CTA roulette DOM (hundreds of nodes + ResizeObserver) until idle.
+   * Gradients still show immediately — avoids jank on first paint / scroll.
+   */
+  const [ctaDecorReady, setCtaDecorReady] = useState(false);
+  useEffect(() => {
+    let cancelled = false;
+    const run = () => {
+      if (!cancelled) setCtaDecorReady(true);
+    };
+    if (typeof requestIdleCallback === "undefined") {
+      const t = window.setTimeout(run, 280);
+      return () => {
+        cancelled = true;
+        clearTimeout(t);
+      };
+    }
+    const idleId = requestIdleCallback(run, { timeout: 1200 });
+    return () => {
+      cancelled = true;
+      cancelIdleCallback(idleId);
+    };
+  }, []);
+
   return (
     <div className="min-h-screen">
       <section className="relative overflow-hidden pt-10 sm:pt-16 md:pt-20 lg:pt-24 pb-8 sm:pb-10 md:pb-12 lg:pb-16 min-h-88 sm:min-h-120 md:min-h-152 lg:min-h-[min(52rem,92vh)]">
@@ -229,20 +265,29 @@ export default function Home() {
           className="pointer-events-none absolute bottom-0 left-0 right-0 z-[5] h-32 sm:h-44 md:h-56 bg-linear-to-t from-background from-[8%] via-background/40 to-transparent"
           aria-hidden
         />
+
+        {/*
+          Тот же янтарный блоб, что и у блока карточек (-top-24 left-[5%]), зеркально снизу hero —
+          свечение уходит вниз без «обрыва» слева (поверх затухания, z выше fade).
+        */}
+        <div
+          className="pointer-events-none absolute -bottom-24 left-[5%] h-64 w-64 rounded-full bg-amber-500/18 blur-3xl z-[6]"
+          aria-hidden
+        />
+        <div
+          className="pointer-events-none absolute -bottom-36 left-[2%] h-80 w-80 rounded-full bg-amber-400/10 blur-3xl z-[6]"
+          aria-hidden
+        />
       </section>
 
       {/* Единый фон с размытыми блобами до конца контента (без «швов» между секциями) */}
-      <div className="relative bg-background">
+      <div className="relative bg-background home-scroll-pane">
         <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden>
-          <div className="absolute -top-28 left-[2%] h-72 w-72 rounded-full bg-amber-400/22 blur-[64px]" />
-          <div className="absolute top-[8%] right-[5%] h-56 w-56 rounded-full bg-amber-500/12 blur-[52px]" />
-          <div className="absolute top-1/3 -right-12 h-64 w-64 -translate-y-1/2 rounded-full bg-red-500/16 blur-[56px]" />
-          <div className="absolute top-[42%] left-[12%] h-48 w-64 rounded-full bg-slate-900/25 blur-[48px]" />
-          <div className="absolute top-[58%] right-[18%] h-52 w-52 rounded-full bg-amber-300/14 blur-[52px]" />
-          <div className="absolute bottom-[28%] left-[35%] h-56 w-80 -translate-x-1/2 rounded-full bg-amber-300/14 blur-[52px]" />
-          <div className="absolute -bottom-24 left-[40%] h-56 w-80 -translate-x-1/2 rounded-full bg-red-500/10 blur-[48px]" />
-          <div className="absolute bottom-[12%] left-[8%] h-40 w-40 rounded-full bg-slate-900/35 blur-[48px]" />
-          <div className="absolute bottom-0 right-[10%] h-44 w-56 rounded-full bg-amber-400/16 blur-[56px]" />
+          <div className="absolute -top-24 left-[5%] h-64 w-64 rounded-full bg-amber-500/18 blur-3xl" />
+          <div className="absolute top-[32%] -right-8 h-56 w-56 -translate-y-1/2 rounded-full bg-red-500/12 blur-3xl" />
+          <div className="absolute top-[52%] left-[12%] h-48 w-72 rounded-full bg-amber-400/10 blur-3xl" />
+          <div className="absolute bottom-[22%] right-[12%] h-52 w-52 rounded-full bg-amber-500/10 blur-3xl" />
+          <div className="absolute -bottom-20 left-[33%] h-44 w-44 -translate-x-1/2 rounded-full bg-slate-900/20 blur-3xl" />
         </div>
 
       <section className="relative z-10 pt-6 sm:pt-8 md:pt-10 pb-2 sm:pb-3 px-3 sm:px-6">
@@ -309,7 +354,9 @@ export default function Home() {
                 alt=""
                 width={1024}
                 height={569}
+                loading="eager"
                 decoding="async"
+                fetchPriority="low"
                 className="w-full h-auto max-w-[1024px] mx-auto block [image-rendering:high-quality]"
               />
             </div>
@@ -397,7 +444,9 @@ export default function Home() {
               aria-hidden
             >
               <div className="absolute inset-0 box-border flex p-3 sm:p-4 md:p-5">
-                <CtaRouletteTableBackdropFitted className="min-h-0 min-w-0 flex-1 opacity-[0.28] sm:opacity-[0.32] filter-[brightness(0.5)_saturate(0.92)]" />
+                {ctaDecorReady ? (
+                  <CtaRouletteTableBackdropFitted className="min-h-0 min-w-0 flex-1 opacity-[0.28] sm:opacity-[0.32] filter-[brightness(0.5)_saturate(0.92)]" />
+                ) : null}
               </div>
               <div className="absolute inset-0 bg-linear-to-b from-background/88 via-background/76 to-background/88" />
               <div className="absolute inset-0 rounded-md casino-hero-gradient opacity-[0.38]" />
@@ -432,6 +481,12 @@ export default function Home() {
           </Card>
         </div>
       </section>
+
+        {/* Плавный сход к подвалу — тот же фон страницы, без резкой границы */}
+        <div
+          className="pointer-events-none absolute bottom-0 left-0 right-0 z-[5] h-28 sm:h-36 md:h-44 bg-linear-to-b from-transparent via-background/30 to-background"
+          aria-hidden
+        />
       </div>
 
       {/* Global footer is rendered from App layout */}
