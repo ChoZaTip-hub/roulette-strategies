@@ -314,10 +314,11 @@ export default function StrategiesPage() {
               <Card
                 key={s.id}
                 className={cn(
-                  "hover-elevate cursor-pointer transition-colors casino-shimmer",
+                  "home-stat-glass rounded-2xl overflow-hidden border-0 bg-transparent shadow-none",
+                  "hover-elevate cursor-pointer transition-colors",
                   selected.has(s.id) && "ring-2 ring-primary",
                   !s.canBuyNow && "cursor-not-allowed opacity-90",
-                  isFreeStrategy && "border-[#cea82b]/85 dark:border-[#cea82b]/70",
+                  isFreeStrategy && "ring-2 ring-[#cea82b]/85 dark:ring-[#cea82b]/70",
                 )}
                 onClick={() => s.canBuyNow && toggleSelect(s.id)}
                 data-testid={`card-strategy-${s.id}`}
@@ -439,7 +440,7 @@ export default function StrategiesPage() {
             return (
               <Card
                         key={`played-${s.playedSessionId ?? s.id}-${v.id}`}
-                        className="transition-colors casino-shimmer opacity-90"
+                        className="home-stat-glass rounded-2xl overflow-hidden border-0 bg-transparent shadow-none transition-colors opacity-90"
                         data-testid={`card-played-strategy-${s.id}`}
                       >
                         <CardContent className="relative p-4 sm:p-5" data-strategy-card>
@@ -514,7 +515,7 @@ export default function StrategiesPage() {
           )}
         </>
       ) : (
-        <Card>
+        <Card className="home-stat-glass rounded-2xl overflow-hidden border-0 bg-transparent shadow-none">
           <CardContent className="py-10 sm:py-12 text-center">
             <Target className="h-10 w-10 sm:h-12 sm:w-12 text-muted-foreground mx-auto mb-4" />
             <h3 className="font-serif font-semibold text-base sm:text-lg mb-1">{t.strategies.noStrategiesAvailable}</h3>

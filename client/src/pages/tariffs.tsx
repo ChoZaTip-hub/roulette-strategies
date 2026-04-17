@@ -87,7 +87,7 @@ export default function TariffsPage() {
             return (
               <Card
                 key={s.id}
-                className="casino-shimmer border-border/80"
+                className="home-stat-glass rounded-2xl overflow-hidden border-0 bg-transparent shadow-none"
                 data-testid={`card-tariff-${s.id}`}
               >
                 <CardContent className="relative p-4 sm:p-5 flex flex-col h-full" data-strategy-card>
