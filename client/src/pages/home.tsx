@@ -410,11 +410,11 @@ export default function Home() {
             >
               <div className="absolute inset-0 box-border flex p-3 sm:p-4 md:p-5">
                 {ctaDecorReady ? (
-                  <CtaRouletteTableBackdropFitted className="min-h-0 min-w-0 flex-1 opacity-[0.28] sm:opacity-[0.32] filter-[brightness(0.5)_saturate(0.92)]" />
+                  <CtaRouletteTableBackdropFitted className="min-h-0 min-w-0 flex-1 opacity-[0.48] sm:opacity-[0.52] filter-[brightness(0.68)_saturate(0.96)]" />
                 ) : null}
               </div>
-              <div className="absolute inset-0 bg-linear-to-b from-background/88 via-background/76 to-background/88" />
-              <div className="absolute inset-0 rounded-md casino-hero-gradient opacity-[0.38]" />
+              <div className="absolute inset-0 bg-linear-to-b from-background/62 via-background/48 to-background/62" />
+              <div className="absolute inset-0 rounded-md casino-hero-gradient opacity-[0.22]" />
             </div>
             <CardContent className="p-6 sm:p-12 text-center relative z-10">
               <Crown className="h-6 w-6 sm:h-8 sm:w-8 text-amber-500/70 mx-auto mb-3 sm:mb-4" />
