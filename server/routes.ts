@@ -2592,8 +2592,10 @@ export async function registerRoutes(
   app.get("/api/admin/users", requireAdmin, async (req, res, next) => {
     try {
       const search = typeof req.query.search === "string" ? req.query.search : undefined;
-      const users = await storage.getAllUsers(search);
-      res.json(users);
+      const page = Math.max(1, parseInt(String(req.query.page ?? "1"), 10) || 1);
+      const pageSize = Math.min(100, Math.max(1, parseInt(String(req.query.pageSize ?? "20"), 10) || 20));
+      const payload = await storage.getAllUsers({ search, page, pageSize });
+      res.json(payload);
     } catch (err) { next(err); }
   });
 

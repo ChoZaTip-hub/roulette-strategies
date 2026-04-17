@@ -97,6 +97,13 @@ type StrategyPlayStatRow = {
 
 type AdminUser = Omit<User, "passwordHash"> & { wallet: WalletType | null };
 
+function formatUserContactLine(u: { email?: string | null; phone?: string | null }): string {
+  const e = u.email?.trim();
+  const p = u.phone?.trim();
+  if (e && p) return `${e} · ${p}`;
+  return e || p || "";
+}
+
 function StrategyForm({
   strategy,
   onClose,
@@ -516,18 +523,22 @@ export default function AdminStrategies() {
     setDialogOpen(true);
   };
 
-  const { data: resetUsers, isLoading: resetUsersLoading } = useQuery<AdminUser[]>({
+  type AdminUsersListResponse = { users: AdminUser[]; total: number; page: number; pageSize: number };
+
+  const { data: resetUsersPayload, isLoading: resetUsersLoading } = useQuery<AdminUsersListResponse>({
     queryKey: ["/api/admin/users", resetUserSearch, resetStrategyId],
     enabled: resetStrategyId !== null,
     queryFn: async () => {
-      const url = resetUserSearch
-        ? `/api/admin/users?search=${encodeURIComponent(resetUserSearch)}`
-        : "/api/admin/users";
-      const res = await fetch(url, { credentials: "include" });
+      const params = new URLSearchParams();
+      if (resetUserSearch.trim()) params.set("search", resetUserSearch.trim());
+      params.set("page", "1");
+      params.set("pageSize", "100");
+      const res = await fetch(`/api/admin/users?${params.toString()}`, { credentials: "include" });
       if (!res.ok) throw new Error("Failed to fetch users");
       return res.json();
     },
   });
+  const resetUsers = resetUsersPayload?.users ?? [];
 
   const resetTimerMutation = useMutation({
     mutationFn: async ({ strategyId, userId }: { strategyId: number; userId: number }) => {
@@ -652,7 +663,7 @@ export default function AdminStrategies() {
               <div className="space-y-2">
                 {[1, 2, 3].map((i) => <Skeleton key={i} className="h-12 w-full" />)}
               </div>
-            ) : resetUsers && resetUsers.length > 0 ? (
+            ) : resetUsers.length > 0 ? (
               <div className="space-y-2 max-h-72 overflow-y-auto pr-1">
                 {resetUsers.map((u) => (
                   <div
@@ -662,7 +673,7 @@ export default function AdminStrategies() {
                   >
                     <div className="min-w-0">
                       <div className="text-sm font-medium truncate">
-                        {u.email ?? u.phone ?? ""}
+                        {formatUserContactLine(u)}
                       </div>
                       <div className="text-[11px] text-muted-foreground">
                         {u.role}

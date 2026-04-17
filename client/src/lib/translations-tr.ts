@@ -408,7 +408,7 @@ export const translationsTr = {
     currentBalance: "Güncel bakiye",
     amountLabel: "Miktar",
     add: "Ekle",
-    searchPlaceholder: "E-posta ile ara…",
+    searchPlaceholder: "E-posta veya telefonla ara…",
     balanceLabel: "Bakiye",
     joinedLabel: "Kayıt",
     noUsersTitle: "Kullanıcı bulunamadı",

@@ -408,7 +408,7 @@ export const translationsId = {
     currentBalance: "Saldo saat ini",
     amountLabel: "Jumlah",
     add: "Tambah",
-    searchPlaceholder: "Cari email…",
+    searchPlaceholder: "Cari email atau telepon…",
     balanceLabel: "Saldo",
     joinedLabel: "Bergabung",
     noUsersTitle: "Pengguna tidak ditemukan",

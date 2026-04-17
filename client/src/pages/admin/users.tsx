@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient, throwIfResNotOk } from "@/lib/queryClient";
 import { Card, CardContent } from "@/components/ui/card";
@@ -16,7 +16,20 @@ import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { useI18n } from "@/lib/i18n";
 import {
-  Users, Search, Plus, Minus, Loader2, Wallet, Trash2, Ban, ShieldOff, BarChart3, X, Layers,
+  Users,
+  Search,
+  Plus,
+  Minus,
+  Loader2,
+  Wallet,
+  Trash2,
+  Ban,
+  ShieldOff,
+  BarChart3,
+  X,
+  Layers,
+  ChevronLeft,
+  ChevronRight,
 } from "lucide-react";
 import type { User, Wallet as WalletType } from "@shared/schema";
 
@@ -39,14 +52,68 @@ type StrategyManagementPayload = {
 
 const BLOCK_KEYS = ["1d", "3d", "1w", "1m", "forever"] as const;
 
+const USERS_PAGE_SIZE = 20;
+
 function isBlocked(u: AdminUser): boolean {
   return !!(u.blockedUntil && new Date(u.blockedUntil) > new Date());
+}
+
+function formatUserDialogLabel(u: { email?: string | null; phone?: string | null }): string {
+  const e = u.email?.trim();
+  const p = u.phone?.trim();
+  if (e && p) return `${e} · ${p}`;
+  return e || p || "";
+}
+
+/** Page numbers with gaps for ellipsis rendering (1-based). */
+function paginationPageItems(current: number, totalPages: number): (number | "gap")[] {
+  if (totalPages <= 1) return [];
+  if (totalPages <= 9) return Array.from({ length: totalPages }, (_, i) => i + 1);
+  const set = new Set<number>([1, totalPages, current, current - 1, current + 1]);
+  Array.from(set).forEach((p) => {
+    if (p < 1 || p > totalPages) set.delete(p);
+  });
+  const sorted = Array.from(set).sort((a, b) => a - b);
+  const out: (number | "gap")[] = [];
+  let prev = 0;
+  for (const p of sorted) {
+    if (prev > 0 && p - prev > 1) out.push("gap");
+    out.push(p);
+    prev = p;
+  }
+  return out;
+}
+
+function UserContactHeading({ u }: { u: AdminUser }) {
+  const e = u.email?.trim();
+  const p = u.phone?.trim();
+  if (e && p) {
+    return (
+      <div className="flex min-w-0 flex-col gap-0.5">
+        <span className="font-medium wrap-break-word" data-testid={`text-user-email-${u.id}`}>
+          {e}
+        </span>
+        <span
+          className="font-medium tabular-nums text-muted-foreground wrap-break-word"
+          data-testid={`text-user-phone-${u.id}`}
+        >
+          {p}
+        </span>
+      </div>
+    );
+  }
+  return (
+    <span className="font-medium wrap-break-word" data-testid={`text-user-email-${u.id}`}>
+      {e || p || ""}
+    </span>
+  );
 }
 
 export default function AdminUsers() {
   const { toast } = useToast();
   const { t } = useI18n();
   const [search, setSearch] = useState("");
+  const [page, setPage] = useState(1);
   const [topupDialog, setTopupDialog] = useState<AdminUser | null>(null);
   const [topupAmount, setTopupAmount] = useState("100");
   const [deductDialog, setDeductDialog] = useState<AdminUser | null>(null);
@@ -57,15 +124,39 @@ export default function AdminUsers() {
   const [statsUser, setStatsUser] = useState<AdminUser | null>(null);
   const [manageUser, setManageUser] = useState<AdminUser | null>(null);
 
-  const { data: users, isLoading } = useQuery<AdminUser[]>({
-    queryKey: ["/api/admin/users", search],
+  useEffect(() => {
+    setPage(1);
+  }, [search]);
+
+  type AdminUsersListResponse = {
+    users: AdminUser[];
+    total: number;
+    page: number;
+    pageSize: number;
+  };
+
+  const { data: usersPayload, isLoading } = useQuery<AdminUsersListResponse>({
+    queryKey: ["/api/admin/users", search, page],
     queryFn: async () => {
-      const url = search ? `/api/admin/users?search=${encodeURIComponent(search)}` : "/api/admin/users";
-      const res = await fetch(url, { credentials: "include" });
+      const params = new URLSearchParams();
+      if (search.trim()) params.set("search", search.trim());
+      params.set("page", String(page));
+      params.set("pageSize", String(USERS_PAGE_SIZE));
+      const res = await fetch(`/api/admin/users?${params.toString()}`, { credentials: "include" });
       if (!res.ok) throw new Error("Failed to fetch users");
       return res.json();
     },
   });
+
+  const users = usersPayload?.users ?? [];
+  const totalUsers = usersPayload?.total ?? 0;
+  const totalPages = Math.max(1, Math.ceil(totalUsers / USERS_PAGE_SIZE));
+
+  useEffect(() => {
+    if (!usersPayload || isLoading) return;
+    const tp = Math.max(1, Math.ceil(usersPayload.total / usersPayload.pageSize));
+    if (page > tp) setPage(tp);
+  }, [usersPayload, isLoading, page]);
 
   const { data: online } = useQuery<{ count: number; windowSeconds: number }>({
     queryKey: ["/api/admin/online-count"],
@@ -247,7 +338,7 @@ export default function AdminUsers() {
         <div className="space-y-3">
           {[1, 2, 3].map((i) => <Skeleton key={i} className="h-16 w-full" />)}
         </div>
-      ) : users && users.length > 0 ? (
+      ) : users.length > 0 ? (
         <div className="space-y-2">
           {users.map((u) => (
             <Card key={u.id} data-testid={`card-user-${u.id}`}>
@@ -255,7 +346,7 @@ export default function AdminUsers() {
                 <div className="flex flex-wrap items-center justify-between gap-4">
                   <div>
                     <div className="flex items-center gap-2 mb-1 flex-wrap">
-                      <span className="font-medium" data-testid={`text-user-email-${u.id}`}>{u.email ?? u.phone ?? ""}</span>
+                      <UserContactHeading u={u} />
                       <Badge variant={u.role === "ADMIN" ? "default" : "secondary"}>
                         {u.role}
                       </Badge>
@@ -348,6 +439,52 @@ export default function AdminUsers() {
               </CardContent>
             </Card>
           ))}
+          {totalPages > 1 && (
+            <div className="flex flex-wrap items-center justify-center gap-2 pt-4" data-testid="admin-users-pagination">
+              <Button
+                type="button"
+                variant="outline"
+                size="icon"
+                className="h-8 w-8 shrink-0"
+                disabled={page <= 1 || isLoading}
+                onClick={() => setPage((p) => Math.max(1, p - 1))}
+                aria-label="Previous page"
+              >
+                <ChevronLeft className="h-4 w-4" />
+              </Button>
+              {paginationPageItems(page, totalPages).map((item, idx) =>
+                item === "gap" ? (
+                  <span key={`gap-${idx}`} className="px-1 text-muted-foreground select-none">
+                    …
+                  </span>
+                ) : (
+                  <Button
+                    key={item}
+                    type="button"
+                    variant={page === item ? "default" : "outline"}
+                    size="sm"
+                    className="min-w-9 px-2"
+                    disabled={isLoading}
+                    onClick={() => setPage(item)}
+                    data-testid={`admin-users-page-${item}`}
+                  >
+                    {item}
+                  </Button>
+                ),
+              )}
+              <Button
+                type="button"
+                variant="outline"
+                size="icon"
+                className="h-8 w-8 shrink-0"
+                disabled={page >= totalPages || isLoading}
+                onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                aria-label="Next page"
+              >
+                <ChevronRight className="h-4 w-4" />
+              </Button>
+            </div>
+          )}
         </div>
       ) : (
         <Card>
@@ -365,7 +502,7 @@ export default function AdminUsers() {
         <DialogContent>
           <DialogHeader>
             <DialogTitle>
-              {t.adminUsers.addUnitsTo} {topupDialog?.email ?? topupDialog?.phone ?? ""}
+              {t.adminUsers.addUnitsTo} {topupDialog ? formatUserDialogLabel(topupDialog) : ""}
             </DialogTitle>
           </DialogHeader>
           <div className="space-y-4">
@@ -412,7 +549,7 @@ export default function AdminUsers() {
         <DialogContent>
           <DialogHeader>
             <DialogTitle>
-              {t.adminUsers.deductUnitsFrom} {deductDialog?.email ?? deductDialog?.phone ?? ""}
+              {t.adminUsers.deductUnitsFrom} {deductDialog ? formatUserDialogLabel(deductDialog) : ""}
             </DialogTitle>
           </DialogHeader>
           <div className="space-y-4">
@@ -465,7 +602,7 @@ export default function AdminUsers() {
           <div className="space-y-4">
             {blockDialog && (
               <p className="text-sm text-muted-foreground">
-                {blockDialog.email ?? blockDialog.phone ?? ""} — {t.adminUsers.blockDialogHint}
+                {formatUserDialogLabel(blockDialog)} — {t.adminUsers.blockDialogHint}
               </p>
             )}
             <div className="space-y-2">
@@ -515,7 +652,7 @@ export default function AdminUsers() {
         >
           <DialogHeader className="shrink-0 space-y-0 text-left">
             <DialogTitle>
-              {t.adminUsers.purchaseHistoryTitle} — {statsUser?.email ?? statsUser?.phone ?? ""}
+              {t.adminUsers.purchaseHistoryTitle} — {statsUser ? formatUserDialogLabel(statsUser) : ""}
             </DialogTitle>
           </DialogHeader>
           <div className="min-h-0 flex-1 overflow-y-auto overscroll-y-contain pr-1">
@@ -574,7 +711,7 @@ export default function AdminUsers() {
         >
           <DialogHeader className="shrink-0 space-y-0 text-left">
             <DialogTitle>
-              {t.adminUsers.strategyManagementTitle} — {manageUser?.email ?? manageUser?.phone ?? ""}
+              {t.adminUsers.strategyManagementTitle} — {manageUser ? formatUserDialogLabel(manageUser) : ""}
             </DialogTitle>
           </DialogHeader>
           <div className="min-h-0 flex-1 overflow-y-auto overscroll-y-contain pr-1">

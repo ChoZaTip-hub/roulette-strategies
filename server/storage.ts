@@ -146,7 +146,16 @@ export interface IStorage {
   }>;
   ensureAllUsersHaveReferralCodes(): Promise<void>;
   updateUser(id: number, data: Partial<User>): Promise<void>;
-  getAllUsers(search?: string): Promise<(Omit<User, "passwordHash"> & { wallet: Wallet | null })[]>;
+  getAllUsers(opts?: {
+    search?: string;
+    page?: number;
+    pageSize?: number;
+  }): Promise<{
+    users: (Omit<User, "passwordHash"> & { wallet: Wallet | null })[];
+    total: number;
+    page: number;
+    pageSize: number;
+  }>;
   deleteUser(id: number, options?: { skipRegistrationBlock?: boolean }): Promise<void>;
   isDeletedRegistrationBlocked(email: string | null | undefined, phone: string | null | undefined): Promise<boolean>;
 
@@ -739,8 +748,25 @@ class DatabaseStorage implements IStorage {
     await db.update(users).set(data).where(eq(users.id, id));
   }
 
-  async getAllUsers(search?: string) {
-    const query = db
+  async getAllUsers(opts?: { search?: string; page?: number; pageSize?: number }) {
+    const page = Math.max(1, Math.floor(opts?.page ?? 1));
+    const pageSize = Math.min(100, Math.max(1, Math.floor(opts?.pageSize ?? 20)));
+    const rawSearch = opts?.search?.trim();
+    const phoneSearch = rawSearch ? rawSearch.replace(/[^\d]/g, "") : "";
+    const searchCondition = rawSearch
+      ? phoneSearch.length > 0
+        ? or(ilike(users.email, `%${rawSearch}%`), ilike(users.phone, `%${phoneSearch}%`))
+        : or(ilike(users.email, `%${rawSearch}%`), ilike(users.phone, `%${rawSearch}%`))
+      : undefined;
+
+    const countBase = db
+      .select({ c: sql<number>`count(*)::int` })
+      .from(users)
+      .leftJoin(wallets, eq(users.id, wallets.userId));
+    const [countRow] = searchCondition ? await countBase.where(searchCondition) : await countBase;
+    const total = Number(countRow?.c ?? 0);
+
+    const selectBase = db
       .select({
         id: users.id,
         email: users.email,
@@ -762,18 +788,14 @@ class DatabaseStorage implements IStorage {
         walletBalance: wallets.balanceUnits,
       })
       .from(users)
-      .leftJoin(wallets, eq(users.id, wallets.userId));
+      .leftJoin(wallets, eq(users.id, wallets.userId))
+      .orderBy(desc(users.id))
+      .limit(pageSize)
+      .offset((page - 1) * pageSize);
 
-    const phoneSearch = search ? search.replace(/[^\d]/g, "") : "";
-    const results = search
-      ? await query.where(
-        phoneSearch
-          ? or(ilike(users.email, `%${search}%`), ilike(users.phone, `%${phoneSearch}%`))
-          : or(ilike(users.email, `%${search}%`), ilike(users.phone, `%${search}%`))
-      )
-      : await query;
+    const results = searchCondition ? await selectBase.where(searchCondition) : await selectBase;
 
-    return results.map((r) => ({
+    const mapped = results.map((r) => ({
       id: r.id,
       email: r.email,
       phone: r.phone,
@@ -793,6 +815,8 @@ class DatabaseStorage implements IStorage {
         ? { id: r.walletId, userId: r.walletUserId!, balanceUnits: r.walletBalance! }
         : null,
     }));
+
+    return { users: mapped, total, page, pageSize };
   }
 
   async isDeletedRegistrationBlocked(
