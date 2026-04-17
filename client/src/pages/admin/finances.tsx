@@ -7,7 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Coins, Search, Clock3 } from "lucide-react";
+import { BadgeDollarSign, Coins, Search, Clock3 } from "lucide-react";
 
 type AdminTopupRow = {
   id: number;
@@ -165,8 +165,11 @@ export default function AdminFinances() {
   return (
     <div className="max-w-6xl mx-auto px-3 sm:px-4 py-4 sm:py-8 min-w-0 overflow-x-hidden">
       <div className="mb-6 sm:mb-8 min-w-0">
-        <h1 className="text-xl sm:text-2xl font-display font-bold tracking-wide">{t.adminFinances.title}</h1>
-        <p className="text-sm text-muted-foreground">{t.adminFinances.subtitle}</p>
+        <h1 className="inline-flex items-center gap-2 text-xl sm:text-2xl font-display font-bold tracking-wide">
+          <BadgeDollarSign className="h-5 w-5 sm:h-6 sm:w-6 shrink-0 text-amber-500/80" aria-hidden />
+          <span>{t.adminFinances.title}</span>
+        </h1>
+        <p className="text-sm text-muted-foreground mt-1">{t.adminFinances.subtitle}</p>
       </div>
 
       <Card className="mb-4 min-w-0 max-w-full">
@@ -276,7 +279,8 @@ export default function AdminFinances() {
       <Card className="min-w-0 max-w-full">
         <CardHeader className="px-3 sm:px-6 pb-2 sm:pb-3">
           <CardTitle className="text-sm sm:text-base font-serif flex items-center gap-2">
-            <Coins className="h-4 w-4 shrink-0" /> {t.adminFinances.topups}
+            <Coins className="h-4 w-4 sm:h-5 sm:w-5 shrink-0 text-amber-500/80" aria-hidden />
+            <span>{t.adminFinances.topups}</span>
           </CardTitle>
         </CardHeader>
         <CardContent className="px-3 sm:px-6 pb-3 sm:pb-6 min-w-0">
@@ -355,7 +359,8 @@ export default function AdminFinances() {
         <CardHeader className="px-3 sm:px-6 pb-2 sm:pb-3">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between min-w-0">
             <CardTitle className="text-sm sm:text-base font-serif flex items-center gap-2 shrink-0 min-w-0">
-              <Clock3 className="h-4 w-4 shrink-0" /> {mempoolTitle}
+              <Clock3 className="h-4 w-4 shrink-0" aria-hidden />
+              {mempoolTitle}
             </CardTitle>
             <div className="w-full sm:w-auto sm:min-w-[12rem] shrink-0 min-w-0">
               <Label className="text-xs sm:text-sm font-medium mb-2 block">{mempoolStatusLabel}</Label>
