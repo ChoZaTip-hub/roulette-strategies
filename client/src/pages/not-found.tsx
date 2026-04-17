@@ -1,9 +1,10 @@
 import { Card, CardContent } from "@/components/ui/card";
-import { AlertCircle } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
+import { Link } from "wouter";
+import { Button } from "@/components/ui/button";
 
 export default function NotFound() {
-  const { language } = useI18n();
+  const { language, t } = useI18n();
   const titleByLang: Record<string, string> = {
     en: "404 Page Not Found",
     ru: "404 Страница не найдена",
@@ -30,17 +31,34 @@ export default function NotFound() {
   const text = textByLang[language] ?? textByLang.en;
 
   return (
-    <div className="min-h-screen w-full flex items-center justify-center bg-gray-50">
-      <Card className="w-full max-w-md mx-4">
-        <CardContent className="pt-6">
-          <div className="flex mb-4 gap-2">
-            <AlertCircle className="h-8 w-8 text-red-500" />
-            <h1 className="text-2xl font-bold text-gray-900">{title}</h1>
+    <div className="min-h-screen w-full flex items-center justify-center bg-background px-4 py-12">
+      <Card className="w-full max-w-xl border-border/80 shadow-lg">
+        <CardContent className="p-6 sm:p-10">
+          <p className="mb-6 text-center text-sm font-medium uppercase tracking-widest text-muted-foreground">
+            {title}
+          </p>
+
+          <div
+            className="flex flex-col items-center justify-center gap-8 rounded-2xl border border-amber-500/30 bg-amber-500/[0.07] px-6 py-10 sm:px-10 sm:py-14 shadow-[inset_0_1px_0_rgba(251,191,36,0.12),0_0_40px_rgba(245,158,11,0.08)]"
+            role="alert"
+          >
+            <div
+              className="flex h-24 w-24 shrink-0 items-center justify-center rounded-full border-2 border-amber-400/50 bg-gradient-to-b from-amber-500/25 to-amber-950/20 shadow-[0_0_28px_rgba(245,158,11,0.2)]"
+              aria-hidden
+            >
+              <span className="font-display text-6xl font-black leading-none casino-gold-text">!</span>
+            </div>
+
+            <p className="text-center text-2xl font-display font-bold leading-snug tracking-tight text-balance sm:text-3xl md:text-4xl casino-gold-text">
+              {text}
+            </p>
           </div>
 
-          <p className="mt-4 text-sm text-gray-600">
-            {text}
-          </p>
+          <div className="mt-8 flex justify-center">
+            <Button asChild variant="outline" className="border-amber-500/30 hover:bg-amber-500/10">
+              <Link href="/">{t.nav.home}</Link>
+            </Button>
+          </div>
         </CardContent>
       </Card>
     </div>
