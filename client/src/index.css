@@ -359,24 +359,20 @@
   );
 }
 
-/** Шире и заметнее `casino-divider`: граница секций (hero → контент, контент → подвал) */
+/** Тонкая золотая линия между hero и контентом, контентом и подвалом */
 @utility home-gold-section-rule {
-  width: min(96vw, 64rem);
-  height: 3px;
+  width: min(72vw, 28rem);
+  height: 1px;
   border-radius: 9999px;
   background: linear-gradient(
     90deg,
     transparent 0%,
-    hsl(45 82% 44% / 0.35) 10%,
-    hsl(45 78% 52% / 0.9) 42%,
-    hsl(43 85% 58% / 0.98) 50%,
-    hsl(45 78% 52% / 0.9) 58%,
-    hsl(45 82% 44% / 0.35) 90%,
+    hsl(45 75% 48% / 0.22) 18%,
+    hsl(45 72% 52% / 0.55) 50%,
+    hsl(45 75% 48% / 0.22) 82%,
     transparent 100%
   );
-  box-shadow:
-    0 0 18px hsl(45 80% 48% / 0.4),
-    0 1px 0 hsl(0 0% 100% / 0.12);
+  box-shadow: 0 0 8px hsl(45 75% 50% / 0.15);
 }
 
 @utility casino-border-glow {
