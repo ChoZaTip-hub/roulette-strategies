@@ -271,6 +271,7 @@ export const translationsTr = {
     maxWinsCompleteTitle: "Maksimum galibiyet sayısına ulaşıldı",
     maxWinsCompleteDescription:
       "Bu strateji için izin verilen maksimum galibiyet sayısına ulaştınız. Oturum sona erdi ve strateji tamamlandı olarak işaretlendi.",
+    maxWinsCompleteCta: "Stratejilere git",
     error: "Hata",
     winsProgressLabel: "Galibiyet",
     ofWord: "/",

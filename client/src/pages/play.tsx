@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { Link } from "wouter";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient, throwIfResNotOk } from "@/lib/queryClient";
 import { useI18n, chipsWordRu } from "@/lib/i18n";
@@ -551,6 +552,18 @@ export default function PlayPage() {
             {t.play.maxWinsCompleteDescription}
           </DialogDescription>
         </DialogHeader>
+        <div className="mt-6 px-6">
+          <Button
+            asChild
+            size="lg"
+            className="w-full font-display shadow-md shadow-amber-900/20"
+            data-testid="button-max-wins-complete-to-strategies"
+          >
+            <Link href="/strategies" onClick={() => setMaxWinsCompleteOpen(false)}>
+              {t.play.maxWinsCompleteCta}
+            </Link>
+          </Button>
+        </div>
       </DialogContent>
     </Dialog>
   );

@@ -271,6 +271,7 @@ export const translationsId = {
     maxWinsCompleteTitle: "Kemenangan maksimum tercapai",
     maxWinsCompleteDescription:
       "Anda telah mencapai jumlah kemenangan maksimum untuk strategi ini. Sesi telah berakhir dan strategi ditandai selesai.",
+    maxWinsCompleteCta: "Ke strategi",
     error: "Kesalahan",
     winsProgressLabel: "Menang",
     ofWord: "dari",
