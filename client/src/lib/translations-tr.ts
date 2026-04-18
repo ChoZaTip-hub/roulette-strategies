@@ -268,6 +268,9 @@ export const translationsTr = {
     youWon: "Kazandınız!",
     sessionEnded: "Oturum bitti",
     congratsWinLimit: "Tebrikler! Bakiye kazanç limitine ulaştı.",
+    maxWinsCompleteTitle: "Maksimum galibiyet sayısına ulaşıldı",
+    maxWinsCompleteDescription:
+      "Bu strateji için izin verilen maksimum galibiyet sayısına ulaştınız. Oturum sona erdi ve strateji tamamlandı olarak işaretlendi.",
     error: "Hata",
     winsProgressLabel: "Galibiyet",
     ofWord: "/",

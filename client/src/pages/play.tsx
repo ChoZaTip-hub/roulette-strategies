@@ -13,14 +13,30 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Progress } from "@/components/ui/progress";
 import StrategyDescriptionHint from "@/components/strategy-description-hint";
 import { useToast } from "@/hooks/use-toast";
 import {
-  PlayCircle, StopCircle, TrendingUp,
-  Loader2, RotateCcw, CircleDot, Flame, Coins, Smartphone, X,
+  PlayCircle,
+  StopCircle,
+  TrendingUp,
+  Loader2,
+  RotateCcw,
+  CircleDot,
+  Flame,
+  Coins,
+  Smartphone,
+  X,
+  Trophy,
 } from "lucide-react";
 import {
   getNumberColor,
@@ -361,6 +377,7 @@ export default function PlayPage() {
   };
   const [selectedStrategyVersionId, setSelectedStrategyVersionId] = useState<string>("");
   const [showFirework, setShowFirework] = useState(false);
+  const [maxWinsCompleteOpen, setMaxWinsCompleteOpen] = useState(false);
   const [landscapeIntroDismissed, setLandscapeIntroDismissed] = useState(false);
   const landscapeIntroSessionRef = useRef<number | null>(null);
   const isMobilePortrait = useIsMobilePortrait();
@@ -417,11 +434,11 @@ export default function PlayPage() {
         queryClient.invalidateQueries({ queryKey: ["/api/purchases"] });
         queryClient.invalidateQueries({ queryKey: ["/api/strategies/available"] });
 
-        toast(
-          data.status === "WON"
-            ? { title: t.play.youWon }
-            : { title: t.play.sessionEnded },
-        );
+        if (data.status === "WON") {
+          setMaxWinsCompleteOpen(true);
+        } else {
+          toast({ title: t.play.sessionEnded });
+        }
       }
     },
     onError: (error: Error) => {
@@ -517,12 +534,36 @@ export default function PlayPage() {
     };
   }, [showLandscapeIntro]);
 
+  const maxWinsCompleteDialog = (
+    <Dialog open={maxWinsCompleteOpen} onOpenChange={setMaxWinsCompleteOpen}>
+      <DialogContent
+        className="z-[100] max-w-[420px] gap-0 border border-amber-500/35 bg-card p-0 pt-12 pb-6 shadow-[0_0_40px_rgba(245,158,11,0.15)] sm:rounded-2xl"
+        data-testid="dialog-strategy-max-wins-complete"
+      >
+        <DialogHeader className="space-y-4 px-6 text-center sm:text-center">
+          <div className="mx-auto flex h-14 w-14 shrink-0 items-center justify-center rounded-full border border-amber-400/50 bg-gradient-to-b from-amber-500/20 to-amber-950/25">
+            <Trophy className="h-7 w-7 text-amber-500" aria-hidden />
+          </div>
+          <DialogTitle className="font-display text-xl font-bold tracking-tight casino-gold-text">
+            {t.play.maxWinsCompleteTitle}
+          </DialogTitle>
+          <DialogDescription className="text-[15px] leading-relaxed text-muted-foreground">
+            {t.play.maxWinsCompleteDescription}
+          </DialogDescription>
+        </DialogHeader>
+      </DialogContent>
+    </Dialog>
+  );
+
   if (purchasedLoading || sessionLoading) {
     return (
-      <div className="max-w-5xl mx-auto px-3 sm:px-4 py-4 sm:py-8">
-        <Skeleton className="h-8 w-48 mb-4" />
-        <Skeleton className="h-64 w-full" />
-      </div>
+      <>
+        <div className="max-w-5xl mx-auto px-3 sm:px-4 py-4 sm:py-8">
+          <Skeleton className="h-8 w-48 mb-4" />
+          <Skeleton className="h-64 w-full" />
+        </div>
+        {maxWinsCompleteDialog}
+      </>
     );
   }
 
@@ -546,7 +587,8 @@ export default function PlayPage() {
     );
 
     return (
-      <div className="max-w-5xl mx-auto px-3 sm:px-4 py-4 sm:py-8 relative">
+      <>
+        <div className="max-w-5xl mx-auto px-3 sm:px-4 py-4 sm:py-8 relative">
         {showLandscapeIntro && (
           <LandscapeIntroOverlay
             hint={t.play.landscapeHint}
@@ -775,11 +817,14 @@ export default function PlayPage() {
             </CardContent>
           </Card>
         )}
-      </div>
+        </div>
+        {maxWinsCompleteDialog}
+      </>
     );
   }
 
   return (
+    <>
     <div className="max-w-5xl mx-auto px-3 sm:px-4 py-4 sm:py-8">
       <AlertDialog
         open={discardConfirmPurchaseId !== null}
@@ -938,5 +983,7 @@ export default function PlayPage() {
         </Card>
       )}
     </div>
+    {maxWinsCompleteDialog}
+    </>
   );
 }

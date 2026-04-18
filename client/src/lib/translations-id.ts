@@ -268,6 +268,9 @@ export const translationsId = {
     youWon: "Anda menang!",
     sessionEnded: "Sesi berakhir",
     congratsWinLimit: "Selamat! Saldo mencapai batas menang.",
+    maxWinsCompleteTitle: "Kemenangan maksimum tercapai",
+    maxWinsCompleteDescription:
+      "Anda telah mencapai jumlah kemenangan maksimum untuk strategi ini. Sesi telah berakhir dan strategi ditandai selesai.",
     error: "Kesalahan",
     winsProgressLabel: "Menang",
     ofWord: "dari",
