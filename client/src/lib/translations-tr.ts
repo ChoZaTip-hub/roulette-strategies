@@ -448,6 +448,7 @@ export const translationsTr = {
     purchaseHistoryVersion: "Sürüm",
     purchaseHistoryPrice: "Fiyat (birim)",
     purchaseHistoryStatus: "Durum",
+    purchaseHistoryChipsWon: "Kazanılan fişler",
     purchaseStatusPlayable: "Kütüphanede",
     purchaseStatusUsed: "Kullanıldı / bitti",
     strategyManagementTitle: "Sitedeki aktif stratejiler",

@@ -96,6 +96,7 @@ import {
   SITE_CONTACT_EMAIL,
   normalizeRouletteRecommendedNumbers,
   coerceStrategyRecommendedCount,
+  calculatePlayedOutChips,
 } from "@shared/schema";
 import { parseStrategyDescriptionLocaleQuery } from "@shared/strategyDescription";
 import { z } from "zod";
@@ -567,34 +568,6 @@ export async function registerRoutes(
     const host = req.get("host");
     if (!host) return null;
     return `${req.protocol}://${host}`;
-  };
-
-  const calculatePlayedOutChips = (
-    status: string | null | undefined,
-    steps: { betSize: number; recommendedNumbers: unknown; isWin: boolean }[],
-    recommendedCount = 5,
-  ) => {
-    if (!steps.length) return 0;
-
-    // Reconstruct the same stake flow as session input: stake = betSize × (normalized count on previous step).
-    let net = 0;
-    let prevNormCount = 0;
-
-    for (const step of steps) {
-      if (prevNormCount > 0) {
-        const stake = step.betSize * prevNormCount;
-        if (step.isWin) {
-          net += step.betSize * 36 - stake;
-        } else {
-          net -= stake;
-        }
-      }
-      prevNormCount = normalizeRouletteRecommendedNumbers(step.recommendedNumbers, recommendedCount).length;
-    }
-
-    if (status === "WON") return net;
-    if (status === "LOST") return net;
-    return 0;
   };
 
   app.post("/api/auth/register", async (req, res, next) => {

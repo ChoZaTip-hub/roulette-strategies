@@ -21,6 +21,7 @@ import {
   gameSteps,
   normalizeRouletteRecommendedNumbers,
   coerceStrategyRecommendedCount,
+  calculatePlayedOutChips,
 } from "@shared/schema";
 import {
   referralTierPercentForIndex,
@@ -297,6 +298,8 @@ export interface IStorage {
       strategyName: string;
       strategyId: number;
       versionNumber: number;
+      /** Net chips for finished (consumed) runs; null if not finished or session data missing. */
+      chipsWon: number | null;
     }[]
   >;
   /** Active catalog strategies + which strategy IDs the user has an unconsumed purchase for. */
@@ -1919,12 +1922,69 @@ class DatabaseStorage implements IStorage {
         strategyName: strategyVersions.nameSnapshot,
         strategyId: strategyVersions.strategyId,
         versionNumber: strategyVersions.versionNumber,
+        recommendedCount: strategyVersions.recommendedCount,
       })
       .from(strategyPurchases)
       .innerJoin(strategyVersions, eq(strategyPurchases.strategyVersionId, strategyVersions.id))
       .where(eq(strategyPurchases.userId, userId))
       .orderBy(desc(strategyPurchases.purchasedAt));
-    return rows;
+
+    const consumedIds = rows.filter((r) => r.consumedAt != null).map((r) => r.id);
+    const chipsByPurchaseId = new Map<number, number | null>();
+
+    if (consumedIds.length > 0) {
+      const sessions = await db
+        .select()
+        .from(gameSessions)
+        .where(and(eq(gameSessions.userId, userId), inArray(gameSessions.strategyPurchaseId, consumedIds)));
+
+      const sessionByPurchaseId = new Map<number, (typeof sessions)[number]>();
+      for (const s of sessions) {
+        if (s.strategyPurchaseId == null) continue;
+        const prev = sessionByPurchaseId.get(s.strategyPurchaseId);
+        if (!prev) {
+          sessionByPurchaseId.set(s.strategyPurchaseId, s);
+          continue;
+        }
+        const prevEnd = prev.endedAt ? new Date(prev.endedAt).getTime() : 0;
+        const curEnd = s.endedAt ? new Date(s.endedAt).getTime() : 0;
+        if (curEnd >= prevEnd) sessionByPurchaseId.set(s.strategyPurchaseId, s);
+      }
+
+      const sessionIds = Array.from(new Set(sessionByPurchaseId.values().map((s) => s.id)));
+      const stepsBySessionId = new Map<number, (typeof gameSteps.$inferSelect)[]>();
+      if (sessionIds.length > 0) {
+        const allSteps = await db
+          .select()
+          .from(gameSteps)
+          .where(inArray(gameSteps.sessionId, sessionIds))
+          .orderBy(asc(gameSteps.createdAt));
+        for (const st of allSteps) {
+          const list = stepsBySessionId.get(st.sessionId) ?? [];
+          list.push(st);
+          stepsBySessionId.set(st.sessionId, list);
+        }
+      }
+
+      for (const pid of consumedIds) {
+        const session = sessionByPurchaseId.get(pid);
+        const meta = rows.find((r) => r.id === pid);
+        if (!session || !meta) {
+          chipsByPurchaseId.set(pid, null);
+          continue;
+        }
+        const steps = stepsBySessionId.get(session.id) ?? [];
+        chipsByPurchaseId.set(
+          pid,
+          calculatePlayedOutChips(session.status, steps, meta.recommendedCount),
+        );
+      }
+    }
+
+    return rows.map(({ recommendedCount: _rc, ...rest }) => ({
+      ...rest,
+      chipsWon: rest.consumedAt != null ? (chipsByPurchaseId.get(rest.id) ?? null) : null,
+    }));
   }
 
   async getAdminUserStrategyManagement(userId: number) {

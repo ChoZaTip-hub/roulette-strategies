@@ -43,6 +43,7 @@ type PurchaseHistoryRow = {
   strategyName: string;
   strategyId: number;
   versionNumber: number;
+  chipsWon: number | null;
 };
 
 type StrategyManagementPayload = {
@@ -690,6 +691,26 @@ export default function AdminUsers() {
                           {row.consumedAt ? t.adminUsers.purchaseStatusUsed : t.adminUsers.purchaseStatusPlayable}
                         </span>
                       </span>
+                      {row.consumedAt ? (
+                        <span className="sm:col-span-2">
+                          {t.adminUsers.purchaseHistoryChipsWon}:{" "}
+                          <span
+                            className={
+                              row.chipsWon == null
+                                ? "text-muted-foreground"
+                                : row.chipsWon > 0
+                                  ? "text-green-600 font-medium"
+                                  : row.chipsWon < 0
+                                    ? "text-red-600 font-medium"
+                                    : "text-foreground font-medium"
+                            }
+                          >
+                            {row.chipsWon == null
+                              ? "—"
+                              : `${row.chipsWon > 0 ? "+" : ""}${row.chipsWon}`}
+                          </span>
+                        </span>
+                      ) : null}
                     </div>
                   </li>
                 ))}

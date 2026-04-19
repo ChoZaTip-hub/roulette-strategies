@@ -448,6 +448,7 @@ export const translationsId = {
     purchaseHistoryVersion: "Versi",
     purchaseHistoryPrice: "Harga (unit)",
     purchaseHistoryStatus: "Status",
+    purchaseHistoryChipsWon: "Chip yang dimenangkan",
     purchaseStatusPlayable: "Di perpustakaan",
     purchaseStatusUsed: "Sudah dipakai / selesai",
     strategyManagementTitle: "Strategi aktif di situs",

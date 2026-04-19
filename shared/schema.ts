@@ -441,6 +441,37 @@ export function coerceStrategyRecommendedCount(raw: unknown): number {
   return 5;
 }
 
+/**
+ * Net chips from session steps (same logic as the strategies catalog “played out” list).
+ * Meaningful for terminal sessions WON or LOST; otherwise returns 0.
+ */
+export function calculatePlayedOutChips(
+  status: string | null | undefined,
+  steps: { betSize: number; recommendedNumbers: unknown; isWin: boolean }[],
+  recommendedCount = 5,
+): number {
+  if (!steps.length) return 0;
+
+  const cap = coerceStrategyRecommendedCount(recommendedCount);
+  let net = 0;
+  let prevNormCount = 0;
+
+  for (const step of steps) {
+    if (prevNormCount > 0) {
+      const stake = step.betSize * prevNormCount;
+      if (step.isWin) {
+        net += step.betSize * 36 - stake;
+      } else {
+        net -= stake;
+      }
+    }
+    prevNormCount = normalizeRouletteRecommendedNumbers(step.recommendedNumbers, cap).length;
+  }
+
+  if (status === "WON" || status === "LOST") return net;
+  return 0;
+}
+
 /** Special play mode: exactly 15 recommended numbers in the strategy version preset. */
 export function isFifteenRecommendedMode(recommendedCount: unknown): boolean {
   return coerceStrategyRecommendedCount(recommendedCount) === 15;
