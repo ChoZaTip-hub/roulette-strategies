@@ -32,6 +32,7 @@ import {
   ChevronRight,
 } from "lucide-react";
 import type { User, Wallet as WalletType } from "@shared/schema";
+import { cn } from "@/lib/utils";
 
 type AdminUser = Omit<User, "passwordHash"> & { wallet: WalletType | null };
 
@@ -452,49 +453,53 @@ export default function AdminUsers() {
             </Card>
           ))}
           {totalPages > 1 && (
-            <div className="flex flex-wrap items-center justify-center gap-2 pt-4" data-testid="admin-users-pagination">
-              <Button
+            <div
+              className="flex flex-wrap items-center justify-center gap-2 pt-4 text-sm text-muted-foreground"
+              data-testid="admin-users-pagination"
+            >
+              <button
                 type="button"
-                variant="outline"
-                size="icon"
-                className="h-8 w-8 shrink-0"
+                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted/50 hover:text-foreground disabled:pointer-events-none disabled:opacity-50"
                 disabled={page <= 1 || isLoading}
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
                 aria-label="Previous page"
               >
-                <ChevronLeft className="h-4 w-4" />
-              </Button>
+                <ChevronLeft className="h-4 w-4" aria-hidden />
+              </button>
               {paginationPageItems(page, totalPages).map((item, idx) =>
                 item === "gap" ? (
-                  <span key={`gap-${idx}`} className="px-1 text-muted-foreground select-none">
+                  <span key={`gap-${idx}`} className="px-1 select-none">
                     …
                   </span>
                 ) : (
-                  <Button
+                  <button
                     key={item}
                     type="button"
-                    variant={page === item ? "default" : "outline"}
-                    size="sm"
-                    className="min-w-9 px-2"
+                    className={cn(
+                      "min-w-9 rounded-md px-2 py-1 font-normal tabular-nums transition-colors",
+                      page === item
+                        ? "bg-muted/80 font-medium text-foreground"
+                        : "text-muted-foreground hover:bg-muted/50 hover:text-foreground",
+                      isLoading && "pointer-events-none opacity-50",
+                    )}
                     disabled={isLoading}
                     onClick={() => setPage(item)}
+                    aria-current={page === item ? "page" : undefined}
                     data-testid={`admin-users-page-${item}`}
                   >
                     {item}
-                  </Button>
+                  </button>
                 ),
               )}
-              <Button
+              <button
                 type="button"
-                variant="outline"
-                size="icon"
-                className="h-8 w-8 shrink-0"
+                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted/50 hover:text-foreground disabled:pointer-events-none disabled:opacity-50"
                 disabled={page >= totalPages || isLoading}
                 onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
                 aria-label="Next page"
               >
-                <ChevronRight className="h-4 w-4" />
-              </Button>
+                <ChevronRight className="h-4 w-4" aria-hidden />
+              </button>
             </div>
           )}
         </div>
