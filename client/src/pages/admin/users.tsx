@@ -169,15 +169,26 @@ export default function AdminUsers() {
     refetchInterval: 3000,
   });
 
-  const { data: purchaseHistory, isLoading: purchaseHistoryLoading } = useQuery<PurchaseHistoryRow[]>({
+  const {
+    data: purchaseHistory,
+    isLoading: purchaseHistoryLoading,
+    isError: purchaseHistoryError,
+    error: purchaseHistoryErrorDetail,
+  } = useQuery<PurchaseHistoryRow[]>({
     queryKey: ["/api/admin/users/purchase-history", statsUser?.id ?? 0],
     queryFn: async () => {
       const res = await fetch(`/api/admin/users/${statsUser!.id}/purchase-history`, { credentials: "include" });
       await throwIfResNotOk(res);
-      return res.json();
+      const json: unknown = await res.json();
+      if (!Array.isArray(json)) {
+        throw new Error("Invalid response: expected purchase history array");
+      }
+      return json as PurchaseHistoryRow[];
     },
     enabled: Boolean(statsUser),
   });
+
+  const purchaseHistoryList = Array.isArray(purchaseHistory) ? purchaseHistory : [];
 
   const { data: strategyPanel, isLoading: strategyPanelLoading } = useQuery<StrategyManagementPayload>({
     queryKey: ["/api/admin/users/strategy-management", manageUser?.id ?? 0],
@@ -657,13 +668,20 @@ export default function AdminUsers() {
             </DialogTitle>
           </DialogHeader>
           <div className="min-h-0 flex-1 overflow-y-auto overscroll-y-contain pr-1">
-            {purchaseHistoryLoading ? (
+            {purchaseHistoryError ? (
+              <p className="text-sm text-destructive py-4 wrap-break-word">
+                {t.adminUsers.error}
+                {purchaseHistoryErrorDetail instanceof Error && purchaseHistoryErrorDetail.message
+                  ? `: ${purchaseHistoryErrorDetail.message}`
+                  : ""}
+              </p>
+            ) : purchaseHistoryLoading ? (
               <Skeleton className="h-24 w-full" />
-            ) : !purchaseHistory || purchaseHistory.length === 0 ? (
+            ) : purchaseHistoryList.length === 0 ? (
               <p className="text-sm text-muted-foreground py-4">{t.adminUsers.purchaseHistoryEmpty}</p>
             ) : (
               <ul className="space-y-3 text-sm">
-                {purchaseHistory.map((row) => (
+                {purchaseHistoryList.map((row) => (
                   <li
                     key={row.id}
                     className="rounded-md border border-border/60 p-3"
