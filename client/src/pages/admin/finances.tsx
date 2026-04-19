@@ -1,13 +1,16 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useI18n, type Language } from "@/lib/i18n";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { BadgeDollarSign, Coins, Search, Clock3 } from "lucide-react";
+import { BadgeDollarSign, ChevronLeft, ChevronRight, Coins, Search, Clock3 } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { paginationPageItems } from "@/lib/paginationPageItems";
 
 type AdminTopupRow = {
   id: number;
@@ -74,6 +77,8 @@ function currentLocalMonthYm(): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
 }
 
+const ADMIN_FINANCES_TOPUPS_PAGE_SIZE = 40;
+
 function signedUnits(n: number): string {
   return n > 0 ? `+${n}` : `${n}`;
 }
@@ -96,13 +101,30 @@ export default function AdminFinances() {
   const [toDate, setToDate] = useState<string>("");
   const [mempoolStatus, setMempoolStatus] = useState<"ALL" | "PENDING_CONFIRMATION" | "CONFIRMED">("ALL");
   const [topupCredit, setTopupCredit] = useState<TopupCreditFilter>("CONFIRMED");
+  const [topupsPage, setTopupsPage] = useState(1);
+
+  useEffect(() => {
+    setTopupsPage(1);
+  }, [search, method, fromDate, toDate, topupCredit]);
 
   const { data, isLoading } = useQuery<{
     rows: AdminTopupRow[];
     summary: PeriodSummary;
     monthSummary: { monthYm: string; totalAll: number };
+    topupsTotal: number;
+    topupsPage: number;
+    topupsPageSize: number;
   }>({
-    queryKey: ["/api/admin/finances/topups", search, method, fromDate, toDate, topupCredit, currentLocalMonthYm()],
+    queryKey: [
+      "/api/admin/finances/topups",
+      search,
+      method,
+      fromDate,
+      toDate,
+      topupCredit,
+      currentLocalMonthYm(),
+      topupsPage,
+    ],
     queryFn: async () => {
       const params = new URLSearchParams();
       if (search.trim()) params.set("search", search.trim());
@@ -111,12 +133,22 @@ export default function AdminFinances() {
       if (toDate) params.set("to", toDate);
       params.set("status", topupCredit);
       params.set("monthYm", currentLocalMonthYm());
+      params.set("page", String(topupsPage));
       const url = `/api/admin/finances/topups?${params.toString()}`;
       const res = await fetch(url, { credentials: "include" });
       if (!res.ok) throw new Error("Failed to fetch finances");
       return res.json();
     },
   });
+
+  const topupsTotal = data?.topupsTotal ?? 0;
+  const topupsPageSize = data?.topupsPageSize ?? ADMIN_FINANCES_TOPUPS_PAGE_SIZE;
+  const totalTopupPages = Math.max(1, Math.ceil(topupsTotal / topupsPageSize));
+
+  useEffect(() => {
+    if (data == null) return;
+    if (topupsPage > totalTopupPages) setTopupsPage(totalTopupPages);
+  }, [data, topupsPage, totalTopupPages]);
 
   const { data: mempoolData, isLoading: mempoolLoading } = useQuery<{ rows: DvnetMempoolRow[] }>({
     queryKey: ["/api/admin/finances/dvnet-mempool", search, fromDate, toDate, mempoolStatus],
@@ -303,49 +335,104 @@ export default function AdminFinances() {
               </div>
 
               {data.rows.length > 0 ? (
-                <div className="space-y-2 min-w-0">
-                  {data.rows.map((row) => (
+                <>
+                  <div className="space-y-2 min-w-0">
+                    {data.rows.map((row) => (
+                      <div
+                        key={row.id}
+                        className="flex flex-row items-start sm:items-center justify-between gap-3 p-3 rounded-md bg-muted/40 min-w-0"
+                      >
+                        <div className="min-w-0 flex-1 pr-2 overflow-hidden">
+                          <div className="text-sm font-medium break-all sm:truncate leading-snug">
+                            {row.userEmail}
+                          </div>
+                          <div className="text-[11px] text-muted-foreground mt-1 min-w-0 space-y-1">
+                            <div className="min-w-0">{new Date(row.createdAt).toLocaleString()}</div>
+                            {row.note ? (
+                              <div className="min-w-0 max-w-full break-words [overflow-wrap:anywhere] leading-snug text-pretty [word-break:break-word]">
+                                {row.note}
+                              </div>
+                            ) : null}
+                          </div>
+                        </div>
+                        <div className="flex flex-col gap-1.5 items-end shrink-0 sm:flex-row sm:items-center sm:gap-2">
+                          <Badge variant="outline" className="text-[10px] sm:text-xs w-fit">
+                            {row.paymentMethod === "CRYPTO"
+                              ? t.topup.methodCrypto
+                              : row.paymentMethod === "ADMIN"
+                                ? t.topup.methodAdmin
+                                : t.topup.methodCard}
+                          </Badge>
+                          <Badge
+                            className={`text-[10px] sm:text-xs w-fit ${row.unitsAmount < 0 ? "bg-red-800 text-white hover:bg-red-800" : ""}`}
+                          >
+                            {row.unitsAmount > 0 ? "+" : ""}
+                            {row.unitsAmount} {t.topup.units}
+                          </Badge>
+                          <Badge
+                            variant={row.status === "CONFIRMED" ? "default" : "secondary"}
+                            className={`text-[10px] sm:text-xs w-fit ${row.status === "CONFIRMED" ? "bg-green-700 text-white" : ""}`}
+                          >
+                            {topupStatusLabel(row.status)}
+                          </Badge>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                  {totalTopupPages > 1 ? (
                     <div
-                      key={row.id}
-                      className="flex flex-row items-start sm:items-center justify-between gap-3 p-3 rounded-md bg-muted/40 min-w-0"
+                      className="flex flex-wrap items-center justify-center gap-2 pt-4"
+                      data-testid="admin-finances-topups-pagination"
                     >
-                      <div className="min-w-0 flex-1 pr-2 overflow-hidden">
-                        <div className="text-sm font-medium break-all sm:truncate leading-snug">
-                          {row.userEmail}
-                        </div>
-                        <div className="text-[11px] text-muted-foreground mt-1 min-w-0 space-y-1">
-                          <div className="min-w-0">{new Date(row.createdAt).toLocaleString()}</div>
-                          {row.note ? (
-                            <div className="min-w-0 max-w-full break-words [overflow-wrap:anywhere] leading-snug text-pretty [word-break:break-word]">
-                              {row.note}
-                            </div>
-                          ) : null}
-                        </div>
-                      </div>
-                      <div className="flex flex-col gap-1.5 items-end shrink-0 sm:flex-row sm:items-center sm:gap-2">
-                        <Badge variant="outline" className="text-[10px] sm:text-xs w-fit">
-                          {row.paymentMethod === "CRYPTO"
-                            ? t.topup.methodCrypto
-                            : row.paymentMethod === "ADMIN"
-                              ? t.topup.methodAdmin
-                              : t.topup.methodCard}
-                        </Badge>
-                        <Badge
-                          className={`text-[10px] sm:text-xs w-fit ${row.unitsAmount < 0 ? "bg-red-800 text-white hover:bg-red-800" : ""}`}
-                        >
-                          {row.unitsAmount > 0 ? "+" : ""}
-                          {row.unitsAmount} {t.topup.units}
-                        </Badge>
-                        <Badge
-                          variant={row.status === "CONFIRMED" ? "default" : "secondary"}
-                          className={`text-[10px] sm:text-xs w-fit ${row.status === "CONFIRMED" ? "bg-green-700 text-white" : ""}`}
-                        >
-                          {topupStatusLabel(row.status)}
-                        </Badge>
-                      </div>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="icon"
+                        className="h-8 w-8 shrink-0 [&_svg]:size-4"
+                        disabled={topupsPage <= 1 || isLoading}
+                        onClick={() => setTopupsPage((p) => Math.max(1, p - 1))}
+                        aria-label="Previous page"
+                      >
+                        <ChevronLeft className="h-4 w-4" aria-hidden />
+                      </Button>
+                      {paginationPageItems(topupsPage, totalTopupPages).map((item, idx) =>
+                        item === "gap" ? (
+                          <span key={`gap-${idx}`} className="px-1 text-sm text-muted-foreground select-none">
+                            …
+                          </span>
+                        ) : (
+                          <Button
+                            key={item}
+                            type="button"
+                            variant={topupsPage === item ? "default" : "outline"}
+                            size="sm"
+                            className={cn(
+                              "min-w-9 px-2 text-sm font-normal normal-case tracking-normal tabular-nums",
+                              isLoading && "pointer-events-none opacity-50",
+                            )}
+                            disabled={isLoading}
+                            onClick={() => setTopupsPage(item)}
+                            aria-current={topupsPage === item ? "page" : undefined}
+                            data-testid={`admin-finances-topups-page-${item}`}
+                          >
+                            {item}
+                          </Button>
+                        ),
+                      )}
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="icon"
+                        className="h-8 w-8 shrink-0 [&_svg]:size-4"
+                        disabled={topupsPage >= totalTopupPages || isLoading}
+                        onClick={() => setTopupsPage((p) => Math.min(totalTopupPages, p + 1))}
+                        aria-label="Next page"
+                      >
+                        <ChevronRight className="h-4 w-4" aria-hidden />
+                      </Button>
                     </div>
-                  ))}
-                </div>
+                  ) : null}
+                </>
               ) : (
                 <p className="text-xs sm:text-sm text-muted-foreground text-center py-6">{t.adminFinances.empty}</p>
               )}

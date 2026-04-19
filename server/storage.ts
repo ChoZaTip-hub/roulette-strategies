@@ -225,13 +225,23 @@ export interface IStorage {
   expireTopupById(topupId: number, opts?: { note?: string }): Promise<UnitTopup | undefined>;
   getTopupByNoteToken(token: string): Promise<UnitTopup | undefined>;
   getTopups(userId: number): Promise<UnitTopup[]>;
-  getAdminTopups(filters?: {
+  getAdminTopups(
+    filters?: {
+      search?: string;
+      paymentMethod?: UnitTopup["paymentMethod"];
+      status?: UnitTopup["status"];
+      from?: Date;
+      to?: Date; // exclusive
+    },
+    pagination?: { limit: number; offset: number },
+  ): Promise<(UnitTopup & { userEmail: string })[]>;
+  getAdminTopupsCount(filters?: {
     search?: string;
     paymentMethod?: UnitTopup["paymentMethod"];
     status?: UnitTopup["status"];
     from?: Date;
-    to?: Date; // exclusive
-  }): Promise<(UnitTopup & { userEmail: string })[]>;
+    to?: Date;
+  }): Promise<number>;
   getAdminTopupsSummary(filters?: {
     search?: string;
     paymentMethod?: UnitTopup["paymentMethod"];
@@ -1555,12 +1565,12 @@ class DatabaseStorage implements IStorage {
       .orderBy(desc(unitTopups.createdAt));
   }
 
-  async getAdminTopups(filters?: {
+  private buildAdminTopupsWhereClause(filters?: {
     search?: string;
     paymentMethod?: UnitTopup["paymentMethod"];
     status?: UnitTopup["status"];
     from?: Date;
-    to?: Date; // exclusive
+    to?: Date;
   }) {
     const search = filters?.search?.trim();
     const method = filters?.paymentMethod;
@@ -1578,7 +1588,22 @@ class DatabaseStorage implements IStorage {
     if (from) whereParts.push(gte(unitTopups.createdAt, from));
     if (to) whereParts.push(lt(unitTopups.createdAt, to));
 
-    return db
+    return whereParts.length ? and(...(whereParts as any)) : undefined;
+  }
+
+  async getAdminTopups(
+    filters?: {
+      search?: string;
+      paymentMethod?: UnitTopup["paymentMethod"];
+      status?: UnitTopup["status"];
+      from?: Date;
+      to?: Date; // exclusive
+    },
+    pagination?: { limit: number; offset: number },
+  ) {
+    const whereClause = this.buildAdminTopupsWhereClause(filters);
+
+    const base = db
       .select({
         id: unitTopups.id,
         userId: unitTopups.userId,
@@ -1593,8 +1618,29 @@ class DatabaseStorage implements IStorage {
       })
       .from(unitTopups)
       .innerJoin(users, eq(users.id, unitTopups.userId))
-      .where(whereParts.length ? and(...(whereParts as any)) : undefined)
+      .where(whereClause)
       .orderBy(desc(unitTopups.createdAt));
+
+    if (pagination) {
+      return base.limit(pagination.limit).offset(pagination.offset);
+    }
+    return base;
+  }
+
+  async getAdminTopupsCount(filters?: {
+    search?: string;
+    paymentMethod?: UnitTopup["paymentMethod"];
+    status?: UnitTopup["status"];
+    from?: Date;
+    to?: Date;
+  }): Promise<number> {
+    const whereClause = this.buildAdminTopupsWhereClause(filters);
+    const [row] = await db
+      .select({ n: sql<number>`cast(count(*) as int)` })
+      .from(unitTopups)
+      .innerJoin(users, eq(users.id, unitTopups.userId))
+      .where(whereClause);
+    return Number(row?.n ?? 0);
   }
 
   async getAdminTopupsSummary(filters?: {
@@ -1604,21 +1650,7 @@ class DatabaseStorage implements IStorage {
     from?: Date;
     to?: Date; // exclusive
   }) {
-    const search = filters?.search?.trim();
-    const method = filters?.paymentMethod;
-    const status = filters?.status;
-    const from = filters?.from;
-    const to = filters?.to;
-
-    const whereParts = [];
-    if (search) {
-      const pattern = `%${search}%`;
-      whereParts.push(or(ilike(users.email, pattern), ilike(users.phone, pattern))!);
-    }
-    if (method) whereParts.push(eq(unitTopups.paymentMethod, method as any));
-    if (status) whereParts.push(eq(unitTopups.status, status));
-    if (from) whereParts.push(gte(unitTopups.createdAt, from));
-    if (to) whereParts.push(lt(unitTopups.createdAt, to));
+    const whereClause = this.buildAdminTopupsWhereClause(filters);
 
     const [row] = await db
       .select({
@@ -1633,7 +1665,7 @@ class DatabaseStorage implements IStorage {
       })
       .from(unitTopups)
       .innerJoin(users, eq(users.id, unitTopups.userId))
-      .where(whereParts.length ? and(...(whereParts as any)) : undefined);
+      .where(whereClause);
 
     return (
       row ?? {

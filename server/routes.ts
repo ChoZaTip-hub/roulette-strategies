@@ -1945,7 +1945,19 @@ export async function registerRoutes(
       const monthTo = new Date(monthFrom.getTime());
       monthTo.setUTCMonth(monthTo.getUTCMonth() + 1);
 
-      const rows = await storage.getAdminTopups({ search, paymentMethod: method as any, from, to, status });
+      const topupsPageSize = 40;
+      const pageRaw = typeof req.query.page === "string" ? req.query.page : undefined;
+      const pageParsed = pageRaw ? parseInt(pageRaw, 10) : 1;
+      const topupsPage =
+        Number.isFinite(pageParsed) && pageParsed >= 1 ? Math.floor(pageParsed) : 1;
+      const topupsOffset = (topupsPage - 1) * topupsPageSize;
+
+      const topupFilters = { search, paymentMethod: method as any, from, to, status };
+      const totalTopups = await storage.getAdminTopupsCount(topupFilters);
+      const rows = await storage.getAdminTopups(topupFilters, {
+        limit: topupsPageSize,
+        offset: topupsOffset,
+      });
       const summary = await storage.getAdminTopupsSummary({ search, paymentMethod: method as any, from, to });
       const monthSummaryRow = await storage.getAdminTopupsSummary({
         search,
@@ -1957,6 +1969,9 @@ export async function registerRoutes(
         rows,
         summary,
         monthSummary: { monthYm, totalAll: monthSummaryRow.totalAll },
+        topupsTotal: totalTopups,
+        topupsPage,
+        topupsPageSize,
       });
     } catch (err) { next(err); }
   });

@@ -33,6 +33,7 @@ import {
 } from "lucide-react";
 import type { User, Wallet as WalletType } from "@shared/schema";
 import { cn } from "@/lib/utils";
+import { paginationPageItems } from "@/lib/paginationPageItems";
 
 type AdminUser = Omit<User, "passwordHash"> & { wallet: WalletType | null };
 
@@ -65,25 +66,6 @@ function formatUserDialogLabel(u: { email?: string | null; phone?: string | null
   const p = u.phone?.trim();
   if (e && p) return `${e} · ${p}`;
   return e || p || "";
-}
-
-/** Page numbers with gaps for ellipsis rendering (1-based). */
-function paginationPageItems(current: number, totalPages: number): (number | "gap")[] {
-  if (totalPages <= 1) return [];
-  if (totalPages <= 9) return Array.from({ length: totalPages }, (_, i) => i + 1);
-  const set = new Set<number>([1, totalPages, current, current - 1, current + 1]);
-  Array.from(set).forEach((p) => {
-    if (p < 1 || p > totalPages) set.delete(p);
-  });
-  const sorted = Array.from(set).sort((a, b) => a - b);
-  const out: (number | "gap")[] = [];
-  let prev = 0;
-  for (const p of sorted) {
-    if (prev > 0 && p - prev > 1) out.push("gap");
-    out.push(p);
-    prev = p;
-  }
-  return out;
 }
 
 function UserContactHeading({ u }: { u: AdminUser }) {
@@ -453,33 +435,31 @@ export default function AdminUsers() {
             </Card>
           ))}
           {totalPages > 1 && (
-            <div
-              className="flex flex-wrap items-center justify-center gap-2 pt-4 text-sm text-muted-foreground"
-              data-testid="admin-users-pagination"
-            >
-              <button
+            <div className="flex flex-wrap items-center justify-center gap-2 pt-4" data-testid="admin-users-pagination">
+              <Button
                 type="button"
-                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted/50 hover:text-foreground disabled:pointer-events-none disabled:opacity-50"
+                variant="outline"
+                size="icon"
+                className="h-8 w-8 shrink-0 [&_svg]:size-4"
                 disabled={page <= 1 || isLoading}
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
                 aria-label="Previous page"
               >
                 <ChevronLeft className="h-4 w-4" aria-hidden />
-              </button>
+              </Button>
               {paginationPageItems(page, totalPages).map((item, idx) =>
                 item === "gap" ? (
-                  <span key={`gap-${idx}`} className="px-1 select-none">
+                  <span key={`gap-${idx}`} className="px-1 text-sm text-muted-foreground select-none">
                     …
                   </span>
                 ) : (
-                  <button
+                  <Button
                     key={item}
                     type="button"
+                    variant={page === item ? "default" : "outline"}
+                    size="sm"
                     className={cn(
-                      "min-w-9 rounded-md px-2 py-1 font-normal tabular-nums transition-colors",
-                      page === item
-                        ? "bg-muted/80 font-medium text-foreground"
-                        : "text-muted-foreground hover:bg-muted/50 hover:text-foreground",
+                      "min-w-9 px-2 text-sm font-normal normal-case tracking-normal tabular-nums",
                       isLoading && "pointer-events-none opacity-50",
                     )}
                     disabled={isLoading}
@@ -488,18 +468,20 @@ export default function AdminUsers() {
                     data-testid={`admin-users-page-${item}`}
                   >
                     {item}
-                  </button>
+                  </Button>
                 ),
               )}
-              <button
+              <Button
                 type="button"
-                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted/50 hover:text-foreground disabled:pointer-events-none disabled:opacity-50"
+                variant="outline"
+                size="icon"
+                className="h-8 w-8 shrink-0 [&_svg]:size-4"
                 disabled={page >= totalPages || isLoading}
                 onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
                 aria-label="Next page"
               >
                 <ChevronRight className="h-4 w-4" aria-hidden />
-              </button>
+              </Button>
             </div>
           )}
         </div>
