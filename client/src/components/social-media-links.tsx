@@ -54,7 +54,7 @@ const SOCIAL = [
   },
   {
     id: "whatsapp",
-    href: "https://chat.whatsapp.com/JZXb4aRccSG28dohLLIbKR?mode=gi_t",
+    href: "https://whatsapp.com/channel/0029VbC2wZz2phHIpAk75x20/100",
     label: "WhatsApp",
     icon: (
       <svg viewBox="0 0 24 24" className="size-full" aria-hidden>
