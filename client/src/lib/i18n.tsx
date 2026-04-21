@@ -1296,7 +1296,7 @@ const ru: TranslationKeys = {
     playedStrategiesTitle: "Отыгранные стратегии",
     historyClearedToast: "История очищена",
     clearPlayedHistoryLabel: "Очистить историю отыгранных стратегий",
-    strategyActive: "Купить",
+    strategyActive: "Активна",
     maxWinsShort: "Максимум побед",
     chipsWonShort: "Выиграно фишек",
     availableUntilBuy: "До покупки",
