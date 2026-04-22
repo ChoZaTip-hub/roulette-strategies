@@ -1427,6 +1427,13 @@ export async function registerRoutes(
       /** Pakar payment channel id (VA, card, etc.). Prefer `ESMARTLINK_CHANNEL`; `ESMARTLINK_CARD_CHANNEL` is a legacy alias. */
       const cardChannel =
         process.env.ESMARTLINK_CHANNEL?.trim() || process.env.ESMARTLINK_CARD_CHANNEL?.trim();
+      /**
+       * This endpoint serves CARD checkout flow only. If a VA/wallet/OTC channel is configured
+       * by mistake, fail early with an explicit message instead of opening a non-card page.
+       */
+      const normalizedChannel = (cardChannel || "").toUpperCase();
+      const nonCardPrefixes = ["VA_", "WALLET_", "OTC_", "QR_"];
+      const looksLikeNonCard = nonCardPrefixes.some((p) => normalizedChannel.startsWith(p));
       /** IDR per 1 site unit for Pakar card flow (rupiah sent as `amount`). Override with ESMARTLINK_AMOUNT_MULTIPLIER. */
       const amountMultiplierRaw = process.env.ESMARTLINK_AMOUNT_MULTIPLIER?.trim();
       const amountMultiplierParsed = Number(amountMultiplierRaw || "18200");
@@ -1450,6 +1457,12 @@ export async function registerRoutes(
         return res.status(503).json({
           message:
             "Esmartlink is not configured: set ESMARTLINK_USERNAME, ESMARTLINK_PASSWORD, and ESMARTLINK_CHANNEL (or ESMARTLINK_CARD_CHANNEL)",
+        });
+      }
+      if (looksLikeNonCard) {
+        return res.status(400).json({
+          message:
+            `Esmartlink channel "${cardChannel}" is not a card channel. Set ESMARTLINK_CHANNEL to your CARD/CC channel in Pakar (not VA_/WALLET_/OTC_/QR_).`,
         });
       }
 
