@@ -97,6 +97,7 @@ export function AppSidebar() {
                 <SidebarMenuButton
                   asChild
                   isActive={location === "/"}
+                  tooltip={{ children: t.nav.home, className: "px-2 py-1 text-xs text-muted-foreground" }}
                   className="[&>span:last-child]:font-bold [&>span:last-child]:casino-gold-text [&>svg]:text-amber-400 [&>span:last-child]:hover:casino-gold-text [&>svg]:hover:text-amber-400"
                 >
                   <Link href="/" data-testid="link-home">
@@ -106,7 +107,11 @@ export function AppSidebar() {
                 </SidebarMenuButton>
               </SidebarMenuItem>
               <SidebarMenuItem>
-                <SidebarMenuButton asChild isActive={location === "/tariffs"}>
+                <SidebarMenuButton
+                  asChild
+                  isActive={location === "/tariffs"}
+                  tooltip={{ children: t.nav.tariffs, className: "px-2 py-1 text-xs text-muted-foreground" }}
+                >
                   <Link href="/tariffs" data-testid="link-tariffs">
                     <Banknote className="h-4 w-4" />
                     <span>{t.nav.tariffs}</span>
@@ -122,7 +127,11 @@ export function AppSidebar() {
             <SidebarMenu>
               {infoItems.map((item) => (
                 <SidebarMenuItem key={item.url}>
-                  <SidebarMenuButton asChild isActive={location === item.url}>
+                  <SidebarMenuButton
+                    asChild
+                    isActive={location === item.url}
+                    tooltip={{ children: item.title, className: "px-2 py-1 text-xs text-muted-foreground" }}
+                  >
                     <Link href={item.url} data-testid={`link-${item.url.slice(1)}`}>
                       <item.icon className="h-4 w-4" />
                       <span>{item.title}</span>
@@ -143,7 +152,11 @@ export function AppSidebar() {
               <SidebarMenu>
                 {clientItems.map((item) => (
                   <SidebarMenuItem key={item.url}>
-                    <SidebarMenuButton asChild isActive={location === item.url}>
+                    <SidebarMenuButton
+                      asChild
+                      isActive={location === item.url}
+                      tooltip={{ children: item.title, className: "px-2 py-1 text-xs text-muted-foreground" }}
+                    >
                       <Link href={item.url} data-testid={`link-${item.url.slice(1)}`}>
                         <item.icon className="h-4 w-4" />
                         <span>{item.title}</span>
@@ -167,7 +180,11 @@ export function AppSidebar() {
               <SidebarMenu>
                 {adminItems.map((item) => (
                   <SidebarMenuItem key={item.url}>
-                    <SidebarMenuButton asChild isActive={location === item.url}>
+                    <SidebarMenuButton
+                      asChild
+                      isActive={location === item.url}
+                      tooltip={{ children: item.title, className: "px-2 py-1 text-xs text-muted-foreground" }}
+                    >
                       <Link href={item.url} data-testid={`link-${item.url.replace("/", "").replace("/", "-")}`}>
                         <item.icon className="h-4 w-4" />
                         <span>{item.title}</span>
