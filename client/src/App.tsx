@@ -224,7 +224,10 @@ function MobileHeader() {
 function DesktopHeader() {
   return (
     <header className="hidden lg:flex items-center justify-between gap-2 p-2 border-b border-border/50 sticky top-0 z-50 bg-background/95 backdrop-blur-xs" data-testid="desktop-header">
-      <SidebarTrigger data-testid="button-sidebar-toggle" />
+      <SidebarTrigger
+        className="h-9 w-9 [&_svg]:size-5"
+        data-testid="button-sidebar-toggle"
+      />
       <LanguageSwitcher />
     </header>
   );

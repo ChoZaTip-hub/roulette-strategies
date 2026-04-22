@@ -74,12 +74,15 @@ export function AppSidebar() {
   };
 
   return (
-    <Sidebar>
-      <SidebarHeader className="p-4">
+    <Sidebar collapsible="icon">
+      <SidebarHeader className="p-4 group-data-[collapsible=icon]:px-2 group-data-[collapsible=icon]:py-3">
         <Link href="/">
-          <div className="flex items-center gap-2 cursor-pointer" data-testid="link-logo">
+          <div
+            className="flex items-center gap-2 cursor-pointer group-data-[collapsible=icon]:justify-center"
+            data-testid="link-logo"
+          >
             <SiteLogo className="h-8 w-8" />
-            <div>
+            <div className="group-data-[collapsible=icon]:hidden">
               <span className="font-display font-bold text-base leading-tight block">SpinStrategy</span>
               <span className="text-amber-500/60 text-[10px] uppercase tracking-widest leading-tight block mt-0.5">PREMIUM</span>
             </div>
@@ -178,7 +181,7 @@ export function AppSidebar() {
         )}
       </SidebarContent>
       {user && (
-        <SidebarFooter className="p-4">
+        <SidebarFooter className="p-4 group-data-[collapsible=icon]:hidden">
           <div className="flex items-center justify-between gap-2">
             <div className="min-w-0">
               <p className="text-sm font-medium truncate">{user.email ?? user.phone ?? ""}</p>
