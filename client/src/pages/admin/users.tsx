@@ -9,12 +9,13 @@ import { Skeleton } from "@/components/ui/skeleton";
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
-import { useI18n } from "@/lib/i18n";
+import { useI18n, type TranslationKeys } from "@/lib/i18n";
 import {
   Users,
   Search,
@@ -47,6 +48,35 @@ type PurchaseHistoryRow = {
   versionNumber: number;
   chipsWon: number | null;
 };
+
+type AdminPurchasePlayDetails = {
+  strategyName: string;
+  recommendedCount: number;
+  session: { id: number; status: string; startedAt: string; endedAt: string | null } | null;
+  steps: {
+    order: number;
+    inputNumber: number;
+    recommendedNumbers: number[];
+    isWin: boolean;
+    betSize: number;
+  }[];
+  chipsWon: number | null;
+};
+
+function adminSessionStatusLabel(status: string, t: TranslationKeys): string {
+  switch (status) {
+    case "ACTIVE":
+      return t.adminUsers.sessionStatusACTIVE;
+    case "WON":
+      return t.adminUsers.sessionStatusWON;
+    case "LOST":
+      return t.adminUsers.sessionStatusLOST;
+    case "STOPPED":
+      return t.adminUsers.sessionStatusSTOPPED;
+    default:
+      return status;
+  }
+}
 
 type StrategyManagementPayload = {
   strategies: { id: number; name: string; priceUnits: number; latestVersionId: number }[];
@@ -106,6 +136,7 @@ export default function AdminUsers() {
   const [blockDuration, setBlockDuration] = useState("1d");
   const [deleteConfirm, setDeleteConfirm] = useState<AdminUser | null>(null);
   const [statsUser, setStatsUser] = useState<AdminUser | null>(null);
+  const [playDetailsPurchaseId, setPlayDetailsPurchaseId] = useState<number | null>(null);
   const [manageUser, setManageUser] = useState<AdminUser | null>(null);
 
   useEffect(() => {
@@ -172,6 +203,24 @@ export default function AdminUsers() {
   });
 
   const purchaseHistoryList = Array.isArray(purchaseHistory) ? purchaseHistory : [];
+
+  const {
+    data: playDetails,
+    isLoading: playDetailsLoading,
+    isError: playDetailsError,
+    error: playDetailsErrorDetail,
+  } = useQuery<AdminPurchasePlayDetails>({
+    queryKey: ["/api/admin/users/purchase-play-details", statsUser?.id ?? 0, playDetailsPurchaseId ?? 0],
+    queryFn: async () => {
+      const res = await fetch(
+        `/api/admin/users/${statsUser!.id}/purchases/${playDetailsPurchaseId!}/play-details`,
+        { credentials: "include" },
+      );
+      await throwIfResNotOk(res);
+      return res.json() as Promise<AdminPurchasePlayDetails>;
+    },
+    enabled: Boolean(statsUser && playDetailsPurchaseId),
+  });
 
   const { data: strategyPanel, isLoading: strategyPanelLoading } = useQuery<StrategyManagementPayload>({
     queryKey: ["/api/admin/users/strategy-management", manageUser?.id ?? 0],
@@ -642,7 +691,10 @@ export default function AdminUsers() {
       <Dialog
         open={!!statsUser}
         onOpenChange={(open) => {
-          if (!open) setStatsUser(null);
+          if (!open) {
+            setStatsUser(null);
+            setPlayDetailsPurchaseId(null);
+          }
         }}
       >
         <DialogContent
@@ -697,29 +749,162 @@ export default function AdminUsers() {
                         </span>
                       </span>
                       {row.consumedAt ? (
-                        <span className="sm:col-span-2">
-                          {t.adminUsers.purchaseHistoryChipsWon}:{" "}
-                          <span
-                            className={
-                              row.chipsWon == null
-                                ? "text-muted-foreground"
-                                : row.chipsWon > 0
-                                  ? "text-green-600 font-medium"
-                                  : row.chipsWon < 0
-                                    ? "text-red-600 font-medium"
-                                    : "text-foreground font-medium"
-                            }
-                          >
-                            {row.chipsWon == null
-                              ? "—"
-                              : `${row.chipsWon > 0 ? "+" : ""}${row.chipsWon}`}
+                        <div className="sm:col-span-2 flex flex-wrap items-center gap-2">
+                          <span>
+                            {t.adminUsers.purchaseHistoryChipsWon}:{" "}
+                            <span
+                              className={
+                                row.chipsWon == null
+                                  ? "text-muted-foreground"
+                                  : row.chipsWon > 0
+                                    ? "text-green-600 font-medium"
+                                    : row.chipsWon < 0
+                                      ? "text-red-600 font-medium"
+                                      : "text-foreground font-medium"
+                              }
+                            >
+                              {row.chipsWon == null
+                                ? "—"
+                                : `${row.chipsWon > 0 ? "+" : ""}${row.chipsWon}`}
+                            </span>
                           </span>
-                        </span>
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant="outline"
+                            className="h-7 text-xs"
+                            onClick={() => setPlayDetailsPurchaseId(row.id)}
+                            data-testid={`purchase-play-details-open-${row.id}`}
+                          >
+                            {t.adminUsers.purchasePlayDetailsMore}
+                          </Button>
+                        </div>
                       ) : null}
                     </div>
                   </li>
                 ))}
               </ul>
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog
+        open={playDetailsPurchaseId != null}
+        onOpenChange={(open) => {
+          if (!open) setPlayDetailsPurchaseId(null);
+        }}
+      >
+        <DialogContent
+          className="flex max-h-[90vh] w-full max-w-2xl flex-col gap-3 overflow-hidden p-6"
+          data-testid="dialog-purchase-play-details"
+        >
+          <DialogHeader className="shrink-0 space-y-1 text-left">
+            <DialogTitle>{t.adminUsers.purchasePlayDetailsTitle}</DialogTitle>
+            {playDetails && (
+              <DialogDescription className="text-sm text-muted-foreground">
+                {playDetails.strategyName}
+                {statsUser ? ` — ${formatUserDialogLabel(statsUser)}` : ""}
+              </DialogDescription>
+            )}
+          </DialogHeader>
+          <div className="min-h-0 flex-1 overflow-y-auto overscroll-y-contain pr-1">
+            {playDetailsError ? (
+              <p className="text-sm text-destructive wrap-break-word">
+                {t.adminUsers.error}
+                {playDetailsErrorDetail instanceof Error && playDetailsErrorDetail.message
+                  ? `: ${playDetailsErrorDetail.message}`
+                  : ""}
+              </p>
+            ) : playDetailsLoading || !playDetails ? (
+              <Skeleton className="h-32 w-full" />
+            ) : !playDetails.session && playDetails.steps.length === 0 ? (
+              <p className="text-sm text-muted-foreground py-2">{t.adminUsers.purchasePlayDetailsNoSession}</p>
+            ) : (
+              <div className="space-y-3 text-sm">
+                {playDetails.session ? (
+                  <div className="rounded-md border border-border/60 bg-muted/30 px-3 py-2 text-xs text-muted-foreground">
+                    <div>
+                      {t.adminUsers.purchasePlayDetailsSession}: {adminSessionStatusLabel(playDetails.session.status, t)}
+                    </div>
+                    <div className="tabular-nums">
+                      {new Date(playDetails.session.startedAt).toLocaleString()}
+                      {playDetails.session.endedAt
+                        ? ` — ${new Date(playDetails.session.endedAt).toLocaleString()}`
+                        : ""}
+                    </div>
+                    {playDetails.chipsWon != null && (
+                      <div className="mt-1">
+                        {t.adminUsers.purchasePlayDetailsChipsNet}:{" "}
+                        <span
+                          className={
+                            playDetails.chipsWon > 0
+                              ? "text-emerald-600"
+                              : playDetails.chipsWon < 0
+                                ? "text-red-600"
+                                : "text-foreground"
+                          }
+                        >
+                          {playDetails.chipsWon > 0 ? "+" : ""}
+                          {playDetails.chipsWon}
+                        </span>
+                      </div>
+                    )}
+                  </div>
+                ) : null}
+                {playDetails.steps.length === 0 ? (
+                  <p className="text-muted-foreground py-1">{t.adminUsers.purchasePlayDetailsEmpty}</p>
+                ) : (
+                  <ul className="space-y-2">
+                    {playDetails.steps.map((step) => (
+                      <li
+                        key={step.order}
+                        className={cn(
+                          "rounded-md border p-3",
+                          step.isWin
+                            ? "border-emerald-500/45 bg-emerald-500/[0.06]"
+                            : "border-red-500/40 bg-red-500/[0.06]",
+                        )}
+                        data-testid={`purchase-play-details-step-${step.order}`}
+                      >
+                        <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-border/40 pb-1.5 mb-2">
+                          <span className="font-medium text-foreground">
+                            {t.adminUsers.purchasePlayDetailsRound} {step.order}
+                          </span>
+                          <span
+                            className={cn(
+                              "text-xs font-medium uppercase tracking-wide",
+                              step.isWin ? "text-emerald-600" : "text-red-600",
+                            )}
+                          >
+                            {step.isWin ? t.adminUsers.purchasePlayDetailsWin : t.adminUsers.purchasePlayDetailsMiss}
+                          </span>
+                        </div>
+                        <div className="grid gap-1.5 text-xs sm:grid-cols-2">
+                          <div>
+                            <span className="text-muted-foreground">{t.adminUsers.purchasePlayDetailsEnteredNumber}</span>{" "}
+                            <span className="font-mono font-medium tabular-nums text-foreground">
+                              {step.inputNumber}
+                            </span>
+                          </div>
+                          <div>
+                            <span className="text-muted-foreground">{t.adminUsers.purchasePlayDetailsBet}</span>{" "}
+                            <span className="font-mono tabular-nums">{step.betSize}</span>
+                          </div>
+                          <div className="sm:col-span-2">
+                            <span className="text-muted-foreground">{t.adminUsers.purchasePlayDetailsRecommended}</span>{" "}
+                            <span className="font-mono text-foreground wrap-break-word">
+                              {step.recommendedNumbers.length
+                                ? step.recommendedNumbers.join(", ")
+                                : "—"}
+                            </span>
+                          </div>
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
             )}
           </div>
         </DialogContent>

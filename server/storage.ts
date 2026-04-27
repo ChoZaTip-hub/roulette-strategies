@@ -312,6 +312,23 @@ export interface IStorage {
       chipsWon: number | null;
     }[]
   >;
+  /** On-demand: last session + steps for a purchase (admin). */
+  getAdminPurchasePlayDetails(
+    userId: number,
+    purchaseId: number,
+  ): Promise<{
+    strategyName: string;
+    recommendedCount: number;
+    session: { id: number; status: string; startedAt: Date; endedAt: Date | null } | null;
+    steps: {
+      order: number;
+      inputNumber: number;
+      recommendedNumbers: number[];
+      isWin: boolean;
+      betSize: number;
+    }[];
+    chipsWon: number | null;
+  } | null>;
   /** Active catalog strategies + which strategy IDs the user has an unconsumed purchase for. */
   getAdminUserStrategyManagement(userId: number): Promise<{
     strategies: { id: number; name: string; priceUnits: number; latestVersionId: number }[];
@@ -1985,6 +2002,60 @@ class DatabaseStorage implements IStorage {
       ...rest,
       chipsWon: rest.consumedAt != null ? (chipsByPurchaseId.get(rest.id) ?? null) : null,
     }));
+  }
+
+  async getAdminPurchasePlayDetails(userId: number, purchaseId: number) {
+    const [row] = await db
+      .select({
+        purchase: strategyPurchases,
+        recommendedCount: strategyVersions.recommendedCount,
+        strategyName: strategyVersions.nameSnapshot,
+      })
+      .from(strategyPurchases)
+      .innerJoin(strategyVersions, eq(strategyPurchases.strategyVersionId, strategyVersions.id))
+      .where(and(eq(strategyPurchases.id, purchaseId), eq(strategyPurchases.userId, userId)))
+      .limit(1);
+    if (!row) return null;
+
+    const session = await this.getLastSessionForPurchase(userId, purchaseId);
+    if (!session) {
+      return {
+        strategyName: row.strategyName,
+        recommendedCount: row.recommendedCount,
+        session: null,
+        steps: [] as {
+          order: number;
+          inputNumber: number;
+          recommendedNumbers: number[];
+          isWin: boolean;
+          betSize: number;
+        }[],
+        chipsWon: null,
+      };
+    }
+    const stepsRaw = await this.getSessionSteps(session.id);
+    const steps = stepsRaw.map((s, i) => ({
+      order: i + 1,
+      inputNumber: s.inputNumber,
+      recommendedNumbers: Array.isArray(s.recommendedNumbers) ? s.recommendedNumbers : [],
+      isWin: s.isWin,
+      betSize: s.betSize,
+    }));
+    const chipsWon = row.purchase.consumedAt
+      ? calculatePlayedOutChips(session.status, stepsRaw, row.recommendedCount)
+      : null;
+    return {
+      strategyName: row.strategyName,
+      recommendedCount: row.recommendedCount,
+      session: {
+        id: session.id,
+        status: session.status,
+        startedAt: session.startedAt,
+        endedAt: session.endedAt,
+      },
+      steps,
+      chipsWon,
+    };
   }
 
   async getAdminUserStrategyManagement(userId: number) {

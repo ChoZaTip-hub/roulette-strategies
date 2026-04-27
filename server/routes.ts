@@ -2751,6 +2751,27 @@ export async function registerRoutes(
     } catch (err) { next(err); }
   });
 
+  app.get(
+    "/api/admin/users/:id/purchases/:purchaseId/play-details",
+    requireAdmin,
+    async (req, res, next) => {
+      try {
+        const userId = parseRouteParamId(req.params.id);
+        const purchaseId = parseRouteParamId(req.params.purchaseId);
+        if (!Number.isFinite(purchaseId) || purchaseId < 1) {
+          return res.status(400).json({ message: "Invalid purchase id" });
+        }
+        const data = await storage.getAdminPurchasePlayDetails(userId, purchaseId);
+        if (!data) {
+          return res.status(404).json({ message: "Purchase not found" });
+        }
+        res.json(data);
+      } catch (err) {
+        next(err);
+      }
+    },
+  );
+
   app.get("/api/admin/users/:id/strategy-management", requireAdmin, async (req, res, next) => {
     try {
       const userId = parseRouteParamId(req.params.id);
