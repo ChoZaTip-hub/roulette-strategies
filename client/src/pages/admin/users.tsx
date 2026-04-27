@@ -508,7 +508,7 @@ export default function AdminUsers() {
                     variant={page === item ? "default" : "outline"}
                     size="sm"
                     className={cn(
-                      "min-w-9 px-2 text-sm font-normal normal-case tracking-normal tabular-nums",
+                      "min-h-9 min-w-10 px-2.5 text-base font-description font-normal normal-case tracking-wide tabular-nums",
                       isLoading && "pointer-events-none opacity-50",
                     )}
                     disabled={isLoading}
@@ -772,7 +772,7 @@ export default function AdminUsers() {
                             type="button"
                             size="sm"
                             variant="outline"
-                            className="h-7 text-xs"
+                            className="h-6 max-w-fit shrink-0 px-1.5 text-xs font-normal normal-case leading-none"
                             onClick={() => setPlayDetailsPurchaseId(row.id)}
                             data-testid={`purchase-play-details-open-${row.id}`}
                           >
