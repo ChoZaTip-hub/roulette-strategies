@@ -315,7 +315,7 @@ export default function StrategiesPage() {
               <Card
                 key={s.id}
                 className={cn(
-                  "hover-elevate strategy-aurora-border cursor-pointer transition-colors",
+                  "strategy-aurora-border cursor-pointer transition-colors",
                   selected.has(s.id) && "ring-2 ring-primary",
                   !s.canBuyNow && "cursor-not-allowed opacity-90",
                   isFreeStrategy && "border-[#cea82b]/85 dark:border-[#cea82b]/70",
