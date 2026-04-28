@@ -772,7 +772,7 @@ export default function AdminUsers() {
                             type="button"
                             size="sm"
                             variant="outline"
-                            className="h-6 min-h-6 max-h-6 py-0 max-w-fit shrink-0 px-2 text-xs font-medium normal-case leading-tight text-primary"
+                            className="h-6 min-h-6 max-h-6 py-0 max-w-fit shrink-0 px-2 text-xs font-medium normal-case leading-tight border-border bg-white text-foreground hover:bg-zinc-100 dark:border-zinc-600 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white"
                             onClick={() => setPlayDetailsPurchaseId(row.id)}
                             data-testid={`purchase-play-details-open-${row.id}`}
                           >
