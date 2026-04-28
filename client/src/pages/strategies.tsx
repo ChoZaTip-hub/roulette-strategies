@@ -315,7 +315,7 @@ export default function StrategiesPage() {
               <Card
                 key={s.id}
                 className={cn(
-                  "strategy-aurora-border cursor-pointer transition-colors",
+                  "hover-elevate cursor-pointer transition-colors casino-shimmer",
                   selected.has(s.id) && "ring-2 ring-primary",
                   !s.canBuyNow && "cursor-not-allowed opacity-90",
                   isFreeStrategy && "border-[#cea82b]/85 dark:border-[#cea82b]/70",
@@ -440,7 +440,7 @@ export default function StrategiesPage() {
             return (
               <Card
                         key={`played-${s.playedSessionId ?? s.id}-${v.id}`}
-                        className="strategy-aurora-border transition-colors opacity-90"
+                        className="transition-colors casino-shimmer opacity-90"
                         data-testid={`card-played-strategy-${s.id}`}
                       >
                         <CardContent className="relative p-4 sm:p-5" data-strategy-card>
