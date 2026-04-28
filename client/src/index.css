@@ -349,6 +349,38 @@
   animation: shimmer 3s ease-in-out infinite;
 }
 
+@utility strategy-aurora-border {
+  position: relative;
+  overflow: hidden;
+}
+
+@utility strategy-aurora-border {
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    pointer-events: none;
+    background: conic-gradient(
+      from 0deg,
+      hsl(280 90% 68% / 0.95),
+      hsl(210 95% 66% / 0.95),
+      hsl(170 90% 58% / 0.95),
+      hsl(48 95% 62% / 0.95),
+      hsl(12 95% 62% / 0.95),
+      hsl(330 90% 66% / 0.95),
+      hsl(280 90% 68% / 0.95)
+    );
+    animation: strategy-border-spin 4s linear infinite;
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+  }
+}
+
 @utility casino-divider {
   height: 1px;
   background: linear-gradient(
@@ -990,6 +1022,11 @@
 @keyframes shimmer {
   0% { background-position: 200% 0; }
   100% { background-position: -200% 0; }
+}
+
+@keyframes strategy-border-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
 }
 
 @keyframes float-up {
