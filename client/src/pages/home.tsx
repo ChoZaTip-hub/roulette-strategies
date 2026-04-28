@@ -408,7 +408,7 @@ export default function Home() {
 
       <section className="relative z-10 py-6 sm:py-10 md:py-12 px-3 sm:px-6">
         <div className="max-w-3xl mx-auto">
-          <Card className="casino-border-glow overflow-hidden relative">
+          <Card className="casino-border-glow cta-aurora-outline overflow-hidden relative">
             <div
               className="absolute inset-0 rounded-md overflow-hidden pointer-events-none"
               aria-hidden

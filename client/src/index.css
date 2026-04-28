@@ -401,6 +401,57 @@
   transform: translateZ(0);
 }
 
+@utility cta-aurora-outline {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-color: transparent;
+}
+
+@utility cta-aurora-outline {
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    z-index: 0;
+    pointer-events: none;
+    background: conic-gradient(
+      from 0turn,
+      hsl(218 96% 66% / 0.95),
+      hsl(252 92% 68% / 0.95),
+      hsl(286 90% 67% / 0.95),
+      hsl(322 90% 66% / 0.95),
+      hsl(12 95% 63% / 0.95),
+      hsl(45 95% 62% / 0.95),
+      hsl(168 90% 58% / 0.95),
+      hsl(198 94% 62% / 0.95),
+      hsl(218 96% 66% / 0.95)
+    );
+    will-change: filter;
+    animation: cta-aurora-hue 9s linear infinite;
+  }
+}
+
+@utility cta-aurora-outline {
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 1px;
+    border-radius: inherit;
+    z-index: 1;
+    pointer-events: none;
+    background: hsl(var(--card) / 0.01);
+  }
+}
+
+@utility cta-aurora-outline {
+  & > * {
+    position: relative;
+    z-index: 2;
+  }
+}
+
 
 @utility casino-hero-gradient {
   background:
@@ -991,6 +1042,11 @@
 @keyframes shimmer {
   0% { background-position: 200% 0; }
   100% { background-position: -200% 0; }
+}
+
+@keyframes cta-aurora-hue {
+  from { filter: hue-rotate(0deg); }
+  to { filter: hue-rotate(360deg); }
 }
 
 @keyframes float-up {
