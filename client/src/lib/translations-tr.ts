@@ -220,7 +220,7 @@ export const translationsTr = {
     minForCrypto: "Kripto ile minimum: {n} birim.",
     continueHint: "Tutarı girin ve sonraki adımda kart veya kripto için + düğmesine basın.",
     cardUnavailable: "Kart ödemesi geçici olarak kullanılamıyor.",
-    cardDisabledNotice: "Şu anda kart ile ödeme kullanılamıyor.",
+    cardDisabledNotice: "Banka kartı ile ödeme şu anda kullanılamıyor.",
     continueCardStub: "Devam",
     cardStubTitle: "Kart ödemesi",
     cardStubDescription: "Geliştirme aşamasında.",

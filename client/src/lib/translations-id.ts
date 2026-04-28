@@ -220,7 +220,7 @@ export const translationsId = {
     minForCrypto: "Minimum dengan kripto: {n} unit.",
     continueHint: "Masukkan jumlah dan ketuk + untuk memilih kartu atau kripto di langkah berikutnya.",
     cardUnavailable: "Pembayaran kartu sementara tidak tersedia.",
-    cardDisabledNotice: "Saat ini pembayaran dengan kartu tidak tersedia.",
+    cardDisabledNotice: "Pembayaran dengan kartu bank saat ini tidak tersedia.",
     continueCardStub: "Lanjut",
     cardStubTitle: "Pembayaran kartu",
     cardStubDescription: "Sedang dalam pengembangan.",
