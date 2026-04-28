@@ -272,16 +272,16 @@ export default function Home() {
       <section className="relative z-10 pt-6 sm:pt-8 md:pt-10 pb-2 sm:pb-3 px-3 sm:px-6">
         <div className="max-w-5xl mx-auto">
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
-            <div className="home-stat-glass home-hero-aurora-border rounded-2xl p-3 sm:p-6 overflow-visible">
+            <div className="home-stat-glass rounded-2xl p-3 sm:p-6 overflow-visible">
               <StatItem value="5" label={t.home.numbersCovered} icon={CircleDot} testId="stat-numbers" />
             </div>
-            <div className="home-stat-glass home-hero-aurora-border rounded-2xl p-3 sm:p-6 overflow-visible">
+            <div className="home-stat-glass rounded-2xl p-3 sm:p-6 overflow-visible">
               <StatItem value="25" label={t.home.progressionSteps} icon={Layers} testId="stat-steps" />
             </div>
-            <div className="home-stat-glass home-hero-aurora-border rounded-2xl p-3 sm:p-6 overflow-visible">
+            <div className="home-stat-glass rounded-2xl p-3 sm:p-6 overflow-visible">
               <StatItem value="36x" label={profitLabel} icon={Trophy} testId="stat-profit" />
             </div>
-            <div className="home-stat-glass home-hero-aurora-border rounded-2xl p-3 sm:p-6 overflow-visible">
+            <div className="home-stat-glass rounded-2xl p-3 sm:p-6 overflow-visible">
               <StatItem value="1000+" label={usersLabel} icon={Users} testId="stat-users" />
             </div>
           </div>
