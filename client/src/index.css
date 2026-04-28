@@ -352,6 +352,7 @@
 @utility strategy-aurora-border {
   position: relative;
   overflow: hidden;
+  border-color: transparent;
 }
 
 @utility strategy-aurora-border {
@@ -360,7 +361,6 @@
     position: absolute;
     inset: 0;
     border-radius: inherit;
-    padding: 1px;
     pointer-events: none;
     background: conic-gradient(
       from 0deg,
@@ -373,11 +373,24 @@
       hsl(280 90% 68% / 0.95)
     );
     animation: strategy-border-spin 4s linear infinite;
-    -webkit-mask:
-      linear-gradient(#000 0 0) content-box,
-      linear-gradient(#000 0 0);
-    -webkit-mask-composite: xor;
-    mask-composite: exclude;
+  }
+}
+
+@utility strategy-aurora-border {
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 1px;
+    border-radius: inherit;
+    pointer-events: none;
+    background: hsl(var(--card));
+  }
+}
+
+@utility strategy-aurora-border {
+  & > * {
+    position: relative;
+    z-index: 1;
   }
 }
 
