@@ -364,18 +364,21 @@
     border-radius: inherit;
     z-index: 0;
     pointer-events: none;
-    background: repeating-conic-gradient(
-      from 0deg,
-      hsl(215 95% 66% / 0.95) 0deg 60deg,
-      hsl(262 90% 68% / 0.95) 60deg 120deg,
-      hsl(312 90% 66% / 0.95) 120deg 180deg,
-      hsl(12 95% 62% / 0.95) 180deg 240deg,
-      hsl(48 95% 62% / 0.95) 240deg 300deg,
-      hsl(170 90% 58% / 0.95) 300deg 360deg
+    background: conic-gradient(
+      from 0turn,
+      hsl(218 96% 66% / 0.95),
+      hsl(252 92% 68% / 0.95),
+      hsl(286 90% 67% / 0.95),
+      hsl(322 90% 66% / 0.95),
+      hsl(12 95% 63% / 0.95),
+      hsl(45 95% 62% / 0.95),
+      hsl(168 90% 58% / 0.95),
+      hsl(198 94% 62% / 0.95),
+      hsl(218 96% 66% / 0.95)
     );
-    will-change: transform;
+    will-change: filter;
     transform: translateZ(0);
-    animation: strategy-border-spin 7s linear infinite;
+    animation: strategy-border-hue 9s linear infinite;
   }
 }
 
@@ -1041,9 +1044,9 @@
   100% { background-position: -200% 0; }
 }
 
-@keyframes strategy-border-spin {
-  from { transform: rotate(-1turn) translateZ(0); }
-  to { transform: rotate(0turn) translateZ(0); }
+@keyframes strategy-border-hue {
+  from { filter: hue-rotate(0deg); }
+  to { filter: hue-rotate(360deg); }
 }
 
 @keyframes float-up {
