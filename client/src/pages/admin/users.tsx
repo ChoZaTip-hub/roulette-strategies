@@ -484,21 +484,21 @@ export default function AdminUsers() {
             </Card>
           ))}
           {totalPages > 1 && (
-            <div className="flex flex-wrap items-center justify-center gap-2 pt-4" data-testid="admin-users-pagination">
+            <div className="flex flex-wrap items-center justify-center gap-1.5 pt-4" data-testid="admin-users-pagination">
               <Button
                 type="button"
                 variant="outline"
                 size="icon"
-                className="h-8 w-8 shrink-0 [&_svg]:size-4"
+                className="h-7 w-7 shrink-0 [&_svg]:size-3.5"
                 disabled={page <= 1 || isLoading}
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
                 aria-label="Previous page"
               >
-                <ChevronLeft className="h-4 w-4" aria-hidden />
+                <ChevronLeft className="h-3.5 w-3.5" aria-hidden />
               </Button>
               {paginationPageItems(page, totalPages).map((item, idx) =>
                 item === "gap" ? (
-                  <span key={`gap-${idx}`} className="px-1 text-sm text-muted-foreground select-none">
+                  <span key={`gap-${idx}`} className="px-0.5 text-xs text-muted-foreground select-none">
                     …
                   </span>
                 ) : (
@@ -508,7 +508,7 @@ export default function AdminUsers() {
                     variant={page === item ? "default" : "outline"}
                     size="sm"
                     className={cn(
-                      "min-h-9 min-w-10 px-2.5 text-base font-description font-normal normal-case tracking-wide tabular-nums",
+                      "min-h-8 min-w-9 px-2 text-sm font-description font-normal normal-case tracking-wide tabular-nums",
                       isLoading && "pointer-events-none opacity-50",
                     )}
                     disabled={isLoading}
@@ -524,12 +524,12 @@ export default function AdminUsers() {
                 type="button"
                 variant="outline"
                 size="icon"
-                className="h-8 w-8 shrink-0 [&_svg]:size-4"
+                className="h-7 w-7 shrink-0 [&_svg]:size-3.5"
                 disabled={page >= totalPages || isLoading}
                 onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
                 aria-label="Next page"
               >
-                <ChevronRight className="h-4 w-4" aria-hidden />
+                <ChevronRight className="h-3.5 w-3.5" aria-hidden />
               </Button>
             </div>
           )}
