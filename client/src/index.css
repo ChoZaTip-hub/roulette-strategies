@@ -414,7 +414,9 @@
     position: absolute;
     inset: 0;
     border-radius: inherit;
-    z-index: 0;
+    z-index: 20;
+    padding: 1px;
+    box-sizing: border-box;
     pointer-events: none;
     background: conic-gradient(
       from 0turn,
@@ -430,25 +432,11 @@
     );
     will-change: filter;
     animation: cta-aurora-hue 9s linear infinite;
-  }
-}
-
-@utility cta-aurora-outline {
-  &::after {
-    content: "";
-    position: absolute;
-    inset: 1px;
-    border-radius: inherit;
-    z-index: 1;
-    pointer-events: none;
-    background: hsl(var(--card) / 0.01);
-  }
-}
-
-@utility cta-aurora-outline {
-  & > * {
-    position: relative;
-    z-index: 2;
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
   }
 }
 
