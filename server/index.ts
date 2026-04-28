@@ -55,23 +55,11 @@ export function log(message: string, source = "express") {
 app.use((req, res, next) => {
   const start = Date.now();
   const path = req.path;
-  let capturedJsonResponse: Record<string, any> | undefined = undefined;
-
-  const originalResJson = res.json;
-  res.json = function (bodyJson, ...args) {
-    capturedJsonResponse = bodyJson;
-    return originalResJson.apply(res, [bodyJson, ...args]);
-  };
 
   res.on("finish", () => {
     const duration = Date.now() - start;
     if (path.startsWith("/api")) {
-      let logLine = `${req.method} ${path} ${res.statusCode} in ${duration}ms`;
-      if (capturedJsonResponse) {
-        logLine += ` :: ${JSON.stringify(capturedJsonResponse)}`;
-      }
-
-      log(logLine);
+      log(`${req.method} ${path} ${res.statusCode} in ${duration}ms`);
     }
   });
 
@@ -79,12 +67,18 @@ app.use((req, res, next) => {
 });
 
 const start = async () => {
+  if (process.env.NODE_ENV === "production" && !String(process.env.SESSION_SECRET ?? "").trim()) {
+    console.error("[boot] FATAL: SESSION_SECRET is required when NODE_ENV=production (use a long random value).");
+    process.exit(1);
+  }
+
   console.log(
-    "[boot] cwd=%s PORT=%s DATABASE_URL=%s OPENAI_API_KEY=%s NODE_ENV=%s",
+    "[boot] cwd=%s PORT=%s DATABASE_URL=%s OPENAI_API_KEY=%s SESSION_SECRET=%s NODE_ENV=%s",
     process.cwd(),
     process.env.PORT || "(default 5000)",
     process.env.DATABASE_URL ? "set" : "MISSING",
-    process.env.OPENAI_API_KEY?.trim() ? `set (len ${process.env.OPENAI_API_KEY.trim().length})` : "MISSING",
+    process.env.OPENAI_API_KEY?.trim() ? "set" : "MISSING",
+    process.env.SESSION_SECRET?.trim() ? "set" : "MISSING",
     process.env.NODE_ENV || "(unset)",
   );
 

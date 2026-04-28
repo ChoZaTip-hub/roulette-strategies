@@ -39,7 +39,9 @@ export function setupAuth(app: Express) {
         pool,
         createTableIfMissing: true,
       }),
-      secret: process.env.SESSION_SECRET || "roulette-strategy-secret-key",
+      // Production: SESSION_SECRET is enforced at server boot. Dev-only fallback for local `npm run dev`.
+      secret:
+        process.env.SESSION_SECRET?.trim() || "roulette-dev-session-insecure-not-for-production",
       resave: false,
       saveUninitialized: false,
       cookie: {

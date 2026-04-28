@@ -477,7 +477,13 @@ export async function registerRoutes(
     }
 
     const secret = process.env.DVNET_WEBHOOK_SECRET?.trim();
-    if (!secret) return true;
+    if (!secret) {
+      if (process.env.NODE_ENV === "production") {
+        console.warn("[dvnet] webhook rejected: set DVNET_WEBHOOK_SECRET in production");
+        return false;
+      }
+      return true;
+    }
 
     const rawBodyBuffer = Buffer.isBuffer(req.rawBody)
       ? req.rawBody
