@@ -364,19 +364,18 @@
     border-radius: inherit;
     z-index: 0;
     pointer-events: none;
-    background: conic-gradient(
-      from 0turn,
-      hsl(215 95% 66% / 0.95) 0turn,
-      hsl(262 90% 68% / 0.95) 0.18turn,
-      hsl(312 90% 66% / 0.95) 0.36turn,
-      hsl(12 95% 62% / 0.95) 0.54turn,
-      hsl(48 95% 62% / 0.95) 0.72turn,
-      hsl(170 90% 58% / 0.95) 0.86turn,
-      hsl(215 95% 66% / 0.95) 1turn
+    background: repeating-conic-gradient(
+      from 0deg,
+      hsl(215 95% 66% / 0.95) 0deg 60deg,
+      hsl(262 90% 68% / 0.95) 60deg 120deg,
+      hsl(312 90% 66% / 0.95) 120deg 180deg,
+      hsl(12 95% 62% / 0.95) 180deg 240deg,
+      hsl(48 95% 62% / 0.95) 240deg 300deg,
+      hsl(170 90% 58% / 0.95) 300deg 360deg
     );
     will-change: transform;
     transform: translateZ(0);
-    animation: strategy-border-spin 6s linear infinite;
+    animation: strategy-border-spin 7s linear infinite;
   }
 }
 
@@ -1043,8 +1042,8 @@
 }
 
 @keyframes strategy-border-spin {
-  from { transform: rotate(0turn) translateZ(0); }
-  to { transform: rotate(1turn) translateZ(0); }
+  from { transform: rotate(-1turn) translateZ(0); }
+  to { transform: rotate(0turn) translateZ(0); }
 }
 
 @keyframes float-up {
