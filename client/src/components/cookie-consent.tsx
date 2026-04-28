@@ -1,4 +1,5 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
+import { createPortal } from "react-dom";
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n";
@@ -72,17 +73,26 @@ const COOKIE_TEXT: Record<string, { message: string; detail: string; privacy: st
   },
 };
 
+function hasAcceptedCookies(): boolean {
+  try {
+    return Boolean(localStorage.getItem(COOKIE_STORAGE_KEY));
+  } catch {
+    return false;
+  }
+}
+
 export function CookieConsent() {
   const { language } = useI18n();
-  const [visible, setVisible] = useState(false);
-
-  useEffect(() => {
-    const accepted = localStorage.getItem(COOKIE_STORAGE_KEY);
-    if (!accepted) setVisible(true);
-  }, []);
+  const [visible, setVisible] = useState(
+    () => typeof window !== "undefined" && !hasAcceptedCookies(),
+  );
 
   function accept() {
-    localStorage.setItem(COOKIE_STORAGE_KEY, "true");
+    try {
+      localStorage.setItem(COOKIE_STORAGE_KEY, "true");
+    } catch {
+      /* storage blocked — hide bar anyway so the page stays usable */
+    }
     setVisible(false);
   }
 
@@ -90,9 +100,9 @@ export function CookieConsent() {
 
   const t = COOKIE_TEXT[language] ?? COOKIE_TEXT.en;
 
-  return (
+  return createPortal(
     <div
-      className="fixed bottom-0 left-0 right-0 z-100 px-4 py-4 sm:px-6 bg-card/95 backdrop-blur-md border-t border-border shadow-lg"
+      className="pointer-events-auto fixed bottom-0 left-0 right-0 z-[10000] px-4 py-4 sm:px-6 bg-card/95 backdrop-blur-md border-t border-border shadow-lg"
       role="dialog"
       aria-label="Cookie consent"
     >
@@ -116,6 +126,7 @@ export function CookieConsent() {
           {t.accept}
         </Button>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

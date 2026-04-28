@@ -2534,13 +2534,21 @@ const I18nContext = createContext<I18nContextType>({
 
 export function I18nProvider({ children }: { children: React.ReactNode }) {
   const [language, setLanguageState] = useState<Language>(() => {
-    const saved = localStorage.getItem("language") as Language;
-    return saved && translations[saved] ? saved : "en";
+    try {
+      const saved = localStorage.getItem("language") as Language;
+      return saved && translations[saved] ? saved : "en";
+    } catch {
+      return "en";
+    }
   });
 
   const setLanguage = useCallback((lang: Language) => {
     setLanguageState(lang);
-    localStorage.setItem("language", lang);
+    try {
+      localStorage.setItem("language", lang);
+    } catch {
+      /* ignore when storage is blocked */
+    }
   }, []);
 
   useEffect(() => {
