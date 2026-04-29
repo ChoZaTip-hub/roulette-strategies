@@ -1,14 +1,20 @@
 import { useEffect, useState, type CSSProperties } from "react";
 import { Link } from "wouter";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Input } from "@/components/ui/input";
 import { CtaRouletteTableBackdropFitted } from "@/components/cta-roulette-table-backdrop";
 import { HowItWorksTableDemo } from "@/components/how-it-works-table-demo";
 import { useAuth } from "@/lib/auth";
 import { useI18n } from "@/lib/i18n";
+import { apiRequest, queryClient } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
 import {
   Target, Shield, TrendingUp, Zap, ChevronRight,
-  Crown, Gem, Lock, BarChart3, Star, Sparkles, Trophy, Layers, CircleDot, Users,
+  Crown, Gem, Lock, BarChart3, Star, Sparkles, Trophy, Layers, CircleDot, Users, Loader2,
 } from "lucide-react";
 
 /** Decorative hero roulette: WebP для LCP (~70 kB), PNG как запасной вариант. */
@@ -86,7 +92,117 @@ function StatItem({
 
 export default function Home() {
   const { isAuthenticated } = useAuth();
+  const { toast } = useToast();
   const { t, language } = useI18n();
+  type PublicReview = {
+    id: number;
+    rating: number;
+    comment: string;
+    createdAt: string;
+    author: string;
+  };
+  type OwnReview = {
+    id: number;
+    rating: number;
+    comment: string;
+  } | null;
+
+  const [reviewRating, setReviewRating] = useState("5");
+  const [reviewComment, setReviewComment] = useState("");
+
+  const reviewsCopyByLang: Record<string, {
+    title: string;
+    subtitle: string;
+    yourReview: string;
+    ratingLabel: string;
+    commentLabel: string;
+    commentPlaceholder: string;
+    submit: string;
+    loginHint: string;
+    noReviews: string;
+    saved: string;
+    saveError: string;
+  }> = {
+    en: {
+      title: "User Reviews",
+      subtitle: "Real feedback from users who already use the platform.",
+      yourReview: "Your review",
+      ratingLabel: "Rating (1-5)",
+      commentLabel: "Comment",
+      commentPlaceholder: "Share your experience with the site...",
+      submit: "Save review",
+      loginHint: "Sign in to leave a review.",
+      noReviews: "No reviews yet.",
+      saved: "Review saved",
+      saveError: "Failed to save review",
+    },
+    ru: {
+      title: "Отзывы пользователей",
+      subtitle: "Реальные отзывы пользователей, которые уже пользуются платформой.",
+      yourReview: "Ваш отзыв",
+      ratingLabel: "Оценка (1-5)",
+      commentLabel: "Комментарий",
+      commentPlaceholder: "Поделитесь впечатлением о сайте...",
+      submit: "Сохранить отзыв",
+      loginHint: "Войдите в аккаунт, чтобы оставить отзыв.",
+      noReviews: "Пока нет отзывов.",
+      saved: "Отзыв сохранен",
+      saveError: "Не удалось сохранить отзыв",
+    },
+    es: { title: "Reseñas", subtitle: "Opiniones reales de usuarios de la plataforma.", yourReview: "Tu reseña", ratingLabel: "Calificación (1-5)", commentLabel: "Comentario", commentPlaceholder: "Comparte tu experiencia...", submit: "Guardar reseña", loginHint: "Inicia sesión para dejar una reseña.", noReviews: "Aún no hay reseñas.", saved: "Reseña guardada", saveError: "No se pudo guardar la reseña" },
+    fr: { title: "Avis des utilisateurs", subtitle: "Avis réels d'utilisateurs de la plateforme.", yourReview: "Votre avis", ratingLabel: "Note (1-5)", commentLabel: "Commentaire", commentPlaceholder: "Partagez votre expérience...", submit: "Enregistrer l'avis", loginHint: "Connectez-vous pour laisser un avis.", noReviews: "Aucun avis pour le moment.", saved: "Avis enregistré", saveError: "Impossible d'enregistrer l'avis" },
+    de: { title: "Nutzerbewertungen", subtitle: "Echtes Feedback von Plattform-Nutzern.", yourReview: "Ihre Bewertung", ratingLabel: "Bewertung (1-5)", commentLabel: "Kommentar", commentPlaceholder: "Teilen Sie Ihre Erfahrung...", submit: "Bewertung speichern", loginHint: "Anmelden, um eine Bewertung zu hinterlassen.", noReviews: "Noch keine Bewertungen.", saved: "Bewertung gespeichert", saveError: "Bewertung konnte nicht gespeichert werden" },
+    pt: { title: "Avaliações", subtitle: "Feedback real de usuários da plataforma.", yourReview: "Sua avaliação", ratingLabel: "Nota (1-5)", commentLabel: "Comentário", commentPlaceholder: "Compartilhe sua experiência...", submit: "Salvar avaliação", loginHint: "Faça login para deixar uma avaliação.", noReviews: "Ainda não há avaliações.", saved: "Avaliação salva", saveError: "Não foi possível salvar a avaliação" },
+    zh: { title: "用户评价", subtitle: "来自平台用户的真实反馈。", yourReview: "您的评价", ratingLabel: "评分 (1-5)", commentLabel: "评论", commentPlaceholder: "分享您对网站的体验...", submit: "保存评价", loginHint: "登录后可提交评价。", noReviews: "暂无评价。", saved: "评价已保存", saveError: "无法保存评价" },
+    id: { title: "Ulasan Pengguna", subtitle: "Masukan nyata dari pengguna platform.", yourReview: "Ulasan Anda", ratingLabel: "Rating (1-5)", commentLabel: "Komentar", commentPlaceholder: "Bagikan pengalaman Anda...", submit: "Simpan ulasan", loginHint: "Masuk untuk memberikan ulasan.", noReviews: "Belum ada ulasan.", saved: "Ulasan disimpan", saveError: "Gagal menyimpan ulasan" },
+    tr: { title: "Kullanıcı Yorumları", subtitle: "Platformu kullananlardan gerçek geri bildirim.", yourReview: "Yorumunuz", ratingLabel: "Puan (1-5)", commentLabel: "Yorum", commentPlaceholder: "Siteyle ilgili deneyiminizi yazın...", submit: "Yorumu kaydet", loginHint: "Yorum bırakmak için giriş yapın.", noReviews: "Henüz yorum yok.", saved: "Yorum kaydedildi", saveError: "Yorum kaydedilemedi" },
+  };
+  const reviewsCopy = reviewsCopyByLang[language] ?? reviewsCopyByLang.en;
+
+  const { data: publicReviews = [] } = useQuery<PublicReview[]>({
+    queryKey: ["/api/reviews"],
+    queryFn: async () => {
+      const res = await fetch("/api/reviews?limit=9", { credentials: "include" });
+      if (!res.ok) throw new Error("Failed to load reviews");
+      return res.json();
+    },
+  });
+
+  const { data: ownReview } = useQuery<OwnReview>({
+    queryKey: ["/api/reviews/me"],
+    queryFn: async () => {
+      const res = await fetch("/api/reviews/me", { credentials: "include" });
+      if (!res.ok) throw new Error("Failed to load own review");
+      return res.json();
+    },
+    enabled: isAuthenticated,
+  });
+
+  useEffect(() => {
+    if (!ownReview) return;
+    setReviewRating(String(ownReview.rating));
+    setReviewComment(ownReview.comment ?? "");
+  }, [ownReview?.id]);
+
+  const saveReviewMutation = useMutation({
+    mutationFn: async () => {
+      const rating = Math.max(1, Math.min(5, Number(reviewRating) || 5));
+      const comment = reviewComment.trim();
+      if (comment.length < 10) {
+        throw new Error("Comment is too short");
+      }
+      const res = await apiRequest("POST", "/api/reviews", { rating, comment });
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/reviews"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/reviews/me"] });
+      toast({ title: reviewsCopy.saved });
+    },
+    onError: () => {
+      toast({ title: reviewsCopy.saveError, variant: "destructive" });
+    },
+  });
   const heroHeadlineByLang: Record<string, { line1: string; line2: string }> = {
     en: {
       line1: "Real-time recommendations.",
@@ -402,6 +518,85 @@ export default function Home() {
                 </div>
               </div>
             </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="relative z-10 py-6 sm:py-10 md:py-12 px-3 sm:px-6">
+        <div className="max-w-5xl mx-auto">
+          <div className="text-center mb-6 sm:mb-8">
+            <div className="inline-flex items-center gap-2 text-amber-500/80 text-lg sm:text-xl md:text-2xl font-display font-bold tracking-tight mb-3 sm:mb-4">
+              <Star className="h-4 w-4 sm:h-5 sm:w-5 shrink-0" />
+              <span>{reviewsCopy.title}</span>
+            </div>
+            <p className="text-muted-foreground font-description max-w-2xl mx-auto text-sm sm:text-base leading-relaxed">
+              {reviewsCopy.subtitle}
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+            <Card className="lg:col-span-2">
+              <CardContent className="p-4 sm:p-6">
+                {publicReviews.length === 0 ? (
+                  <p className="text-sm text-muted-foreground">{reviewsCopy.noReviews}</p>
+                ) : (
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    {publicReviews.map((review) => (
+                      <div key={review.id} className="rounded-lg border border-border/60 p-3">
+                        <div className="mb-2 flex items-center justify-between gap-2">
+                          <span className="text-xs text-muted-foreground">{review.author}</span>
+                          <span className="text-amber-400 text-sm">{`${"★".repeat(Math.max(1, Math.min(5, review.rating)))}`}</span>
+                        </div>
+                        <p className="text-sm leading-relaxed text-foreground/95">{review.comment}</p>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardContent className="p-4 sm:p-6">
+                <h3 className="font-display text-lg tracking-tight mb-4">{reviewsCopy.yourReview}</h3>
+                {isAuthenticated ? (
+                  <form
+                    className="space-y-3"
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      saveReviewMutation.mutate();
+                    }}
+                  >
+                    <div className="space-y-1.5">
+                      <Label htmlFor="review-rating">{reviewsCopy.ratingLabel}</Label>
+                      <Input
+                        id="review-rating"
+                        type="number"
+                        min={1}
+                        max={5}
+                        value={reviewRating}
+                        onChange={(e) => setReviewRating(e.target.value)}
+                      />
+                    </div>
+                    <div className="space-y-1.5">
+                      <Label htmlFor="review-comment">{reviewsCopy.commentLabel}</Label>
+                      <Textarea
+                        id="review-comment"
+                        value={reviewComment}
+                        onChange={(e) => setReviewComment(e.target.value)}
+                        placeholder={reviewsCopy.commentPlaceholder}
+                        rows={5}
+                      />
+                    </div>
+                    <Button type="submit" className="w-full" disabled={saveReviewMutation.isPending}>
+                      {saveReviewMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
+                      {reviewsCopy.submit}
+                    </Button>
+                  </form>
+                ) : (
+                  <p className="text-sm text-muted-foreground">{reviewsCopy.loginHint}</p>
+                )}
+              </CardContent>
+            </Card>
           </div>
         </div>
       </section>

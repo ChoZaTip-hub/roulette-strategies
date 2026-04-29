@@ -6,6 +6,7 @@ import {
   referralRewards,
   referralIndirectRewards,
   deletedRegistrationBlocks,
+  siteReviews,
   strategies,
   strategyVersions,
   strategyRuleTables,
@@ -45,6 +46,8 @@ import type {
   SiteSettings,
   Wallet,
   UnitTopup,
+  SiteReview,
+  InsertSiteReview,
   DvnetMempoolEvent,
   StrategyPurchase,
   GameSession,
@@ -64,6 +67,22 @@ function recommendedNumbersRawLength(v: unknown): number {
     }
   }
   return 0;
+}
+
+function maskReviewAuthor(email: string | null, phone: string | null): string {
+  if (email) {
+    const trimmed = email.trim();
+    const at = trimmed.indexOf("@");
+    if (at > 1) {
+      return `${trimmed[0]}***${trimmed.slice(at - 1)}`;
+    }
+    return "User";
+  }
+  if (phone) {
+    const digits = phone.replace(/[^\d]/g, "");
+    if (digits.length >= 4) return `+***${digits.slice(-4)}`;
+  }
+  return "User";
 }
 
 /** Strict `===` on lastNumber can miss rows (string/BigInt); duplicate last_number rows → pick fullest / newest. */
@@ -159,6 +178,17 @@ export interface IStorage {
   }>;
   deleteUser(id: number, options?: { skipRegistrationBlock?: boolean }): Promise<void>;
   isDeletedRegistrationBlocked(email: string | null | undefined, phone: string | null | undefined): Promise<boolean>;
+  getPublicSiteReviews(limit?: number): Promise<
+    {
+      id: number;
+      rating: number;
+      comment: string;
+      createdAt: Date;
+      author: string;
+    }[]
+  >;
+  getUserSiteReview(userId: number): Promise<SiteReview | undefined>;
+  upsertUserSiteReview(userId: number, input: InsertSiteReview): Promise<SiteReview>;
 
   getSettings(): Promise<SiteSettings>;
   updateSettings(data: Partial<SiteSettings>): Promise<SiteSettings>;
@@ -874,6 +904,72 @@ class DatabaseStorage implements IStorage {
     return !!row;
   }
 
+  async getPublicSiteReviews(limit = 12): Promise<
+    {
+      id: number;
+      rating: number;
+      comment: string;
+      createdAt: Date;
+      author: string;
+    }[]
+  > {
+    const safeLimit = Math.min(30, Math.max(1, Math.floor(limit)));
+    const rows = await db
+      .select({
+        id: siteReviews.id,
+        rating: siteReviews.rating,
+        comment: siteReviews.comment,
+        createdAt: siteReviews.createdAt,
+        email: users.email,
+        phone: users.phone,
+      })
+      .from(siteReviews)
+      .innerJoin(users, eq(users.id, siteReviews.userId))
+      .where(eq(siteReviews.isPublic, true))
+      .orderBy(desc(siteReviews.updatedAt), desc(siteReviews.id))
+      .limit(safeLimit);
+    return rows.map((r) => ({
+      id: r.id,
+      rating: r.rating,
+      comment: r.comment,
+      createdAt: r.createdAt,
+      author: maskReviewAuthor(r.email, r.phone),
+    }));
+  }
+
+  async getUserSiteReview(userId: number): Promise<SiteReview | undefined> {
+    const [row] = await db.select().from(siteReviews).where(eq(siteReviews.userId, userId)).limit(1);
+    return row;
+  }
+
+  async upsertUserSiteReview(userId: number, input: InsertSiteReview): Promise<SiteReview> {
+    const existing = await this.getUserSiteReview(userId);
+    if (existing) {
+      const [updated] = await db
+        .update(siteReviews)
+        .set({
+          rating: input.rating,
+          comment: input.comment,
+          isPublic: true,
+          updatedAt: new Date(),
+        })
+        .where(eq(siteReviews.id, existing.id))
+        .returning();
+      return updated!;
+    }
+    const [created] = await db
+      .insert(siteReviews)
+      .values({
+        userId,
+        rating: input.rating,
+        comment: input.comment,
+        isPublic: true,
+        updatedAt: new Date(),
+      })
+      .returning();
+    return created!;
+  }
+
   async deleteUser(id: number, options?: { skipRegistrationBlock?: boolean }): Promise<void> {
     if (!options?.skipRegistrationBlock) {
       const user = await this.getUser(id);
@@ -907,6 +1003,7 @@ class DatabaseStorage implements IStorage {
     }
     await db.delete(gameSessions).where(eq(gameSessions.userId, id));
     await db.delete(strategyPurchases).where(eq(strategyPurchases.userId, id));
+    await db.delete(siteReviews).where(eq(siteReviews.userId, id));
     await db.delete(unitTopups).where(eq(unitTopups.userId, id));
     await db.delete(wallets).where(eq(wallets.userId, id));
     await db.delete(users).where(eq(users.id, id));

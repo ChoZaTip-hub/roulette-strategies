@@ -301,6 +301,26 @@ export const deletedRegistrationBlocks = pgTable("deleted_registration_blocks", 
 
 export type DeletedRegistrationBlock = typeof deletedRegistrationBlocks.$inferSelect;
 
+export const siteReviews = pgTable("site_reviews", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull().unique(),
+  rating: integer("rating").notNull(),
+  comment: text("comment").notNull(),
+  isPublic: boolean("is_public").notNull().default(true),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
+export const insertSiteReviewSchema = createInsertSchema(siteReviews)
+  .pick({ rating: true, comment: true })
+  .extend({
+    rating: z.number().int().min(1).max(5),
+    comment: z.string().trim().min(10).max(1200),
+  });
+
+export type SiteReview = typeof siteReviews.$inferSelect;
+export type InsertSiteReview = z.infer<typeof insertSiteReviewSchema>;
+
 export const dvnetMempoolEvents = pgTable("dvnet_mempool_events", {
   id: serial("id").primaryKey(),
   txRef: text("tx_ref").notNull().unique(),

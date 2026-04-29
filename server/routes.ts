@@ -93,6 +93,7 @@ import {
   getBetSize,
   getMaxBetStepForRecommendedCount,
   contactFormSchema,
+  insertSiteReviewSchema,
   SITE_CONTACT_EMAIL,
   normalizeRouletteRecommendedNumbers,
   coerceStrategyRecommendedCount,
@@ -815,6 +816,38 @@ export async function registerRoutes(
       restricted: countries.length > 0,
       allowedCountries: countries,
     });
+  });
+
+  app.get("/api/reviews", async (req, res, next) => {
+    try {
+      const parsedLimit = Number(req.query.limit);
+      const limit = Number.isFinite(parsedLimit) ? parsedLimit : 12;
+      const reviews = await storage.getPublicSiteReviews(limit);
+      return res.json(reviews);
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  app.get("/api/reviews/me", requireAuth, async (req, res, next) => {
+    try {
+      const userId = (req.user as any).id as number;
+      const review = await storage.getUserSiteReview(userId);
+      return res.json(review ?? null);
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  app.post("/api/reviews", requireAuth, async (req, res, next) => {
+    try {
+      const userId = (req.user as any).id as number;
+      const data = insertSiteReviewSchema.parse(req.body);
+      const review = await storage.upsertUserSiteReview(userId, data);
+      return res.json(review);
+    } catch (error) {
+      next(error);
+    }
   });
 
   app.post("/api/auth/password-reset/request", async (req, res, next) => {

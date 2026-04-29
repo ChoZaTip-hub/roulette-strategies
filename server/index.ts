@@ -287,6 +287,21 @@ CREATE INDEX IF NOT EXISTS idx_deleted_reg_blocks_phone ON deleted_registration_
   } catch (e) {
     console.error("Migration deleted_registration_blocks:", e);
   }
+  try {
+    await pool.query(`
+CREATE TABLE IF NOT EXISTS site_reviews (
+  id SERIAL PRIMARY KEY,
+  user_id INTEGER NOT NULL UNIQUE REFERENCES users(id) ON DELETE CASCADE,
+  rating INTEGER NOT NULL,
+  comment TEXT NOT NULL,
+  is_public BOOLEAN NOT NULL DEFAULT true,
+  created_at TIMESTAMP NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMP NOT NULL DEFAULT NOW()
+);
+`);
+  } catch (e) {
+    console.error("Migration site_reviews:", e);
+  }
 
   // Open Graph / X card images: skip Helmet entirely. Stacking XFO, nosniff, HSTS, etc. on PNG bytes
   // breaks link previews in Safari/X even with CORP; crawlers still get a valid file.
