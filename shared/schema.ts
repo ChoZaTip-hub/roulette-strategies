@@ -534,8 +534,8 @@ const BET_SIZE_SEQUENCE_DEFAULT = [
   1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 4, 4, 5, 6, 7, 8, 10, 12, 14, 16, 18, 20, 25, 30,
 ];
 
-/** Preset with exactly 5 recommended numbers: adds a 25th step at 35 chips; step 26+ stays 35. */
-const BET_SIZE_SEQUENCE_PRESET_5 = [...BET_SIZE_SEQUENCE_DEFAULT, 35];
+/** Preset with exactly 5 recommended numbers: 24 default steps + 25–28 at 35, 40, 45, 50; after step 28 a miss ends the session. */
+const BET_SIZE_SEQUENCE_PRESET_5 = [...BET_SIZE_SEQUENCE_DEFAULT, 35, 40, 45, 50];
 
 /** 2 recommended numbers: 10×1, 9×2, 9×4, 9×8, 9×16, 5×35 (51 steps, then last repeats). */
 const BET_SIZE_SEQUENCE_PRESET_2 = [

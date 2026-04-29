@@ -537,7 +537,8 @@ export const translationsTr = {
     recommendedCountTwoProgression:
       "51 adım: 10×1, 9×2, 9×4, 9×8, 9×16, 5×35 fiş/numara",
     recommendedCountThreeProgression: "33 adım, numara başına en fazla 32 fiş",
-    recommendedCountFiveProgression: "25 kademe; 25. adımda numara başına 35 fiş",
+    recommendedCountFiveProgression:
+      "28 kademe; 25–28: numara başına 35, 40, 45, 50 fiş; 28'den sonra kaçırırsanız oturum kaybedilir",
     recommendedCountSixProgression: "17 adım, numara başına en fazla 32 fiş",
     recommendedCountNineProgression: "12 adım, numara başına en fazla 32 fiş",
     recommendedCountTwelveProgression: "10 adım, numara başına en fazla 50 fiş",

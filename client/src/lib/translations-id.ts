@@ -536,7 +536,8 @@ export const translationsId = {
     recommendedCountTwoProgression:
       "51 langkah: 10×1, 9×2, 9×4, 9×8, 9×16, 5×35 chip per nomor",
     recommendedCountThreeProgression: "33 langkah, hingga 32 chip per nomor",
-    recommendedCountFiveProgression: "25 tingkat; langkah 25: 35 chip per nomor",
+    recommendedCountFiveProgression:
+      "28 tingkat; 25–28: 35, 40, 45, 50 chip per nomor; lewat langkah 28, gagal = sesi kalah",
     recommendedCountSixProgression: "17 langkah, hingga 32 chip per nomor",
     recommendedCountNineProgression: "12 langkah, hingga 32 chip per nomor",
     recommendedCountTwelveProgression: "10 langkah, hingga 50 chip per nomor",
