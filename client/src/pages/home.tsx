@@ -5,7 +5,6 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Input } from "@/components/ui/input";
 import { CtaRouletteTableBackdropFitted } from "@/components/cta-roulette-table-backdrop";
 import { HowItWorksTableDemo } from "@/components/how-it-works-table-demo";
 import { useAuth } from "@/lib/auth";
@@ -108,7 +107,7 @@ export default function Home() {
     comment: string;
   } | null;
 
-  const [reviewRating, setReviewRating] = useState("5");
+  const [reviewRating, setReviewRating] = useState(5);
   const [reviewComment, setReviewComment] = useState("");
 
   const reviewsCopyByLang: Record<string, {
@@ -128,7 +127,7 @@ export default function Home() {
       title: "User Reviews",
       subtitle: "Real feedback from users who already use the platform.",
       yourReview: "Your review",
-      ratingLabel: "Rating (1-5)",
+      ratingLabel: "Rating",
       commentLabel: "Comment",
       commentPlaceholder: "Share your experience with the site...",
       submit: "Save review",
@@ -141,7 +140,7 @@ export default function Home() {
       title: "Отзывы пользователей",
       subtitle: "Реальные отзывы пользователей, которые уже пользуются платформой.",
       yourReview: "Ваш отзыв",
-      ratingLabel: "Оценка (1-5)",
+      ratingLabel: "Оценка",
       commentLabel: "Комментарий",
       commentPlaceholder: "Поделитесь впечатлением о сайте...",
       submit: "Сохранить отзыв",
@@ -150,13 +149,13 @@ export default function Home() {
       saved: "Отзыв сохранен",
       saveError: "Не удалось сохранить отзыв",
     },
-    es: { title: "Reseñas", subtitle: "Opiniones reales de usuarios de la plataforma.", yourReview: "Tu reseña", ratingLabel: "Calificación (1-5)", commentLabel: "Comentario", commentPlaceholder: "Comparte tu experiencia...", submit: "Guardar reseña", loginHint: "Inicia sesión para dejar una reseña.", noReviews: "Aún no hay reseñas.", saved: "Reseña guardada", saveError: "No se pudo guardar la reseña" },
-    fr: { title: "Avis des utilisateurs", subtitle: "Avis réels d'utilisateurs de la plateforme.", yourReview: "Votre avis", ratingLabel: "Note (1-5)", commentLabel: "Commentaire", commentPlaceholder: "Partagez votre expérience...", submit: "Enregistrer l'avis", loginHint: "Connectez-vous pour laisser un avis.", noReviews: "Aucun avis pour le moment.", saved: "Avis enregistré", saveError: "Impossible d'enregistrer l'avis" },
-    de: { title: "Nutzerbewertungen", subtitle: "Echtes Feedback von Plattform-Nutzern.", yourReview: "Ihre Bewertung", ratingLabel: "Bewertung (1-5)", commentLabel: "Kommentar", commentPlaceholder: "Teilen Sie Ihre Erfahrung...", submit: "Bewertung speichern", loginHint: "Anmelden, um eine Bewertung zu hinterlassen.", noReviews: "Noch keine Bewertungen.", saved: "Bewertung gespeichert", saveError: "Bewertung konnte nicht gespeichert werden" },
-    pt: { title: "Avaliações", subtitle: "Feedback real de usuários da plataforma.", yourReview: "Sua avaliação", ratingLabel: "Nota (1-5)", commentLabel: "Comentário", commentPlaceholder: "Compartilhe sua experiência...", submit: "Salvar avaliação", loginHint: "Faça login para deixar uma avaliação.", noReviews: "Ainda não há avaliações.", saved: "Avaliação salva", saveError: "Não foi possível salvar a avaliação" },
-    zh: { title: "用户评价", subtitle: "来自平台用户的真实反馈。", yourReview: "您的评价", ratingLabel: "评分 (1-5)", commentLabel: "评论", commentPlaceholder: "分享您对网站的体验...", submit: "保存评价", loginHint: "登录后可提交评价。", noReviews: "暂无评价。", saved: "评价已保存", saveError: "无法保存评价" },
-    id: { title: "Ulasan Pengguna", subtitle: "Masukan nyata dari pengguna platform.", yourReview: "Ulasan Anda", ratingLabel: "Rating (1-5)", commentLabel: "Komentar", commentPlaceholder: "Bagikan pengalaman Anda...", submit: "Simpan ulasan", loginHint: "Masuk untuk memberikan ulasan.", noReviews: "Belum ada ulasan.", saved: "Ulasan disimpan", saveError: "Gagal menyimpan ulasan" },
-    tr: { title: "Kullanıcı Yorumları", subtitle: "Platformu kullananlardan gerçek geri bildirim.", yourReview: "Yorumunuz", ratingLabel: "Puan (1-5)", commentLabel: "Yorum", commentPlaceholder: "Siteyle ilgili deneyiminizi yazın...", submit: "Yorumu kaydet", loginHint: "Yorum bırakmak için giriş yapın.", noReviews: "Henüz yorum yok.", saved: "Yorum kaydedildi", saveError: "Yorum kaydedilemedi" },
+    es: { title: "Reseñas", subtitle: "Opiniones reales de usuarios de la plataforma.", yourReview: "Tu reseña", ratingLabel: "Calificación", commentLabel: "Comentario", commentPlaceholder: "Comparte tu experiencia...", submit: "Guardar reseña", loginHint: "Inicia sesión para dejar una reseña.", noReviews: "Aún no hay reseñas.", saved: "Reseña guardada", saveError: "No se pudo guardar la reseña" },
+    fr: { title: "Avis des utilisateurs", subtitle: "Avis réels d'utilisateurs de la plateforme.", yourReview: "Votre avis", ratingLabel: "Note", commentLabel: "Commentaire", commentPlaceholder: "Partagez votre expérience...", submit: "Enregistrer l'avis", loginHint: "Connectez-vous pour laisser un avis.", noReviews: "Aucun avis pour le moment.", saved: "Avis enregistré", saveError: "Impossible d'enregistrer l'avis" },
+    de: { title: "Nutzerbewertungen", subtitle: "Echtes Feedback von Plattform-Nutzern.", yourReview: "Ihre Bewertung", ratingLabel: "Bewertung", commentLabel: "Kommentar", commentPlaceholder: "Teilen Sie Ihre Erfahrung...", submit: "Bewertung speichern", loginHint: "Anmelden, um eine Bewertung zu hinterlassen.", noReviews: "Noch keine Bewertungen.", saved: "Bewertung gespeichert", saveError: "Bewertung konnte nicht gespeichert werden" },
+    pt: { title: "Avaliações", subtitle: "Feedback real de usuários da plataforma.", yourReview: "Sua avaliação", ratingLabel: "Nota", commentLabel: "Comentário", commentPlaceholder: "Compartilhe sua experiência...", submit: "Salvar avaliação", loginHint: "Faça login para deixar uma avaliação.", noReviews: "Ainda não há avaliações.", saved: "Avaliação salva", saveError: "Não foi possível salvar a avaliação" },
+    zh: { title: "用户评价", subtitle: "来自平台用户的真实反馈。", yourReview: "您的评价", ratingLabel: "评分", commentLabel: "评论", commentPlaceholder: "分享您对网站的体验...", submit: "保存评价", loginHint: "登录后可提交评价。", noReviews: "暂无评价。", saved: "评价已保存", saveError: "无法保存评价" },
+    id: { title: "Ulasan Pengguna", subtitle: "Masukan nyata dari pengguna platform.", yourReview: "Ulasan Anda", ratingLabel: "Rating", commentLabel: "Komentar", commentPlaceholder: "Bagikan pengalaman Anda...", submit: "Simpan ulasan", loginHint: "Masuk untuk memberikan ulasan.", noReviews: "Belum ada ulasan.", saved: "Ulasan disimpan", saveError: "Gagal menyimpan ulasan" },
+    tr: { title: "Kullanıcı Yorumları", subtitle: "Platformu kullananlardan gerçek geri bildirim.", yourReview: "Yorumunuz", ratingLabel: "Puan", commentLabel: "Yorum", commentPlaceholder: "Siteyle ilgili deneyiminizi yazın...", submit: "Yorumu kaydet", loginHint: "Yorum bırakmak için giriş yapın.", noReviews: "Henüz yorum yok.", saved: "Yorum kaydedildi", saveError: "Yorum kaydedilemedi" },
   };
   const reviewsCopy = reviewsCopyByLang[language] ?? reviewsCopyByLang.en;
 
@@ -181,13 +180,15 @@ export default function Home() {
 
   useEffect(() => {
     if (!ownReview) return;
-    setReviewRating(String(ownReview.rating));
+    setReviewRating(
+      Math.max(1, Math.min(5, Math.round(Number(ownReview.rating)) || 5))
+    );
     setReviewComment(ownReview.comment ?? "");
   }, [ownReview?.id]);
 
   const saveReviewMutation = useMutation({
     mutationFn: async () => {
-      const rating = Math.max(1, Math.min(5, Number(reviewRating) || 5));
+      const rating = Math.max(1, Math.min(5, reviewRating));
       const comment = reviewComment.trim();
       if (comment.length < 10) {
         throw new Error("Comment is too short");
@@ -619,16 +620,38 @@ export default function Home() {
                       saveReviewMutation.mutate();
                     }}
                   >
-                    <div className="space-y-1.5">
-                      <Label htmlFor="review-rating">{reviewsCopy.ratingLabel}</Label>
-                      <Input
-                        id="review-rating"
-                        type="number"
-                        min={1}
-                        max={5}
-                        value={reviewRating}
-                        onChange={(e) => setReviewRating(e.target.value)}
-                      />
+                    <div className="space-y-2">
+                      <span className="text-sm font-medium leading-none" id="review-rating">
+                        {reviewsCopy.ratingLabel}
+                      </span>
+                      <div
+                        className="flex items-center gap-0.5"
+                        role="group"
+                        aria-labelledby="review-rating"
+                      >
+                        {[1, 2, 3, 4, 5].map((n) => {
+                          const active = n <= reviewRating;
+                          return (
+                            <button
+                              key={n}
+                              type="button"
+                              className="p-0.5 rounded transition-transform hover:scale-110 focus-visible:outline focus-visible:ring-2 focus-visible:ring-amber-400/45 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                              onClick={() => setReviewRating(n)}
+                              aria-label={`${n} / 5`}
+                            >
+                              <Star
+                                className={
+                                  "h-7 w-7 sm:h-8 sm:w-8 transition-colors " +
+                                  (active
+                                    ? "fill-amber-400/95 text-amber-200 drop-shadow-[0_0_6px_hsla(43,96%,55%,0.4)]"
+                                    : "fill-none text-amber-500/30 stroke-amber-600/55")
+                                }
+                                strokeWidth={active ? 0 : 1.25}
+                              />
+                            </button>
+                          );
+                        })}
+                      </div>
                     </div>
                     <div className="space-y-1.5">
                       <Label htmlFor="review-comment">{reviewsCopy.commentLabel}</Label>
