@@ -2552,6 +2552,40 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   useEffect(() => {
+    let cancelled = false;
+
+    const applyDetectedLanguage = async () => {
+      try {
+        const saved = localStorage.getItem("language") as Language | null;
+        if (saved && translations[saved]) return;
+      } catch {
+        /* storage blocked; still try detection and apply in-memory */
+      }
+
+      try {
+        const res = await fetch("/api/i18n/detect-language", { credentials: "include" });
+        if (!res.ok) return;
+        const data = (await res.json()) as { language?: unknown };
+        const detected = typeof data.language === "string" ? (data.language as Language) : null;
+        if (!detected || !translations[detected] || cancelled) return;
+        setLanguageState(detected);
+        try {
+          localStorage.setItem("language", detected);
+        } catch {
+          /* ignore when storage is blocked */
+        }
+      } catch {
+        /* keep current fallback language */
+      }
+    };
+
+    void applyDetectedLanguage();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
     document.documentElement.lang = language;
   }, [language]);
 

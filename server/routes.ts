@@ -253,8 +253,82 @@ export async function registerRoutes(
     if (al.startsWith("pt")) return "pt";
     if (al.startsWith("zh")) return "zh";
     if (al.startsWith("id")) return "id";
+    if (al.startsWith("tr")) return "tr";
     return "en";
   };
+
+  type UiLanguage = "en" | "ru" | "es" | "fr" | "de" | "pt" | "zh" | "id" | "tr";
+  const SUPPORTED_UI_LANGS = new Set<UiLanguage>(["en", "ru", "es", "fr", "de", "pt", "zh", "id", "tr"]);
+  const COUNTRY_TO_UI_LANG: Record<string, UiLanguage> = {
+    RU: "ru",
+    BY: "ru",
+    KZ: "ru",
+    KG: "ru",
+    UA: "ru",
+    ES: "es",
+    MX: "es",
+    AR: "es",
+    CO: "es",
+    CL: "es",
+    PE: "es",
+    UY: "es",
+    PY: "es",
+    BO: "es",
+    EC: "es",
+    VE: "es",
+    DO: "es",
+    GT: "es",
+    HN: "es",
+    SV: "es",
+    NI: "es",
+    CR: "es",
+    PA: "es",
+    CU: "es",
+    FR: "fr",
+    DE: "de",
+    AT: "de",
+    CH: "de",
+    PT: "pt",
+    BR: "pt",
+    CN: "zh",
+    TW: "zh",
+    HK: "zh",
+    MO: "zh",
+    ID: "id",
+    TR: "tr",
+  };
+  const extractCountryFromHeaders = (req: Request): string | null => {
+    const candidates = [
+      req.header("cf-ipcountry"),
+      req.header("x-vercel-ip-country"),
+      req.header("x-country-code"),
+      req.header("x-appengine-country"),
+      req.header("cloudfront-viewer-country"),
+      req.header("fastly-client-country-code"),
+      req.header("x-geo-country"),
+    ];
+    for (const raw of candidates) {
+      const cc = String(raw ?? "").trim().toUpperCase();
+      if (/^[A-Z]{2}$/.test(cc)) return cc;
+    }
+    return null;
+  };
+  const detectUiLanguage = (req: Request): { language: UiLanguage; source: "country" | "accept-language" | "default" } => {
+    const country = extractCountryFromHeaders(req);
+    if (country && COUNTRY_TO_UI_LANG[country]) {
+      return { language: COUNTRY_TO_UI_LANG[country], source: "country" };
+    }
+    const byAcceptLanguage = getUiLang(req) as UiLanguage;
+    if (SUPPORTED_UI_LANGS.has(byAcceptLanguage)) {
+      return { language: byAcceptLanguage, source: "accept-language" };
+    }
+    return { language: "en", source: "default" };
+  };
+
+  app.get("/api/i18n/detect-language", (req, res) => {
+    const detected = detectUiLanguage(req);
+    return res.json({ language: detected.language, source: detected.source });
+  });
 
   const deletedAccountReregisterMessage = (req: Request): string => {
     const lang = getUiLang(req);
