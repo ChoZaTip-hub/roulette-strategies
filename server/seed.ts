@@ -1,6 +1,7 @@
 import bcrypt from "bcryptjs";
 import { db } from "./db";
-import { siteSettings, strategies, strategyRules, strategyVersions, users } from "@shared/schema";
+import { pool } from "./db";
+import { strategies, siteSettings, users } from "@shared/schema";
 import { storage } from "./storage";
 
 function log(message: string) {
@@ -24,72 +25,43 @@ function generateNumbers(lastNumber: number, count: number, seed: number): numbe
   return Array.from(numbers).sort((a, b) => a - b);
 }
 
-/** Presets must match shared/schema STRATEGY_RECOMMENDED_COUNT_OPTIONS. */
-const DEFAULT_STRATEGY_CATALOG: {
-  name: string;
-  price: number;
-  recCount: number;
-  winLimit: number;
-  maxWins: number;
-}[] = [
-  { name: "Conservative Classic", price: 15, recCount: 5, winLimit: 50, maxWins: 1 },
-  { name: "Aggressive Spread", price: 25, recCount: 9, winLimit: 100, maxWins: 1 },
-  { name: "Balanced Sectors", price: 20, recCount: 6, winLimit: 75, maxWins: 1 },
-  { name: "Neighbor Tracker", price: 30, recCount: 5, winLimit: 80, maxWins: 1 },
-  { name: "Prime Focus", price: 18, recCount: 5, winLimit: 60, maxWins: 1 },
-];
+async function seedStrategiesViaSQL() {
+  const strategyDefs = [
+    { name: "Conservative Classic", price: 15, recCount: 5, winLimit: 50, maxWins: 1 },
+    { name: "Aggressive Spread", price: 25, recCount: 8, winLimit: 100, maxWins: 1 },
+    { name: "Balanced Sectors", price: 20, recCount: 6, winLimit: 75, maxWins: 1 },
+    { name: "Neighbor Tracker", price: 30, recCount: 5, winLimit: 80, maxWins: 1 },
+    { name: "Prime Focus", price: 18, recCount: 4, winLimit: 60, maxWins: 1 },
+  ];
 
-/**
- * If the `strategies` table is empty, inserts the default catalog (rules for 0–36 on each).
- * Returns true if rows were created, false if strategies already exist.
- * Does not delete or touch existing data.
- */
-export async function seedStrategiesIfEmpty(): Promise<boolean> {
-  const existing = await db.select().from(strategies).limit(1);
-  if (existing.length > 0) {
-    log("Strategies already in database, skipping fill.");
-    return false;
+  for (const def of strategyDefs) {
+    const { rows: sRows } = await pool.query(
+      "INSERT INTO strategies (name, price_units, recommended_count_default, win_limit_default) VALUES ($1, $2, $3, $4) RETURNING id",
+      [def.name, def.price, def.recCount, def.winLimit]
+    );
+    const stratId = sRows[0].id;
+
+    const { rows: vRows } = await pool.query(
+      "INSERT INTO strategy_versions (strategy_id, version_number, name_snapshot, description_snapshot, price_units_snapshot, recommended_count, win_limit, max_wins) VALUES ($1, 1, $2, '', $3, $4, $5, $6) RETURNING id",
+      [stratId, def.name, def.price, def.recCount, def.winLimit, def.maxWins]
+    );
+    const versionId = vRows[0].id;
+
+    const valueStrings: string[] = [];
+    const valueParams: any[] = [];
+    let paramIdx = 1;
+    for (let i = 0; i < 37; i++) {
+      const nums = generateNumbers(i, def.recCount, stratId);
+      valueStrings.push(`($${paramIdx}, $${paramIdx + 1}, $${paramIdx + 2})`);
+      valueParams.push(versionId, i, JSON.stringify(nums));
+      paramIdx += 3;
+    }
+    await pool.query(
+      `INSERT INTO strategy_rules (strategy_version_id, last_number, recommended_numbers) VALUES ${valueStrings.join(",")}`,
+      valueParams
+    );
+    log(`Created strategy: ${def.name}`);
   }
-
-  log("Seeding default strategy catalog (empty table)…");
-
-  for (const def of DEFAULT_STRATEGY_CATALOG) {
-    const [s] = await db
-      .insert(strategies)
-      .values({
-        name: def.name,
-        priceUnits: def.price,
-        recommendedCountDefault: def.recCount,
-        winLimitDefault: def.winLimit,
-      })
-      .returning();
-
-    const [v] = await db
-      .insert(strategyVersions)
-      .values({
-        strategyId: s.id,
-        versionNumber: 1,
-        nameSnapshot: def.name,
-        descriptionSnapshot: "",
-        priceUnitsSnapshot: def.price,
-        recommendedCount: def.recCount,
-        winLimit: def.winLimit,
-        maxWins: def.maxWins,
-        recommendedChipReserve: 980,
-      })
-      .returning();
-
-    const rulesRows = Array.from({ length: 37 }, (_, i) => ({
-      strategyVersionId: v.id,
-      lastNumber: i,
-      recommendedNumbers: generateNumbers(i, def.recCount, s.id),
-    }));
-    await db.insert(strategyRules).values(rulesRows);
-    log(`Created strategy: ${def.name} (v${v.id})`);
-  }
-
-  log("Default strategy catalog created.");
-  return true;
 }
 
 export async function seedDatabase() {
@@ -130,7 +102,7 @@ export async function seedDatabase() {
       await db.insert(siteSettings).values({});
     }
 
-    await seedStrategiesIfEmpty();
+    await seedStrategiesViaSQL();
     log("Database seeding complete!");
   } catch (err) {
     console.error("Seed error:", err);
