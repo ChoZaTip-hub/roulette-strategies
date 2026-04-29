@@ -277,7 +277,7 @@ export default function Home() {
               <StatItem value="5" label={t.home.numbersCovered} icon={CircleDot} testId="stat-numbers" />
             </div>
             <div className="home-stat-glass rounded-2xl p-3 sm:p-6 overflow-visible">
-              <StatItem value="25" label={t.home.progressionSteps} icon={Layers} testId="stat-steps" />
+              <StatItem value="25+" label={t.home.progressionSteps} icon={Layers} testId="stat-steps" />
             </div>
             <div className="home-stat-glass rounded-2xl p-3 sm:p-6 overflow-visible">
               <StatItem value="36x" label={profitLabel} icon={Trophy} testId="stat-profit" />
