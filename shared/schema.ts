@@ -152,8 +152,6 @@ export const strategyVersions = pgTable("strategy_versions", {
   recommendedCount: integer("recommended_count").notNull().default(5),
   winLimit: integer("win_limit").notNull().default(50),
   maxWins: integer("max_wins").notNull().default(1),
-  /** Informational: suggested bankroll in chips (shown on strategy cards and in play). */
-  recommendedChipReserve: integer("recommended_chip_reserve").notNull().default(980),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 

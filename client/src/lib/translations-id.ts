@@ -548,8 +548,6 @@ export const translationsId = {
     repurchaseCooldownHours: "Waktu hingga pembelian berikutnya:",
     repurchaseCooldownHoursHint:
       "Jam sebelum strategi ini bisa dibeli lagi setelah pembelian (0 = tanpa jeda).",
-    recommendedChipReserve: "Cadangan chip yang disarankan",
-    recommendedChipReserveHint: "Ditampilkan di kartu strategi dan saat bermain (hanya informasi).",
     rulesHelp: "Aturan: untuk setiap nomor (0–36), masukkan nomor yang direkomendasikan (pisahkan koma)",
     rulePlaceholder: "mis. 1, 5, 12, 23, 34",
     saveNewVersion: "Perbarui strategi (versi baru)",

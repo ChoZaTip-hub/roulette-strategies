@@ -74,15 +74,6 @@ function adminStrategyPayloadFromBody(body: unknown): AdminStrategyPayload {
     ? Math.min(8760, Math.max(0, Math.floor(parsedCooldown)))
     : 24;
 
-  const rawReserve = raw.recommendedChipReserve;
-  let recommendedChipReserve = 980;
-  if (rawReserve !== undefined && rawReserve !== null && rawReserve !== "") {
-    const n = Math.floor(Number(rawReserve));
-    if (Number.isFinite(n)) {
-      recommendedChipReserve = Math.max(1, Math.min(9_999_999, n));
-    }
-  }
-
   return {
     name: typeof raw.name === "string" ? raw.name : "",
     description,
@@ -91,7 +82,6 @@ function adminStrategyPayloadFromBody(body: unknown): AdminStrategyPayload {
     winLimit: Math.max(1, Math.floor(Number(raw.winLimit) || 50)),
     maxWins,
     repurchaseCooldownHours,
-    recommendedChipReserve,
     tables: tablesFinal,
     selectedTableIds,
   };

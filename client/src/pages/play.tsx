@@ -67,8 +67,6 @@ type ActiveSession = GameSession & {
   recommendedNumbers: number[];
   /** Strategy preset (2,3,5,6,…); caps what is shown on the table and in the recommendation row */
   recommendedCount?: number;
-  /** Informational, from strategy version (suggested bankroll in chips). */
-  recommendedChipReserve?: number;
   /** Привязка сессии к конкретной строке покупки (дубликаты одной версии). */
   strategyPurchaseId?: number | null;
 };
@@ -694,8 +692,8 @@ export default function PlayPage() {
                 <TrendingUp className="h-3 w-3 sm:h-4 sm:w-4 text-green-500" />
                 <p className="text-[10px] sm:text-xs text-muted-foreground font-medium tracking-wide uppercase">{t.play.recommendedChipReserve}</p>
               </div>
-              <p className="text-lg sm:text-2xl font-display font-bold text-green-500" data-testid="text-recommended-chip-reserve">
-                {session.recommendedChipReserve ?? 980}
+              <p className="text-lg sm:text-2xl font-display font-bold text-green-500" data-testid="text-win-limit">
+                980
               </p>
             </CardContent>
           </Card>

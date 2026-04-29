@@ -127,9 +127,6 @@ function StrategyForm({
   );
   const [winLimit, setWinLimit] = useState(strategy?.latestVersion?.winLimit ?? 50);
   const [maxWins, setMaxWins] = useState(strategy?.latestVersion?.maxWins ?? 1);
-  const [recommendedChipReserve, setRecommendedChipReserve] = useState(
-    () => strategy?.latestVersion?.recommendedChipReserve ?? 980,
-  );
   const [repurchaseCooldownHours, setRepurchaseCooldownHours] = useState(
     strategy?.repurchaseCooldownHours ?? 24,
   );
@@ -148,7 +145,6 @@ function StrategyForm({
         recommendedCount,
         winLimit,
         maxWins,
-        recommendedChipReserve: Math.max(1, Math.min(9_999_999, Math.floor(recommendedChipReserve) || 980)),
         repurchaseCooldownHours: Math.min(8760, Math.max(0, Math.floor(repurchaseCooldownHours) || 0)),
         selectedTableIds,
         tables: [],
@@ -330,18 +326,6 @@ function StrategyForm({
             onChange={(e) => setMaxWins(Math.max(1, parseInt(e.target.value) || 1))}
             data-testid="input-strategy-max-wins"
           />
-        </div>
-        <div className="space-y-2">
-          <Label>{t.adminStrategies.recommendedChipReserve}</Label>
-          <Input
-            type="number"
-            min={1}
-            max={9_999_999}
-            value={recommendedChipReserve}
-            onChange={(e) => setRecommendedChipReserve(parseInt(e.target.value, 10) || 980)}
-            data-testid="input-strategy-recommended-chip-reserve"
-          />
-          <p className="text-xs text-muted-foreground">{t.adminStrategies.recommendedChipReserveHint}</p>
         </div>
         <div className="space-y-2 md:col-span-2">
           <Label>{t.adminStrategies.repurchaseCooldownHours}</Label>
@@ -750,9 +734,7 @@ export default function AdminStrategies() {
                         <span>
                           {t.adminStrategies.maxWins}: {v?.maxWins ?? 1}
                         </span>
-                        <span>
-                          {t.play.recommendedChipReserve}: {v?.recommendedChipReserve ?? 980}
-                        </span>
+                        <span>{t.play.recommendedChipReserve}: 980</span>
                         <span>{t.adminStrategies.recommendedCount}: {v?.recommendedCount ?? 5}</span>
                       </div>
                     </div>

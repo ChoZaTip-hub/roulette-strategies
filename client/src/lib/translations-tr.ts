@@ -549,8 +549,6 @@ export const translationsTr = {
     repurchaseCooldownHours: "Sonraki satın alıma kadar süre:",
     repurchaseCooldownHoursHint:
       "Satın alımdan sonra bu stratejinin tekrar alınabilmesi için geçmesi gereken saat (0 = bekleme yok).",
-    recommendedChipReserve: "Önerilen fiş rezervi",
-    recommendedChipReserveHint: "Strateji kartında ve oyunda gösterilir (yalnızca bilgilendirme).",
     rulesHelp: "Kurallar: Her numara (0–36) için önerilen numaraları virgülle ayırarak girin",
     rulePlaceholder: "örn. 1, 5, 12, 23, 34",
     saveNewVersion: "Stratejiyi güncelle (yeni sürüm)",
