@@ -21,6 +21,7 @@ type CatalogStrategy = {
     recommendedCount: number;
     winLimit: number;
     maxWins: number;
+    recommendedChipReserve?: number;
   };
 };
 
@@ -128,7 +129,7 @@ export default function TariffsPage() {
                   </div>
 
                   <p className={cardFootnote}>
-                    {t.play.recommendedChipReserve}: 980
+                    {t.play.recommendedChipReserve}: {v.recommendedChipReserve ?? 980}
                   </p>
 
                   <div className="mt-3 w-full pt-3 border-t border-border/25">

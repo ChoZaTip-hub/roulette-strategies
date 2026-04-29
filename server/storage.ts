@@ -215,6 +215,7 @@ export interface IStorage {
     winLimit: number;
     maxWins: number;
     repurchaseCooldownHours: number;
+    recommendedChipReserve: number;
     tables: { name: string; sortOrder: number; rules: { lastNumber: number; recommendedNumbers: number[] }[] }[];
     selectedTableIds?: number[];
   }): Promise<{ strategy: Strategy; descriptionTranslation: StrategyDescriptionTranslationSaveInfo }>;
@@ -227,6 +228,7 @@ export interface IStorage {
     winLimit: number;
     maxWins: number;
     repurchaseCooldownHours: number;
+    recommendedChipReserve: number;
     tables: { name: string; sortOrder: number; rules: { lastNumber: number; recommendedNumbers: number[] }[] }[];
     selectedTableIds?: number[];
   }): Promise<{ strategy: Strategy; descriptionTranslation: StrategyDescriptionTranslationSaveInfo }>;
@@ -1221,6 +1223,7 @@ class DatabaseStorage implements IStorage {
     winLimit: number;
     maxWins: number;
     repurchaseCooldownHours: number;
+    recommendedChipReserve: number;
     tables: { name: string; sortOrder: number; rules: { lastNumber: number; recommendedNumbers: number[] }[] }[];
     selectedTableIds?: number[];
   }): Promise<{ strategy: Strategy; descriptionTranslation: StrategyDescriptionTranslationSaveInfo }> {
@@ -1258,6 +1261,7 @@ class DatabaseStorage implements IStorage {
         recommendedCount: data.recommendedCount,
         winLimit: data.winLimit,
         maxWins: data.maxWins,
+        recommendedChipReserve: data.recommendedChipReserve,
       })
       .returning();
 
@@ -1306,6 +1310,7 @@ class DatabaseStorage implements IStorage {
     winLimit: number;
     maxWins: number;
     repurchaseCooldownHours: number;
+    recommendedChipReserve: number;
     tables: { name: string; sortOrder: number; rules: { lastNumber: number; recommendedNumbers: number[] }[] }[];
     selectedTableIds?: number[];
   }): Promise<{ strategy: Strategy; descriptionTranslation: StrategyDescriptionTranslationSaveInfo }> {
@@ -1347,6 +1352,7 @@ class DatabaseStorage implements IStorage {
         recommendedCount: data.recommendedCount,
         winLimit: data.winLimit,
         maxWins: data.maxWins,
+        recommendedChipReserve: data.recommendedChipReserve,
       })
       .returning();
 
@@ -2589,6 +2595,7 @@ class DatabaseStorage implements IStorage {
       steps,
       recommendedNumbers,
       recommendedCount: cap,
+      recommendedChipReserve: version?.recommendedChipReserve ?? 980,
       purchaseExpiresAt,
     };
   }
