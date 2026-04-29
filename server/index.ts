@@ -295,9 +295,16 @@ CREATE TABLE IF NOT EXISTS site_reviews (
   rating INTEGER NOT NULL,
   comment TEXT NOT NULL,
   is_public BOOLEAN NOT NULL DEFAULT true,
+  admin_reply TEXT,
+  replied_at TIMESTAMP,
   created_at TIMESTAMP NOT NULL DEFAULT NOW(),
   updated_at TIMESTAMP NOT NULL DEFAULT NOW()
 );
+`);
+    await pool.query(`
+ALTER TABLE site_reviews
+  ADD COLUMN IF NOT EXISTS admin_reply TEXT,
+  ADD COLUMN IF NOT EXISTS replied_at TIMESTAMP;
 `);
   } catch (e) {
     console.error("Migration site_reviews:", e);

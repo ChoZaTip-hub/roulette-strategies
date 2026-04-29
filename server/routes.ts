@@ -850,6 +850,52 @@ export async function registerRoutes(
     }
   });
 
+  app.get("/api/admin/reviews", requireAdmin, async (_req, res, next) => {
+    try {
+      const rows = await storage.getAdminSiteReviews(500);
+      return res.json(rows);
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  app.patch("/api/admin/reviews/:id", requireAdmin, async (req, res, next) => {
+    try {
+      const id = parseRouteParamId(req.params.id);
+      if (!Number.isInteger(id) || id < 1) {
+        return res.status(400).json({ message: "Invalid review id" });
+      }
+      const body = z
+        .object({
+          isPublic: z.boolean().optional(),
+          adminReply: z.string().max(2000).nullable().optional(),
+        })
+        .parse(req.body);
+      const updated = await storage.adminUpdateSiteReview(id, {
+        isPublic: body.isPublic,
+        adminReply: body.adminReply,
+      });
+      if (!updated) return res.status(404).json({ message: "Review not found" });
+      return res.json(updated);
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  app.delete("/api/admin/reviews/:id", requireAdmin, async (req, res, next) => {
+    try {
+      const id = parseRouteParamId(req.params.id);
+      if (!Number.isInteger(id) || id < 1) {
+        return res.status(400).json({ message: "Invalid review id" });
+      }
+      const ok = await storage.adminDeleteSiteReview(id);
+      if (!ok) return res.status(404).json({ message: "Review not found" });
+      return res.json({ ok: true });
+    } catch (error) {
+      next(error);
+    }
+  });
+
   app.post("/api/auth/password-reset/request", async (req, res, next) => {
     try {
       const bodySchema = z.object({

@@ -307,6 +307,8 @@ export const siteReviews = pgTable("site_reviews", {
   rating: integer("rating").notNull(),
   comment: text("comment").notNull(),
   isPublic: boolean("is_public").notNull().default(true),
+  adminReply: text("admin_reply"),
+  repliedAt: timestamp("replied_at"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });

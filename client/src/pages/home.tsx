@@ -100,6 +100,7 @@ export default function Home() {
     comment: string;
     createdAt: string;
     author: string;
+    adminReply: string | null;
   };
   type OwnReview = {
     id: number;
@@ -548,6 +549,12 @@ export default function Home() {
                           <span className="text-amber-400 text-sm">{`${"★".repeat(Math.max(1, Math.min(5, review.rating)))}`}</span>
                         </div>
                         <p className="text-sm leading-relaxed text-foreground/95">{review.comment}</p>
+                        {review.adminReply ? (
+                          <div className="mt-2 rounded-md border border-amber-500/25 bg-amber-500/8 p-2">
+                            <p className="text-[11px] text-amber-300/90 uppercase tracking-wide">Site reply</p>
+                            <p className="text-sm leading-relaxed text-foreground/90">{review.adminReply}</p>
+                          </div>
+                        ) : null}
                       </div>
                     ))}
                   </div>

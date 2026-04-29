@@ -185,10 +185,24 @@ export interface IStorage {
       comment: string;
       createdAt: Date;
       author: string;
+      adminReply: string | null;
+      repliedAt: Date | null;
     }[]
   >;
   getUserSiteReview(userId: number): Promise<SiteReview | undefined>;
   upsertUserSiteReview(userId: number, input: InsertSiteReview): Promise<SiteReview>;
+  getAdminSiteReviews(limit?: number): Promise<
+    (SiteReview & {
+      userEmail: string | null;
+      userPhone: string | null;
+      userCreatedAt: Date;
+    })[]
+  >;
+  adminUpdateSiteReview(
+    reviewId: number,
+    patch: { isPublic?: boolean; adminReply?: string | null },
+  ): Promise<SiteReview | undefined>;
+  adminDeleteSiteReview(reviewId: number): Promise<boolean>;
 
   getSettings(): Promise<SiteSettings>;
   updateSettings(data: Partial<SiteSettings>): Promise<SiteSettings>;
@@ -911,6 +925,8 @@ class DatabaseStorage implements IStorage {
       comment: string;
       createdAt: Date;
       author: string;
+      adminReply: string | null;
+      repliedAt: Date | null;
     }[]
   > {
     const safeLimit = Math.min(30, Math.max(1, Math.floor(limit)));
@@ -920,6 +936,8 @@ class DatabaseStorage implements IStorage {
         rating: siteReviews.rating,
         comment: siteReviews.comment,
         createdAt: siteReviews.createdAt,
+        adminReply: siteReviews.adminReply,
+        repliedAt: siteReviews.repliedAt,
         email: users.email,
         phone: users.phone,
       })
@@ -934,6 +952,8 @@ class DatabaseStorage implements IStorage {
       comment: r.comment,
       createdAt: r.createdAt,
       author: maskReviewAuthor(r.email, r.phone),
+      adminReply: r.adminReply ?? null,
+      repliedAt: r.repliedAt ?? null,
     }));
   }
 
@@ -950,7 +970,10 @@ class DatabaseStorage implements IStorage {
         .set({
           rating: input.rating,
           comment: input.comment,
-          isPublic: true,
+          // Re-moderate when user edits their review.
+          isPublic: false,
+          adminReply: null,
+          repliedAt: null,
           updatedAt: new Date(),
         })
         .where(eq(siteReviews.id, existing.id))
@@ -963,11 +986,56 @@ class DatabaseStorage implements IStorage {
         userId,
         rating: input.rating,
         comment: input.comment,
-        isPublic: true,
+        isPublic: false,
         updatedAt: new Date(),
       })
       .returning();
     return created!;
+  }
+
+  async getAdminSiteReviews(limit = 200): Promise<
+    (SiteReview & { userEmail: string | null; userPhone: string | null; userCreatedAt: Date })[]
+  > {
+    const safeLimit = Math.min(1000, Math.max(1, Math.floor(limit)));
+    return db
+      .select({
+        id: siteReviews.id,
+        userId: siteReviews.userId,
+        rating: siteReviews.rating,
+        comment: siteReviews.comment,
+        isPublic: siteReviews.isPublic,
+        adminReply: siteReviews.adminReply,
+        repliedAt: siteReviews.repliedAt,
+        createdAt: siteReviews.createdAt,
+        updatedAt: siteReviews.updatedAt,
+        userEmail: users.email,
+        userPhone: users.phone,
+        userCreatedAt: users.createdAt,
+      })
+      .from(siteReviews)
+      .innerJoin(users, eq(users.id, siteReviews.userId))
+      .orderBy(desc(siteReviews.updatedAt), desc(siteReviews.id))
+      .limit(safeLimit);
+  }
+
+  async adminUpdateSiteReview(
+    reviewId: number,
+    patch: { isPublic?: boolean; adminReply?: string | null },
+  ): Promise<SiteReview | undefined> {
+    const toSet: Partial<SiteReview> = { updatedAt: new Date() };
+    if (typeof patch.isPublic === "boolean") toSet.isPublic = patch.isPublic;
+    if (patch.adminReply !== undefined) {
+      const trimmed = patch.adminReply?.trim() ?? "";
+      toSet.adminReply = trimmed ? trimmed : null;
+      toSet.repliedAt = trimmed ? new Date() : null;
+    }
+    const [updated] = await db.update(siteReviews).set(toSet).where(eq(siteReviews.id, reviewId)).returning();
+    return updated;
+  }
+
+  async adminDeleteSiteReview(reviewId: number): Promise<boolean> {
+    const deleted = await db.delete(siteReviews).where(eq(siteReviews.id, reviewId)).returning({ id: siteReviews.id });
+    return deleted.length > 0;
   }
 
   async deleteUser(id: number, options?: { skipRegistrationBlock?: boolean }): Promise<void> {

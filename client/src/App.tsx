@@ -45,6 +45,7 @@ const AdminTables = lazy(() => import("@/pages/admin/tables"));
 const AdminUsers = lazy(() => import("@/pages/admin/users"));
 const AdminReferrals = lazy(() => import("@/pages/admin/referrals"));
 const AdminFinances = lazy(() => import("@/pages/admin/finances"));
+const AdminReviews = lazy(() => import("@/pages/admin/reviews"));
 const NotFound = lazy(() => import("@/pages/not-found"));
 
 function PageRouteFallback() {
@@ -179,6 +180,9 @@ function Router() {
       </Route>
       <Route path="/admin/referrals">
         <AdminRoute component={AdminReferrals} />
+      </Route>
+      <Route path="/admin/reviews">
+        <AdminRoute component={AdminReviews} />
       </Route>
       <Route component={NotFound} />
     </Switch>
