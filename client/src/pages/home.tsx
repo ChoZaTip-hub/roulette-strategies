@@ -524,6 +524,52 @@ export default function Home() {
       </section>
 
       <section className="relative z-10 py-6 sm:py-10 md:py-12 px-3 sm:px-6">
+        <div className="max-w-3xl mx-auto">
+          <Card className="casino-border-glow cta-aurora-outline overflow-hidden relative">
+            <div
+              className="absolute inset-0 rounded-md overflow-hidden pointer-events-none"
+              aria-hidden
+            >
+              <div className="absolute inset-0 box-border flex p-3 sm:p-4 md:p-5">
+                {ctaDecorReady ? (
+                  <CtaRouletteTableBackdropFitted className="min-h-0 min-w-0 flex-1 opacity-[0.48] sm:opacity-[0.52] filter-[brightness(0.68)_saturate(0.96)]" />
+                ) : null}
+              </div>
+              <div className="absolute inset-0 bg-linear-to-b from-background/62 via-background/48 to-background/62" />
+              <div className="absolute inset-0 rounded-md casino-hero-gradient opacity-[0.22]" />
+            </div>
+            <CardContent className="p-6 sm:p-12 text-center relative z-10">
+              <Crown className="h-6 w-6 sm:h-8 sm:w-8 text-amber-500/70 mx-auto mb-3 sm:mb-4" />
+              <h2 className="text-xl sm:text-2xl md:text-3xl font-display font-bold tracking-tight mb-3" data-testid="heading-cta">
+                {t.home.readyToElevate}
+              </h2>
+              <GoldDivider />
+              <p className="text-muted-foreground font-description max-w-md mx-auto mt-3 sm:mt-4 mb-6 sm:mb-8 text-sm sm:text-base leading-relaxed tracking-wide">
+                {t.home.ctaDescription}
+              </p>
+              <div className="flex flex-wrap justify-center gap-3 sm:gap-4">
+                {isAuthenticated ? (
+                  <Link href="/play">
+                    <Button size="lg" data-testid="link-cta-play">
+                      <Sparkles className="mr-2 h-4 w-4" />
+                      {t.home.startPlaying}
+                    </Button>
+                  </Link>
+                ) : (
+                  <Link href="/auth?tab=register">
+                    <Button size="lg" className="text-sm font-semibold" data-testid="link-cta-register">
+                      {t.home.createFreeAccount}
+                      <ChevronRight className="ml-1 h-4 w-4" />
+                    </Button>
+                  </Link>
+                )}
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      </section>
+
+      <section className="relative z-10 pb-6 sm:pb-10 md:pb-12 px-3 sm:px-6">
         <div className="max-w-5xl mx-auto">
           <div className="text-center mb-6 sm:mb-8">
             <div className="inline-flex items-center gap-2 text-amber-500/80 text-lg sm:text-xl md:text-2xl font-display font-bold tracking-tight mb-3 sm:mb-4">
@@ -605,52 +651,6 @@ export default function Home() {
               </CardContent>
             </Card>
           </div>
-        </div>
-      </section>
-
-      <section className="relative z-10 py-6 sm:py-10 md:py-12 px-3 sm:px-6">
-        <div className="max-w-3xl mx-auto">
-          <Card className="casino-border-glow cta-aurora-outline overflow-hidden relative">
-            <div
-              className="absolute inset-0 rounded-md overflow-hidden pointer-events-none"
-              aria-hidden
-            >
-              <div className="absolute inset-0 box-border flex p-3 sm:p-4 md:p-5">
-                {ctaDecorReady ? (
-                  <CtaRouletteTableBackdropFitted className="min-h-0 min-w-0 flex-1 opacity-[0.48] sm:opacity-[0.52] filter-[brightness(0.68)_saturate(0.96)]" />
-                ) : null}
-              </div>
-              <div className="absolute inset-0 bg-linear-to-b from-background/62 via-background/48 to-background/62" />
-              <div className="absolute inset-0 rounded-md casino-hero-gradient opacity-[0.22]" />
-            </div>
-            <CardContent className="p-6 sm:p-12 text-center relative z-10">
-              <Crown className="h-6 w-6 sm:h-8 sm:w-8 text-amber-500/70 mx-auto mb-3 sm:mb-4" />
-              <h2 className="text-xl sm:text-2xl md:text-3xl font-display font-bold tracking-tight mb-3" data-testid="heading-cta">
-                {t.home.readyToElevate}
-              </h2>
-              <GoldDivider />
-              <p className="text-muted-foreground font-description max-w-md mx-auto mt-3 sm:mt-4 mb-6 sm:mb-8 text-sm sm:text-base leading-relaxed tracking-wide">
-                {t.home.ctaDescription}
-              </p>
-              <div className="flex flex-wrap justify-center gap-3 sm:gap-4">
-                {isAuthenticated ? (
-                  <Link href="/play">
-                    <Button size="lg" data-testid="link-cta-play">
-                      <Sparkles className="mr-2 h-4 w-4" />
-                      {t.home.startPlaying}
-                    </Button>
-                  </Link>
-                ) : (
-                  <Link href="/auth?tab=register">
-                    <Button size="lg" className="text-sm font-semibold" data-testid="link-cta-register">
-                      {t.home.createFreeAccount}
-                      <ChevronRight className="ml-1 h-4 w-4" />
-                    </Button>
-                  </Link>
-                )}
-              </div>
-            </CardContent>
-          </Card>
         </div>
       </section>
 
