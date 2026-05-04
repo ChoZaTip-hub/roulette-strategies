@@ -57,6 +57,8 @@ A fullstack web application for roulette strategy management. Users can purchase
 - `POST /api/auth/login` - login
 - `POST /api/auth/logout` - logout
 - `GET /api/auth/me` - current user
+- `GET /api/auth/telegram-config` - whether Telegram Login is configured and the bot username (for the widget)
+- `POST /api/auth/telegram` - verify [Telegram Login Widget](https://core.telegram.org/widgets/login) payload; creates a user (email/phone optional) or logs in an existing `telegram_user_id`
 - `GET /api/wallet` - user wallet
 - `POST /api/topups` - **disabled by default** (returns 403); legacy instant credit only if `ALLOW_UNSAFE_DIRECT_TOPUPS=true`. Use payment flows to add units.
 - `GET /api/topups` - top-up history
@@ -75,6 +77,17 @@ A fullstack web application for roulette strategy management. Users can purchase
 - `GET /api/payments/esmartlink/inquiry/:transactionId` — proxy to Pakar **Inquiry Order** (`GET /api/payment/inquiry-order/{transaction_id}`); **auth required**; only if this user’s pending top-up note contains `esmartlink:tx:{transactionId}`
 - `POST /api/payments/esmartlink/cancel/:transactionId` — proxy to **Cancel Order** (`POST /api/payment/cancel-order/{transaction_id}`); same ownership rule
 - `PUT /api/payments/esmartlink/update-order/:transactionId` — proxy to **Update Order** (`PUT` with query params `amount`, `description`, `payment_code`, `expired_time`); Pakar allows this only when status is **PENDING** and channel is **VA_BRI**; JSON body: `{ "amount", "description", "payment_code", "expired_time" }`; same ownership rule
+
+### Telegram sign-in (optional)
+
+Uses the official **Telegram Login Widget** on `/auth`. New users get `telegram_user_id` stored; password login is disabled until they set a password (future “link email” flow). Same session cookies as email/phone login.
+
+| Variable | Purpose |
+|----------|---------|
+| `TELEGRAM_BOT_TOKEN` | Bot token from [@BotFather](https://t.me/BotFather). Required to verify widget signatures and (by default) resolve `@username` via `getMe`. |
+| `TELEGRAM_BOT_USERNAME` | Optional. If the server cannot reach `api.telegram.org`, set the bot username here (without `@`) so the widget still loads. |
+
+**Your steps:** create a bot → copy the token → in BotFather use **/setdomain** (or the bot’s “Domain” setting for the Login Widget) and set your **production site origin** (e.g. `spin-strategy.io`). Put `TELEGRAM_BOT_TOKEN` in the server environment and redeploy. Without the token, the Telegram block is hidden on the auth page.
 
 ### Esmartlink (card payments, Pakar Digital)
 

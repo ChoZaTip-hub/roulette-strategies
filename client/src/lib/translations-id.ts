@@ -65,6 +65,9 @@ export const translationsId = {
     hidePassword: "Sembunyikan kata sandi",
     referralCodeOptional: "Kode referral (opsional)",
     referralCodePlaceholder: "10 karakter, a–z dan 0–9",
+    telegramDivider: "Atau lanjutkan dengan Telegram",
+    telegramLegalRequired: "Centang kotak untuk menyetujui dokumen hukum, lalu gunakan tombol Telegram.",
+    telegramAuthFailed: "Masuk dengan Telegram gagal",
   },
   home: {
     premiumPlatform: "Penganalisis roulette premium",

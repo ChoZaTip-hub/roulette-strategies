@@ -26,6 +26,7 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import { Loader2, ArrowLeft, X } from "lucide-react";
 import { SiteLogo } from "@/components/site-logo";
+import { TelegramAuthBlock } from "@/components/auth/telegram-auth-block";
 import { Checkbox } from "@/components/ui/checkbox";
 
 const LoginPasswordResetPanel = lazy(async () => {
@@ -190,6 +191,8 @@ function LoginForm() {
             {t.auth.forgotPassword}
           </button>
         </div>
+
+        <TelegramAuthBlock />
       </form>
 
       {resetOpen && (
@@ -477,6 +480,8 @@ function RegisterForm({ referralFromUrl }: { referralFromUrl?: string }) {
           {mutation.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
           {t.auth.createAccount}
         </Button>
+
+        <TelegramAuthBlock referralCode={referralFromUrl} />
       </form>
 
       <Dialog

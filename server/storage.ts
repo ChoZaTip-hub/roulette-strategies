@@ -111,6 +111,7 @@ export interface IStorage {
   getUser(id: number): Promise<User | undefined>;
   getUserByEmail(email: string): Promise<User | undefined>;
   getUserByPhone(phone: string): Promise<User | undefined>;
+  getUserByTelegramUserId(telegramUserId: string): Promise<User | undefined>;
   createUser(user: InsertUser & { referredByUserId?: number | null }): Promise<User>;
   getUserByReferralCode(code: string): Promise<User | undefined>;
   getReferralStatsForUser(userId: number): Promise<{
@@ -442,6 +443,11 @@ class DatabaseStorage implements IStorage {
 
   async getUserByPhone(phone: string): Promise<User | undefined> {
     const [user] = await db.select().from(users).where(eq(users.phone, phone));
+    return user;
+  }
+
+  async getUserByTelegramUserId(telegramUserId: string): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.telegramUserId, telegramUserId));
     return user;
   }
 
@@ -829,8 +835,18 @@ class DatabaseStorage implements IStorage {
     const phoneSearch = rawSearch ? rawSearch.replace(/[^\d]/g, "") : "";
     const searchCondition = rawSearch
       ? phoneSearch.length > 0
-        ? or(ilike(users.email, `%${rawSearch}%`), ilike(users.phone, `%${phoneSearch}%`))
-        : or(ilike(users.email, `%${rawSearch}%`), ilike(users.phone, `%${rawSearch}%`))
+        ? or(
+            ilike(users.email, `%${rawSearch}%`),
+            ilike(users.phone, `%${phoneSearch}%`),
+            ilike(users.telegramUsername, `%${rawSearch}%`),
+            ilike(users.telegramUserId, `%${rawSearch}%`),
+          )
+        : or(
+            ilike(users.email, `%${rawSearch}%`),
+            ilike(users.phone, `%${rawSearch}%`),
+            ilike(users.telegramUsername, `%${rawSearch}%`),
+            ilike(users.telegramUserId, `%${rawSearch}%`),
+          )
       : undefined;
 
     const countBase = db
@@ -857,6 +873,8 @@ class DatabaseStorage implements IStorage {
         lastLoginAt: users.lastLoginAt,
         failedLoginCount: users.failedLoginCount,
         blockedUntil: users.blockedUntil,
+        telegramUserId: users.telegramUserId,
+        telegramUsername: users.telegramUsername,
         walletId: wallets.id,
         walletUserId: wallets.userId,
         walletBalance: wallets.balanceUnits,
@@ -885,6 +903,8 @@ class DatabaseStorage implements IStorage {
       lastLoginAt: r.lastLoginAt,
       failedLoginCount: r.failedLoginCount,
       blockedUntil: r.blockedUntil,
+      telegramUserId: r.telegramUserId,
+      telegramUsername: r.telegramUsername,
       wallet: r.walletId
         ? { id: r.walletId, userId: r.walletUserId!, balanceUnits: r.walletBalance! }
         : null,

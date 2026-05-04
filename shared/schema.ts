@@ -42,6 +42,9 @@ export const users = pgTable("users", {
   lastLoginAt: timestamp("last_login_at"),
   failedLoginCount: integer("failed_login_count").notNull().default(0),
   blockedUntil: timestamp("blocked_until"),
+  /** Telegram Login Widget user id (decimal string); unique when set. */
+  telegramUserId: text("telegram_user_id").unique(),
+  telegramUsername: text("telegram_username"),
 });
 
 /**

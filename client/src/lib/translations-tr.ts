@@ -65,6 +65,9 @@ export const translationsTr = {
     hidePassword: "Şifreyi gizle",
     referralCodeOptional: "Referans kodu (isteğe bağlı)",
     referralCodePlaceholder: "10 karakter, a–z ve 0–9",
+    telegramDivider: "Veya Telegram ile devam edin",
+    telegramLegalRequired: "Yasal metinleri kabul etmek için kutuyu işaretleyin, ardından Telegram düğmesini kullanın.",
+    telegramAuthFailed: "Telegram ile giriş başarısız",
   },
   home: {
     premiumPlatform: "Premium rulet analiz platformu",

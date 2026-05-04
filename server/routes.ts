@@ -87,6 +87,7 @@ function adminStrategyPayloadFromBody(body: unknown): AdminStrategyPayload {
   };
 }
 import { setupAuth, requireAuth, requireAdmin } from "./auth";
+import { verifyTelegramWidgetAuth, type TelegramWidgetAuthPayload } from "./telegram-widget";
 import {
   registerSchema,
   loginSchema,
@@ -816,6 +817,140 @@ export async function registerRoutes(
       restricted: countries.length > 0,
       allowedCountries: countries,
     });
+  });
+
+  let telegramBotUsernameCache: string | null | undefined;
+  const resolveTelegramBotUsername = async (): Promise<string | null> => {
+    const fromEnv = process.env.TELEGRAM_BOT_USERNAME?.trim().replace(/^@/, "");
+    if (fromEnv) return fromEnv;
+    const token = process.env.TELEGRAM_BOT_TOKEN?.trim();
+    if (!token) return null;
+    if (telegramBotUsernameCache !== undefined) return telegramBotUsernameCache;
+    try {
+      const r = await fetch(`https://api.telegram.org/bot${token}/getMe`);
+      const j = (await r.json()) as { ok?: boolean; result?: { username?: string } };
+      telegramBotUsernameCache =
+        j?.ok && j?.result?.username && String(j.result.username).trim()
+          ? String(j.result.username).trim()
+          : null;
+    } catch {
+      telegramBotUsernameCache = null;
+    }
+    return telegramBotUsernameCache;
+  };
+
+  app.get("/api/auth/telegram-config", async (_req, res) => {
+    try {
+      const token = process.env.TELEGRAM_BOT_TOKEN?.trim();
+      if (!token) {
+        return res.json({ configured: false, botUsername: null as string | null });
+      }
+      const botUsername = await resolveTelegramBotUsername();
+      return res.json({ configured: !!botUsername, botUsername });
+    } catch {
+      return res.json({ configured: false, botUsername: null as string | null });
+    }
+  });
+
+  const telegramAuthBodySchema = z.object({
+    id: z.coerce.number().int().positive(),
+    first_name: z.string().optional(),
+    last_name: z.string().optional(),
+    username: z.string().optional(),
+    photo_url: z.string().optional(),
+    auth_date: z.coerce.number().int(),
+    hash: z.string().min(1),
+    referralCode: z.string().optional(),
+    acceptedLegal: z.boolean().optional(),
+  });
+
+  app.post("/api/auth/telegram", async (req, res, next) => {
+    try {
+      const token = process.env.TELEGRAM_BOT_TOKEN?.trim();
+      if (!token) {
+        return res.status(503).json({ message: "Telegram login is not configured" });
+      }
+
+      const body = telegramAuthBodySchema.parse(req.body);
+      const payload: TelegramWidgetAuthPayload = {
+        id: body.id,
+        first_name: body.first_name,
+        last_name: body.last_name,
+        username: body.username,
+        photo_url: body.photo_url,
+        auth_date: body.auth_date,
+        hash: body.hash,
+      };
+      if (!verifyTelegramWidgetAuth(payload, token)) {
+        return res.status(401).json({ message: "Invalid Telegram auth data" });
+      }
+
+      const telegramUserId = String(body.id);
+      const existing = await storage.getUserByTelegramUserId(telegramUserId);
+      if (existing) {
+        if (existing.blockedUntil && new Date(existing.blockedUntil) > new Date()) {
+          return res.status(403).json({ message: "Account blocked" });
+        }
+        await storage.updateUser(existing.id, {
+          lastLoginAt: new Date(),
+          failedLoginCount: 0,
+          telegramUsername: body.username?.trim() || existing.telegramUsername || null,
+        });
+        const fresh = await storage.getUser(existing.id);
+        if (!fresh) return res.status(500).json({ message: "User not found" });
+        const { passwordHash: _, ...safeUser } = fresh;
+        return req.login(safeUser as Express.User, (err) => {
+          if (err) return next(err);
+          return res.json(safeUser);
+        });
+      }
+
+      if (!body.acceptedLegal) {
+        return res.status(400).json({
+          message: "You must accept the legal terms before signing in with Telegram",
+        });
+      }
+
+      let referredByUserId: number | null = null;
+      const refRaw = typeof body.referralCode === "string" ? body.referralCode : "";
+      const refNorm = refRaw.trim().toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 10);
+      if (refNorm.length === 10) {
+        const refUser = await storage.getUserByReferralCode(refNorm);
+        if (!refUser) {
+          return res.status(400).json({ message: phoneRegCopy(req).invalidReferralCode });
+        }
+        referredByUserId = refUser.id;
+      }
+
+      const passwordHash = await bcrypt.hash(
+        `telegram:${telegramUserId}:${crypto.randomBytes(24).toString("hex")}`,
+        10,
+      );
+
+      const user = await storage.createUser({
+        email: null,
+        phone: null,
+        passwordHash,
+        role: "CLIENT",
+        referredByUserId,
+        telegramUserId,
+        telegramUsername: body.username?.trim() || null,
+      });
+
+      await storage.updateUser(user.id, { lastLoginAt: new Date(), failedLoginCount: 0 });
+      const fresh = await storage.getUser(user.id);
+      if (!fresh) return res.status(500).json({ message: "User not found" });
+      const { passwordHash: __, ...safeUser } = fresh;
+      return req.login(safeUser as Express.User, (err) => {
+        if (err) return next(err);
+        return res.json(safeUser);
+      });
+    } catch (err: any) {
+      if (err instanceof z.ZodError) {
+        return res.status(400).json({ message: err.errors[0]?.message ?? "Invalid request" });
+      }
+      next(err);
+    }
   });
 
   app.get("/api/reviews", async (req, res, next) => {

@@ -21,6 +21,8 @@ declare global {
       lastLoginAt: Date | null;
       failedLoginCount: number;
       blockedUntil: Date | null;
+      telegramUserId?: string | null;
+      telegramUsername?: string | null;
     }
   }
 }

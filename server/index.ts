@@ -90,6 +90,22 @@ const start = async () => {
   }
   try {
     await pool.query(`
+ALTER TABLE users
+  ADD COLUMN IF NOT EXISTS telegram_user_id text,
+  ADD COLUMN IF NOT EXISTS telegram_username text;
+`);
+    await pool.query(`
+DO $$ BEGIN
+  ALTER TABLE users ADD CONSTRAINT users_telegram_user_id_key UNIQUE (telegram_user_id);
+EXCEPTION
+  WHEN duplicate_object THEN null;
+END $$;
+`);
+  } catch (e) {
+    console.error("Migration users telegram:", e);
+  }
+  try {
+    await pool.query(`
 DO $$ BEGIN
   CREATE TYPE topup_payment_method AS ENUM ('CARD', 'CRYPTO', 'ADMIN');
 EXCEPTION
