@@ -68,6 +68,7 @@ export const translationsTr = {
     telegramDivider: "Veya Telegram ile devam edin",
     telegramLegalRequired: "Yasal metinleri kabul etmek için kutuyu işaretleyin, ardından Telegram düğmesini kullanın.",
     telegramAuthFailed: "Telegram ile giriş başarısız",
+    telegramSignIn: "Telegram ile giriş yap",
   },
   home: {
     premiumPlatform: "Premium rulet analiz platformu",

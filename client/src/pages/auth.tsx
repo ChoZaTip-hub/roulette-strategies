@@ -192,7 +192,7 @@ function LoginForm() {
           </button>
         </div>
 
-        <TelegramAuthBlock />
+        <TelegramAuthBlock variant="login" />
       </form>
 
       {resetOpen && (
@@ -256,6 +256,14 @@ function RegisterForm({ referralFromUrl }: { referralFromUrl?: string }) {
       form.setValue("referralCode", referralFromUrl);
     }
   }, [referralFromUrl, form]);
+
+  const referralCodeWatched = form.watch("referralCode");
+  const telegramReferral = useMemo(() => {
+    const fromForm = (referralCodeWatched ?? "").trim().toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 10);
+    if (fromForm.length === 10) return fromForm;
+    const fromUrl = (referralFromUrl ?? "").trim().toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 10);
+    return fromUrl.length === 10 ? fromUrl : undefined;
+  }, [referralCodeWatched, referralFromUrl]);
 
   const mutation = useMutation({
     mutationFn: async (data: z.infer<typeof registerSchema>) => {
@@ -481,7 +489,11 @@ function RegisterForm({ referralFromUrl }: { referralFromUrl?: string }) {
           {t.auth.createAccount}
         </Button>
 
-        <TelegramAuthBlock referralCode={referralFromUrl} />
+        <TelegramAuthBlock
+          variant="register"
+          legalAccepted={!!form.watch("acceptedLegal")}
+          referralCode={telegramReferral}
+        />
       </form>
 
       <Dialog

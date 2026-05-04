@@ -1,5 +1,14 @@
 import crypto from "crypto";
 
+/** Numeric `bot_id` for oauth.telegram.org (part of the token before `:`). */
+export function telegramBotNumericIdFromToken(token: string): string | null {
+  const t = token.trim();
+  const i = t.indexOf(":");
+  if (i < 1) return null;
+  const id = t.slice(0, i);
+  return /^\d+$/.test(id) ? id : null;
+}
+
 /** Fields Telegram may send for the Login Widget (hash excluded from check string). */
 export type TelegramWidgetAuthPayload = {
   id: number;
