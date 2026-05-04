@@ -1,0 +1,395 @@
+import { useEffect, useMemo, useState } from "react";
+import { useQuery, useMutation } from "@tanstack/react-query";
+import { apiRequest, queryClient, throwIfResNotOk } from "@/lib/queryClient";
+import { useAuth } from "@/lib/auth";
+import { useI18n } from "@/lib/i18n";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Loader2, Coins, PlayCircle, StopCircle } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
+import {
+  coerceStrategyRecommendedCount,
+  normalizeRouletteRecommendedNumbers,
+  getBetSize,
+  getMaxBetStepForRecommendedCount,
+} from "@shared/schema";
+import type { GameSession, GameStep, StrategyPurchase, StrategyVersion } from "@shared/schema";
+import { playChipsSound } from "@/lib/sounds";
+import type { Wallet } from "@shared/schema";
+
+const TG_WEBAPP_SCRIPT = "https://telegram.org/js/telegram-web-app.js";
+
+type PurchasedStrategy = StrategyPurchase & {
+  strategyName: string;
+  strategyVersion: StrategyVersion;
+  cooldownUntil: string | null;
+  lastSession: { id: number; status: string; winsCount: number; maxWins: number } | null;
+};
+
+type ActiveSession = GameSession & {
+  strategyName: string;
+  strategyDescription: string;
+  steps: GameStep[];
+  recommendedNumbers: number[];
+  recommendedCount?: number;
+  strategyPurchaseId?: number | null;
+};
+
+function recommendedForUi(session: ActiveSession): number[] {
+  if (session.recommendedCount === undefined || session.recommendedCount === null) {
+    return session.recommendedNumbers;
+  }
+  const cap = coerceStrategyRecommendedCount(session.recommendedCount);
+  return normalizeRouletteRecommendedNumbers(session.recommendedNumbers, cap);
+}
+
+function openExternal(url: string) {
+  const tw = (window as unknown as { Telegram?: { WebApp?: { openLink?: (u: string) => void } } }).Telegram?.WebApp;
+  if (tw?.openLink) tw.openLink(url);
+  else window.open(url, "_blank", "noopener,noreferrer");
+}
+
+export default function TelegramMiniAppPage() {
+  const { t, language } = useI18n();
+  const { toast } = useToast();
+  const { refetch: refetchAuth, isAuthenticated, isLoading: authLoading } = useAuth();
+  const [sdkReady, setSdkReady] = useState(false);
+  const [legalAccepted, setLegalAccepted] = useState(false);
+
+  useEffect(() => {
+    if (document.querySelector(`script[src="${TG_WEBAPP_SCRIPT}"]`)) {
+      const tw = (window as unknown as { Telegram?: { WebApp?: { ready: () => void; expand: () => void } } }).Telegram
+        ?.WebApp;
+      tw?.ready();
+      tw?.expand();
+      setSdkReady(true);
+      return;
+    }
+    const script = document.createElement("script");
+    script.src = TG_WEBAPP_SCRIPT;
+    script.async = true;
+    script.onload = () => {
+      const tw = (window as unknown as { Telegram?: { WebApp?: { ready: () => void; expand: () => void } } }).Telegram
+        ?.WebApp;
+      tw?.ready();
+      tw?.expand();
+      setSdkReady(true);
+    };
+    script.onerror = () => {
+      toast({
+        title: t.common.error,
+        description: "Telegram WebApp script failed to load",
+        variant: "destructive",
+      });
+    };
+    document.head.appendChild(script);
+  }, [t.common.error, toast]);
+
+  const loginMutation = useMutation({
+    mutationFn: async () => {
+      const initData = (window as unknown as { Telegram?: { WebApp?: { initData: string } } }).Telegram?.WebApp
+        ?.initData;
+      if (!initData?.trim()) {
+        throw new Error("Open this page from Telegram (Mini App). initData is empty.");
+      }
+      await apiRequest("POST", "/api/auth/telegram-miniapp", {
+        initData,
+        acceptedLegal: legalAccepted,
+      });
+    },
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ["/api/auth/me"] });
+      await refetchAuth();
+    },
+    onError: (e: Error) => {
+      toast({ title: t.auth.telegramAuthFailed, description: e.message, variant: "destructive" });
+    },
+  });
+
+  const { data: wallet } = useQuery<Wallet>({
+    queryKey: ["/api/wallet"],
+    enabled: isAuthenticated,
+  });
+
+  const { data: playable, isLoading: playableLoading } = useQuery<PurchasedStrategy[]>({
+    queryKey: ["/api/purchases/playable"],
+    enabled: isAuthenticated,
+  });
+
+  const { data: activeSession } = useQuery<ActiveSession | null>({
+    queryKey: ["/api/sessions/active", language],
+    queryFn: async () => {
+      const res = await fetch(
+        `/api/sessions/active?locale=${encodeURIComponent(language)}`,
+        { credentials: "include" },
+      );
+      if (res.status === 401) return null;
+      await throwIfResNotOk(res);
+      return (await res.json()) as ActiveSession | null;
+    },
+    enabled: isAuthenticated,
+  });
+
+  const startMutation = useMutation({
+    mutationFn: async (purchaseId: number) => {
+      const res = await apiRequest("POST", "/api/sessions/start", { purchaseId });
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/sessions/active"] });
+    },
+    onError: (e: Error) => {
+      toast({ title: t.play.cannotStartSession, description: e.message, variant: "destructive" });
+    },
+  });
+
+  const resumeMutation = useMutation({
+    mutationFn: async (sessionId: number) => {
+      const res = await apiRequest("POST", "/api/sessions/resume", { sessionId });
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/sessions/active"] });
+    },
+    onError: (e: Error) => {
+      toast({ title: t.play.error, description: e.message, variant: "destructive" });
+    },
+  });
+
+  const inputMutation = useMutation({
+    mutationFn: async (inputNumber: number) => {
+      const res = await apiRequest("POST", "/api/sessions/input", { inputNumber });
+      return res.json() as Promise<{ isWin?: boolean; sessionEnded?: boolean }>;
+    },
+    onSuccess: (data) => {
+      if (data.isWin) playChipsSound();
+      queryClient.invalidateQueries({ queryKey: ["/api/sessions/active"] });
+      if (data.sessionEnded) {
+        queryClient.invalidateQueries({ queryKey: ["/api/purchases/playable"] });
+        toast({ title: t.play.sessionEnded });
+      }
+    },
+    onError: (e: Error) => {
+      toast({ title: t.play.error, description: e.message, variant: "destructive" });
+    },
+  });
+
+  const stopMutation = useMutation({
+    mutationFn: async () => {
+      await apiRequest("POST", "/api/sessions/stop", {});
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/sessions/active"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/purchases/playable"] });
+      toast({ title: t.play.sessionStopped });
+    },
+  });
+
+  const maxBetStep = useMemo(() => {
+    if (!activeSession) return 28;
+    const cap = coerceStrategyRecommendedCount(activeSession.recommendedCount ?? 5);
+    return getMaxBetStepForRecommendedCount(cap);
+  }, [activeSession]);
+
+  const betSizeLabel = useMemo(() => {
+    if (!activeSession) return "—";
+    const cap = coerceStrategyRecommendedCount(activeSession.recommendedCount ?? 5);
+    return String(getBetSize(activeSession.stepIndex + 1, cap));
+  }, [activeSession]);
+
+  const origin = typeof window !== "undefined" ? window.location.origin : "";
+
+  if (!sdkReady || authLoading) {
+    return (
+      <div className="flex min-h-dvh flex-col items-center justify-center gap-3 p-6 bg-background">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" aria-hidden />
+        <p className="text-sm text-muted-foreground text-center">{t.common.loading}</p>
+      </div>
+    );
+  }
+
+  if (!isAuthenticated) {
+    return (
+      <div className="flex min-h-dvh flex-col gap-4 p-4 pt-8 bg-background">
+        <h1 className="text-lg font-semibold text-center font-display">SpinStrategy</h1>
+        <Card>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-base">{t.auth.telegramSignIn}</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <p className="text-xs text-muted-foreground leading-snug">
+              {t.auth.telegramLegalRequired}
+            </p>
+            <div className="flex items-start gap-2">
+              <Checkbox
+                id="tg-mini-legal"
+                checked={legalAccepted}
+                onCheckedChange={(c) => setLegalAccepted(c === true)}
+              />
+              <label htmlFor="tg-mini-legal" className="text-xs leading-snug text-muted-foreground cursor-pointer">
+                {t.auth.acceptLegalPrefix}{" "}
+                <button
+                  type="button"
+                  className="text-primary underline"
+                  onClick={() => openExternal(`${origin}/legal/privacy`)}
+                >
+                  {t.auth.privacyPolicy}
+                </button>
+                {", "}
+                <button
+                  type="button"
+                  className="text-primary underline"
+                  onClick={() => openExternal(`${origin}/legal/terms`)}
+                >
+                  {t.auth.publicOffer}
+                </button>{" "}
+                {t.auth.andWord}{" "}
+                <button
+                  type="button"
+                  className="text-primary underline"
+                  onClick={() => openExternal(`${origin}/legal/disclaimer`)}
+                >
+                  {t.auth.disclaimerDoc}
+                </button>
+                .
+              </label>
+            </div>
+            <Button
+              type="button"
+              className="w-full"
+              disabled={!legalAccepted || loginMutation.isPending}
+              onClick={() => loginMutation.mutate()}
+            >
+              {loginMutation.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              {t.auth.telegramSignIn}
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-dvh bg-background pb-8 pt-[max(0.5rem,env(safe-area-inset-top,0px))]">
+      <header className="sticky top-0 z-10 flex items-center justify-between gap-2 border-b border-border/50 bg-background/95 px-3 py-2 backdrop-blur-md">
+        <span className="font-display text-sm font-bold tracking-wide">SpinStrategy</span>
+        {wallet != null && (
+          <div className="flex items-center gap-1.5 rounded-md border border-amber-500/20 bg-amber-500/10 px-2 py-1">
+            <Coins className="h-3.5 w-3.5 text-amber-500" />
+            <span className="text-xs font-semibold text-amber-400 tabular-nums">{wallet.balanceUnits}</span>
+          </div>
+        )}
+      </header>
+
+      <div className="p-3 space-y-4">
+        {activeSession ? (
+          <Card>
+            <CardHeader className="pb-2">
+              <CardTitle className="text-base leading-tight">{activeSession.strategyName}</CardTitle>
+              <p className="text-xs text-muted-foreground">
+                {t.play.step} {activeSession.stepIndex + 1}/{maxBetStep} · {t.play.betSize} {betSizeLabel}
+              </p>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              <div>
+                <p className="text-xs text-muted-foreground mb-1">{t.play.recommendedNumbers}</p>
+                <div className="flex flex-wrap gap-1">
+                  {recommendedForUi(activeSession).map((n) => (
+                    <span
+                      key={n}
+                      className="inline-flex h-8 min-w-8 items-center justify-center rounded-md border border-primary/30 bg-primary/10 px-1.5 text-xs font-semibold"
+                    >
+                      {n}
+                    </span>
+                  ))}
+                </div>
+              </div>
+              <div>
+                <p className="text-xs text-muted-foreground mb-2">{t.play.enterWinningNumber}</p>
+                <div className="grid grid-cols-7 gap-1.5">
+                  {Array.from({ length: 37 }, (_, n) => (
+                    <Button
+                      key={n}
+                      type="button"
+                      variant="secondary"
+                      size="sm"
+                      className="h-9 min-w-0 px-0 text-xs"
+                      disabled={inputMutation.isPending}
+                      onClick={() => inputMutation.mutate(n)}
+                    >
+                      {n}
+                    </Button>
+                  ))}
+                </div>
+              </div>
+              <Button
+                type="button"
+                variant="outline"
+                className="w-full"
+                disabled={stopMutation.isPending}
+                onClick={() => stopMutation.mutate()}
+              >
+                <StopCircle className="mr-2 h-4 w-4" />
+                {t.play.stopSession}
+              </Button>
+            </CardContent>
+          </Card>
+        ) : (
+          <Card>
+            <CardHeader className="pb-2">
+              <CardTitle className="text-base">{t.play.subtitle}</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-2">
+              {playableLoading ? (
+                <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+              ) : !playable?.length ? (
+                <div className="text-center py-4 space-y-1">
+                  <p className="text-sm font-medium">{t.play.noStrategiesAvailable}</p>
+                  <p className="text-xs text-muted-foreground">{t.play.purchaseFirst}</p>
+                </div>
+              ) : (
+                playable.map((p) => (
+                  <div key={p.id} className="flex flex-col gap-2 rounded-lg border border-border/50 p-3">
+                    <div className="font-medium text-sm">{p.strategyName}</div>
+                    {p.lastSession?.status === "STOPPED" ? (
+                      <Button
+                        type="button"
+                        size="sm"
+                        onClick={() => resumeMutation.mutate(p.lastSession!.id)}
+                        disabled={resumeMutation.isPending || startMutation.isPending}
+                      >
+                        <PlayCircle className="mr-2 h-4 w-4" />
+                        {t.play.resumeSession}
+                      </Button>
+                    ) : (
+                      <Button
+                        type="button"
+                        size="sm"
+                        onClick={() => startMutation.mutate(p.id)}
+                        disabled={startMutation.isPending || resumeMutation.isPending}
+                      >
+                        <PlayCircle className="mr-2 h-4 w-4" />
+                        {t.play.startSession}
+                      </Button>
+                    )}
+                  </div>
+                ))
+              )}
+            </CardContent>
+          </Card>
+        )}
+
+        <p className="text-center text-[10px] text-muted-foreground px-2">
+          <button type="button" className="underline" onClick={() => openExternal(`${origin}/payment`)}>
+            {t.topup.title}
+          </button>
+          {" · "}
+          <button type="button" className="underline" onClick={() => openExternal(`${origin}/`)}>
+            {t.nav.home}
+          </button>
+        </p>
+      </div>
+    </div>
+  );
+}

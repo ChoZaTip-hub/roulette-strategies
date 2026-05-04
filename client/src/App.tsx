@@ -47,6 +47,7 @@ const AdminReferrals = lazy(() => import("@/pages/admin/referrals"));
 const AdminFinances = lazy(() => import("@/pages/admin/finances"));
 const AdminReviews = lazy(() => import("@/pages/admin/reviews"));
 const NotFound = lazy(() => import("@/pages/not-found"));
+const TelegramMiniAppPage = lazy(() => import("@/pages/telegram-mini-app"));
 
 function PageRouteFallback() {
   return (
@@ -263,6 +264,28 @@ function AppLayout() {
 }
 
 function App() {
+  const [path] = useLocation();
+  const isTelegramMiniApp = path === "/mini-app" || path.startsWith("/mini-app/");
+
+  if (isTelegramMiniApp) {
+    return (
+      <QueryClientProvider client={queryClient}>
+        <ThemeProvider>
+          <I18nProvider>
+            <TooltipProvider>
+              <AuthProvider>
+                <Suspense fallback={<PageRouteFallback />}>
+                  <TelegramMiniAppPage />
+                </Suspense>
+              </AuthProvider>
+              <Toaster />
+            </TooltipProvider>
+          </I18nProvider>
+        </ThemeProvider>
+      </QueryClientProvider>
+    );
+  }
+
   return (
     <QueryClientProvider client={queryClient}>
       <ThemeProvider>
