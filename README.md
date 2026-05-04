@@ -90,6 +90,8 @@ New users get `telegram_user_id` stored; password login is disabled until they s
 | `TELEGRAM_BOT_TOKEN` | Bot token from [@BotFather](https://t.me/BotFather). Required to verify `id_token` (JWKS) and legacy widget HMAC; also used for `getMe` to resolve `botUsername`. |
 | `TELEGRAM_BOT_USERNAME` | Optional. If the server cannot reach `api.telegram.org`, set the bot username here (without `@`). |
 
+**Mini App (`/mini-app`):** `POST /api/auth/telegram-miniapp` validates `Telegram.WebApp.initData` with an HMAC derived from **`TELEGRAM_BOT_TOKEN`**. That token must be the **same** bot whose **Menu Button / Main App URL** in BotFather opens your Mini App. If the token is from another bot (e.g. staging bot, copy-paste mistake), Telegram login fails with a signature error.
+
 **Your steps:** create a bot → copy the token → in [@BotFather](https://t.me/botfather) open **Bot Settings → Web Login**, add **Allowed URLs** for every origin **and path** users use for `/auth` (the Telegram script sets `redirect_uri` to `origin` + `pathname`, e.g. `https://your-domain.com/auth`). Put `TELEGRAM_BOT_TOKEN` in the server environment and redeploy. Without the token, the Telegram block is hidden on the auth page.
 
 ### Esmartlink (card payments, Pakar Digital)
