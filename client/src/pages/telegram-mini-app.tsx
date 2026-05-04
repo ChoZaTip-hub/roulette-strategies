@@ -6,7 +6,9 @@ import { useI18n } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Loader2, Coins, PlayCircle, StopCircle, LogOut } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Progress } from "@/components/ui/progress";
+import { Loader2, Coins, PlayCircle, StopCircle, LogOut, TrendingUp } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import {
   coerceStrategyRecommendedCount,
@@ -301,6 +303,27 @@ export default function TelegramMiniAppPage() {
               <p className="text-xs text-muted-foreground">
                 {t.play.step} {activeSession.stepIndex + 1}/{maxBetStep} · {t.play.betSize} {betSizeLabel}
               </p>
+              <div className="mt-2 rounded-md border border-border/60 bg-muted/25 px-2.5 py-2">
+                <div className="flex items-center justify-between gap-2 text-[11px]">
+                  <span className="font-medium text-foreground/90">
+                    {t.play.winsProgressLabel}: {activeSession.winsCount ?? 0} {t.play.ofWord}{" "}
+                    {activeSession.maxWins ?? 1}
+                  </span>
+                  <Badge variant="secondary" className="h-5 text-[10px] px-2 tabular-nums">
+                    {activeSession.winsCount ?? 0}/{activeSession.maxWins ?? 1}
+                  </Badge>
+                </div>
+                <Progress
+                  value={Math.min(
+                    100,
+                    Math.max(
+                      0,
+                      ((activeSession.winsCount ?? 0) / Math.max(1, activeSession.maxWins ?? 1)) * 100,
+                    ),
+                  )}
+                  className="mt-2 h-1.5 bg-muted"
+                />
+              </div>
             </CardHeader>
             <CardContent className="space-y-3">
               <div>
@@ -360,9 +383,29 @@ export default function TelegramMiniAppPage() {
                   <p className="text-xs text-muted-foreground">{t.play.purchaseFirst}</p>
                 </div>
               ) : (
-                playable.map((p) => (
+                playable.map((p) => {
+                  const v = p.strategyVersion;
+                  const wins = p.lastSession?.winsCount ?? 0;
+                  const maxWins = p.lastSession?.maxWins ?? v.maxWins ?? 1;
+                  return (
                   <div key={p.id} className="flex flex-col gap-2 rounded-lg border border-border/50 p-3">
                     <div className="font-medium text-sm">{p.strategyName}</div>
+                    <div className="text-xs text-muted-foreground mb-1">v{v.versionNumber}</div>
+                    <div className="rounded-md border border-border/50 bg-muted/20 px-2 py-2 mb-1">
+                      <div className="flex items-center justify-between gap-2 text-[11px]">
+                        <span className="inline-flex items-center gap-1 text-foreground/90">
+                          <TrendingUp className="h-3 w-3 shrink-0 text-green-500" aria-hidden />
+                          {t.play.winsProgressLabel}
+                        </span>
+                        <Badge variant="secondary" className="h-5 text-[10px] px-2 tabular-nums">
+                          {wins}/{maxWins}
+                        </Badge>
+                      </div>
+                      <Progress
+                        value={Math.min(100, Math.max(0, (wins / Math.max(1, maxWins)) * 100))}
+                        className="mt-2 h-1.5 bg-muted"
+                      />
+                    </div>
                     {p.lastSession?.status === "STOPPED" ? (
                       <Button
                         type="button"
@@ -385,7 +428,8 @@ export default function TelegramMiniAppPage() {
                       </Button>
                     )}
                   </div>
-                ))
+                  );
+                })
               )}
             </CardContent>
           </Card>
