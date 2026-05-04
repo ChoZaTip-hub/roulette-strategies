@@ -67,6 +67,10 @@ function timingSafeEqualHex(a: string, b: string): boolean {
  * Validates Telegram Mini App `Telegram.WebApp.initData` per
  * https://core.telegram.org/bots/webapps#validating-data-received-via-the-mini-app
  * (HMAC-SHA-256 with secret_key = HMAC_SHA256(key="WebAppData", message=bot_token)).
+ *
+ * Important: when Telegram sends both `hash` (HMAC for your bot) and `signature` (Ed25519 for
+ * third parties), every field except `hash` participates in the bot’s data-check string — including
+ * `signature`. See [@tma.js/init-data-node validation](https://github.com/Telegram-Mini-Apps/tma.js/blob/master/packages/init-data-node/src/validation.ts).
  */
 export function verifyTelegramWebAppInitData(
   initDataRaw: string,
@@ -83,13 +87,14 @@ export function verifyTelegramWebAppInitData(
   const hash = params.get("hash");
   if (!hash) throw new TelegramInitDataVerifyError("missing_hash");
 
-  const pairs: [string, string][] = [];
+  /** Same as Telegram Mini Apps reference impl: all `k=v` lines except `hash`, then sort lines. */
+  const lines: string[] = [];
   params.forEach((value, key) => {
-    if (key === "hash" || key === "signature") return;
-    pairs.push([key, value]);
+    if (key === "hash") return;
+    lines.push(`${key}=${value}`);
   });
-  pairs.sort((a, b) => a[0].localeCompare(b[0]));
-  const dataCheckString = pairs.map(([k, v]) => `${k}=${v}`).join("\n");
+  lines.sort();
+  const dataCheckString = lines.join("\n");
 
   const secretKey = crypto.createHmac("sha256", Buffer.from("WebAppData", "utf8")).update(token, "utf8").digest();
   const calculatedHex = crypto.createHmac("sha256", secretKey).update(dataCheckString, "utf8").digest("hex");

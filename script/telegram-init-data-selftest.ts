@@ -42,4 +42,25 @@ try {
 }
 if (!tamperFailed) throw new Error("expected tampered initData to fail");
 
+// With Ed25519 `signature` present (Bot API 7.0+): HMAC must include the signature line (only `hash` is omitted).
+const pairsWithSig: Record<string, string> = {
+  auth_date: String(authDate),
+  query_id: queryId + "x",
+  signature: "AA",
+  user: JSON.stringify(userObj),
+};
+const lines = Object.keys(pairsWithSig)
+  .map((k) => `${k}=${pairsWithSig[k]}`)
+  .sort();
+const dcs2 = lines.join("\n");
+const hash2 = crypto
+  .createHmac("sha256", secretKey)
+  .update(dcs2, "utf8")
+  .digest("hex");
+const params2 = new URLSearchParams();
+for (const k of Object.keys(pairsWithSig)) params2.set(k, pairsWithSig[k]);
+params2.set("hash", hash2);
+const v2 = verifyTelegramWebAppInitData(params2.toString(), botToken, { maxAgeSeconds: 3600 });
+if (v2.user.id !== userObj.id) throw new Error("with-signature: user id mismatch");
+
 console.log("telegram-init-data selftest: OK");
