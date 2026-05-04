@@ -69,6 +69,8 @@ export const translationsTr = {
     telegramLegalRequired: "Yasal metinleri kabul etmek için kutuyu işaretleyin, ardından Telegram düğmesini kullanın.",
     telegramAuthFailed: "Telegram ile giriş başarısız",
     telegramSignIn: "Telegram ile giriş yap",
+    telegramUseWidgetBelow: "Girişi tamamlamak için aşağıdaki Telegram düğmesini kullanın.",
+    telegramHideWidget: "Widget’ı gizle",
   },
   home: {
     premiumPlatform: "Premium rulet analiz platformu",

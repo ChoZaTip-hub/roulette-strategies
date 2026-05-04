@@ -57,9 +57,8 @@ A fullstack web application for roulette strategy management. Users can purchase
 - `POST /api/auth/login` - login
 - `POST /api/auth/logout` - logout
 - `GET /api/auth/me` - current user
-- `GET /api/auth/telegram-config` - whether Telegram Login is configured, `botId`, and optional `botUsername` (for OAuth URL + display)
-- `GET /api/auth/telegram/callback` - OAuth return from `oauth.telegram.org`; verifies query params, sets session, redirects to `/`
-- `POST /api/auth/telegram` - verify [Telegram Login Widget](https://core.telegram.org/widgets/login) JSON payload (optional legacy); same rules as callback
+- `GET /api/auth/telegram-config` - whether Telegram Login is configured, `botId`, and `botUsername` (for the [Login Widget](https://core.telegram.org/widgets/login) on `/auth`)
+- `POST /api/auth/telegram` - verify Telegram Login Widget payload, create session; **do not** use deprecated `oauth.telegram.org` redirect flows
 - `GET /api/wallet` - user wallet
 - `POST /api/topups` - **disabled by default** (returns 403); legacy instant credit only if `ALLOW_UNSAFE_DIRECT_TOPUPS=true`. Use payment flows to add units.
 - `GET /api/topups` - top-up history
@@ -81,7 +80,7 @@ A fullstack web application for roulette strategy management. Users can purchase
 
 ### Telegram sign-in (optional)
 
-Uses the official **Telegram Login Widget** on `/auth`. New users get `telegram_user_id` stored; password login is disabled until they set a password (future “link email” flow). Same session cookies as email/phone login.
+Uses the official **Telegram Login Widget** (`telegram.org/js/telegram-widget.js` with `data-onauth`) on `/auth`, then `POST /api/auth/telegram` — not the deprecated `oauth.telegram.org` redirect (that can show a blank “deprecated” page). New users get `telegram_user_id` stored; password login is disabled until they set a password (future “link email” flow). Same session cookies as email/phone login.
 
 | Variable | Purpose |
 |----------|---------|

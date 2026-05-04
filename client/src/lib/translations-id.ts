@@ -69,6 +69,8 @@ export const translationsId = {
     telegramLegalRequired: "Centang kotak untuk menyetujui dokumen hukum, lalu gunakan tombol Telegram.",
     telegramAuthFailed: "Masuk dengan Telegram gagal",
     telegramSignIn: "Masuk dengan Telegram",
+    telegramUseWidgetBelow: "Gunakan tombol Telegram di bawah untuk menyelesaikan masuk.",
+    telegramHideWidget: "Sembunyikan widget",
   },
   home: {
     premiumPlatform: "Penganalisis roulette premium",

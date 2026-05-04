@@ -1,12 +1,12 @@
-import { useQuery } from "@tanstack/react-query";
-import { useMemo, useState } from "react";
-import { Link } from "wouter";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useEffect, useRef, useState } from "react";
+import { Link, useLocation } from "wouter";
 import { Loader2 } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n";
-
-const TELEGRAM_LEGAL_COOKIE = "st_tg_legal";
+import { apiRequest } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
 
 type TelegramConfigResponse = {
   configured: boolean;
@@ -14,18 +14,17 @@ type TelegramConfigResponse = {
   botId: string | null;
 };
 
-function buildTelegramOAuthUrl(botId: string, referralCode?: string): string {
-  const origin = window.location.origin;
-  const returnTo =
-    `${origin}/api/auth/telegram/callback` +
-    (referralCode && referralCode.length === 10 ? `?ref=${encodeURIComponent(referralCode)}` : "");
-  return `https://oauth.telegram.org/auth?bot_id=${encodeURIComponent(botId)}&origin=${encodeURIComponent(origin)}&return_to=${encodeURIComponent(returnTo)}&embed=0&request_access=write`;
-}
+type TelegramWidgetUser = {
+  id: number;
+  first_name?: string;
+  last_name?: string;
+  username?: string;
+  photo_url?: string;
+  auth_date: number;
+  hash: string;
+};
 
-function setTelegramLegalCookie() {
-  const secure = window.location.protocol === "https:" ? "; Secure" : "";
-  document.cookie = `${TELEGRAM_LEGAL_COOKIE}=1; Path=/; Max-Age=300; SameSite=Lax${secure}`;
-}
+type TelegramAuthGlobal = Record<string, ((user: TelegramWidgetUser) => void | Promise<void>) | undefined>;
 
 export type TelegramAuthBlockProps = {
   variant: "login" | "register";
@@ -36,7 +35,30 @@ export type TelegramAuthBlockProps = {
 
 export function TelegramAuthBlock({ variant, legalAccepted, referralCode }: TelegramAuthBlockProps) {
   const { t } = useI18n();
+  const { toast } = useToast();
+  const [, navigate] = useLocation();
+  const queryClient = useQueryClient();
+  const toastRef = useRef(toast);
+  const telegramFailTitleRef = useRef(t.auth.telegramAuthFailed);
+  toastRef.current = toast;
+  telegramFailTitleRef.current = t.auth.telegramAuthFailed;
   const [loginTelegramLegal, setLoginTelegramLegal] = useState(false);
+  const [widgetActive, setWidgetActive] = useState(false);
+  const [authPending, setAuthPending] = useState(false);
+  const widgetHostRef = useRef<HTMLDivElement>(null);
+  const scriptInjectedRef = useRef(false);
+  const callbackNameRef = useRef(`__stTelegramAuth_${Math.random().toString(36).slice(2, 12)}`);
+  const postExtrasRef = useRef({
+    acceptedLegal: false,
+    referralCode: "" as string | undefined,
+  });
+
+  const canProceed = variant === "register" ? !!legalAccepted : loginTelegramLegal;
+
+  postExtrasRef.current = {
+    acceptedLegal: canProceed,
+    referralCode: referralCode?.length === 10 ? referralCode : undefined,
+  };
 
   const { data: config, isLoading } = useQuery({
     queryKey: ["/api/auth/telegram-config"],
@@ -48,18 +70,68 @@ export function TelegramAuthBlock({ variant, legalAccepted, referralCode }: Tele
     staleTime: 60_000,
   });
 
-  const canProceed =
-    variant === "register" ? !!legalAccepted : loginTelegramLegal;
+  useEffect(() => {
+    if (!widgetActive || !config?.botUsername || !widgetHostRef.current) return;
 
-  const oauthUrl = useMemo(() => {
-    if (!config?.botId) return null;
-    return buildTelegramOAuthUrl(config.botId, referralCode);
-  }, [config?.botId, referralCode]);
+    const host = widgetHostRef.current;
+    const cbName = callbackNameRef.current;
 
-  const startTelegramOAuth = () => {
-    if (!oauthUrl || !canProceed) return;
-    setTelegramLegalCookie();
-    window.location.assign(oauthUrl);
+    if (scriptInjectedRef.current) return;
+    scriptInjectedRef.current = true;
+
+    const win = window as unknown as TelegramAuthGlobal;
+
+    const handler = async (user: TelegramWidgetUser) => {
+      const { acceptedLegal, referralCode: ref } = postExtrasRef.current;
+      setAuthPending(true);
+      try {
+        await apiRequest("POST", "/api/auth/telegram", {
+          id: user.id,
+          first_name: user.first_name,
+          last_name: user.last_name,
+          username: user.username,
+          photo_url: user.photo_url,
+          auth_date: user.auth_date,
+          hash: user.hash,
+          acceptedLegal,
+          referralCode: ref,
+        });
+        delete win[cbName];
+        queryClient.invalidateQueries({ queryKey: ["/api/auth/me"] });
+        navigate("/");
+      } catch (e) {
+        const msg = e instanceof Error ? e.message : String(e);
+        toastRef.current({
+          title: telegramFailTitleRef.current,
+          description: msg,
+          variant: "destructive",
+        });
+      } finally {
+        setAuthPending(false);
+      }
+    };
+
+    win[cbName] = handler;
+
+    const script = document.createElement("script");
+    script.src = "https://telegram.org/js/telegram-widget.js?22";
+    script.async = true;
+    script.setAttribute("data-telegram-login", config.botUsername);
+    script.setAttribute("data-size", "large");
+    script.setAttribute("data-onauth", cbName);
+    script.setAttribute("data-request-access", "write");
+    host.replaceChildren(script);
+
+    return () => {
+      host.replaceChildren();
+      delete (window as unknown as TelegramAuthGlobal)[cbName];
+      scriptInjectedRef.current = false;
+    };
+  }, [widgetActive, config?.botUsername, queryClient, navigate]);
+
+  const revealWidget = () => {
+    if (!canProceed || authPending) return;
+    setWidgetActive(true);
   };
 
   if (isLoading) {
@@ -70,7 +142,7 @@ export function TelegramAuthBlock({ variant, legalAccepted, referralCode }: Tele
     );
   }
 
-  if (!config?.configured || !config.botId) {
+  if (!config?.configured || !config.botUsername) {
     return null;
   }
 
@@ -111,16 +183,37 @@ export function TelegramAuthBlock({ variant, legalAccepted, referralCode }: Tele
         <p className="text-center text-[10px] text-muted-foreground">{t.auth.telegramLegalRequired}</p>
       ) : null}
 
-      <Button
-        type="button"
-        variant="secondary"
-        className="w-full"
-        disabled={!canProceed}
-        onClick={startTelegramOAuth}
-        data-testid="button-telegram-sign-in"
-      >
-        {t.auth.telegramSignIn}
-      </Button>
+      {!widgetActive ? (
+        <Button
+          type="button"
+          variant={canProceed ? "default" : "secondary"}
+          className="w-full"
+          disabled={!canProceed || authPending}
+          onClick={revealWidget}
+          data-testid="button-telegram-sign-in"
+        >
+          {t.auth.telegramSignIn}
+        </Button>
+      ) : (
+        <div className="space-y-2">
+          <p className="text-center text-[10px] text-muted-foreground">{t.auth.telegramUseWidgetBelow}</p>
+          <div ref={widgetHostRef} className="flex min-h-[44px] justify-center [&_iframe]:max-w-full" />
+          {authPending ? (
+            <div className="flex justify-center py-1 text-muted-foreground">
+              <Loader2 className="h-5 w-5 animate-spin" aria-hidden />
+            </div>
+          ) : null}
+          <button
+            type="button"
+            className="w-full text-center text-xs text-muted-foreground underline underline-offset-2 hover:text-foreground"
+            onClick={() => {
+              setWidgetActive(false);
+            }}
+          >
+            {t.auth.telegramHideWidget}
+          </button>
+        </div>
+      )}
     </div>
   );
 }
