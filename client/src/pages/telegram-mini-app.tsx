@@ -463,12 +463,22 @@ export default function TelegramMiniAppPage() {
             </Button>
           </div>
         ) : null}
-        <p className="text-center text-[10px] text-muted-foreground px-2">
-          <button type="button" className="underline" onClick={() => openExternal(`${origin}/payment`)}>
+        <p className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 px-3 text-center text-base font-display font-bold tracking-wide">
+          <button
+            type="button"
+            className="casino-gold-text underline decoration-amber-500/45 underline-offset-[5px] hover:opacity-90 active:opacity-80 py-1"
+            onClick={() => openExternal(`${origin}/payment`)}
+          >
             {t.topup.title}
           </button>
-          {" · "}
-          <button type="button" className="underline" onClick={() => openExternal(`${origin}/`)}>
+          <span className="text-amber-500/35 select-none" aria-hidden>
+            ·
+          </span>
+          <button
+            type="button"
+            className="casino-gold-text underline decoration-amber-500/45 underline-offset-[5px] hover:opacity-90 active:opacity-80 py-1"
+            onClick={() => openExternal(`${origin}/`)}
+          >
             {t.nav.home}
           </button>
         </p>
