@@ -90,8 +90,10 @@ import { setupAuth, requireAuth, requireAdmin } from "./auth";
 import {
   verifyTelegramWidgetAuth,
   telegramBotNumericIdFromToken,
+  type TelegramAuthIdentity,
   type TelegramWidgetAuthPayload,
 } from "./telegram-widget";
+import { verifyTelegramOidcIdToken } from "./telegram-oidc";
 import {
   registerSchema,
   loginSchema,
@@ -853,9 +855,9 @@ export async function registerRoutes(
     req: Request,
     res: Response,
     next: NextFunction,
-    payload: TelegramWidgetAuthPayload,
+    payload: TelegramAuthIdentity,
     ctx: {
-      /** For new accounts only: legal acceptance from the client (Telegram Login Widget + POST). */
+      /** For new accounts only: legal acceptance from the client (Telegram login + POST). */
       legalOkForNewUser: boolean;
       referralCode?: string | null;
     },
@@ -981,15 +983,49 @@ export async function registerRoutes(
     acceptedLegal: z.boolean().optional(),
   });
 
+  const telegramOidcBodySchema = z.object({
+    id_token: z.string().min(20),
+    referralCode: z.string().optional(),
+    acceptedLegal: z.boolean().optional(),
+  });
+
   app.post("/api/auth/telegram", async (req, res, next) => {
     try {
       const token = process.env.TELEGRAM_BOT_TOKEN?.trim();
       if (!token) {
         return res.status(503).json({ message: "Telegram login is not configured" });
       }
+      const botId = telegramBotNumericIdFromToken(token);
+      if (!botId) {
+        return res.status(503).json({ message: "Telegram login is not configured" });
+      }
+
+      const rawBody = req.body;
+      if (rawBody && typeof rawBody === "object" && typeof (rawBody as { id_token?: unknown }).id_token === "string") {
+        const body = telegramOidcBodySchema.parse(rawBody);
+        let identity: { telegramUserId: number; username: string | null };
+        try {
+          identity = await verifyTelegramOidcIdToken(body.id_token, botId);
+        } catch {
+          return res.status(401).json({ message: "Invalid Telegram session" });
+        }
+        const refRaw = typeof body.referralCode === "string" ? body.referralCode : "";
+        const refNorm = refRaw.trim().toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 10);
+        await performTelegramLogin(
+          req,
+          res,
+          next,
+          { id: identity.telegramUserId, username: identity.username },
+          {
+            legalOkForNewUser: body.acceptedLegal === true,
+            referralCode: refNorm.length === 10 ? refNorm : undefined,
+          },
+        );
+        return;
+      }
 
       const body = telegramAuthBodySchema.parse(req.body);
-      const payload: TelegramWidgetAuthPayload = {
+      const widgetPayload: TelegramWidgetAuthPayload = {
         id: body.id,
         first_name: body.first_name,
         last_name: body.last_name,
@@ -998,14 +1034,14 @@ export async function registerRoutes(
         auth_date: body.auth_date,
         hash: body.hash,
       };
-      if (!verifyTelegramWidgetAuth(payload, token)) {
+      if (!verifyTelegramWidgetAuth(widgetPayload, token)) {
         return res.status(401).json({ message: "Invalid Telegram auth data" });
       }
 
       const refRaw = typeof body.referralCode === "string" ? body.referralCode : "";
       const refNorm = refRaw.trim().toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 10);
 
-      await performTelegramLogin(req, res, next, payload, {
+      await performTelegramLogin(req, res, next, widgetPayload, {
         legalOkForNewUser: body.acceptedLegal === true,
         referralCode: refNorm.length === 10 ? refNorm : undefined,
       });

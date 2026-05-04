@@ -20,6 +20,12 @@ export type TelegramWidgetAuthPayload = {
   hash: string;
 };
 
+/** Minimal identity after verifying widget hash or OIDC `id_token`. */
+export type TelegramAuthIdentity = {
+  id: number;
+  username?: string | null;
+};
+
 function timingSafeEqualHex(a: string, b: string): boolean {
   const ab = Buffer.from(String(a).trim(), "hex");
   const bb = Buffer.from(String(b).trim(), "hex");

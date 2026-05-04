@@ -57,8 +57,8 @@ A fullstack web application for roulette strategy management. Users can purchase
 - `POST /api/auth/login` - login
 - `POST /api/auth/logout` - logout
 - `GET /api/auth/me` - current user
-- `GET /api/auth/telegram-config` - whether Telegram Login is configured, `botId`, and `botUsername` (for the [Login Widget](https://core.telegram.org/widgets/login) on `/auth`)
-- `POST /api/auth/telegram` - verify Telegram Login Widget payload, create session; **do not** use deprecated `oauth.telegram.org` redirect flows
+- `GET /api/auth/telegram-config` - whether Telegram Login is configured, `botId`, and `botUsername`
+- `POST /api/auth/telegram` - session from **OIDC** `{ id_token }` (browser uses `telegram-login.js` popup) or legacy widget hash payload
 - `GET /api/wallet` - user wallet
 - `POST /api/topups` - **disabled by default** (returns 403); legacy instant credit only if `ALLOW_UNSAFE_DIRECT_TOPUPS=true`. Use payment flows to add units.
 - `GET /api/topups` - top-up history
@@ -80,14 +80,16 @@ A fullstack web application for roulette strategy management. Users can purchase
 
 ### Telegram sign-in (optional)
 
-Uses the official **Telegram Login Widget** (`telegram.org/js/telegram-widget.js` with `data-onauth`) on `/auth`, then `POST /api/auth/telegram` — not the deprecated `oauth.telegram.org` redirect (that can show a blank “deprecated” page). New users get `telegram_user_id` stored; password login is disabled until they set a password (future “link email” flow). Same session cookies as email/phone login.
+The auth page loads **`telegram.org/js/telegram-login.js`** (OIDC `post_message` popup — see [Log In With Telegram](https://core.telegram.org/bots/telegram-login)). The legacy **iframe widget** (`telegram-widget.js` → `oauth.telegram.org/embed/...`) is what triggers Telegram’s blank **“deprecated”** screen; this app avoids that embed.
+
+New users get `telegram_user_id` stored; password login is disabled until they set a password (future “link email” flow). Same session cookies as email/phone login.
 
 | Variable | Purpose |
 |----------|---------|
-| `TELEGRAM_BOT_TOKEN` | Bot token from [@BotFather](https://t.me/BotFather). Required to verify widget signatures and (by default) resolve `@username` via `getMe`. |
-| `TELEGRAM_BOT_USERNAME` | Optional. If the server cannot reach `api.telegram.org`, set the bot username here (without `@`) so the widget still loads. |
+| `TELEGRAM_BOT_TOKEN` | Bot token from [@BotFather](https://t.me/BotFather). Required to verify `id_token` (JWKS) and legacy widget HMAC; also used for `getMe` to resolve `botUsername`. |
+| `TELEGRAM_BOT_USERNAME` | Optional. If the server cannot reach `api.telegram.org`, set the bot username here (without `@`). |
 
-**Your steps:** create a bot → copy the token → in BotFather use **/setdomain** (or the bot’s “Domain” setting for the Login Widget) and set your **production site origin** (e.g. `spin-strategy.io`). Put `TELEGRAM_BOT_TOKEN` in the server environment and redeploy. Without the token, the Telegram block is hidden on the auth page.
+**Your steps:** create a bot → copy the token → in [@BotFather](https://t.me/botfather) open **Bot Settings → Web Login**, add **Allowed URLs** for every origin **and path** users use for `/auth` (the Telegram script sets `redirect_uri` to `origin` + `pathname`, e.g. `https://your-domain.com/auth`). Put `TELEGRAM_BOT_TOKEN` in the server environment and redeploy. Without the token, the Telegram block is hidden on the auth page.
 
 ### Esmartlink (card payments, Pakar Digital)
 
