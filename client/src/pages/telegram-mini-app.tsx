@@ -15,6 +15,7 @@ import {
   normalizeRouletteRecommendedNumbers,
   getBetSize,
   getMaxBetStepForRecommendedCount,
+  getNumberColor,
 } from "@shared/schema";
 import type { GameSession, GameStep, StrategyPurchase, StrategyVersion } from "@shared/schema";
 import { playChipsSound } from "@/lib/sounds";
@@ -45,6 +46,21 @@ function recommendedForUi(session: ActiveSession): number[] {
   }
   const cap = coerceStrategyRecommendedCount(session.recommendedCount);
   return normalizeRouletteRecommendedNumbers(session.recommendedNumbers, cap);
+}
+
+/** Classic casino-style chip: color by roulette sector + project classic UI font (lining figures). */
+function RecommendedNumberChip({ num }: { num: number }) {
+  const color = getNumberColor(num);
+  const bg =
+    color === "red" ? "bg-red-700" : color === "black" ? "bg-gray-900 dark:bg-gray-800" : "bg-green-700";
+  return (
+    <span
+      translate="no"
+      className={`inline-flex h-10 min-w-10 shrink-0 items-center justify-center rounded-full px-2 font-classic text-base font-bold tabular-nums lining-nums tracking-normal text-white ${bg}`}
+    >
+      {num}
+    </span>
+  );
 }
 
 function openExternal(url: string) {
@@ -328,14 +344,9 @@ export default function TelegramMiniAppPage() {
             <CardContent className="space-y-3">
               <div>
                 <p className="text-xs text-muted-foreground mb-1">{t.play.recommendedNumbers}</p>
-                <div className="flex flex-wrap gap-1">
-                  {recommendedForUi(activeSession).map((n) => (
-                    <span
-                      key={n}
-                      className="inline-flex h-8 min-w-8 items-center justify-center rounded-md border border-primary/30 bg-primary/10 px-1.5 font-serif text-sm font-semibold tabular-nums tracking-normal"
-                    >
-                      {n}
-                    </span>
+                <div className="flex flex-wrap gap-2">
+                  {recommendedForUi(activeSession).map((n, i) => (
+                    <RecommendedNumberChip key={`${i}-${n}`} num={n} />
                   ))}
                 </div>
               </div>
