@@ -8,6 +8,18 @@ export class TelegramInitDataVerifyError extends Error {
   }
 }
 
+/** Works after esbuild minify / duplicate-module edge cases where `instanceof` fails. */
+export function isTelegramInitDataVerifyError(e: unknown): e is TelegramInitDataVerifyError {
+  if (e instanceof TelegramInitDataVerifyError) return true;
+  if (!e || typeof e !== "object") return false;
+  const rec = e as Record<string, unknown>;
+  return (
+    rec.name === "TelegramInitDataVerifyError" &&
+    typeof rec.code === "string" &&
+    isInitDataVerifyCode(rec.code)
+  );
+}
+
 export type TelegramInitDataVerifyCode =
   | "missing_bot_token"
   | "missing_hash"
@@ -17,6 +29,21 @@ export type TelegramInitDataVerifyCode =
   | "missing_user"
   | "invalid_user_json"
   | "invalid_user_id";
+
+const INIT_DATA_VERIFY_CODES: readonly TelegramInitDataVerifyCode[] = [
+  "missing_bot_token",
+  "missing_hash",
+  "invalid_init_data_hash",
+  "invalid_auth_date",
+  "init_data_expired",
+  "missing_user",
+  "invalid_user_json",
+  "invalid_user_id",
+];
+
+function isInitDataVerifyCode(s: string): s is TelegramInitDataVerifyCode {
+  return (INIT_DATA_VERIFY_CODES as readonly string[]).includes(s);
+}
 
 /** User-visible (and loggable) hint; keep in English so logs and API stay consistent. */
 export function clientMessageForTelegramInitDataError(code: TelegramInitDataVerifyCode): string {
@@ -97,8 +124,18 @@ export function verifyTelegramWebAppInitData(
   const dataCheckString = lines.join("\n");
 
   const secretKey = crypto.createHmac("sha256", Buffer.from("WebAppData", "utf8")).update(token, "utf8").digest();
-  const calculatedHex = crypto.createHmac("sha256", secretKey).update(dataCheckString, "utf8").digest("hex");
-  if (!timingSafeEqualHex(calculatedHex, hash)) {
+  const calcHex = (checkString: string) =>
+    crypto.createHmac("sha256", secretKey).update(checkString, "utf8").digest("hex");
+
+  let hashOk = timingSafeEqualHex(calcHex(dataCheckString), hash);
+  /* Some builds omit `signature` from the HMAC payload; accept that variant if the full string fails. */
+  if (!hashOk && lines.some((l) => l.startsWith("signature="))) {
+    const legacy = lines.filter((l) => !l.startsWith("signature="));
+    legacy.sort();
+    hashOk = timingSafeEqualHex(calcHex(legacy.join("\n")), hash);
+  }
+
+  if (!hashOk) {
     throw new TelegramInitDataVerifyError("invalid_init_data_hash");
   }
 
@@ -112,15 +149,29 @@ export function verifyTelegramWebAppInitData(
 
   const userJson = params.get("user");
   if (!userJson || !userJson.trim()) throw new TelegramInitDataVerifyError("missing_user");
-  let user: TelegramInitDataUser;
+  let parsed: Record<string, unknown>;
   try {
-    user = JSON.parse(userJson) as TelegramInitDataUser;
+    parsed = JSON.parse(userJson) as Record<string, unknown>;
   } catch {
     throw new TelegramInitDataVerifyError("invalid_user_json");
   }
-  if (!user || typeof user.id !== "number" || !Number.isFinite(user.id) || user.id < 1) {
+  const rawId = parsed.id;
+  let telegramUserId: number;
+  if (typeof rawId === "number" && Number.isFinite(rawId)) {
+    telegramUserId = rawId;
+  } else if (typeof rawId === "string" && /^\d+$/.test(rawId)) {
+    telegramUserId = Number(rawId);
+  } else {
     throw new TelegramInitDataVerifyError("invalid_user_id");
   }
+  if (!Number.isFinite(telegramUserId) || telegramUserId < 1) {
+    throw new TelegramInitDataVerifyError("invalid_user_id");
+  }
+
+  const user: TelegramInitDataUser = {
+    ...(parsed as Omit<TelegramInitDataUser, "id">),
+    id: telegramUserId,
+  };
 
   return { authDate, user };
 }

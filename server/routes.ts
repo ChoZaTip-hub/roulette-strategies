@@ -96,9 +96,10 @@ import {
 import { verifyTelegramOidcIdToken } from "./telegram-oidc";
 import {
   verifyTelegramWebAppInitData,
-  TelegramInitDataVerifyError,
   clientMessageForTelegramInitDataError,
+  isTelegramInitDataVerifyError,
 } from "./telegram-init-data";
+import type { TelegramInitDataVerifyCode } from "./telegram-init-data";
 import {
   registerSchema,
   loginSchema,
@@ -1018,15 +1019,19 @@ export async function registerRoutes(
       try {
         verified = verifyTelegramWebAppInitData(body.initData, token, { maxAgeSeconds: 86400 });
       } catch (e) {
-        if (e instanceof TelegramInitDataVerifyError) {
-          console.warn("[auth/telegram-miniapp] initData verify failed:", e.code);
+        if (isTelegramInitDataVerifyError(e)) {
+          const code = (e as { code: TelegramInitDataVerifyCode }).code;
+          console.warn("[auth/telegram-miniapp] initData verify failed:", code);
           return res.status(401).json({
-            message: clientMessageForTelegramInitDataError(e.code),
-            code: e.code,
+            message: clientMessageForTelegramInitDataError(code),
+            code,
           });
         }
         console.warn("[auth/telegram-miniapp] initData verify unexpected error:", e);
-        return res.status(401).json({ message: "Invalid Telegram init data", code: "unknown" });
+        return res.status(401).json({
+          message: "Invalid Telegram init data (server verify). Check server logs.",
+          code: "unknown",
+        });
       }
       const { user } = verified;
       const refRaw = typeof body.referralCode === "string" ? body.referralCode : "";

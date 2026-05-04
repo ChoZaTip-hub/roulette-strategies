@@ -63,4 +63,25 @@ params2.set("hash", hash2);
 const v2 = verifyTelegramWebAppInitData(params2.toString(), botToken, { maxAgeSeconds: 3600 });
 if (v2.user.id !== userObj.id) throw new Error("with-signature: user id mismatch");
 
+// Legacy: hash computed only over fields except hash AND signature (signature still present in query).
+const sigVal = "legacy_sig_payload";
+const pairsLegacy: Record<string, string> = {
+  auth_date: String(authDate),
+  query_id: queryId + "leg",
+  signature: sigVal,
+  user: JSON.stringify(userObj),
+};
+const legacyLines = ["auth_date", "query_id", "user"]
+  .map((k) => `${k}=${pairsLegacy[k]}`)
+  .sort();
+const hashLeg = crypto
+  .createHmac("sha256", secretKey)
+  .update(legacyLines.join("\n"), "utf8")
+  .digest("hex");
+const paramsLeg = new URLSearchParams();
+for (const k of Object.keys(pairsLegacy)) paramsLeg.set(k, pairsLegacy[k]);
+paramsLeg.set("hash", hashLeg);
+const vLeg = verifyTelegramWebAppInitData(paramsLeg.toString(), botToken, { maxAgeSeconds: 3600 });
+if (vLeg.user.id !== userObj.id) throw new Error("legacy dual-hash: user id mismatch");
+
 console.log("telegram-init-data selftest: OK");
