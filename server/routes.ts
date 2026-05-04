@@ -94,6 +94,7 @@ import {
   type TelegramWidgetAuthPayload,
 } from "./telegram-widget";
 import { verifyTelegramOidcIdToken } from "./telegram-oidc";
+import { verifyTelegramWebAppInitData } from "./telegram-init-data";
 import {
   registerSchema,
   loginSchema,
@@ -987,6 +988,47 @@ export async function registerRoutes(
     id_token: z.string().min(20),
     referralCode: z.string().optional(),
     acceptedLegal: z.boolean().optional(),
+  });
+
+  const telegramMiniAppAuthLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    max: 60,
+    standardHeaders: true,
+    legacyHeaders: false,
+  });
+
+  const telegramMiniAppBodySchema = z.object({
+    initData: z.string().min(1).max(50_000),
+    referralCode: z.string().optional(),
+    acceptedLegal: z.boolean().optional(),
+  });
+
+  app.post("/api/auth/telegram-miniapp", telegramMiniAppAuthLimiter, async (req, res, next) => {
+    try {
+      const token = process.env.TELEGRAM_BOT_TOKEN?.trim();
+      if (!token) {
+        return res.status(503).json({ message: "Telegram login is not configured" });
+      }
+      const body = telegramMiniAppBodySchema.parse(req.body);
+      let verified;
+      try {
+        verified = verifyTelegramWebAppInitData(body.initData, token, { maxAgeSeconds: 86400 });
+      } catch {
+        return res.status(401).json({ message: "Invalid Telegram init data" });
+      }
+      const { user } = verified;
+      const refRaw = typeof body.referralCode === "string" ? body.referralCode : "";
+      const refNorm = refRaw.trim().toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 10);
+      await performTelegramLogin(req, res, next, { id: user.id, username: user.username ?? null }, {
+        legalOkForNewUser: body.acceptedLegal === true,
+        referralCode: refNorm.length === 10 ? refNorm : undefined,
+      });
+    } catch (err: any) {
+      if (err instanceof z.ZodError) {
+        return res.status(400).json({ message: err.errors[0]?.message ?? "Invalid request" });
+      }
+      next(err);
+    }
   });
 
   app.post("/api/auth/telegram", async (req, res, next) => {

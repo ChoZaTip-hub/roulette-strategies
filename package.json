@@ -11,6 +11,7 @@
     "build": "node node_modules/tsx/dist/cli.mjs script/build.ts",
     "start": "NODE_ENV=production node dist/index.cjs",
     "check": "node ./node_modules/typescript/lib/tsc.js",
+    "test:telegram-init": "node node_modules/tsx/dist/cli.mjs script/telegram-init-data-selftest.ts",
     "db:push": "node node_modules/drizzle-kit/bin.cjs push",
     "db:migrate": "node script/run-migration.js",
     "db:apply-referrals": "node node_modules/tsx/dist/cli.mjs script/apply-referral-schema.ts"

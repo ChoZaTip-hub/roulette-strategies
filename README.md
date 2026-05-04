@@ -59,6 +59,7 @@ A fullstack web application for roulette strategy management. Users can purchase
 - `GET /api/auth/me` - current user
 - `GET /api/auth/telegram-config` - whether Telegram Login is configured, `botId`, and `botUsername`
 - `POST /api/auth/telegram` - session from **OIDC** `{ id_token }` (browser uses `telegram-login.js` popup) or legacy widget hash payload
+- `POST /api/auth/telegram-miniapp` - session from Mini App `initData` (HMAC validated per [Web Apps](https://core.telegram.org/bots/webapps#validating-data-received-via-the-mini-app)); body `{ initData, acceptedLegal?, referralCode? }`, rate-limited
 - `GET /api/wallet` - user wallet
 - `POST /api/topups` - **disabled by default** (returns 403); legacy instant credit only if `ALLOW_UNSAFE_DIRECT_TOPUPS=true`. Use payment flows to add units.
 - `GET /api/topups` - top-up history
