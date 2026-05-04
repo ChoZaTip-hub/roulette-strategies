@@ -426,6 +426,7 @@ export const translationsId = {
     noUsersYet: "Belum ada pengguna terdaftar.",
     onlineNow: "Online sekarang",
     onlineWindow: (seconds: number) => `${seconds} dtk terakhir`,
+    telegramLoginById: (id: string) => `Telegram · ${id}`,
     blockDialogTitle: "Blokir pengguna",
     blockDialogHint: "Pilih durasi blokir:",
     durationLabel: "Durasi",

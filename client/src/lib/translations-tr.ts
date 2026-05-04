@@ -426,6 +426,7 @@ export const translationsTr = {
     noUsersYet: "Henüz kayıtlı kullanıcı yok.",
     onlineNow: "Şu an çevrimiçi",
     onlineWindow: (seconds: number) => `Son ${seconds} sn`,
+    telegramLoginById: (id: string) => `Telegram · ${id}`,
     blockDialogTitle: "Kullanıcıyı engelle",
     blockDialogHint: "Engel süresini seçin:",
     durationLabel: "Süre",

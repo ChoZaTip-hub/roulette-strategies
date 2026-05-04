@@ -91,14 +91,24 @@ function isBlocked(u: AdminUser): boolean {
   return !!(u.blockedUntil && new Date(u.blockedUntil) > new Date());
 }
 
-function formatUserDialogLabel(u: { email?: string | null; phone?: string | null }): string {
+function formatAdminUserContactLine(u: AdminUser, t: TranslationKeys): string {
   const e = u.email?.trim();
   const p = u.phone?.trim();
   if (e && p) return `${e} · ${p}`;
-  return e || p || "";
+  if (e) return e;
+  if (p) return p;
+  const un = u.telegramUsername?.trim();
+  if (un) return un.startsWith("@") ? un : `@${un}`;
+  const tid = u.telegramUserId?.trim();
+  if (tid) return t.adminUsers.telegramLoginById(tid);
+  return "";
 }
 
-function UserContactHeading({ u }: { u: AdminUser }) {
+function formatUserDialogLabel(u: AdminUser, t: TranslationKeys): string {
+  return formatAdminUserContactLine(u, t);
+}
+
+function UserContactHeading({ u, t }: { u: AdminUser; t: TranslationKeys }) {
   const e = u.email?.trim();
   const p = u.phone?.trim();
   if (e && p) {
@@ -116,9 +126,17 @@ function UserContactHeading({ u }: { u: AdminUser }) {
       </div>
     );
   }
+  const line = formatAdminUserContactLine(u, t);
+  if (line) {
+    return (
+      <span className="font-medium wrap-break-word" data-testid={`text-user-contact-${u.id}`}>
+        {line}
+      </span>
+    );
+  }
   return (
-    <span className="font-medium wrap-break-word" data-testid={`text-user-email-${u.id}`}>
-      {e || p || ""}
+    <span className="text-muted-foreground text-sm" data-testid={`text-user-contact-${u.id}`}>
+      —
     </span>
   );
 }
@@ -390,7 +408,7 @@ export default function AdminUsers() {
                 <div className="flex flex-wrap items-center justify-between gap-4">
                   <div>
                     <div className="flex items-center gap-2 mb-1 flex-wrap">
-                      <UserContactHeading u={u} />
+                      <UserContactHeading u={u} t={t} />
                       <Badge variant={u.role === "ADMIN" ? "default" : "secondary"}>
                         {u.role}
                       </Badge>
@@ -550,7 +568,7 @@ export default function AdminUsers() {
         <DialogContent>
           <DialogHeader>
             <DialogTitle>
-              {t.adminUsers.addUnitsTo} {topupDialog ? formatUserDialogLabel(topupDialog) : ""}
+              {t.adminUsers.addUnitsTo} {topupDialog ? formatUserDialogLabel(topupDialog, t) : ""}
             </DialogTitle>
           </DialogHeader>
           <div className="space-y-4">
@@ -597,7 +615,7 @@ export default function AdminUsers() {
         <DialogContent>
           <DialogHeader>
             <DialogTitle>
-              {t.adminUsers.deductUnitsFrom} {deductDialog ? formatUserDialogLabel(deductDialog) : ""}
+              {t.adminUsers.deductUnitsFrom} {deductDialog ? formatUserDialogLabel(deductDialog, t) : ""}
             </DialogTitle>
           </DialogHeader>
           <div className="space-y-4">
@@ -650,7 +668,7 @@ export default function AdminUsers() {
           <div className="space-y-4">
             {blockDialog && (
               <p className="text-sm text-muted-foreground">
-                {formatUserDialogLabel(blockDialog)} — {t.adminUsers.blockDialogHint}
+                {formatUserDialogLabel(blockDialog, t)} — {t.adminUsers.blockDialogHint}
               </p>
             )}
             <div className="space-y-2">
@@ -703,7 +721,7 @@ export default function AdminUsers() {
         >
           <DialogHeader className="shrink-0 space-y-0 text-left">
             <DialogTitle>
-              {t.adminUsers.purchaseHistoryTitle} — {statsUser ? formatUserDialogLabel(statsUser) : ""}
+              {t.adminUsers.purchaseHistoryTitle} — {statsUser ? formatUserDialogLabel(statsUser, t) : ""}
             </DialogTitle>
           </DialogHeader>
           <div className="min-h-0 flex-1 overflow-y-auto overscroll-y-contain pr-1">
@@ -804,7 +822,7 @@ export default function AdminUsers() {
             {playDetails && (
               <DialogDescription className="text-sm text-muted-foreground">
                 {playDetails.strategyName}
-                {statsUser ? ` — ${formatUserDialogLabel(statsUser)}` : ""}
+                {statsUser ? ` — ${formatUserDialogLabel(statsUser, t)}` : ""}
               </DialogDescription>
             )}
           </DialogHeader>
@@ -922,7 +940,7 @@ export default function AdminUsers() {
         >
           <DialogHeader className="shrink-0 space-y-0 text-left">
             <DialogTitle>
-              {t.adminUsers.strategyManagementTitle} — {manageUser ? formatUserDialogLabel(manageUser) : ""}
+              {t.adminUsers.strategyManagementTitle} — {manageUser ? formatUserDialogLabel(manageUser, t) : ""}
             </DialogTitle>
           </DialogHeader>
           <div className="min-h-0 flex-1 overflow-y-auto overscroll-y-contain pr-1">
