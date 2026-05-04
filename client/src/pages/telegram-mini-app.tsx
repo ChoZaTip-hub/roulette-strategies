@@ -298,7 +298,7 @@ export default function TelegramMiniAppPage() {
                   {recommendedForUi(activeSession).map((n) => (
                     <span
                       key={n}
-                      className="inline-flex h-8 min-w-8 items-center justify-center rounded-md border border-primary/30 bg-primary/10 px-1.5 text-xs font-semibold"
+                      className="inline-flex h-8 min-w-8 items-center justify-center rounded-md border border-primary/30 bg-primary/10 px-1.5 font-serif text-sm font-semibold tabular-nums tracking-normal"
                     >
                       {n}
                     </span>
@@ -314,7 +314,7 @@ export default function TelegramMiniAppPage() {
                       type="button"
                       variant="secondary"
                       size="sm"
-                      className="h-9 min-w-0 px-0 text-xs"
+                      className="h-9 min-w-0 px-0 font-serif text-sm font-semibold tabular-nums normal-case tracking-normal"
                       disabled={inputMutation.isPending}
                       onClick={() => inputMutation.mutate(n)}
                     >

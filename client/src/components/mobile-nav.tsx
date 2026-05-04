@@ -82,6 +82,7 @@ export function MobileHamburgerMenu() {
     { title: t.nav.users, url: "/admin/users", icon: Users },
     { title: t.nav.referrals, url: "/admin/referrals", icon: UserPlus },
     { title: t.nav.finances, url: "/admin/finances", icon: BadgeDollarSign },
+    { title: t.nav.reviews, url: "/admin/reviews", icon: MessageSquare },
     { title: t.nav.settings, url: "/admin/settings", icon: Settings },
   ];
   const adminAccountItems = clientItems.filter(

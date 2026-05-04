@@ -15,6 +15,7 @@ export const translationsId = {
     finances: "Keuangan",
     users: "Pengguna",
     referrals: "Referral",
+    reviews: "Ulasan",
     admin: "Admin",
     account: "Akun",
     logOut: "Keluar",

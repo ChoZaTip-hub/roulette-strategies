@@ -15,6 +15,7 @@ export const translationsTr = {
     finances: "Finans",
     users: "Kullanıcılar",
     referrals: "Referanslar",
+    reviews: "Yorumlar",
     admin: "Yönetim",
     account: "Hesap",
     logOut: "Çıkış",

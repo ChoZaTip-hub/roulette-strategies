@@ -52,6 +52,7 @@ export default function AdminReviews() {
       visible: "Виден на сайте",
       hidden: "Скрыт",
       saved: "Сохранено",
+      replySent: "Ответ отправлен",
       deleted: "Удалено",
       error: "Не удалось выполнить действие",
     };
@@ -70,6 +71,7 @@ export default function AdminReviews() {
       visible: "Visible",
       hidden: "Hidden",
       saved: "Saved",
+      replySent: "Reply sent",
       deleted: "Deleted",
       error: "Action failed",
     };
@@ -101,10 +103,15 @@ export default function AdminReviews() {
       const res = await apiRequest("PATCH", `/api/admin/reviews/${payload.id}`, payload);
       return res.json();
     },
-    onSuccess: () => {
+    onSuccess: (_data, variables) => {
       queryClient.invalidateQueries({ queryKey: ["/api/admin/reviews"] });
       queryClient.invalidateQueries({ queryKey: ["/api/reviews"] });
-      toast({ title: copy.saved });
+      queryClient.invalidateQueries({ queryKey: ["/api/reviews/me"] });
+      const hasReplyKey = Object.prototype.hasOwnProperty.call(variables, "adminReply");
+      const replyText =
+        hasReplyKey && typeof variables.adminReply === "string" ? variables.adminReply.trim() : "";
+      const isNonEmptyReply = hasReplyKey && replyText.length > 0;
+      toast({ title: isNonEmptyReply ? copy.replySent : copy.saved });
     },
     onError: () => {
       toast({ title: copy.error, variant: "destructive" });

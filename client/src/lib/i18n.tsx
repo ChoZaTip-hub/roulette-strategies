@@ -29,6 +29,8 @@ export type TranslationKeys = {
     finances: string;
     users: string;
     referrals: string;
+    /** Admin: site user reviews moderation */
+    reviews: string;
     admin: string;
     account: string;
     logOut: string;
@@ -629,6 +631,7 @@ const en: TranslationKeys = {
     finances: "Finances",
     users: "Users",
     referrals: "Referrals",
+    reviews: "Reviews",
     admin: "Admin",
     account: "Account",
     logOut: "Log Out",
@@ -1213,6 +1216,7 @@ const ru: TranslationKeys = {
     finances: "Финансы",
     users: "Пользователи",
     referrals: "Рефералы",
+    reviews: "Отзывы",
     admin: "Админ",
     account: "Аккаунт",
     logOut: "Выйти",
@@ -1799,6 +1803,7 @@ const es: TranslationKeys = {
     finances: "Finanzas",
     users: "Usuarios",
     referrals: "Referidos",
+    reviews: "Reseñas",
     admin: "Admin",
     account: "Cuenta",
     logOut: "Cerrar sesión",
@@ -2372,7 +2377,7 @@ const es: TranslationKeys = {
 };
 
 const fr: TranslationKeys = {
-  nav: { home: "Accueil", dashboard: "Tableau de bord", strategies: "Stratégies", tariffs: "Tarifs", tables: "Tables", play: "Utiliser", topUp: "Recharger", settings: "Paramètres", finances: "Finances", users: "Utilisateurs", referrals: "Parrainage", admin: "Admin", account: "Compte", logOut: "Déconnexion", premium: "Premium" },
+  nav: { home: "Accueil", dashboard: "Tableau de bord", strategies: "Stratégies", tariffs: "Tarifs", tables: "Tables", play: "Utiliser", topUp: "Recharger", settings: "Paramètres", finances: "Finances", users: "Utilisateurs", referrals: "Parrainage", reviews: "Avis", admin: "Admin", account: "Compte", logOut: "Déconnexion", premium: "Premium" },
   billing: {
     unitUsdParity:
       "1 unité = 1 USD. Le paiement s’affiche en dollars ; le même montant est crédité en unités sur votre solde.",
@@ -2418,7 +2423,7 @@ const fr: TranslationKeys = {
 };
 
 const de: TranslationKeys = {
-  nav: { home: "Startseite", dashboard: "Dashboard", strategies: "Strategien", tariffs: "Preise", tables: "Tabellen", play: "Nutzen", topUp: "Aufladen", settings: "Einstellungen", finances: "Finanzen", users: "Benutzer", referrals: "Empfehlungen", admin: "Admin", account: "Konto", logOut: "Abmelden", premium: "Premium" },
+  nav: { home: "Startseite", dashboard: "Dashboard", strategies: "Strategien", tariffs: "Preise", tables: "Tabellen", play: "Nutzen", topUp: "Aufladen", settings: "Einstellungen", finances: "Finanzen", users: "Benutzer", referrals: "Empfehlungen", reviews: "Bewertungen", admin: "Admin", account: "Konto", logOut: "Abmelden", premium: "Premium" },
   billing: {
     unitUsdParity:
       "1 Einheit = 1 USD. An der Kasse siehst du US-Dollar; derselbe Betrag wird als Einheiten gutgeschrieben.",
@@ -2463,7 +2468,7 @@ const de: TranslationKeys = {
 };
 
 const pt: TranslationKeys = {
-  nav: { home: "Início", dashboard: "Painel", strategies: "Estratégias", tariffs: "Preços", tables: "Tabelas", play: "Usar", topUp: "Recarregar", settings: "Configurações", finances: "Finanças", users: "Usuários", referrals: "Indicações", admin: "Admin", account: "Conta", logOut: "Sair", premium: "Premium" },
+  nav: { home: "Início", dashboard: "Painel", strategies: "Estratégias", tariffs: "Preços", tables: "Tabelas", play: "Usar", topUp: "Recarregar", settings: "Configurações", finances: "Finanças", users: "Usuários", referrals: "Indicações", reviews: "Avaliações", admin: "Admin", account: "Conta", logOut: "Sair", premium: "Premium" },
   billing: {
     unitUsdParity:
       "1 unidade = 1 USD. No pagamento o valor aparece em dólares; o mesmo valor é creditado em unidades no saldo.",
@@ -2508,7 +2513,7 @@ const pt: TranslationKeys = {
 };
 
 const zh: TranslationKeys = {
-  nav: { home: "首页", dashboard: "控制面板", strategies: "策略", tariffs: "价格", tables: "表格", play: "使用", topUp: "充值", settings: "设置", finances: "财务", users: "用户", referrals: "推荐管理", admin: "管理员", account: "账户", logOut: "退出", premium: "高级" },
+  nav: { home: "首页", dashboard: "控制面板", strategies: "策略", tariffs: "价格", tables: "表格", play: "使用", topUp: "充值", settings: "设置", finances: "财务", users: "用户", referrals: "推荐管理", reviews: "评价", admin: "管理员", account: "账户", logOut: "退出", premium: "高级" },
   billing: {
     unitUsdParity: "1 单位 = 1 美元（USD）。支付页以美元显示；余额按相同数额记入单位。",
     unitIdrParity: "1 单位 = 18200 IDR：支付页以 IDR 显示；余额按相同单位数量记入。",

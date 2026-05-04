@@ -23,6 +23,7 @@ type OwnReview = {
   id: number;
   rating: number;
   comment: string;
+  adminReply?: string | null;
 } | null;
 
 const reviewsCopyByLang: Record<
@@ -39,6 +40,10 @@ const reviewsCopyByLang: Record<
     noReviews: string;
     sent: string;
     sendError: string;
+    /** Label above official reply to a review (brand). */
+    brandReply: string;
+    /** Shown above the form while the review awaits an official reply; hidden once `adminReply` is set. */
+    thanksPendingFeedback: string;
   }
 > = {
   en: {
@@ -53,6 +58,8 @@ const reviewsCopyByLang: Record<
     noReviews: "No reviews yet.",
     sent: "Your review has been sent",
     sendError: "Failed to send review",
+    brandReply: "SPIN STRATEGY",
+    thanksPendingFeedback: "Thank you for rating our work!",
   },
   ru: {
     title: "Отзывы пользователей",
@@ -66,6 +73,8 @@ const reviewsCopyByLang: Record<
     noReviews: "Пока нет отзывов.",
     sent: "Отзыв отправлен",
     sendError: "Не удалось отправить отзыв",
+    brandReply: "SPIN STRATEGY",
+    thanksPendingFeedback: "Спасибо за Вашу оценку нашей работы!",
   },
   es: {
     title: "Reseñas",
@@ -79,6 +88,8 @@ const reviewsCopyByLang: Record<
     noReviews: "Aún no hay reseñas.",
     sent: "Reseña enviada",
     sendError: "No se pudo enviar la reseña",
+    brandReply: "SPIN STRATEGY",
+    thanksPendingFeedback: "¡Gracias por valorar nuestro trabajo!",
   },
   fr: {
     title: "Avis des utilisateurs",
@@ -92,6 +103,8 @@ const reviewsCopyByLang: Record<
     noReviews: "Aucun avis pour le moment.",
     sent: "Avis envoyé",
     sendError: "Impossible d'envoyer l'avis",
+    brandReply: "SPIN STRATEGY",
+    thanksPendingFeedback: "Merci d'avoir évalué notre travail !",
   },
   de: {
     title: "Nutzerbewertungen",
@@ -105,6 +118,8 @@ const reviewsCopyByLang: Record<
     noReviews: "Noch keine Bewertungen.",
     sent: "Bewertung gesendet",
     sendError: "Bewertung konnte nicht gesendet werden",
+    brandReply: "SPIN STRATEGY",
+    thanksPendingFeedback: "Vielen Dank für Ihre Bewertung unserer Arbeit!",
   },
   pt: {
     title: "Avaliações",
@@ -118,6 +133,8 @@ const reviewsCopyByLang: Record<
     noReviews: "Ainda não há avaliações.",
     sent: "Avaliação enviada",
     sendError: "Não foi possível enviar a avaliação",
+    brandReply: "SPIN STRATEGY",
+    thanksPendingFeedback: "Obrigado por avaliar o nosso trabalho!",
   },
   zh: {
     title: "用户评价",
@@ -131,6 +148,8 @@ const reviewsCopyByLang: Record<
     noReviews: "暂无评价。",
     sent: "评价已提交",
     sendError: "无法提交评价",
+    brandReply: "SPIN STRATEGY",
+    thanksPendingFeedback: "感谢您对我们工作的评价！",
   },
   id: {
     title: "Ulasan Pengguna",
@@ -144,6 +163,8 @@ const reviewsCopyByLang: Record<
     noReviews: "Belum ada ulasan.",
     sent: "Ulasan terkirim",
     sendError: "Gagal mengirim ulasan",
+    brandReply: "SPIN STRATEGY",
+    thanksPendingFeedback: "Terima kasih atas penilaian Anda atas pekerjaan kami!",
   },
   tr: {
     title: "Kullanıcı Yorumları",
@@ -157,6 +178,8 @@ const reviewsCopyByLang: Record<
     noReviews: "Henüz yorum yok.",
     sent: "Yorumunuz gönderildi",
     sendError: "Yorum gönderilemedi",
+    brandReply: "SPIN STRATEGY",
+    thanksPendingFeedback: "Çalışmamızı değerlendirdiğiniz için teşekkürler!",
   },
 };
 
@@ -247,7 +270,9 @@ export function HomeUserReviewsSection() {
                       <p className="text-sm leading-relaxed text-foreground/95">{review.comment}</p>
                       {review.adminReply ? (
                         <div className="mt-2 rounded-md border border-amber-500/25 bg-amber-500/8 p-2">
-                          <p className="text-[11px] text-amber-300/90 uppercase tracking-wide">Site reply</p>
+                          <p className="text-[11px] text-amber-300/90 font-semibold uppercase tracking-wide">
+                            {reviewsCopy.brandReply}
+                          </p>
                           <p className="text-sm leading-relaxed text-foreground/90">{review.adminReply}</p>
                         </div>
                       ) : null}
@@ -269,6 +294,17 @@ export function HomeUserReviewsSection() {
                     saveReviewMutation.mutate();
                   }}
                 >
+                  {ownReview?.adminReply?.trim() ? (
+                    <div className="rounded-md border border-amber-500/25 bg-amber-500/8 p-3 mb-1">
+                      <p className="text-[11px] text-amber-300/90 font-semibold uppercase tracking-wide">
+                        {reviewsCopy.brandReply}
+                      </p>
+                      <p className="text-sm leading-relaxed text-foreground/90 mt-1">{ownReview.adminReply}</p>
+                    </div>
+                  ) : null}
+                  {ownReview && !ownReview.adminReply?.trim() ? (
+                    <p className="text-sm text-muted-foreground leading-snug">{reviewsCopy.thanksPendingFeedback}</p>
+                  ) : null}
                   <div className="space-y-2">
                     <span className="text-sm font-medium leading-none" id="review-rating">
                       {reviewsCopy.ratingLabel}
