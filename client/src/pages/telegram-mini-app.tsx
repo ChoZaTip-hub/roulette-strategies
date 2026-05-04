@@ -6,7 +6,7 @@ import { useI18n } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Loader2, Coins, PlayCircle, StopCircle } from "lucide-react";
+import { Loader2, Coins, PlayCircle, StopCircle, LogOut } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import {
   coerceStrategyRecommendedCount,
@@ -17,6 +17,7 @@ import {
 import type { GameSession, GameStep, StrategyPurchase, StrategyVersion } from "@shared/schema";
 import { playChipsSound } from "@/lib/sounds";
 import type { Wallet } from "@shared/schema";
+import { userSidebarFootnote } from "@/lib/user-sidebar-footnote";
 
 const TG_WEBAPP_SCRIPT = "https://telegram.org/js/telegram-web-app.js";
 
@@ -53,7 +54,7 @@ function openExternal(url: string) {
 export default function TelegramMiniAppPage() {
   const { t, language } = useI18n();
   const { toast } = useToast();
-  const { refetch: refetchAuth, isAuthenticated, isLoading: authLoading } = useAuth();
+  const { user, refetch: refetchAuth, isAuthenticated, isLoading: authLoading } = useAuth();
   const [sdkReady, setSdkReady] = useState(false);
   const [legalAccepted, setLegalAccepted] = useState(false);
 
@@ -106,6 +107,16 @@ export default function TelegramMiniAppPage() {
       toast({ title: t.auth.telegramAuthFailed, description: e.message, variant: "destructive" });
     },
   });
+
+  const handleLogout = async () => {
+    try {
+      await apiRequest("POST", "/api/auth/logout", {});
+      await queryClient.invalidateQueries({ queryKey: ["/api/auth/me"] });
+      await refetchAuth();
+    } catch {
+      toast({ title: t.common.error, variant: "destructive" });
+    }
+  };
 
   const { data: wallet } = useQuery<Wallet>({
     queryKey: ["/api/wallet"],
@@ -380,6 +391,23 @@ export default function TelegramMiniAppPage() {
           </Card>
         )}
 
+        {isAuthenticated && user ? (
+          <div className="flex items-center justify-between gap-2 rounded-lg border border-border/50 bg-card/40 px-3 py-2">
+            <span className="min-w-0 truncate text-xs font-medium text-amber-500/85">
+              {userSidebarFootnote(user, t.adminUsers.telegramLoginById)}
+            </span>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              className="h-8 shrink-0 gap-1.5 px-2 text-xs text-muted-foreground hover:text-foreground"
+              onClick={() => void handleLogout()}
+            >
+              <LogOut className="h-3.5 w-3.5" />
+              {t.nav.logOut}
+            </Button>
+          </div>
+        ) : null}
         <p className="text-center text-[10px] text-muted-foreground px-2">
           <button type="button" className="underline" onClick={() => openExternal(`${origin}/payment`)}>
             {t.topup.title}

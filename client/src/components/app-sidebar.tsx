@@ -21,6 +21,7 @@ import {
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { SiteLogo } from "@/components/site-logo";
+import { userSidebarFootnote } from "@/lib/user-sidebar-footnote";
 
 export function AppSidebar() {
   const { user, isAdmin } = useAuth();
@@ -203,7 +204,7 @@ export function AppSidebar() {
           <div className="flex items-center justify-between gap-2">
             <div className="min-w-0">
               <p className="text-sm font-medium truncate">{user.email ?? user.phone ?? ""}</p>
-              <p className="text-xs text-amber-500/60">{user.role}</p>
+              <p className="text-xs text-amber-500/60">{userSidebarFootnote(user, t.adminUsers.telegramLoginById)}</p>
             </div>
             <Button
               size="icon"
