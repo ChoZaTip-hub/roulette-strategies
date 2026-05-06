@@ -21,6 +21,7 @@ import type { GameSession, GameStep, StrategyPurchase, StrategyVersion } from "@
 import { playChipsSound } from "@/lib/sounds";
 import type { Wallet } from "@shared/schema";
 import { userSidebarFootnote } from "@/lib/user-sidebar-footnote";
+import { LanguageSwitcher } from "@/components/language-switcher";
 
 const TG_WEBAPP_SCRIPT = "https://telegram.org/js/telegram-web-app.js";
 
@@ -302,13 +303,16 @@ export default function TelegramMiniAppPage() {
   return (
     <div className="min-h-dvh bg-background pb-8 pt-[max(0.5rem,env(safe-area-inset-top,0px))]">
       <header className="sticky top-0 z-10 flex items-center justify-between gap-2 border-b border-border/50 bg-background/95 px-3 py-2 backdrop-blur-md">
-        <span className="font-display text-sm font-bold tracking-wide">SpinStrategy</span>
-        {wallet != null && (
-          <div className="flex items-center gap-1.5 rounded-md border border-amber-500/20 bg-amber-500/10 px-2 py-1">
-            <Coins className="h-3.5 w-3.5 text-amber-500" />
-            <span className="text-xs font-semibold text-amber-400 tabular-nums">{wallet.balanceUnits}</span>
-          </div>
-        )}
+        <span className="min-w-0 truncate font-display text-sm font-bold tracking-wide">SpinStrategy</span>
+        <div className="flex shrink-0 items-center gap-1">
+          <LanguageSwitcher />
+          {wallet != null && (
+            <div className="flex items-center gap-1.5 rounded-md border border-amber-500/20 bg-amber-500/10 px-2 py-1">
+              <Coins className="h-3.5 w-3.5 text-amber-500" />
+              <span className="text-xs font-semibold text-amber-400 tabular-nums">{wallet.balanceUnits}</span>
+            </div>
+          )}
+        </div>
       </header>
 
       <div className="p-3 space-y-4">
