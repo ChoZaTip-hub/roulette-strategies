@@ -353,11 +353,11 @@ export default function AccountPage() {
                   className="font-mono tracking-widest sm:flex-1"
                   data-testid="input-referral-code"
                 />
-                <div className="flex flex-col sm:flex-row flex-wrap gap-2">
+                <div className="flex w-full min-w-0 flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-stretch">
                   <Button
                     type="button"
                     variant="secondary"
-                    className="shrink-0"
+                    className="h-auto min-h-9 w-full min-w-0 justify-center whitespace-normal px-3 py-2.5 text-center leading-snug sm:flex-1 sm:basis-0"
                     disabled={!account.referralCode}
                     onClick={async () => {
                       const code = account.referralCode;
@@ -377,7 +377,7 @@ export default function AccountPage() {
                   <Button
                     type="button"
                     variant="secondary"
-                    className="shrink-0"
+                    className="h-auto min-h-9 w-full min-w-0 justify-center whitespace-normal px-3 py-2.5 text-center leading-snug sm:flex-1 sm:basis-0"
                     disabled={!account.referralCode}
                     onClick={async () => {
                       const code = account.referralCode;
