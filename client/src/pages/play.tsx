@@ -803,7 +803,7 @@ export default function PlayPage() {
                     {undoLastStepMutation.isPending ? (
                       <Loader2 className="h-4 w-4 animate-spin" />
                     ) : (
-                      <Undo2 className="h-4 w-4" />
+                      <Undo2 className="h-4 w-4 text-white" />
                     )}
                   </Button>
                 </TooltipTrigger>
