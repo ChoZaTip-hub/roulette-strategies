@@ -793,7 +793,7 @@ export default function PlayPage() {
                     type="button"
                     variant="ghost"
                     size="icon"
-                    className="h-8 w-8 shrink-0 text-muted-foreground hover:bg-amber-500/10 hover:text-amber-500"
+                    className="h-8 w-8 shrink-0 rounded-md border border-amber-500/35 text-muted-foreground hover:border-amber-500/55 hover:bg-amber-500/10 hover:text-amber-500"
                     disabled={inputMutation.isPending || undoLastStepMutation.isPending}
                     onClick={() => undoLastStepMutation.mutate()}
                     aria-label={t.play.undoLastStepTitle}
