@@ -8,7 +8,12 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
-import { Loader2, Coins, PlayCircle, StopCircle, LogOut, TrendingUp } from "lucide-react";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
+import { Loader2, Coins, PlayCircle, StopCircle, LogOut, TrendingUp, Undo2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import {
   coerceStrategyRecommendedCount,
@@ -205,6 +210,23 @@ export default function TelegramMiniAppPage() {
     },
   });
 
+  const undoLastStepMutation = useMutation({
+    mutationFn: async () => {
+      await apiRequest("POST", "/api/sessions/undo-last-step", {});
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/sessions/active"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/sessions"] });
+    },
+    onError: (e: Error) => {
+      if (e.message === "UNDO_LIMIT_EXCEEDED") {
+        toast({ title: t.play.undoLimitExceeded, variant: "destructive" });
+      } else {
+        toast({ title: t.play.error, description: e.message, variant: "destructive" });
+      }
+    },
+  });
+
   const stopMutation = useMutation({
     mutationFn: async () => {
       await apiRequest("POST", "/api/sessions/stop", {});
@@ -355,7 +377,34 @@ export default function TelegramMiniAppPage() {
                 </div>
               </div>
               <div>
-                <p className="text-xs text-muted-foreground mb-2">{t.play.enterWinningNumber}</p>
+                <div className="mb-2 flex items-start justify-between gap-2">
+                  <p className="min-w-0 flex-1 text-xs text-muted-foreground">{t.play.enterWinningNumber}</p>
+                  {activeSession.steps.length > 0 && (
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon"
+                          className="h-8 w-8 shrink-0 text-muted-foreground hover:bg-amber-500/10 hover:text-amber-500"
+                          disabled={inputMutation.isPending || undoLastStepMutation.isPending}
+                          onClick={() => undoLastStepMutation.mutate()}
+                          aria-label={t.play.undoLastStepTitle}
+                          title={t.play.undoLastStepTitle}
+                        >
+                          {undoLastStepMutation.isPending ? (
+                            <Loader2 className="h-4 w-4 animate-spin" />
+                          ) : (
+                            <Undo2 className="h-4 w-4" />
+                          )}
+                        </Button>
+                      </TooltipTrigger>
+                      <TooltipContent side="bottom" align="end" className="max-w-[16rem] text-xs">
+                        {t.play.undoLastStepTitle}
+                      </TooltipContent>
+                    </Tooltip>
+                  )}
+                </div>
                 <div className="grid grid-cols-7 gap-1.5">
                   {Array.from({ length: 37 }, (_, n) => (
                     <Button

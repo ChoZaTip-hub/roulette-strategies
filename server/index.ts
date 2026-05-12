@@ -209,6 +209,14 @@ CREATE INDEX IF NOT EXISTS idx_game_sessions_user_strategy_purchase
   }
   try {
     await pool.query(`
+ALTER TABLE game_sessions
+  ADD COLUMN IF NOT EXISTS session_undo_count integer NOT NULL DEFAULT 0;
+`);
+  } catch (e) {
+    console.error("Migration game_sessions session_undo_count:", e);
+  }
+  try {
+    await pool.query(`
 CREATE TABLE IF NOT EXISTS dvnet_mempool_events (
   id SERIAL PRIMARY KEY,
   tx_ref TEXT NOT NULL UNIQUE,

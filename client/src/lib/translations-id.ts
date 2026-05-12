@@ -284,6 +284,8 @@ export const translationsId = {
     recommendedChipReserve: "Cadangan chip yang disarankan",
     landscapeHint:
       "Putar ponsel ke posisi mendatar agar meja dan kombinasi taruhan terlihat lebih jelas.",
+    undoLastStepTitle: "Kembali ke putaran sebelumnya",
+    undoLimitExceeded: "Untuk sesi ini Anda telah melebihi jumlah pembatalan langkah yang diizinkan.",
     landscapePromptClose: "Tutup",
     rouletteFirst12: "Lusin 1",
     rouletteSecond12: "Lusin 2",

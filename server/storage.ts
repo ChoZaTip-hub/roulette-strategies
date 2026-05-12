@@ -34,6 +34,7 @@ import { pickLocalizedStrategyDescription } from "@shared/strategyDescription";
 import type { StrategyDescriptionLocale } from "@shared/strategyDescription";
 import { translateStrategyDescriptionToAllLanguages } from "./strategyDescriptionTranslate";
 import type { StrategyDescriptionTranslationSaveInfo } from "@shared/strategyDescription";
+import { applyOneInputRound, initialMutableRoundState } from "./game-session-round";
 import type { InferInsertModel } from "drizzle-orm";
 import type {
   User,
@@ -393,9 +394,20 @@ export interface IStorage {
   getActiveSession(
     userId: number,
     descriptionLocale?: StrategyDescriptionLocale,
-  ): Promise<(GameSession & { strategyName: string; strategyDescription: string; steps: GameStep[]; recommendedNumbers: number[] }) | null>;
+  ): Promise<
+    | (Omit<GameSession, "sessionUndoCount"> & {
+        strategyName: string;
+        strategyDescription: string;
+        steps: GameStep[];
+        recommendedNumbers: number[];
+        recommendedCount?: number;
+        purchaseExpiresAt?: Date | null;
+      })
+    | null
+  >;
   updateGameSession(id: number, data: Partial<GameSession>): Promise<void>;
   addGameStep(data: { sessionId: number; inputNumber: number; recommendedNumbers: number[]; betSize: number; isWin: boolean; balanceAfter: number }): Promise<GameStep>;
+  undoLastGameInput(userId: number): Promise<void>;
   getSessionSteps(sessionId: number): Promise<GameStep[]>;
   /** Удаляет все шаги активной сессии и сбрасывает баланс/шаг/победы к началу сессии */
   clearActiveSessionRoundHistory(userId: number): Promise<void>;
@@ -2573,11 +2585,13 @@ class DatabaseStorage implements IStorage {
 
     if (!session) return null;
 
-    const version = await this.getStrategyVersion(session.strategyVersionId);
+    const { sessionUndoCount: _omitSessionUndoCount, ...sessionBase } = session;
+
+    const version = await this.getStrategyVersion(sessionBase.strategyVersionId);
     const steps = await db
       .select()
       .from(gameSteps)
-      .where(eq(gameSteps.sessionId, session.id))
+      .where(eq(gameSteps.sessionId, sessionBase.id))
       .orderBy(asc(gameSteps.createdAt), asc(gameSteps.id));
 
     const cap = coerceStrategyRecommendedCount(version?.recommendedCount);
@@ -2587,23 +2601,23 @@ class DatabaseStorage implements IStorage {
         steps[steps.length - 1].recommendedNumbers,
         cap,
       );
-    } else if (session.lastWinningNumber != null) {
+    } else if (sessionBase.lastWinningNumber != null) {
       recommendedNumbers = await this.getRecommendedNumbersForPurchase(
         userId,
-        session.strategyVersionId,
-        session.lastWinningNumber,
-        session.strategyPurchaseId,
+        sessionBase.strategyVersionId,
+        sessionBase.lastWinningNumber,
+        sessionBase.strategyPurchaseId,
       );
     }
 
     const purchase =
-      session.strategyPurchaseId != null
-        ? await this.getPurchaseByIdForUser(userId, session.strategyPurchaseId)
-        : await this.getPurchaseByUserAndVersion(userId, session.strategyVersionId);
+      sessionBase.strategyPurchaseId != null
+        ? await this.getPurchaseByIdForUser(userId, sessionBase.strategyPurchaseId)
+        : await this.getPurchaseByUserAndVersion(userId, sessionBase.strategyVersionId);
     const purchaseExpiresAt = purchase ? this.getPurchaseExpiryDate(purchase) : null;
 
     return {
-      ...session,
+      ...sessionBase,
       strategyName: version?.nameSnapshot ?? "Unknown",
       strategyDescription: pickLocalizedStrategyDescription(version, descriptionLocale),
       steps,
@@ -2637,6 +2651,51 @@ class DatabaseStorage implements IStorage {
       })
       .returning();
     return step;
+  }
+
+  async undoLastGameInput(userId: number): Promise<void> {
+    const active = await this.getActiveSession(userId);
+    if (!active) throw new Error("No active session");
+    const steps = active.steps;
+    if (steps.length === 0) throw new Error("Nothing to undo");
+
+    const [row] = await db.select().from(gameSessions).where(eq(gameSessions.id, active.id)).limit(1);
+    if (!row) throw new Error("No active session");
+    const undoCount = row.sessionUndoCount ?? 0;
+    if (undoCount >= 3) throw new Error("UNDO_LIMIT_EXCEEDED");
+
+    const lastStep = steps[steps.length - 1]!;
+    await db.delete(gameSteps).where(eq(gameSteps.id, lastStep.id));
+
+    const remaining = steps.slice(0, -1);
+    const version = await this.getStrategyVersion(active.strategyVersionId);
+    if (!version) throw new Error("Strategy version not found");
+    const recCap = coerceStrategyRecommendedCount(version.recommendedCount);
+
+    let state = initialMutableRoundState(active.fifteenMode);
+    for (const st of remaining) {
+      const prevRec = normalizeRouletteRecommendedNumbers(st.recommendedNumbers, recCap);
+      state = applyOneInputRound(state, active.fifteenMode, prevRec, st.inputNumber, recCap).next;
+    }
+
+    const lastWinningNumber = remaining.length > 0 ? remaining[remaining.length - 1]!.inputNumber : null;
+
+    const patch: Partial<GameSession> = {
+      balanceChips: state.balanceChips,
+      stepIndex: state.stepIndex,
+      winsCount: state.winsCount,
+      lastWinningNumber: lastWinningNumber ?? null,
+      sessionUndoCount: undoCount + 1,
+    };
+
+    if (active.fifteenMode) {
+      patch.fifteenLadderStep = remaining.length === 0 ? 1 : state.fifteenLadderStep;
+      patch.fifteenBetMultiplier = remaining.length === 0 ? 1 : state.fifteenBetMultiplier;
+      patch.fifteenConsecutiveMisses = remaining.length === 0 ? 0 : state.fifteenConsecutiveMisses;
+      patch.fifteenAwaitingFirstWin = remaining.length === 0 ? true : state.fifteenAwaitingFirstWin;
+    }
+
+    await this.updateGameSession(active.id, patch);
   }
 
   async getSessionSteps(sessionId: number): Promise<GameStep[]> {

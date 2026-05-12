@@ -284,6 +284,8 @@ export const translationsTr = {
     recommendedChipReserve: "Önerilen fiş rezervi",
     landscapeHint:
       "Masayı ve bahis kombinasyonlarını daha net görmek için telefonu yatay çevirin.",
+    undoLastStepTitle: "Önceki tura dön",
+    undoLimitExceeded: "Bu oturumda izin verilen geri alma sayısını aştınız.",
     landscapePromptClose: "Kapat",
     rouletteFirst12: "1. düzine",
     rouletteSecond12: "2. düzine",

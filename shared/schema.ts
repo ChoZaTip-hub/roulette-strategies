@@ -388,6 +388,8 @@ export const gameSessions = pgTable("game_sessions", {
   fifteenLadderStep: integer("fifteen_ladder_step").notNull().default(1),
   /** Until first win after start or after a full miss ladder reset. */
   fifteenAwaitingFirstWin: boolean("fifteen_awaiting_first_win").notNull().default(true),
+  /** Undos of last input per session; capped server-side (not exposed in UI). */
+  sessionUndoCount: integer("session_undo_count").notNull().default(0),
   startedAt: timestamp("started_at").notNull().defaultNow(),
   endedAt: timestamp("ended_at"),
   cooldownUntil: timestamp("cooldown_until"),

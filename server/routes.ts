@@ -100,6 +100,7 @@ import {
   isTelegramInitDataVerifyError,
 } from "./telegram-init-data";
 import type { TelegramInitDataVerifyCode } from "./telegram-init-data";
+import { applyOneInputRound, type MutableRoundState } from "./game-session-round";
 import {
   registerSchema,
   loginSchema,
@@ -2692,62 +2693,29 @@ export async function registerRoutes(
       const maxBetStep = getMaxBetStepForRecommendedCount(recCap);
 
       const previousRecommended = session.recommendedNumbers;
-      const isWin = previousRecommended.length > 0 && previousRecommended.includes(inputNumber);
-
-      let newBalance = session.balanceChips;
-      let newStepIndex = session.stepIndex;
-      let newWinsCount = session.winsCount ?? 0;
-      let betSize: number;
-      let newFifteenLadder = session.fifteenLadderStep ?? 1;
-      let newFifteenMult = session.fifteenBetMultiplier ?? 1;
-      let newFifteenMisses = session.fifteenConsecutiveMisses ?? 0;
-      let newFifteenAwaiting = session.fifteenAwaitingFirstWin ?? true;
-
-      if (session.fifteenMode) {
-        const betPerNumber =
-          Math.max(1, session.fifteenLadderStep ?? 1) * Math.max(1, session.fifteenBetMultiplier ?? 1);
-        betSize = betPerNumber;
-
-        if (previousRecommended.length > 0) {
-          const totalStake = betPerNumber * 15;
-          if (isWin) {
-            newBalance += betPerNumber * 36 - totalStake;
-            // Multiplier should grow only after consecutive misses,
-            // so any win breaks the miss streak.
-            newFifteenMisses = 0;
-            if (newFifteenAwaiting) {
-              newFifteenAwaiting = false;
-            } else {
-              newFifteenLadder = Math.min(10, newFifteenLadder + 1);
-            }
-            newWinsCount += 1;
-          } else {
-            newBalance -= totalStake;
-            newFifteenLadder = 1;
-            newFifteenAwaiting = true;
-            newFifteenMisses += 1;
-            if (newFifteenMisses >= 10) {
-              newFifteenMult *= 2;
-              newFifteenMisses = 0;
-            }
-          }
-        }
-        newStepIndex = 0;
-      } else {
-        betSize = getBetSize(session.stepIndex + 1, recCap);
-
-        if (previousRecommended.length > 0) {
-          const totalStake = betSize * previousRecommended.length;
-          if (isWin) {
-            newBalance += betSize * 36 - totalStake;
-            newStepIndex = 0;
-            newWinsCount += 1;
-          } else {
-            newBalance -= totalStake;
-            newStepIndex = session.stepIndex + 1;
-          }
-        }
-      }
+      const stateIn: MutableRoundState = {
+        balanceChips: session.balanceChips,
+        stepIndex: session.stepIndex,
+        winsCount: session.winsCount ?? 0,
+        fifteenLadderStep: session.fifteenLadderStep ?? 1,
+        fifteenBetMultiplier: session.fifteenBetMultiplier ?? 1,
+        fifteenConsecutiveMisses: session.fifteenConsecutiveMisses ?? 0,
+        fifteenAwaitingFirstWin: session.fifteenAwaitingFirstWin ?? true,
+      };
+      const { next: nextRound, isWin, betSize } = applyOneInputRound(
+        stateIn,
+        session.fifteenMode,
+        previousRecommended,
+        inputNumber,
+        recCap,
+      );
+      const newBalance = nextRound.balanceChips;
+      const newStepIndex = nextRound.stepIndex;
+      const newWinsCount = nextRound.winsCount;
+      const newFifteenLadder = nextRound.fifteenLadderStep;
+      const newFifteenMult = nextRound.fifteenBetMultiplier;
+      const newFifteenMisses = nextRound.fifteenConsecutiveMisses;
+      const newFifteenAwaiting = nextRound.fifteenAwaitingFirstWin;
 
       const recommendedNumbers = await storage.getRecommendedNumbersForPurchase(
         req.user!.id,
@@ -2830,6 +2798,22 @@ export async function registerRoutes(
         betSize: nextBetSize,
       });
     } catch (err) { next(err); }
+  });
+
+  app.post("/api/sessions/undo-last-step", requireAuth, async (req, res, next) => {
+    try {
+      await storage.undoLastGameInput(req.user!.id);
+      res.json({ ok: true });
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      if (msg === "UNDO_LIMIT_EXCEEDED") {
+        return res.status(403).json({ message: "UNDO_LIMIT_EXCEEDED" });
+      }
+      if (msg === "No active session" || msg === "Nothing to undo") {
+        return res.status(400).json({ message: msg });
+      }
+      next(err);
+    }
   });
 
   app.post("/api/sessions/anchor", requireAuth, async (req, res, next) => {

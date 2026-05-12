@@ -24,6 +24,11 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Progress } from "@/components/ui/progress";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import StrategyDescriptionHint from "@/components/strategy-description-hint";
 import { useToast } from "@/hooks/use-toast";
 import {
@@ -38,6 +43,7 @@ import {
   Smartphone,
   X,
   Trophy,
+  Undo2,
 } from "lucide-react";
 import {
   getNumberColor,
@@ -447,6 +453,23 @@ export default function PlayPage() {
     },
   });
 
+  const undoLastStepMutation = useMutation({
+    mutationFn: async () => {
+      await apiRequest("POST", "/api/sessions/undo-last-step", {});
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/sessions/active"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/sessions"] });
+    },
+    onError: (error: Error) => {
+      if (error.message === "UNDO_LIMIT_EXCEEDED") {
+        toast({ title: t.play.undoLimitExceeded, variant: "destructive" });
+      } else {
+        toast({ title: t.play.error, description: error.message, variant: "destructive" });
+      }
+    },
+  });
+
   const stopMutation = useMutation({
     mutationFn: async () => {
       const res = await apiRequest("POST", "/api/sessions/stop", {});
@@ -751,12 +774,43 @@ export default function PlayPage() {
             <Smartphone className="h-4 w-4 shrink-0 text-amber-500 mt-0.5" aria-hidden />
             <span>{t.play.landscapeHint}</span>
           </div>
-          <div className="flex items-center gap-2 mb-2 sm:mb-3">
-            <h2 className="text-base sm:text-lg font-display font-semibold tracking-wide" data-testid="text-enter-number-title">
-              {t.play.enterWinningNumber}
-            </h2>
-            {inputMutation.isPending && (
-              <Loader2 className="h-4 w-4 animate-spin text-amber-500" />
+          <div className="flex items-start justify-between gap-2 mb-2 sm:mb-3">
+            <div className="flex min-w-0 flex-1 items-center gap-2">
+              <h2
+                className="text-base sm:text-lg font-display font-semibold tracking-wide"
+                data-testid="text-enter-number-title"
+              >
+                {t.play.enterWinningNumber}
+              </h2>
+              {inputMutation.isPending && (
+                <Loader2 className="h-4 w-4 shrink-0 animate-spin text-amber-500" />
+              )}
+            </div>
+            {session.steps.length > 0 && (
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    className="h-8 w-8 shrink-0 text-muted-foreground hover:bg-amber-500/10 hover:text-amber-500"
+                    disabled={inputMutation.isPending || undoLastStepMutation.isPending}
+                    onClick={() => undoLastStepMutation.mutate()}
+                    aria-label={t.play.undoLastStepTitle}
+                    title={t.play.undoLastStepTitle}
+                    data-testid="button-undo-last-step"
+                  >
+                    {undoLastStepMutation.isPending ? (
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                    ) : (
+                      <Undo2 className="h-4 w-4" />
+                    )}
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent side="bottom" align="end" className="max-w-[16rem] text-xs">
+                  {t.play.undoLastStepTitle}
+                </TooltipContent>
+              </Tooltip>
             )}
           </div>
           <RouletteNumberGrid

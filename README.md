@@ -71,6 +71,7 @@ A fullstack web application for roulette strategy management. Users can purchase
 - `POST /api/sessions/start` - start game session
 - `GET /api/sessions/active` - active session with steps, `recommendedNumbers`, and `recommendedCount` (strategy preset cap)
 - `POST /api/sessions/input` - enter roulette number
+- `POST /api/sessions/undo-last-step` - delete last step and restore chips / progression from remaining history (max 3 per session; `403` + `UNDO_LIMIT_EXCEEDED` when exceeded)
 - `POST /api/sessions/stop` - stop session
 - `GET /api/sessions` - session history
 - Admin routes: `/api/admin/settings`, `/api/admin/strategies`, `/api/admin/users`
