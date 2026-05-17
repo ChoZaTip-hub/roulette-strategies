@@ -426,7 +426,12 @@ export default function PlayPage() {
       const res = await apiRequest("POST", "/api/sessions/input", { inputNumber });
       return res.json();
     },
-    onSuccess: (data: { isWin?: boolean; sessionEnded?: boolean; status?: string }) => {
+    onSuccess: (data: {
+      isWin?: boolean;
+      sessionEnded?: boolean;
+      status?: string;
+      endedByChipCap?: boolean;
+    }) => {
       if (data.isWin) {
         playChipsSound();
         setShowFirework(true);
@@ -442,7 +447,11 @@ export default function PlayPage() {
         queryClient.invalidateQueries({ queryKey: ["/api/strategies/available"] });
 
         if (data.status === "WON") {
-          setMaxWinsCompleteOpen(true);
+          if (data.endedByChipCap) {
+            toast({ title: t.play.congratsWinLimit });
+          } else {
+            setMaxWinsCompleteOpen(true);
+          }
         } else {
           toast({ title: t.play.sessionEnded });
         }
@@ -713,10 +722,15 @@ export default function PlayPage() {
             <CardContent className="p-2.5 sm:p-4 text-center">
               <div className="flex items-center justify-center gap-1 sm:gap-2 mb-1">
                 <TrendingUp className="h-3 w-3 sm:h-4 sm:w-4 text-green-500" />
-                <p className="text-[10px] sm:text-xs text-muted-foreground font-medium tracking-wide uppercase">{t.play.recommendedChipReserve}</p>
+                <p className="text-[10px] sm:text-xs text-muted-foreground font-medium tracking-wide uppercase">
+                  {t.play.winLimit}
+                </p>
               </div>
-              <p className="text-lg sm:text-2xl font-display font-bold text-green-500" data-testid="text-win-limit">
-                980
+              <p
+                className="text-lg sm:text-2xl font-display font-bold text-green-500 tabular-nums"
+                data-testid="text-win-limit"
+              >
+                {(session.winLimit ?? 0) > 0 ? session.winLimit : t.play.winLimitNone}
               </p>
             </CardContent>
           </Card>

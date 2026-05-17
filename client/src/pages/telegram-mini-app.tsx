@@ -195,14 +195,23 @@ export default function TelegramMiniAppPage() {
   const inputMutation = useMutation({
     mutationFn: async (inputNumber: number) => {
       const res = await apiRequest("POST", "/api/sessions/input", { inputNumber });
-      return res.json() as Promise<{ isWin?: boolean; sessionEnded?: boolean }>;
+      return res.json() as Promise<{
+        isWin?: boolean;
+        sessionEnded?: boolean;
+        status?: string;
+        endedByChipCap?: boolean;
+      }>;
     },
     onSuccess: (data) => {
       if (data.isWin) playChipsSound();
       queryClient.invalidateQueries({ queryKey: ["/api/sessions/active"] });
       if (data.sessionEnded) {
         queryClient.invalidateQueries({ queryKey: ["/api/purchases/playable"] });
-        toast({ title: t.play.sessionEnded });
+        if (data.status === "WON" && data.endedByChipCap) {
+          toast({ title: t.play.congratsWinLimit });
+        } else {
+          toast({ title: t.play.sessionEnded });
+        }
       }
     },
     onError: (e: Error) => {

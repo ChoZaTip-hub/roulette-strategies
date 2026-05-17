@@ -95,6 +95,35 @@ New users get `telegram_user_id` stored; password login is disabled until they s
 
 **Your steps:** create a bot → copy the token → in [@BotFather](https://t.me/botfather) open **Bot Settings → Web Login**, add **Allowed URLs** for every origin **and path** users use for `/auth` (the Telegram script sets `redirect_uri` to `origin` + `pathname`, e.g. `https://your-domain.com/auth`). Put `TELEGRAM_BOT_TOKEN` in the server environment and redeploy. Without the token, the Telegram block is hidden on the auth page.
 
+### DOKU (card payments, hosted checkout)
+
+Indonesian payment gateway (credit card, e-wallets, VA, etc.) via **DOKU Checkout** — same flow as the official WooCommerce plugin in `doku-payment/`.
+
+| Variable | Purpose |
+|----------|---------|
+| `DOKU_CLIENT_ID` | **Client ID** from DOKU Dashboard → API Keys (e.g. `BRN-0207-…`) |
+| `DOKU_SECRET_KEY` | **Secret Key** (`SK-…`) used for HMAC signatures — **not** the `doku_key_…` API Key field |
+| `DOKU_ENV` | `sandbox` (default) or `production` |
+| `DOKU_BASE_URL` | Optional override (default `https://api-sandbox.doku.com` or `https://api.doku.com`) |
+| `DOKU_AMOUNT_MULTIPLIER` | **IDR per 1 site unit** (default **`18200`**, same as Esmartlink) |
+| `DOKU_PAYMENT_DUE_MINUTES` | Checkout session expiry in minutes (default **60**) |
+| `CARD_PAYMENT_PROVIDER` | Optional: force `doku` or `esmartlink`. If unset, **DOKU wins when `DOKU_CLIENT_ID` + `DOKU_SECRET_KEY` are set** |
+
+**Public URLs** (set `APP_PUBLIC_URL` / `RENDER_EXTERNAL_URL` to your live origin):
+
+| URL | Role |
+|-----|------|
+| `POST /api/payments/doku/create` | Logged-in user starts card top-up → redirect to DOKU hosted page |
+| `POST /api/payments/doku/notification` | **Webhook** — DOKU notifies payment result (HMAC on raw body) |
+| `/topup/success` | Browser return after successful payment |
+| `/topup/failed` | Browser return after cancel/failure |
+
+The create call sends `additional_info.doku_wallet_notify_url` = `{origin}/api/payments/doku/notification`. Ensure this URL is reachable from the internet (HTTPS). In the DOKU dashboard, use **sandbox** credentials with `DOKU_ENV=sandbox` until you go live.
+
+**DOKU Public Key** in the dashboard is for optional merchant key upload; this integration only needs Client ID + Secret Key for signing.
+
+**Merchant Public Key** (if DOKU asks you to upload one): generate an RSA key pair and upload the public part; not required for the hosted checkout path used here.
+
 ### Esmartlink (card payments, Pakar Digital)
 
 Configure the create-order API and the **callback** used to confirm top-ups.

@@ -13,6 +13,12 @@ import {
   isSmsCustomBodyNotSupportedError,
 } from "./sms/otpSms";
 import { runSupportChat, type SupportChatMessage } from "./supportChat";
+import {
+  createDokuCheckoutSession,
+  getDokuConfig,
+  isDokuConfigured,
+  verifyDokuNotificationSignature,
+} from "./doku";
 
 type AdminStrategyPayload = Parameters<IStorage["createStrategy"]>[0];
 
@@ -79,7 +85,12 @@ function adminStrategyPayloadFromBody(body: unknown): AdminStrategyPayload {
     description,
     priceUnits: Math.max(0, Math.floor(Number(raw.priceUnits) || 0)),
     recommendedCount: coerceStrategyRecommendedCount(raw.recommendedCount),
-    winLimit: Math.max(1, Math.floor(Number(raw.winLimit) || 50)),
+    winLimit: (() => {
+      const parsed = Number(raw.winLimit);
+      if (!Number.isFinite(parsed)) return 0;
+      const n = Math.floor(parsed);
+      return n <= 0 ? 0 : Math.max(1, n);
+    })(),
     maxWins,
     repurchaseCooldownHours,
     tables: tablesFinal,
@@ -658,6 +669,24 @@ export async function registerRoutes(
     callback: `${origin}/api/payments/esmartlink/callback`,
     success: `${origin}/topup/success`,
     failed: `${origin}/topup/failed`,
+  });
+  const resolveCardPaymentProvider = (): "doku" | "esmartlink" | null => {
+    const forced = process.env.CARD_PAYMENT_PROVIDER?.trim().toLowerCase();
+    if (forced === "doku" && isDokuConfigured()) return "doku";
+    if (forced === "esmartlink") return "esmartlink";
+    if (isDokuConfigured()) return "doku";
+    const hasEsmartlink =
+      Boolean(process.env.ESMARTLINK_USERNAME?.trim()) &&
+      Boolean(process.env.ESMARTLINK_PASSWORD?.trim()) &&
+      Boolean(
+        process.env.ESMARTLINK_CHANNEL?.trim() || process.env.ESMARTLINK_CARD_CHANNEL?.trim(),
+      );
+    return hasEsmartlink ? "esmartlink" : null;
+  };
+  const buildDokuReturnUrls = (origin: string) => ({
+    success: `${origin}/topup/success`,
+    failed: `${origin}/topup/failed`,
+    notification: `${origin}/api/payments/doku/notification`,
   });
   const resolveRequestOrigin = (req: Request): string | null => {
     const host = req.get("host");
@@ -1723,6 +1752,15 @@ export async function registerRoutes(
     }
   });
 
+  /** Which card acquirer is active (DOKU preferred when configured). */
+  app.get("/api/billing/card-provider", (_req, res) => {
+    const provider = resolveCardPaymentProvider();
+    res.json({
+      provider,
+      configured: provider !== null,
+    });
+  });
+
   /**
    * Creates a DV.net payment wallet and returns pay_url.
    * store_external_id MUST be the logged-in user's id (string) so
@@ -1860,6 +1898,191 @@ export async function registerRoutes(
 
   app.post("/api/payments/dvnet/create", requireAuth, createDvnetPaymentWallet);
   app.post("/api/payments/crypto/create", requireAuth, createDvnetPaymentWallet);
+
+  app.post("/api/payments/doku/create", requireAuth, async (req, res, next) => {
+    try {
+      const bodySchema = z.object({
+        amount: z.coerce.number().int().min(1),
+      });
+      const body = bodySchema.parse(req.body ?? {});
+
+      const dokuConfig = getDokuConfig();
+      if (!dokuConfig) {
+        return res.status(503).json({
+          message:
+            "DOKU is not configured: set DOKU_CLIENT_ID and DOKU_SECRET_KEY (Secret Key from DOKU dashboard, not the API Key label)",
+        });
+      }
+
+      const settings = await storage.getSettings();
+      const minCard = Math.max(1, settings.minUnitsPurchaseCard);
+      if (body.amount < minCard) {
+        return res.status(400).json({
+          message: `Minimum card top-up is ${minCard} units`,
+        });
+      }
+
+      const user = await storage.getUser(req.user!.id);
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      const invoiceNumber = `TOPUP-${user.id}-${Date.now()}-${Math.floor(Math.random() * 100000)}`;
+      const amountIdr = Math.round(body.amount * dokuConfig.amountMultiplier);
+      if (!Number.isFinite(amountIdr) || amountIdr < 1) {
+        return res.status(400).json({ message: "Invalid amount for DOKU" });
+      }
+
+      const pending = await storage.createPendingTopup(user.id, body.amount, {
+        paymentMethod: "CARD",
+        note: `DOKU pending doku:order:${invoiceNumber} idr:${amountIdr}`,
+      });
+
+      const origin = resolveEsmartlinkOrigin();
+      const urls = buildDokuReturnUrls(origin);
+
+      const email = user.email?.trim() || `user${user.id}@spin-strategy.io`;
+      const nameSource = (user.email || user.phone || "Customer").trim();
+      const nameParts = nameSource
+        .replace(/[^A-Za-z\s]/g, " ")
+        .split(/\s+/)
+        .filter(Boolean);
+      const firstName = (nameParts[0] || "Customer").slice(0, 60);
+      const lastName = (nameParts.slice(1).join(" ") || "User").slice(0, 60);
+
+      try {
+        const { paymentUrl } = await createDokuCheckoutSession(dokuConfig, {
+          invoiceNumber,
+          amountIdr,
+          unitsAmount: body.amount,
+          customer: {
+            id: String(user.id),
+            email,
+            firstName,
+            lastName,
+            phone: user.phone || "",
+            address: "Jakarta",
+            city: "Jakarta",
+            postcode: "12345",
+            state: "JK",
+            country: "ID",
+          },
+          callbackUrl: urls.success,
+          callbackUrlCancel: urls.failed,
+          notifyUrl: urls.notification,
+        });
+
+        return res.json({
+          payUrl: paymentUrl,
+          orderId: invoiceNumber,
+          provider: "doku",
+          amountIdr,
+          topupId: pending.id,
+        });
+      } catch (err: unknown) {
+        const msg = err instanceof Error ? err.message : String(err);
+        console.error("[doku] create checkout failed", { invoiceNumber, amountIdr, msg });
+        await storage.expireTopupById(pending.id, {
+          note: `DOKU create failed doku:order:${invoiceNumber}`,
+        });
+        return res.status(502).json({
+          message: `Failed to create DOKU payment: ${msg.slice(0, 400)}`,
+        });
+      }
+    } catch (err) {
+      if (err instanceof z.ZodError) {
+        return res.status(400).json({ message: err.errors[0]?.message ?? "Invalid body" });
+      }
+      next(err);
+    }
+  });
+
+  app.post("/api/payments/doku/notification", async (req, res, next) => {
+    try {
+      const dokuConfig = getDokuConfig();
+      if (!dokuConfig) {
+        return res.status(503).json({ message: "DOKU not configured" });
+      }
+
+      const rawBody =
+        req.rawBody instanceof Buffer
+          ? req.rawBody.toString("utf8")
+          : typeof req.rawBody === "string"
+            ? req.rawBody
+            : JSON.stringify(req.body ?? {});
+
+      if (
+        !verifyDokuNotificationSignature({
+          headers: req.headers,
+          rawBody,
+          secret: dokuConfig.secretKey,
+        })
+      ) {
+        return res.status(400).json({ message: "Invalid signature" });
+      }
+
+      let payload: Record<string, unknown>;
+      try {
+        payload = JSON.parse(rawBody) as Record<string, unknown>;
+      } catch {
+        return res.status(400).json({ message: "Invalid JSON" });
+      }
+
+      const order = payload.order as Record<string, unknown> | undefined;
+      const transaction = payload.transaction as Record<string, unknown> | undefined;
+      const invoiceNumber =
+        order && typeof order.invoice_number === "string" ? order.invoice_number : "";
+      const amountRaw = order?.amount;
+      const amountIdr =
+        typeof amountRaw === "number"
+          ? amountRaw
+          : typeof amountRaw === "string"
+            ? parseInt(amountRaw, 10)
+            : NaN;
+      const txStatus =
+        transaction && typeof transaction.status === "string"
+          ? transaction.status.toUpperCase()
+          : "";
+
+      if (!invoiceNumber) {
+        return res.status(400).json({ message: "Missing invoice_number" });
+      }
+
+      const topup = await storage.getTopupByNoteToken(`doku:order:${invoiceNumber}`);
+      if (!topup || topup.status !== "PENDING") {
+        return res.status(404).json({ message: "Top-up not found or not pending" });
+      }
+
+      const expectedIdr = Math.round(topup.unitsAmount * dokuConfig.amountMultiplier);
+      if (Number.isFinite(amountIdr) && amountIdr > 0 && amountIdr !== expectedIdr) {
+        console.warn("[doku] amount mismatch", {
+          invoiceNumber,
+          amountIdr,
+          expectedIdr,
+          topupId: topup.id,
+        });
+        return res.status(400).json({ message: "Amount mismatch" });
+      }
+
+      if (txStatus === "SUCCESS") {
+        await storage.confirmTopupById(topup.id, {
+          note: `DOKU success doku:order:${invoiceNumber} idr:${amountIdr}`,
+        });
+        return res.json({ ok: true, status: "SUCCESS" });
+      }
+
+      if (txStatus === "FAILED") {
+        await storage.expireTopupById(topup.id, {
+          note: `DOKU failed doku:order:${invoiceNumber}`,
+        });
+        return res.json({ ok: true, status: "FAILED" });
+      }
+
+      return res.json({ ok: true, status: txStatus || "IGNORED" });
+    } catch (err) {
+      next(err);
+    }
+  });
 
   app.post("/api/payments/esmartlink/create", requireAuth, async (req, res, next) => {
     try {
@@ -2738,12 +2961,17 @@ export async function registerRoutes(
       const playedFinalProgressionStep =
         !session.fifteenMode && previousRecommended.length > 0 && (session.stepIndex + 1) >= maxBetStep;
 
+      let endedByChipCap = false;
       if (newWinsCount >= (session.maxWins ?? 1)) {
         sessionEnded = true;
         finalStatus = "WON";
       } else if (playedFinalProgressionStep && !isWin) {
         sessionEnded = true;
         finalStatus = "LOST";
+      } else if ((session.winLimit ?? 0) > 0 && newBalance >= session.winLimit) {
+        sessionEnded = true;
+        finalStatus = "WON";
+        endedByChipCap = true;
       }
 
       await storage.updateGameSession(session.id, {
@@ -2794,6 +3022,7 @@ export async function registerRoutes(
         newBalance,
         sessionEnded,
         status: finalStatus,
+        endedByChipCap,
         recommendedNumbers,
         betSize: nextBetSize,
       });

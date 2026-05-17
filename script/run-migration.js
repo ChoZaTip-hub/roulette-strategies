@@ -25,6 +25,8 @@ const migrationFiles = [
   "010_game_sessions_fifteen_mode.sql",
   "011_referral_admin_bonus_indirect.sql",
   "012_min_units_card_crypto.sql",
+  "013_game_sessions_session_undo_count.sql",
+  "014_strategy_win_limit_unlimited_default.sql",
 ];
 
 const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });

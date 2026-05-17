@@ -128,7 +128,8 @@ export const strategies = pgTable("strategies", {
   name: text("name").notNull(),
   priceUnits: integer("price_units").notNull().default(10),
   recommendedCountDefault: integer("recommended_count_default").notNull().default(5),
-  winLimitDefault: integer("win_limit_default").notNull().default(50),
+  /** 0 = no cap on session chip balance for new versions (see strategy_versions.win_limit). */
+  winLimitDefault: integer("win_limit_default").notNull().default(0),
   /** Hours until the user can buy this strategy again after a purchase (next-buy cooldown). */
   repurchaseCooldownHours: integer("repurchase_cooldown_hours").notNull().default(24),
   isActive: boolean("is_active").notNull().default(true),
@@ -153,7 +154,8 @@ export const strategyVersions = pgTable("strategy_versions", {
   descriptionTranslations: jsonb("description_translations").$type<Record<string, string> | null>(),
   priceUnitsSnapshot: integer("price_units_snapshot").notNull(),
   recommendedCount: integer("recommended_count").notNull().default(5),
-  winLimit: integer("win_limit").notNull().default(50),
+  /** 0 = unlimited won chips for sessions using this version; >0 ends session as WON when balance reaches this. */
+  winLimit: integer("win_limit").notNull().default(0),
   maxWins: integer("max_wins").notNull().default(1),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });

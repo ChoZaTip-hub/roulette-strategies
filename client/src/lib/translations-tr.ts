@@ -242,6 +242,7 @@ export const translationsTr = {
     balance: "Bakiye",
     chipsReceived: "Alınan fiş",
     winLimit: "Kazanç limiti",
+    winLimitNone: "Limitsiz",
     recommendedNumbers: "Önerilen numaralar",
     betEach: "numara başına fiş",
     total: "Toplam",
@@ -555,6 +556,10 @@ export const translationsTr = {
     recommendedFifteenModeHint:
       "Özel 15 numara modu: numara başına kısa merdiven 1–10, toplam bahis = numara başına × 15; çarpan her 10 üst üste iskada ikiye katlanır. Karttaki üç «ana» numara çapaya bağlıdır (varsayılan indeks 3). Klasik uzun merdivenin son adımında otomatik kayıp yok.",
     winLimit: "Kazanç limiti",
+    maxWonChipsCheckbox: "Kazanılan maksimum fişi sınırla (oturum bakiyesi)",
+    maxWonChipsHint:
+      "Varsayılan olarak işaretli değil: bu strateji için üst sınır yok. İşaretlenirse sınır yalnızca oluşturduğunuz veya düzenlediğiniz sürüme uygulanır.",
+    maxWonChipsAmount: "Maksimum fiş (bakiye)",
     maxWins: "Maks. galibiyet",
     repurchaseCooldownHours: "Sonraki satın alıma kadar süre:",
     repurchaseCooldownHoursHint:

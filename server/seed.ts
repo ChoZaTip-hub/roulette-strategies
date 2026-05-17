@@ -27,11 +27,11 @@ function generateNumbers(lastNumber: number, count: number, seed: number): numbe
 
 async function seedStrategiesViaSQL() {
   const strategyDefs = [
-    { name: "Conservative Classic", price: 15, recCount: 5, winLimit: 50, maxWins: 1 },
-    { name: "Aggressive Spread", price: 25, recCount: 8, winLimit: 100, maxWins: 1 },
-    { name: "Balanced Sectors", price: 20, recCount: 6, winLimit: 75, maxWins: 1 },
-    { name: "Neighbor Tracker", price: 30, recCount: 5, winLimit: 80, maxWins: 1 },
-    { name: "Prime Focus", price: 18, recCount: 4, winLimit: 60, maxWins: 1 },
+    { name: "Conservative Classic", price: 15, recCount: 5, winLimit: 0, maxWins: 1 },
+    { name: "Aggressive Spread", price: 25, recCount: 8, winLimit: 0, maxWins: 1 },
+    { name: "Balanced Sectors", price: 20, recCount: 6, winLimit: 0, maxWins: 1 },
+    { name: "Neighbor Tracker", price: 30, recCount: 5, winLimit: 0, maxWins: 1 },
+    { name: "Prime Focus", price: 18, recCount: 4, winLimit: 0, maxWins: 1 },
   ];
 
   for (const def of strategyDefs) {

@@ -242,6 +242,7 @@ export const translationsId = {
     balance: "Saldo",
     chipsReceived: "Chip diperoleh",
     winLimit: "Batas menang",
+    winLimitNone: "Tanpa batas",
     recommendedNumbers: "Nomor yang direkomendasikan",
     betEach: "chip per nomor",
     total: "Total",
@@ -554,6 +555,10 @@ export const translationsId = {
     recommendedFifteenModeHint:
       "Mode khusus 15 nomor: tangga pendek 1–10 per nomor, total taruhan = per nomor × 15; pengali berlipat ganda setiap 10 meleset berturut-turut. Tiga «utama» di kartu mengikuti jangkar (default indeks 3). Tanpa kalah otomatis dari langkah akhir tangga panjang klasik.",
     winLimit: "Batas menang",
+    maxWonChipsCheckbox: "Batasi maksimum chip menang (saldo sesi)",
+    maxWonChipsHint:
+      "Secara bawaan tidak dicentang: tanpa batas untuk strategi ini. Jika dicentang, hanya berlaku untuk versi yang sedang Anda buat atau edit.",
+    maxWonChipsAmount: "Maksimum chip (saldo)",
     maxWins: "Maks. menang",
     repurchaseCooldownHours: "Waktu hingga pembelian berikutnya:",
     repurchaseCooldownHoursHint:

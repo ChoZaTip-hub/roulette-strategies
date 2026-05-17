@@ -13,6 +13,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
@@ -125,7 +126,9 @@ function StrategyForm({
   const [recommendedCount, setRecommendedCount] = useState(() =>
     coerceStrategyRecommendedCount(strategy?.latestVersion?.recommendedCount ?? 5),
   );
-  const [winLimit, setWinLimit] = useState(strategy?.latestVersion?.winLimit ?? 50);
+  const initialChipCap = strategy?.latestVersion?.winLimit ?? 0;
+  const [chipWinCapEnabled, setChipWinCapEnabled] = useState(initialChipCap > 0);
+  const [chipWinCapAmount, setChipWinCapAmount] = useState(initialChipCap > 0 ? initialChipCap : 50);
   const [maxWins, setMaxWins] = useState(strategy?.latestVersion?.maxWins ?? 1);
   const [repurchaseCooldownHours, setRepurchaseCooldownHours] = useState(
     strategy?.repurchaseCooldownHours ?? 24,
@@ -138,6 +141,9 @@ function StrategyForm({
 
   const mutation = useMutation({
     mutationFn: async (): Promise<AdminSaveStrategyResponse> => {
+      const winLimit = chipWinCapEnabled
+        ? Math.max(1, Math.floor(Number(chipWinCapAmount)) || 1)
+        : 0;
       const payload = {
         name,
         description,
@@ -316,7 +322,45 @@ function StrategyForm({
             </p>
           ) : null}
         </div>
-        {/* winLimit (balance win limit) intentionally hidden in admin UI per UX request */}
+        <div className="space-y-3 md:col-span-2 rounded-md border border-border/60 bg-muted/15 p-3">
+          <div className="flex items-start gap-3">
+            <Checkbox
+              id="admin-chip-win-cap"
+              checked={chipWinCapEnabled}
+              onCheckedChange={(c) => {
+                const on = c === true;
+                setChipWinCapEnabled(on);
+                if (on && chipWinCapAmount < 1) {
+                  setChipWinCapAmount(50);
+                }
+              }}
+              data-testid="checkbox-strategy-chip-win-cap"
+            />
+            <div className="space-y-1 min-w-0 flex-1">
+              <Label htmlFor="admin-chip-win-cap" className="cursor-pointer leading-snug font-medium">
+                {t.adminStrategies.maxWonChipsCheckbox}
+              </Label>
+              <p className="text-xs text-muted-foreground leading-relaxed">{t.adminStrategies.maxWonChipsHint}</p>
+            </div>
+          </div>
+          {chipWinCapEnabled ? (
+            <div className="pl-7 space-y-2 pt-1">
+              <Label htmlFor="admin-chip-win-cap-value">{t.adminStrategies.maxWonChipsAmount}</Label>
+              <Input
+                id="admin-chip-win-cap-value"
+                type="number"
+                min={1}
+                value={chipWinCapAmount}
+                onChange={(e) => {
+                  const v = parseInt(e.target.value, 10);
+                  setChipWinCapAmount(Number.isFinite(v) ? Math.max(1, v) : 1);
+                }}
+                data-testid="input-strategy-chip-win-cap"
+                className="max-w-[220px]"
+              />
+            </div>
+          ) : null}
+        </div>
         <div className="space-y-2">
           <Label>{t.adminStrategies.maxWins}</Label>
           <Input
