@@ -95,10 +95,13 @@ ALTER TABLE users
   ADD COLUMN IF NOT EXISTS telegram_username text;
 `);
     await pool.query(`
-DO $$ BEGIN
-  ALTER TABLE users ADD CONSTRAINT users_telegram_user_id_key UNIQUE (telegram_user_id);
-EXCEPTION
-  WHEN duplicate_object THEN null;
+DO $$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_constraint WHERE conname = 'users_telegram_user_id_key'
+  ) THEN
+    ALTER TABLE users ADD CONSTRAINT users_telegram_user_id_key UNIQUE (telegram_user_id);
+  END IF;
 END $$;
 `);
   } catch (e) {
