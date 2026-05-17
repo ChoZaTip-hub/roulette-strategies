@@ -15,8 +15,11 @@ import {
 import { runSupportChat, type SupportChatMessage } from "./supportChat";
 import {
   createDokuCheckoutSession,
+  formatDokuCheckoutError,
   getDokuConfig,
+  getDokuCredentialWarnings,
   isDokuConfigured,
+  maskDokuClientId,
   verifyDokuNotificationSignature,
 } from "./doku";
 
@@ -1761,6 +1764,28 @@ export async function registerRoutes(
     });
   });
 
+  /** Admin: DOKU env sanity check (no secrets returned). */
+  app.get("/api/admin/billing/doku-health", requireAdmin, (_req, res) => {
+    const config = getDokuConfig();
+    if (!config) {
+      return res.json({
+        configured: false,
+        warnings: ["Set DOKU_CLIENT_ID (BRN-…) and DOKU_SECRET_KEY (SK-…) on the server."],
+      });
+    }
+    const warnings = getDokuCredentialWarnings(config.clientId, config.secretKey);
+    return res.json({
+      configured: true,
+      environment: config.environment,
+      baseUrl: config.baseUrl,
+      clientIdPreview: maskDokuClientId(config.clientId),
+      secretKeyPreview: config.secretKey.startsWith("SK-")
+        ? `${config.secretKey.slice(0, 6)}…`
+        : "***",
+      warnings,
+    });
+  });
+
   /**
    * Creates a DV.net payment wallet and returns pay_url.
    * store_external_id MUST be the logged-in user's id (string) so
@@ -1980,13 +2005,26 @@ export async function registerRoutes(
           topupId: pending.id,
         });
       } catch (err: unknown) {
-        const msg = err instanceof Error ? err.message : String(err);
-        console.error("[doku] create checkout failed", { invoiceNumber, amountIdr, msg });
+        const rawMsg = err instanceof Error ? err.message : String(err);
+        const userMsg = formatDokuCheckoutError(err, dokuConfig);
+        const credentialWarnings = getDokuCredentialWarnings(
+          dokuConfig.clientId,
+          dokuConfig.secretKey,
+        );
+        console.error("[doku] create checkout failed", {
+          invoiceNumber,
+          amountIdr,
+          environment: dokuConfig.environment,
+          baseUrl: dokuConfig.baseUrl,
+          clientIdPreview: maskDokuClientId(dokuConfig.clientId),
+          credentialWarnings,
+          msg: rawMsg,
+        });
         await storage.expireTopupById(pending.id, {
           note: `DOKU create failed doku:order:${invoiceNumber}`,
         });
         return res.status(502).json({
-          message: `Failed to create DOKU payment: ${msg.slice(0, 400)}`,
+          message: userMsg,
         });
       }
     } catch (err) {

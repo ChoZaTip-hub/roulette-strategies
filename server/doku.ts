@@ -9,20 +9,69 @@ export type DokuConfig = {
   clientId: string;
   secretKey: string;
   baseUrl: string;
+  environment: DokuEnvironment;
   amountMultiplier: number;
   paymentDueMinutes: number;
 };
 
+/** Strip whitespace and accidental surrounding quotes from Render/env copy-paste. */
+export function normalizeDokuEnvValue(raw: string | undefined): string {
+  if (!raw) return "";
+  let s = raw.trim();
+  if (
+    (s.startsWith('"') && s.endsWith('"')) ||
+    (s.startsWith("'") && s.endsWith("'"))
+  ) {
+    s = s.slice(1, -1).trim();
+  }
+  return s;
+}
+
+/** Common misconfiguration hints before calling DOKU API. */
+export function getDokuCredentialWarnings(clientId: string, secretKey: string): string[] {
+  const warnings: string[] = [];
+  if (clientId.startsWith("doku_key_")) {
+    warnings.push(
+      "DOKU_CLIENT_ID looks like an API Key (doku_key_…). Use Client ID (BRN-…) from DOKU Back Office → API Keys.",
+    );
+  }
+  if (secretKey.startsWith("doku_key_")) {
+    warnings.push(
+      "DOKU_SECRET_KEY looks like an API Key. Use Secret Key (SK-…) for HMAC signing, not the doku_key_ field.",
+    );
+  }
+  if (clientId.startsWith("SK-")) {
+    warnings.push(
+      "DOKU_CLIENT_ID looks like a Secret Key (SK-…). Put BRN-… in DOKU_CLIENT_ID and SK-… in DOKU_SECRET_KEY.",
+    );
+  }
+  if (secretKey.startsWith("BRN-")) {
+    warnings.push(
+      "DOKU_SECRET_KEY looks like a Client ID (BRN-…). Swap Client ID and Secret Key values.",
+    );
+  }
+  return warnings;
+}
+
+export function maskDokuClientId(clientId: string): string {
+  if (clientId.length <= 8) return "***";
+  return `${clientId.slice(0, 8)}…`;
+}
+
 export function isDokuConfigured(): boolean {
-  return Boolean(process.env.DOKU_CLIENT_ID?.trim() && process.env.DOKU_SECRET_KEY?.trim());
+  return Boolean(
+    normalizeDokuEnvValue(process.env.DOKU_CLIENT_ID) &&
+      normalizeDokuEnvValue(process.env.DOKU_SECRET_KEY),
+  );
 }
 
 export function getDokuConfig(): DokuConfig | null {
-  const clientId = process.env.DOKU_CLIENT_ID?.trim();
-  const secretKey = process.env.DOKU_SECRET_KEY?.trim();
+  const clientId = normalizeDokuEnvValue(process.env.DOKU_CLIENT_ID);
+  const secretKey = normalizeDokuEnvValue(process.env.DOKU_SECRET_KEY);
   if (!clientId || !secretKey) return null;
 
-  const env = (process.env.DOKU_ENV?.trim().toLowerCase() || "sandbox") as DokuEnvironment;
+  const env = (normalizeDokuEnvValue(process.env.DOKU_ENV).toLowerCase() ||
+    "sandbox") as DokuEnvironment;
   const baseUrl =
     env === "production"
       ? "https://api.doku.com"
@@ -40,9 +89,23 @@ export function getDokuConfig(): DokuConfig | null {
     clientId,
     secretKey,
     baseUrl: baseUrl.replace(/\/$/, ""),
+    environment: env === "production" ? "production" : "sandbox",
     amountMultiplier,
     paymentDueMinutes,
   };
+}
+
+export function formatDokuCheckoutError(err: unknown, config: DokuConfig): string {
+  const msg = err instanceof Error ? err.message : String(err);
+  if (!msg.includes("invalid_client_id")) return msg.slice(0, 400);
+
+  const envLabel = config.environment;
+  const credentialWarnings = getDokuCredentialWarnings(config.clientId, config.secretKey);
+  const hint =
+    credentialWarnings[0] ??
+    `Use the ${envLabel} Client ID (BRN-…) and Secret Key (SK-…) pair from DOKU Back Office. Set DOKU_ENV=${envLabel} — sandbox keys do not work on production API and vice versa.`;
+
+  return `Invalid DOKU Client ID (${envLabel}, ${config.baseUrl}). ${hint}`;
 }
 
 function decodeSecret(secret: string): string {
