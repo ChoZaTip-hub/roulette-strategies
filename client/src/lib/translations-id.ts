@@ -335,8 +335,7 @@ export const translationsId = {
     savePhone: "Simpan telepon",
     phoneSaved: "Telepon diperbarui",
     contactVerifyTitle: "Konfirmasi perubahan",
-    contactVerifyHint:
-      "Kami mengirim kode verifikasi. Masukkan di bawah. Dalam mode demo kode juga ada di respons server.",
+    contactVerifyHint: "Kami mengirim kode verifikasi. Masukkan di bawah.",
     verificationCodePlaceholder: "Kode 6 digit",
     confirmWithCode: "Konfirmasi",
     codeSentToast: "Kode terkirim — masukkan di dialog",

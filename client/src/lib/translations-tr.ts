@@ -335,8 +335,7 @@ export const translationsTr = {
     savePhone: "Telefonu kaydet",
     phoneSaved: "Telefon güncellendi",
     contactVerifyTitle: "Değişikliği onayla",
-    contactVerifyHint:
-      "Doğrulama kodu gönderdik. Aşağıya girin. Demo modunda kod sunucu yanıtında da görünür.",
+    contactVerifyHint: "Doğrulama kodu gönderdik. Aşağıya girin.",
     verificationCodePlaceholder: "6 haneli kod",
     confirmWithCode: "Onayla",
     codeSentToast: "Kod gönderildi — iletişim kutusuna girin",
