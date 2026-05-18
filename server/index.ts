@@ -220,6 +220,14 @@ ALTER TABLE game_sessions
   }
   try {
     await pool.query(`
+ALTER TABLE game_sessions
+  ADD COLUMN IF NOT EXISTS hidden_from_played_list_at TIMESTAMP;
+`);
+  } catch (e) {
+    console.error("Migration game_sessions hidden_from_played_list_at:", e);
+  }
+  try {
+    await pool.query(`
 CREATE TABLE IF NOT EXISTS dvnet_mempool_events (
   id SERIAL PRIMARY KEY,
   tx_ref TEXT NOT NULL UNIQUE,

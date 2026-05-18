@@ -395,6 +395,8 @@ export const gameSessions = pgTable("game_sessions", {
   startedAt: timestamp("started_at").notNull().defaultNow(),
   endedAt: timestamp("ended_at"),
   cooldownUntil: timestamp("cooldown_until"),
+  /** User cleared "played strategies" list — hidden from UI, kept for admin stats. */
+  hiddenFromPlayedListAt: timestamp("hidden_from_played_list_at"),
 });
 
 export type GameSession = typeof gameSessions.$inferSelect;

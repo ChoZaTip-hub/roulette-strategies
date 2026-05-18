@@ -27,6 +27,7 @@ const migrationFiles = [
   "012_min_units_card_crypto.sql",
   "013_game_sessions_session_undo_count.sql",
   "014_strategy_win_limit_unlimited_default.sql",
+  "015_game_sessions_hidden_from_played_list.sql",
 ];
 
 const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });

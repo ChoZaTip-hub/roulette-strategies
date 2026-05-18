@@ -23,7 +23,7 @@ export const SUPPORT_KNOWLEDGE_MARKDOWN = `
 - **Strategies** are purchased from the Strategies section using units.
 - After purchase, strategies appear under **Play** ("Играть").
 - There can be a **cooldown** before the same strategy can be purchased again (configured per strategy).
-- **Played-out** finished sessions may appear in a separate list on the Strategies page; history can be cleared with the reset control.
+- **Played-out** finished sessions may appear in a separate list on the Strategies page; history can be cleared with the reset control (hides the list for you; admin records are kept).
 
 ## How to play (session)
 - Open **Play**, choose a purchased strategy, **Start session**.

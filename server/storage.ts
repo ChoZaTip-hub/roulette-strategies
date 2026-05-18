@@ -1,4 +1,4 @@
-import { eq, desc, asc, and, or, sql, ilike, inArray, gte, lt, isNull, lte, ne, sum } from "drizzle-orm";
+import { eq, desc, asc, and, or, sql, ilike, inArray, gte, lt, isNull, lte, ne, sum, notInArray } from "drizzle-orm";
 import { randomBytes } from "crypto";
 import { db } from "./db";
 import {
@@ -2730,29 +2730,36 @@ class DatabaseStorage implements IStorage {
     }
   }
 
-  /** Removes all completed game sessions (WON/LOST) for the user — clears the whole "played strategies" list. Purchase cooldown is tied to purchases, not sessions. */
+  /**
+   * Hides completed sessions from the user's "played strategies" list without deleting data
+   * (admin purchase history, play details, and global play stats stay intact).
+   */
   async clearPlayedStrategyHistory(userId: number): Promise<void> {
-    const completedSessions = await db
-      .select({ id: gameSessions.id })
-      .from(gameSessions)
+    await db
+      .update(gameSessions)
+      .set({ hiddenFromPlayedListAt: new Date() })
       .where(
         and(
           eq(gameSessions.userId, userId),
           or(eq(gameSessions.status, "WON"), eq(gameSessions.status, "LOST")),
+          isNull(gameSessions.hiddenFromPlayedListAt),
         ),
       );
-    if (completedSessions.length === 0) return;
-
-    const idsToDelete = completedSessions.map((s) => s.id);
-    await db.delete(gameSteps).where(inArray(gameSteps.sessionId, idsToDelete));
-    await db.delete(gameSessions).where(inArray(gameSessions.id, idsToDelete));
   }
 
   async getUserSessions(userId: number) {
     const sessions = await db
       .select()
       .from(gameSessions)
-      .where(eq(gameSessions.userId, userId))
+      .where(
+        and(
+          eq(gameSessions.userId, userId),
+          or(
+            notInArray(gameSessions.status, ["WON", "LOST"]),
+            isNull(gameSessions.hiddenFromPlayedListAt),
+          ),
+        ),
+      )
       .orderBy(desc(gameSessions.startedAt));
 
     const result = [];
