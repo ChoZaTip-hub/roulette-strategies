@@ -114,6 +114,9 @@ import {
   isTelegramInitDataVerifyError,
 } from "./telegram-init-data";
 import type { TelegramInitDataVerifyCode } from "./telegram-init-data";
+import { verifyGoogleIdToken, getGoogleClientId } from "./google-auth";
+import { verifyAppleIdentityToken, getAppleClientId } from "./apple-auth";
+import { performSocialAuthLogin } from "./social-auth";
 import { applyOneInputRound, type MutableRoundState } from "./game-session-round";
 import {
   registerSchema,
@@ -1138,6 +1141,142 @@ export async function registerRoutes(
         referralCode: refNorm.length === 10 ? refNorm : undefined,
       });
     } catch (err: any) {
+      if (err instanceof z.ZodError) {
+        return res.status(400).json({ message: err.errors[0]?.message ?? "Invalid request" });
+      }
+      next(err);
+    }
+  });
+
+  const googleAuthBodySchema = z.object({
+    idToken: z.string().min(20),
+    acceptedLegal: z.boolean().optional(),
+    referralCode: z.string().optional(),
+  });
+
+  const appleAuthBodySchema = z.object({
+    identityToken: z.string().min(20),
+    acceptedLegal: z.boolean().optional(),
+    referralCode: z.string().optional(),
+    user: z
+      .object({
+        email: z.string().email().optional(),
+        name: z
+          .object({
+            firstName: z.string().optional(),
+            lastName: z.string().optional(),
+          })
+          .optional(),
+      })
+      .optional(),
+  });
+
+  function parseSocialReferral(raw: string | undefined): string | undefined {
+    const refNorm = (raw ?? "").trim().toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 10);
+    return refNorm.length === 10 ? refNorm : undefined;
+  }
+
+  function socialAuthMessages(req: Request) {
+    const copy = phoneRegCopy(req);
+    return {
+      invalidReferralMessage: copy.invalidReferralCode,
+      legalRequiredMessage:
+        "You must accept the legal terms before signing in with Google or Apple",
+    };
+  }
+
+  app.get("/api/auth/google-config", (_req, res) => {
+    const clientId = getGoogleClientId();
+    res.json({ configured: Boolean(clientId), clientId: clientId ?? null });
+  });
+
+  app.get("/api/auth/apple-config", (_req, res) => {
+    const clientId = getAppleClientId();
+    res.json({ configured: Boolean(clientId), clientId: clientId ?? null });
+  });
+
+  app.post("/api/auth/google", async (req, res, next) => {
+    try {
+      if (!getGoogleClientId()) {
+        return res.status(503).json({ message: "Google sign-in is not configured" });
+      }
+      const body = googleAuthBodySchema.parse(req.body);
+      let identity;
+      try {
+        identity = await verifyGoogleIdToken(body.idToken);
+      } catch {
+        return res.status(401).json({ message: "Invalid Google session" });
+      }
+      const msgs = socialAuthMessages(req);
+      await performSocialAuthLogin(
+        req,
+        res,
+        next,
+        storage,
+        loginExpressUser,
+        {
+          provider: "google",
+          subject: identity.sub,
+          email: identity.email,
+          emailVerified: identity.emailVerified,
+          displayName: identity.name,
+        },
+        {
+          legalOkForNewUser: body.acceptedLegal === true,
+          referralCode: parseSocialReferral(body.referralCode),
+          ...msgs,
+        },
+      );
+    } catch (err: unknown) {
+      if (err instanceof z.ZodError) {
+        return res.status(400).json({ message: err.errors[0]?.message ?? "Invalid request" });
+      }
+      next(err);
+    }
+  });
+
+  app.post("/api/auth/apple", async (req, res, next) => {
+    try {
+      if (!getAppleClientId()) {
+        return res.status(503).json({ message: "Apple sign-in is not configured" });
+      }
+      const body = appleAuthBodySchema.parse(req.body);
+      let tokenIdentity;
+      try {
+        tokenIdentity = await verifyAppleIdentityToken(body.identityToken);
+      } catch {
+        return res.status(401).json({ message: "Invalid Apple session" });
+      }
+      const firstTimeEmail =
+        typeof body.user?.email === "string" ? body.user.email.trim().toLowerCase() : null;
+      const email = tokenIdentity.email ?? firstTimeEmail;
+      const emailVerified = tokenIdentity.emailVerified || Boolean(firstTimeEmail);
+      const nameParts = [
+        body.user?.name?.firstName?.trim(),
+        body.user?.name?.lastName?.trim(),
+      ].filter(Boolean);
+      const displayName = nameParts.length > 0 ? nameParts.join(" ") : null;
+      const msgs = socialAuthMessages(req);
+      await performSocialAuthLogin(
+        req,
+        res,
+        next,
+        storage,
+        loginExpressUser,
+        {
+          provider: "apple",
+          subject: tokenIdentity.sub,
+          email,
+          emailVerified,
+          displayName,
+        },
+        {
+          legalOkForNewUser: body.acceptedLegal === true,
+          referralCode: parseSocialReferral(body.referralCode),
+          ...msgs,
+        },
+      );
+    } catch (err: unknown) {
       if (err instanceof z.ZodError) {
         return res.status(400).json({ message: err.errors[0]?.message ?? "Invalid request" });
       }

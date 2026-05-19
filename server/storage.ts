@@ -113,7 +113,15 @@ export interface IStorage {
   getUserByEmail(email: string): Promise<User | undefined>;
   getUserByPhone(phone: string): Promise<User | undefined>;
   getUserByTelegramUserId(telegramUserId: string): Promise<User | undefined>;
-  createUser(user: InsertUser & { referredByUserId?: number | null }): Promise<User>;
+  getUserByGoogleSub(googleSub: string): Promise<User | undefined>;
+  getUserByAppleSub(appleSub: string): Promise<User | undefined>;
+  createUser(
+    user: InsertUser & {
+      referredByUserId?: number | null;
+      googleSub?: string | null;
+      appleSub?: string | null;
+    },
+  ): Promise<User>;
   getUserByReferralCode(code: string): Promise<User | undefined>;
   getReferralStatsForUser(userId: number): Promise<{
     referralCode: string;
@@ -460,6 +468,16 @@ class DatabaseStorage implements IStorage {
 
   async getUserByTelegramUserId(telegramUserId: string): Promise<User | undefined> {
     const [user] = await db.select().from(users).where(eq(users.telegramUserId, telegramUserId));
+    return user;
+  }
+
+  async getUserByGoogleSub(googleSub: string): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.googleSub, googleSub));
+    return user;
+  }
+
+  async getUserByAppleSub(appleSub: string): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.appleSub, appleSub));
     return user;
   }
 
@@ -821,13 +839,21 @@ class DatabaseStorage implements IStorage {
     await this.processIndirectReferralBonuses(invitee.id, topup.id, topup.unitsAmount);
   }
 
-  async createUser(data: InsertUser & { referredByUserId?: number | null }): Promise<User> {
-    const { referredByUserId, ...rest } = data;
+  async createUser(
+    data: InsertUser & {
+      referredByUserId?: number | null;
+      googleSub?: string | null;
+      appleSub?: string | null;
+    },
+  ): Promise<User> {
+    const { referredByUserId, googleSub, appleSub, ...rest } = data;
     const referralCode = await this.generateUniqueReferralCode();
     const row: InferInsertModel<typeof users> = {
       ...rest,
       referralCode,
       referredByUserId: referredByUserId ?? null,
+      googleSub: googleSub ?? null,
+      appleSub: appleSub ?? null,
     };
     const inserted = await db.insert(users).values(row).returning();
     const user = inserted[0];
@@ -887,6 +913,8 @@ class DatabaseStorage implements IStorage {
         blockedUntil: users.blockedUntil,
         telegramUserId: users.telegramUserId,
         telegramUsername: users.telegramUsername,
+        googleSub: users.googleSub,
+        appleSub: users.appleSub,
         walletId: wallets.id,
         walletUserId: wallets.userId,
         walletBalance: wallets.balanceUnits,
@@ -917,6 +945,8 @@ class DatabaseStorage implements IStorage {
       blockedUntil: r.blockedUntil,
       telegramUserId: r.telegramUserId,
       telegramUsername: r.telegramUsername,
+      googleSub: r.googleSub,
+      appleSub: r.appleSub,
       wallet: r.walletId
         ? { id: r.walletId, userId: r.walletUserId!, balanceUnits: r.walletBalance! }
         : null,

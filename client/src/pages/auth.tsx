@@ -26,7 +26,7 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import { Loader2, ArrowLeft, X } from "lucide-react";
 import { SiteLogo } from "@/components/site-logo";
-import { TelegramAuthBlock } from "@/components/auth/telegram-auth-block";
+import { SocialAuthSection } from "@/components/auth/social-auth-section";
 import { Checkbox } from "@/components/ui/checkbox";
 
 const LoginPasswordResetPanel = lazy(async () => {
@@ -192,7 +192,7 @@ function LoginForm() {
           </button>
         </div>
 
-        <TelegramAuthBlock variant="login" />
+        <SocialAuthSection variant="login" />
       </form>
 
       {resetOpen && (
@@ -489,7 +489,7 @@ function RegisterForm({ referralFromUrl }: { referralFromUrl?: string }) {
           {t.auth.createAccount}
         </Button>
 
-        <TelegramAuthBlock
+        <SocialAuthSection
           variant="register"
           legalAccepted={!!form.watch("acceptedLegal")}
           referralCode={telegramReferral}

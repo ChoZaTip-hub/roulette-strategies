@@ -95,6 +95,17 @@ New users get `telegram_user_id` stored; password login is disabled until they s
 
 **Your steps:** create a bot → copy the token → in [@BotFather](https://t.me/botfather) open **Bot Settings → Web Login**, add **Allowed URLs** for every origin **and path** users use for `/auth` (the Telegram script sets `redirect_uri` to `origin` + `pathname`, e.g. `https://your-domain.com/auth`). Put `TELEGRAM_BOT_TOKEN` in the server environment and redeploy. Without the token, the Telegram block is hidden on the auth page.
 
+### Google & Apple Sign-In
+
+Hosted checkout-style OAuth on `/auth` (same session cookies as email login). Buttons show only when configured.
+
+| Variable | Purpose |
+|----------|---------|
+| `GOOGLE_CLIENT_ID` | Web OAuth Client ID from Google Cloud Console (`.apps.googleusercontent.com`) |
+| `APPLE_CLIENT_ID` | Apple **Services ID** for Sign in with Apple (web) |
+
+Step-by-step console setup: **[docs/OAUTH_SETUP.md](docs/OAUTH_SETUP.md)**.
+
 ### DOKU (card payments, hosted checkout)
 
 Indonesian payment gateway (credit card, e-wallets, VA, etc.) via **DOKU Checkout** — same flow as the official WooCommerce plugin in `doku-payment/`.

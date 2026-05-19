@@ -28,6 +28,7 @@ const migrationFiles = [
   "013_game_sessions_session_undo_count.sql",
   "014_strategy_win_limit_unlimited_default.sql",
   "015_game_sessions_hidden_from_played_list.sql",
+  "016_oauth_google_apple.sql",
 ];
 
 const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });

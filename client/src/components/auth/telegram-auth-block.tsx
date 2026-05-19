@@ -69,12 +69,22 @@ function loadTelegramLoginScript(): Promise<TelegramLoginAPI> {
 
 export type TelegramAuthBlockProps = {
   variant: "login" | "register";
-  /** Required when variant=register: main form "accepted legal" checkbox */
+  /** When set (e.g. from SocialAuthSection), skips internal legal UI */
+  canProceed?: boolean;
+  /** Required when variant=register without canProceed: main form legal checkbox */
   legalAccepted?: boolean;
   referralCode?: string;
+  /** Hide top divider (parent shows oauthDivider) */
+  embedded?: boolean;
 };
 
-export function TelegramAuthBlock({ variant, legalAccepted, referralCode }: TelegramAuthBlockProps) {
+export function TelegramAuthBlock({
+  variant,
+  canProceed: canProceedProp,
+  legalAccepted,
+  referralCode,
+  embedded,
+}: TelegramAuthBlockProps) {
   const { t } = useI18n();
   const { toast } = useToast();
   const [, navigate] = useLocation();
@@ -90,7 +100,13 @@ export function TelegramAuthBlock({ variant, legalAccepted, referralCode }: Tele
     referralCode: undefined as string | undefined,
   });
 
-  const canProceed = variant === "register" ? !!legalAccepted : loginTelegramLegal;
+  const canProceed =
+    canProceedProp !== undefined
+      ? canProceedProp
+      : variant === "register"
+        ? !!legalAccepted
+        : loginTelegramLegal;
+  const showOwnLegal = canProceedProp === undefined;
 
   postExtrasRef.current = {
     acceptedLegal: canProceed,
@@ -180,10 +196,12 @@ export function TelegramAuthBlock({ variant, legalAccepted, referralCode }: Tele
   }
 
   return (
-    <div className="space-y-3 pt-4 mt-4 border-t border-border/50">
-      <p className="text-center text-xs text-muted-foreground">{t.auth.telegramDivider}</p>
+    <div className={embedded ? "space-y-2" : "space-y-3 pt-4 mt-4 border-t border-border/50"}>
+      {!embedded ? (
+        <p className="text-center text-xs text-muted-foreground">{t.auth.oauthDivider}</p>
+      ) : null}
 
-      {variant === "login" ? (
+      {showOwnLegal && variant === "login" ? (
         <div className="flex items-start gap-2">
           <Checkbox
             id="tg-legal-login"
@@ -209,11 +227,11 @@ export function TelegramAuthBlock({ variant, legalAccepted, referralCode }: Tele
         </div>
       ) : null}
 
-      {variant === "login" && !loginTelegramLegal ? (
-        <p className="text-center text-[10px] text-muted-foreground">{t.auth.telegramLegalRequired}</p>
+      {showOwnLegal && variant === "login" && !loginTelegramLegal ? (
+        <p className="text-center text-[10px] text-muted-foreground">{t.auth.oauthLegalRequired}</p>
       ) : null}
-      {variant === "register" && !legalAccepted ? (
-        <p className="text-center text-[10px] text-muted-foreground">{t.auth.telegramLegalRequired}</p>
+      {showOwnLegal && variant === "register" && !legalAccepted ? (
+        <p className="text-center text-[10px] text-muted-foreground">{t.auth.oauthLegalRequired}</p>
       ) : null}
 
       {canProceed ? (

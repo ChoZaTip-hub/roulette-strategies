@@ -45,6 +45,10 @@ export const users = pgTable("users", {
   /** Telegram Login Widget user id (decimal string); unique when set. */
   telegramUserId: text("telegram_user_id").unique(),
   telegramUsername: text("telegram_username"),
+  /** Google OAuth `sub` claim; unique when set. */
+  googleSub: text("google_sub").unique(),
+  /** Sign in with Apple `sub` claim; unique when set. */
+  appleSub: text("apple_sub").unique(),
 });
 
 /**
