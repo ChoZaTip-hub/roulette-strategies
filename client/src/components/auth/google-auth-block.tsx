@@ -15,9 +15,10 @@ type GoogleConfigResponse = {
 export type GoogleAuthBlockProps = {
   canProceed: boolean;
   referralCode?: string;
+  iconOnly?: boolean;
 };
 
-function GoogleSignInButton({ canProceed, referralCode }: GoogleAuthBlockProps) {
+function GoogleSignInButton({ canProceed, referralCode, iconOnly }: GoogleAuthBlockProps) {
   const { t } = useI18n();
   const { toast } = useToast();
   const [, navigate] = useLocation();
@@ -62,6 +63,41 @@ function GoogleSignInButton({ canProceed, referralCode }: GoogleAuthBlockProps) 
       .finally(() => setPending(false));
   };
 
+  const onError = () => {
+    toast({
+      title: failTitleRef.current,
+      description: "Google popup closed or failed",
+      variant: "destructive",
+    });
+  };
+
+  if (iconOnly) {
+    if (pending) {
+      return (
+        <div className="flex h-11 w-11 items-center justify-center">
+          <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" aria-hidden />
+        </div>
+      );
+    }
+    return (
+      <div
+        className={
+          canProceed ? "flex items-center justify-center" : "flex items-center justify-center opacity-40 pointer-events-none"
+        }
+      >
+        <GoogleLogin
+          onSuccess={onSuccess}
+          onError={onError}
+          useOneTap={false}
+          type="icon"
+          shape="circle"
+          size="large"
+          theme="outline"
+        />
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-2">
       <div
@@ -71,13 +107,7 @@ function GoogleSignInButton({ canProceed, referralCode }: GoogleAuthBlockProps) 
       >
         <GoogleLogin
           onSuccess={onSuccess}
-          onError={() => {
-            toast({
-              title: failTitleRef.current,
-              description: "Google popup closed or failed",
-              variant: "destructive",
-            });
-          }}
+          onError={onError}
           useOneTap={false}
           theme="outline"
           size="large"
@@ -107,7 +137,11 @@ export function GoogleAuthBlock(props: GoogleAuthBlockProps) {
   });
 
   if (isLoading) {
-    return (
+    return props.iconOnly ? (
+      <div className="flex h-11 w-11 items-center justify-center">
+        <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" aria-hidden />
+      </div>
+    ) : (
       <div className="flex justify-center py-2">
         <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" aria-hidden />
       </div>

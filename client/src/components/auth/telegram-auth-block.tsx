@@ -4,6 +4,8 @@ import { Link, useLocation } from "wouter";
 import { Loader2 } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Button } from "@/components/ui/button";
+import { OAuthIconButton } from "@/components/auth/oauth-icon-button";
+import { TelegramBrandIcon } from "@/components/auth/oauth-brand-icons";
 import { useI18n } from "@/lib/i18n";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
@@ -76,6 +78,8 @@ export type TelegramAuthBlockProps = {
   referralCode?: string;
   /** Hide top divider (parent shows oauthDivider) */
   embedded?: boolean;
+  /** Round icon button only (in SocialAuthSection row) */
+  iconOnly?: boolean;
 };
 
 export function TelegramAuthBlock({
@@ -84,6 +88,7 @@ export function TelegramAuthBlock({
   legalAccepted,
   referralCode,
   embedded,
+  iconOnly,
 }: TelegramAuthBlockProps) {
   const { t } = useI18n();
   const { toast } = useToast();
@@ -184,7 +189,11 @@ export function TelegramAuthBlock({
   };
 
   if (isLoading) {
-    return (
+    return iconOnly ? (
+      <div className="flex h-11 w-11 items-center justify-center">
+        <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" aria-hidden />
+      </div>
+    ) : (
       <div className="flex justify-center py-3 text-muted-foreground">
         <Loader2 className="h-5 w-5 animate-spin" aria-hidden />
       </div>
@@ -193,6 +202,20 @@ export function TelegramAuthBlock({
 
   if (!config?.configured || !config.botId) {
     return null;
+  }
+
+  if (iconOnly) {
+    return (
+      <OAuthIconButton
+        label={t.auth.telegramSignIn}
+        disabled={!canProceed}
+        pending={authPending}
+        testId="button-telegram-sign-in"
+        onClick={() => void startTelegramOidc()}
+      >
+        <TelegramBrandIcon />
+      </OAuthIconButton>
+    );
   }
 
   return (
@@ -234,7 +257,7 @@ export function TelegramAuthBlock({
         <p className="text-center text-[10px] text-muted-foreground">{t.auth.oauthLegalRequired}</p>
       ) : null}
 
-      {canProceed ? (
+      {canProceed && !embedded ? (
         <p className="text-center text-[10px] text-muted-foreground">{t.auth.telegramLoginPopupHint}</p>
       ) : null}
 

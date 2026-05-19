@@ -3,6 +3,8 @@ import { useEffect, useRef, useState } from "react";
 import { useLocation } from "wouter";
 import { Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { OAuthIconButton } from "@/components/auth/oauth-icon-button";
+import { AppleBrandIcon } from "@/components/auth/oauth-brand-icons";
 import { useI18n } from "@/lib/i18n";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
@@ -70,9 +72,10 @@ function loadAppleScript(): Promise<AppleAuthAPI> {
 export type AppleAuthBlockProps = {
   canProceed: boolean;
   referralCode?: string;
+  iconOnly?: boolean;
 };
 
-export function AppleAuthBlock({ canProceed, referralCode }: AppleAuthBlockProps) {
+export function AppleAuthBlock({ canProceed, referralCode, iconOnly }: AppleAuthBlockProps) {
   const { t } = useI18n();
   const { toast } = useToast();
   const [, navigate] = useLocation();
@@ -121,7 +124,11 @@ export function AppleAuthBlock({ canProceed, referralCode }: AppleAuthBlockProps
   }, [config?.clientId, config?.configured]);
 
   if (isLoading) {
-    return (
+    return iconOnly ? (
+      <div className="flex h-11 w-11 items-center justify-center">
+        <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" aria-hidden />
+      </div>
+    ) : (
       <div className="flex justify-center py-2">
         <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" aria-hidden />
       </div>
@@ -159,6 +166,20 @@ export function AppleAuthBlock({ canProceed, referralCode }: AppleAuthBlockProps
       setPending(false);
     }
   };
+
+  if (iconOnly) {
+    return (
+      <OAuthIconButton
+        label={t.auth.appleSignIn}
+        disabled={!canProceed || !sdkReady}
+        pending={pending}
+        testId="button-apple-sign-in"
+        onClick={() => void startApple()}
+      >
+        <AppleBrandIcon />
+      </OAuthIconButton>
+    );
+  }
 
   return (
     <Button

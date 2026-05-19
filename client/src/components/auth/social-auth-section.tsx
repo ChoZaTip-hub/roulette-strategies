@@ -37,14 +37,17 @@ export function SocialAuthSection({ variant, legalAccepted, referralCode }: Soci
         <p className="text-center text-[10px] text-muted-foreground">{t.auth.oauthLegalRequired}</p>
       ) : null}
 
-      <TelegramAuthBlock
-        variant={variant}
-        canProceed={canProceed}
-        referralCode={referralCode}
-        embedded
-      />
-      <GoogleAuthBlock canProceed={canProceed} referralCode={referralCode} />
-      <AppleAuthBlock canProceed={canProceed} referralCode={referralCode} />
+      <div className="flex flex-wrap items-center justify-center gap-4">
+        <TelegramAuthBlock
+          variant={variant}
+          canProceed={canProceed}
+          referralCode={referralCode}
+          embedded
+          iconOnly
+        />
+        <GoogleAuthBlock canProceed={canProceed} referralCode={referralCode} iconOnly />
+        <AppleAuthBlock canProceed={canProceed} referralCode={referralCode} iconOnly />
+      </div>
     </div>
   );
 }
