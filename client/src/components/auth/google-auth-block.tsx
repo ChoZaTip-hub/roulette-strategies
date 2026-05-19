@@ -3,6 +3,8 @@ import { useRef, useState } from "react";
 import { useLocation } from "wouter";
 import { GoogleOAuthProvider, GoogleLogin, type CredentialResponse } from "@react-oauth/google";
 import { Loader2 } from "lucide-react";
+import { OAuthIconButton } from "@/components/auth/oauth-icon-button";
+import { GoogleBrandIcon } from "@/components/auth/oauth-brand-icons";
 import { useI18n } from "@/lib/i18n";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
@@ -24,6 +26,7 @@ function GoogleSignInButton({ canProceed, referralCode, iconOnly }: GoogleAuthBl
   const [, navigate] = useLocation();
   const queryClient = useQueryClient();
   const [pending, setPending] = useState(false);
+  const hiddenGoogleRef = useRef<HTMLDivElement>(null);
   const failTitleRef = useRef(t.auth.oauthAuthFailed);
   failTitleRef.current = t.auth.oauthAuthFailed;
   const postExtrasRef = useRef({ acceptedLegal: false, referralCode: undefined as string | undefined });
@@ -71,30 +74,46 @@ function GoogleSignInButton({ canProceed, referralCode, iconOnly }: GoogleAuthBl
     });
   };
 
+  const triggerHiddenGoogle = () => {
+    if (!canProceed || pending) return;
+    const host = hiddenGoogleRef.current;
+    if (!host) return;
+    const target =
+      host.querySelector<HTMLElement>('[role="button"]') ??
+      host.querySelector<HTMLElement>("div[tabindex]") ??
+      host.querySelector<HTMLElement>("iframe");
+    target?.click();
+  };
+
   if (iconOnly) {
-    if (pending) {
-      return (
-        <div className="flex h-11 w-11 items-center justify-center">
-          <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" aria-hidden />
-        </div>
-      );
-    }
     return (
-      <div
-        className={
-          canProceed ? "flex items-center justify-center" : "flex items-center justify-center opacity-40 pointer-events-none"
-        }
-      >
-        <GoogleLogin
-          onSuccess={onSuccess}
-          onError={onError}
-          useOneTap={false}
-          type="icon"
-          shape="circle"
-          size="large"
-          theme="outline"
-        />
-      </div>
+      <>
+        <OAuthIconButton
+          label={t.auth.googleSignIn}
+          disabled={!canProceed}
+          pending={pending}
+          testId="button-google-sign-in"
+          onClick={triggerHiddenGoogle}
+        >
+          <GoogleBrandIcon />
+        </OAuthIconButton>
+        <div
+          ref={hiddenGoogleRef}
+          className="pointer-events-none fixed left-0 top-0 h-px w-px overflow-hidden opacity-0"
+          aria-hidden
+        >
+          <GoogleLogin
+            onSuccess={onSuccess}
+            onError={onError}
+            useOneTap={false}
+            type="standard"
+            size="large"
+            theme="filled_black"
+            text="signin_with"
+            shape="rectangular"
+          />
+        </div>
+      </>
     );
   }
 

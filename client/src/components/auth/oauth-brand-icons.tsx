@@ -2,13 +2,13 @@ import { cn } from "@/lib/utils";
 
 type IconProps = { className?: string };
 
+/** Brand logos sized for 44px OAuth icon buttons (no extra background circles). */
 export function TelegramBrandIcon({ className }: IconProps) {
   return (
-    <svg className={cn("h-6 w-6", className)} viewBox="0 0 24 24" aria-hidden>
-      <circle cx="12" cy="12" r="12" fill="#229ED9" />
+    <svg className={cn("h-7 w-7", className)} viewBox="0 0 24 24" aria-hidden>
       <path
-        fill="#fff"
-        d="M5.43 11.28c3.86-1.68 6.43-2.79 7.7-3.33 3.67-1.53 4.43-1.79 4.93-1.8.11 0 .35.03.51.17.13.12.17.28.19.4.02.12.04.39.02.6-.18 1.9-1.22 6.5-1.73 8.63-.17.82-.51 1.09-.84 1.12-.71.07-1.25-.47-1.94-.92-1.08-.72-1.69-1.17-2.74-1.87-1.21-.82-.43-1.27.26-2.01.18-.19 3.25-2.98 3.31-3.23.01-.03 0-.14-.07-.2-.07-.06-.17-.04-.24-.02-.1.03-1.7 1.08-4.8 3.17-.45.31-.86.46-1.22.45-.4-.01-1.17-.23-1.74-.42-.7-.23-1.26-.35-1.21-.74.03-.2.3-.41.82-.62z"
+        fill="#2AABEE"
+        d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69a.2.2 0 0 0-.05-.18c-.05-.04-.12-.03-.18-.02-.08.02-1.35.86-3.81 2.51-.36.25-.68.37-.97.36-.32-.01-.93-.18-1.38-.33-.55-.18-1.05-.28-1.01-.59.02-.15.23-.31.64-.47 2.51-1.09 4.19-1.81 5.03-2.17 2.4-1 2.89-1.17 3.22-1.18.07 0 .23.02.33.12.08.08.1.2.11.28-.01.1-.02.22-.04.34z"
       />
     </svg>
   );
@@ -16,7 +16,7 @@ export function TelegramBrandIcon({ className }: IconProps) {
 
 export function GoogleBrandIcon({ className }: IconProps) {
   return (
-    <svg className={cn("h-6 w-6", className)} viewBox="0 0 24 24" aria-hidden>
+    <svg className={cn("h-7 w-7", className)} viewBox="0 0 24 24" aria-hidden>
       <path
         fill="#4285F4"
         d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z"
@@ -39,9 +39,9 @@ export function GoogleBrandIcon({ className }: IconProps) {
 
 export function AppleBrandIcon({ className }: IconProps) {
   return (
-    <svg className={cn("h-6 w-6 text-foreground", className)} viewBox="0 0 24 24" aria-hidden>
+    <svg className={cn("h-7 w-7", className)} viewBox="0 0 24 24" aria-hidden>
       <path
-        fill="currentColor"
+        fill="#FFFFFF"
         d="M17.05 20.28c-.98.95-2.05.88-3.08.4-1.09-.5-2.08-.48-3.24 0-1.44.62-2.2.44-3.06-.4C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8 1.18-.24 2.31-.93 3.57-.84 1.51.12 2.65.72 3.4 1.8-3.12 1.87-2.38 5.98.48 7.13-.57 1.5-1.31 2.99-2.54 4.09l.01-.01zM12.03 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25z"
       />
     </svg>

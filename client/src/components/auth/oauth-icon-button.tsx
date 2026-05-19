@@ -28,8 +28,8 @@ export function OAuthIconButton({
       onClick={onClick}
       data-testid={testId}
       className={cn(
-        "inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-border/80 bg-card shadow-sm transition-colors",
-        "hover:bg-muted/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+        "inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/20 bg-white/10 shadow-sm transition-colors",
+        "hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
         "disabled:pointer-events-none disabled:opacity-40",
       )}
     >

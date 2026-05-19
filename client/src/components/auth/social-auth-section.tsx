@@ -37,7 +37,7 @@ export function SocialAuthSection({ variant, legalAccepted, referralCode }: Soci
         <p className="text-center text-[10px] text-muted-foreground">{t.auth.oauthLegalRequired}</p>
       ) : null}
 
-      <div className="flex flex-wrap items-center justify-center gap-4">
+      <div className="flex flex-nowrap items-center justify-center gap-5">
         <TelegramAuthBlock
           variant={variant}
           canProceed={canProceed}
