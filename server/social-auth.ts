@@ -23,6 +23,42 @@ export type SocialAuthContext = {
 
 type LoginUserFn = (req: Request, user: Express.User) => Promise<void>;
 
+function providerSubField(
+  provider: SocialProvider,
+): "googleSub" | "appleSub" {
+  return provider === "google" ? "googleSub" : "appleSub";
+}
+
+function conflictingProviderSub(user: User, identity: SocialAuthIdentity): boolean {
+  const field = providerSubField(identity.provider);
+  const existing = user[field];
+  return Boolean(existing && existing !== identity.subject);
+}
+
+async function loginExistingUser(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+  storage: IStorage,
+  loginUser: LoginUserFn,
+  userId: number,
+  patch: Partial<User>,
+): Promise<void> {
+  await storage.updateUser(userId, patch);
+  const fresh = await storage.getUser(userId);
+  if (!fresh) {
+    res.status(500).json({ message: "User not found" });
+    return;
+  }
+  const { passwordHash: _, ...safeUser } = fresh;
+  try {
+    await loginUser(req, safeUser as Express.User);
+  } catch (e) {
+    return next(e);
+  }
+  res.json(safeUser);
+}
+
 export async function performSocialAuthLogin(
   req: Request,
   res: Response,
@@ -53,20 +89,36 @@ export async function performSocialAuthLogin(
       patch.email = identity.email;
       patch.isEmailVerified = true;
     }
-    await storage.updateUser(existing.id, patch);
-    const fresh = await storage.getUser(existing.id);
-    if (!fresh) {
-      res.status(500).json({ message: "User not found" });
+    await loginExistingUser(req, res, next, storage, loginUser, existing.id, patch);
+    return;
+  }
+
+  if (identity.emailVerified && identity.email) {
+    const byEmail = await storage.getUserByEmail(identity.email);
+    if (byEmail) {
+      if (byEmail.blockedUntil && new Date(byEmail.blockedUntil) > new Date()) {
+        res.status(403).json({ message: "Account blocked" });
+        return;
+      }
+      if (conflictingProviderSub(byEmail, identity)) {
+        res.status(409).json({
+          message:
+            "This email is already linked to a different sign-in method. Sign in with email/password or the original provider.",
+        });
+        return;
+      }
+      const subField = providerSubField(identity.provider);
+      const linkPatch: Partial<User> = {
+        lastLoginAt: new Date(),
+        failedLoginCount: 0,
+        [subField]: identity.subject,
+      };
+      if (!byEmail.isEmailVerified) {
+        linkPatch.isEmailVerified = true;
+      }
+      await loginExistingUser(req, res, next, storage, loginUser, byEmail.id, linkPatch);
       return;
     }
-    const { passwordHash: _, ...safeUser } = fresh;
-    try {
-      await loginUser(req, safeUser as Express.User);
-    } catch (e) {
-      return next(e);
-    }
-    res.json(safeUser);
-    return;
   }
 
   if (!ctx.legalOkForNewUser) {
@@ -90,33 +142,47 @@ export async function performSocialAuthLogin(
     10,
   );
 
-  const user = await storage.createUser({
-    email: identity.emailVerified && identity.email ? identity.email : null,
-    phone: null,
-    passwordHash,
-    role: "CLIENT",
-    referredByUserId,
-    googleSub: identity.provider === "google" ? identity.subject : null,
-    appleSub: identity.provider === "apple" ? identity.subject : null,
-  });
-
-  await storage.updateUser(user.id, {
-    lastLoginAt: new Date(),
-    failedLoginCount: 0,
-    ...(identity.emailVerified && identity.email
-      ? { email: identity.email, isEmailVerified: true }
-      : {}),
-  });
-  const fresh = await storage.getUser(user.id);
-  if (!fresh) {
-    res.status(500).json({ message: "User not found" });
-    return;
-  }
-  const { passwordHash: __, ...safeUser } = fresh;
   try {
-    await loginUser(req, safeUser as Express.User);
-  } catch (e) {
-    return next(e);
+    const user = await storage.createUser({
+      email: identity.emailVerified && identity.email ? identity.email : null,
+      phone: null,
+      passwordHash,
+      role: "CLIENT",
+      referredByUserId,
+      googleSub: identity.provider === "google" ? identity.subject : null,
+      appleSub: identity.provider === "apple" ? identity.subject : null,
+    });
+
+    await loginExistingUser(req, res, next, storage, loginUser, user.id, {
+      lastLoginAt: new Date(),
+      failedLoginCount: 0,
+      ...(identity.emailVerified && identity.email
+        ? { email: identity.email, isEmailVerified: true }
+        : {}),
+    });
+  } catch (err: unknown) {
+    const code =
+      err && typeof err === "object" && "code" in err
+        ? String((err as { code: unknown }).code)
+        : "";
+    if (code === "23505" && identity.email) {
+      const byEmail = await storage.getUserByEmail(identity.email);
+      if (byEmail && !conflictingProviderSub(byEmail, identity)) {
+        const subField = providerSubField(identity.provider);
+        await loginExistingUser(req, res, next, storage, loginUser, byEmail.id, {
+          lastLoginAt: new Date(),
+          failedLoginCount: 0,
+          [subField]: identity.subject,
+          isEmailVerified: true,
+        });
+        return;
+      }
+      res.status(409).json({
+        message:
+          "An account with this email already exists. Sign in with email and password, then link Google from account settings (coming soon).",
+      });
+      return;
+    }
+    throw err;
   }
-  res.json(safeUser);
 }
