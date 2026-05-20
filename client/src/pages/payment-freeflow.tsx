@@ -29,7 +29,6 @@ export type FreeflowPaymentSession = {
       crossBorderCountry?: string;
     };
   } | null;
-  payUrl?: string | null;
 };
 
 function loadSession(): FreeflowPaymentSession | null {
@@ -131,14 +130,6 @@ export default function PaymentFreeflowPage() {
           ) : null}
 
           <p className="text-xs text-muted-foreground leading-relaxed">{pc.freeflowAfterPay}</p>
-
-          {session.payUrl ? (
-            <Button className="w-full" variant="outline" asChild>
-              <a href={session.payUrl} target="_blank" rel="noopener noreferrer">
-                {pc.freeflowOpenPaywall}
-              </a>
-            </Button>
-          ) : null}
 
           <Button className="w-full" asChild>
             <Link href="/topup/success">{pc.freeflowDone}</Link>

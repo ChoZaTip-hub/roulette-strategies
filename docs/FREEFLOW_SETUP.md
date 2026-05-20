@@ -54,8 +54,6 @@ With `callback_url` (we always send it):
 | Paywall only, no requisites yet | Server re-fetches order once; then invoice page or error |
 | Neither invoice nor paywall | Error “Не удалось начать оплату…” |
 
-Paywall link is optional on `/payment/freeflow` (“Открыть на FreeFlow”) — buyers are **not** auto-redirected off-site.
-
 **`freeflow.fund` login (“Секретный токен”)** is the **merchant dashboard**, not checkout. Redirect only to URLs containing `/paywall/{uuid}/`.
 
 ### HTTP callback (secret2)

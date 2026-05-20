@@ -253,7 +253,6 @@ export const translationsId = {
     freeflowComment: "Comment",
     freeflowExpires: "Pay before {time}",
     freeflowAfterPay: "After payment, return to the site.",
-    freeflowOpenPaywall: "Open FreeFlow payment page",
     freeflowDone: "I have paid",
     freeflowCrossBorder: "Cross-border transfer country",
   },

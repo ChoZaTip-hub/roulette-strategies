@@ -48,7 +48,7 @@ Response (with `payment_method`):
 }
 ```
 
-**Buyer UX:** `/payment/freeflow` with `invoice.payment_data` on our site (callback credits balance). Paywall is optional link only.
+**Buyer UX:** `/payment/freeflow` with `invoice.payment_data` on our site (callback credits balance). No paywall link on the page.
 
 ### Order lookup
 

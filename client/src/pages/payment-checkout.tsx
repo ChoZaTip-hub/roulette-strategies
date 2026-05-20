@@ -203,7 +203,6 @@ export default function PaymentCheckoutPage() {
               paymentMethod: data.paymentMethod ?? picked.label,
               units,
               invoice: data.invoice,
-              payUrl: data.payUrl ?? null,
             };
             sessionStorage.setItem("freeflow_payment_session", JSON.stringify(session));
           } catch {
