@@ -35,11 +35,12 @@ FREEFLOW_SECRET2=your_secret2_from_shop_settings
 # Optional
 FREEFLOW_BASE_URL=https://api.freeflow.fund
 FREEFLOW_FIAT_CURRENCY=RUB
-FREEFLOW_AMOUNT_MULTIPLIER=100
+FREEFLOW_AMOUNT_MULTIPLIER=74
+# ↑ RUB per 1 unit — set the rate you want on the server (e.g. 74)
 FREEFLOW_PAYMENT_METHODS=Т-банк СБП,ВТБ СБП,MultiTransfer,Paykar RUB,Tcell RUB
 ```
 
-- **FREEFLOW_AMOUNT_MULTIPLIER** — RUB charged per 1 site unit (default `100`).
+- **FREEFLOW_AMOUNT_MULTIPLIER** — **RUB per 1 unit** (you set this on Render; e.g. `74`). Checkout and FreeFlow charge use this value.
 - **FREEFLOW_PAYMENT_METHODS** — comma-separated list shown in checkout. Omit to use the built-in default five methods.
 
 Keep existing card env if you still want DOKU/Pakar:

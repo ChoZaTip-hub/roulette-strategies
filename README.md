@@ -145,7 +145,7 @@ Second card rail for **Russian ruble** methods (SBP, Paykar, etc.). Users choose
 | `FREEFLOW_SHOP_ID` | Shop (площадка) UUID |
 | `FREEFLOW_SECRET1` | Signs create-payment `hash` |
 | `FREEFLOW_SECRET2` | Verifies callback `hash` |
-| `FREEFLOW_AMOUNT_MULTIPLIER` | **RUB per 1 site unit** (default `100`) |
+| `FREEFLOW_AMOUNT_MULTIPLIER` | **RUB per 1 site unit** (set on server, e.g. `74`) |
 | `FREEFLOW_PAYMENT_METHODS` | Comma-separated method names (must match FreeFlow exactly) |
 | `FREEFLOW_FIAT_CURRENCY` | Default `RUB` |
 | `FREEFLOW_BASE_URL` | Default `https://api.freeflow.fund` |

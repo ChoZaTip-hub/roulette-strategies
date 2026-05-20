@@ -182,11 +182,13 @@ export default function PaymentCheckoutPage() {
     }
   };
 
-  const rubMultiplier = cardMethodsData?.rubMultiplier ?? 100;
+  const rubMultiplier = cardMethodsData?.rubMultiplier;
   const cardParityText =
-    selectedCardMethod?.currency === "RUB"
+    selectedCardMethod?.currency === "RUB" && rubMultiplier != null
       ? t.billing.unitRubParity.replace("{multiplier}", String(rubMultiplier))
-      : t.billing.unitIdrParity;
+      : selectedCardMethod?.currency === "IDR"
+        ? t.billing.unitIdrParity
+        : null;
 
   return (
     <div className="max-w-lg mx-auto px-3 sm:px-4 py-4 sm:py-8">
@@ -212,7 +214,7 @@ export default function PaymentCheckoutPage() {
               <p className="text-[11px] sm:text-xs text-muted-foreground leading-snug px-1">
                 {t.billing.unitUsdParity}
               </p>
-            ) : method === "CARD" && selectedCardMethod ? (
+            ) : method === "CARD" && cardParityText ? (
               <p className="text-[11px] sm:text-xs text-muted-foreground leading-snug px-1">
                 {cardParityText}
               </p>

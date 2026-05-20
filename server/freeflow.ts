@@ -93,7 +93,7 @@ export function getFreeflowConfig(): FreeflowConfig | null {
   );
   const fiatCurrency = (process.env.FREEFLOW_FIAT_CURRENCY?.trim() || "RUB").toUpperCase();
   const multRaw = process.env.FREEFLOW_AMOUNT_MULTIPLIER?.trim();
-  const multParsed = Number(multRaw || "100");
+  const multParsed = Number(multRaw || "");
   const amountMultiplier =
     Number.isFinite(multParsed) && multParsed > 0 ? Math.round(multParsed) : 100;
 
