@@ -62,19 +62,12 @@ export default function PaymentCheckoutPage() {
   const [cryptoLoading, setCryptoLoading] = useState(false);
   const [cardLoading, setCardLoading] = useState(false);
 
-  const { data: cardMethodsData } = useQuery<CardMethodsResponse>({
+  const { data: cardMethodsData, isLoading: cardMethodsLoading } = useQuery<CardMethodsResponse>({
     queryKey: ["/api/billing/card-methods"],
-    placeholderData: {
-      methods: [],
-      configured: false,
-      legacyProvider: null,
-      rubMultiplier: null,
-      freeflowMinFiatRub: null,
-      freeflowMinUnits: null,
-    },
   });
   const cardMethods = cardMethodsData?.methods ?? [];
   const cardConfigured = (cardMethodsData?.configured ?? false) && cardMethods.length > 0;
+  const cardMethodsReady = !cardMethodsLoading && cardMethodsData != null;
 
   const selectedCardMethod = useMemo(
     () => cardMethods.find((m) => m.id === cardMethodId) ?? cardMethods[0],
@@ -308,7 +301,11 @@ export default function PaymentCheckoutPage() {
                 </p>
               ) : null}
 
-              {cardConfigured && cardMethods.length > 0 ? (
+              {cardMethodsLoading ? (
+                <div className="flex items-center justify-center gap-2 py-6 text-muted-foreground">
+                  <Loader2 className="h-5 w-5 animate-spin shrink-0" aria-hidden />
+                </div>
+              ) : cardConfigured && cardMethods.length > 0 ? (
                 <div>
                   <Label className="text-sm font-medium mb-2 block">
                     {pc.chooseCardProvider}
@@ -336,9 +333,7 @@ export default function PaymentCheckoutPage() {
                     ))}
                   </RadioGroup>
                 </div>
-              ) : null}
-
-              {!cardConfigured ? (
+              ) : cardMethodsReady ? (
                 <Alert className="border-border/80 bg-muted/40 text-foreground">
                   <AlertDescription className="text-sm leading-relaxed">
                     {pc.cardDisabledNotice}
@@ -361,7 +356,11 @@ export default function PaymentCheckoutPage() {
                 className="w-full"
                 type="button"
                 disabled={
-                  cardLoading || !cardConfigured || units < effectiveCardMin || !selectedCardMethod
+                  cardLoading ||
+                  cardMethodsLoading ||
+                  !cardConfigured ||
+                  units < effectiveCardMin ||
+                  !selectedCardMethod
                 }
                 onClick={handleCardClick}
               >
