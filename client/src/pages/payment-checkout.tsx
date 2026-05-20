@@ -192,11 +192,17 @@ export default function PaymentCheckoutPage() {
         return;
       }
       if (data.payUrl && typeof data.payUrl === "string") {
-        const u = data.payUrl;
-        if (/\/paywall\/[^/]+/i.test(u)) {
-          window.location.href = u;
+        const u = data.payUrl.trim();
+        if (picked.provider === "freeflow") {
+          if (/\/paywall\/[^/]+/i.test(u)) {
+            window.location.href = u;
+            return;
+          }
+          setCardError(pc.cardUnavailable);
           return;
         }
+        window.location.href = u;
+        return;
       }
       setCardError(pc.cardUnavailable);
     } catch {

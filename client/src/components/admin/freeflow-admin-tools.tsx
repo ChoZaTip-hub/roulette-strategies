@@ -113,9 +113,7 @@ export function FreeflowAdminTools() {
             ) : null}
             {health.syncPaymentMethodsFromApi ? (
               <p className="text-green-600 dark:text-green-400">FREEFLOW_SYNC_PAYMENT_METHODS включён</p>
-            ) : (
-              <p>Список методов из FREEFLOW_PAYMENT_METHODS (добавьте FREEFLOW_SYNC_PAYMENT_METHODS=1 на Render)</p>
-            )}
+            ) : null}
           </div>
         ) : null}
 
