@@ -2409,7 +2409,20 @@ export async function registerRoutes(
           `FreeFlow pending freeflow:order:${internalId} freeflow:id:${created.orderId} rub:${fiatAmountRub} method:${body.paymentMethod}`,
         );
 
+        const hasInvoice =
+          created.invoice != null &&
+          Object.values(created.invoice.payment).some(
+            (v) => typeof v === "string" && v.trim().length > 0,
+          );
+        const mode = hasInvoice ? "invoice" : created.paywall ? "redirect" : null;
+        if (!mode) {
+          throw Object.assign(new Error("FREEFLOW_BAD_RESPONSE"), {
+            code: "FREEFLOW_BAD_RESPONSE",
+          });
+        }
+
         return res.json({
+          mode,
           payUrl: created.paywall,
           orderId: internalId,
           provider: "freeflow",
@@ -2417,6 +2430,7 @@ export async function registerRoutes(
           amountRub: fiatAmountRub,
           paymentMethod: body.paymentMethod,
           topupId: pending.id,
+          invoice: created.invoice ?? null,
         });
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : String(err);

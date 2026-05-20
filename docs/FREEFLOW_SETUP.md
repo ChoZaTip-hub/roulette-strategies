@@ -60,7 +60,10 @@ Both FreeFlow and legacy methods appear in the card sub-menu when configured.
 
 1. Redeploy after saving env vars.
 2. `GET https://spin-strategy.io/api/billing/card-methods` — should list FreeFlow methods + legacy if any.
-3. Log in → `/payment` → amount → checkout → **Bank card** → pick e.g. **Т-банк СБП** → confirm → redirect to FreeFlow paywall.
+3. Log in → `/payment` → amount → checkout → **Bank card** → pick e.g. **Т-банк СБП** → confirm.
+   - If the API returns **payment requisites** (`invoice`), the user stays on **`/payment/freeflow`** on your site (card/phone/SBP details).
+   - If the API returns a valid **`paywall`** URL (`https://freeflow.fund/paywall/{uuid}/`), the user is redirected there.
+   - **`freeflow.fund` login (“secret token”)** is the **merchant dashboard**, not the customer checkout — do not send buyers there without a valid paywall link.
 4. After payment, FreeFlow sends `POST /api/payments/freeflow/callback`; wallet units are credited.
 
 ---

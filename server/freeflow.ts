@@ -18,12 +18,34 @@ export function freeflowMinUnits(config: Pick<FreeflowConfig, "amountMultiplier"
   return Math.max(1, Math.ceil(config.minFiatRub / config.amountMultiplier));
 }
 
+export type FreeflowPaymentInstructions = {
+  cardNumber?: string;
+  holderName?: string;
+  bank?: string;
+  phone?: string;
+  accountNumber?: string;
+  link?: string;
+  comment?: string;
+};
+
+export type FreeflowInvoice = {
+  fiatAmount: number;
+  fiatCurrency: string;
+  timeoutAt?: string;
+  payment: FreeflowPaymentInstructions;
+};
+
 export type FreeflowPayInCreateResult = {
   orderId: string;
-  paywall: string;
+  /** Customer paywall from API only when valid; never a merchant login URL. */
+  paywall: string | null;
   status: string;
   internalId: string;
+  invoice?: FreeflowInvoice;
 };
+
+const FREEFLOW_ORDER_UUID =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 /** Format fiat amount per FreeFlow docs (strip trailing zeros). */
 export function formatFreeflowFiatAmount(amount: number): string {
@@ -229,9 +251,75 @@ function normalizeFreeflowPaywallUrl(raw: string, orderId: string): string {
   return trimmed;
 }
 
-function buildPaywallFromOrderId(orderId: string): string {
+function isFreeflowOrderUuid(value: string): boolean {
+  return FREEFLOW_ORDER_UUID.test(value.trim());
+}
+
+function isValidFreeflowPaywallUrl(url: string, orderId: string): boolean {
+  try {
+    const u = new URL(url);
+    if (!/freeflow\.fund$/i.test(u.hostname) && !u.hostname.endsWith(".freeflow.fund")) {
+      return false;
+    }
+    return /\/paywall\/[^/]+/i.test(u.pathname);
+  } catch {
+    return false;
+  }
+}
+
+function buildPaywallFromOrderId(orderId: string): string | null {
+  if (!isFreeflowOrderUuid(orderId)) return null;
   const base = (process.env.FREEFLOW_PAYWALL_BASE?.trim() || DEFAULT_PAYWALL_BASE).replace(/\/$/, "");
   return `${base}/${orderId}/`;
+}
+
+function parseFreeflowPaymentData(raw: unknown): FreeflowPaymentInstructions | null {
+  if (!raw || typeof raw !== "object") return null;
+  const o = raw as Record<string, unknown>;
+  const payment: FreeflowPaymentInstructions = {};
+  const card = pickFreeflowString(o, "card_number", "cardNumber");
+  const holder = pickFreeflowString(o, "holder_name", "holderName");
+  const bank = pickFreeflowString(o, "bank");
+  const phone = pickFreeflowString(o, "phone", "phone_number", "phoneNumber");
+  const account = pickFreeflowString(o, "account_number", "accountNumber");
+  const link = pickFreeflowString(o, "link", "payment_link", "paymentLink", "url");
+  const comment = pickFreeflowString(o, "comment", "payment_comment", "purpose");
+  if (card) payment.cardNumber = card;
+  if (holder) payment.holderName = holder;
+  if (bank) payment.bank = bank;
+  if (phone) payment.phone = phone;
+  if (account) payment.accountNumber = account;
+  if (link) payment.link = link;
+  if (comment) payment.comment = comment;
+  return Object.keys(payment).length > 0 ? payment : null;
+}
+
+function parseFreeflowInvoice(obj: Record<string, unknown>): FreeflowInvoice | undefined {
+  const inv = obj.invoice;
+  if (!inv || typeof inv !== "object" || Array.isArray(inv)) return undefined;
+  const invObj = inv as Record<string, unknown>;
+  const payment = parseFreeflowPaymentData(invObj.payment_data ?? invObj.paymentData);
+  if (!payment) return undefined;
+  const fiatAmountRaw = invObj.fiat_amount ?? invObj.fiatAmount;
+  const fiatAmount =
+    typeof fiatAmountRaw === "number"
+      ? fiatAmountRaw
+      : typeof fiatAmountRaw === "string"
+        ? parseFloat(fiatAmountRaw)
+        : NaN;
+  const fiatCurrency = pickFreeflowString(invObj, "fiat_currency", "fiatCurrency") || "RUB";
+  const timeoutAt = pickFreeflowString(invObj, "timeout_at", "timeoutAt");
+  return {
+    fiatAmount: Number.isFinite(fiatAmount) ? fiatAmount : 0,
+    fiatCurrency,
+    timeoutAt: timeoutAt || undefined,
+    payment,
+  };
+}
+
+function hasPaymentInstructions(invoice?: FreeflowInvoice): boolean {
+  if (!invoice?.payment) return false;
+  return Object.values(invoice.payment).some((v) => typeof v === "string" && v.trim().length > 0);
 }
 
 /** Collect validation / API error messages from FreeFlow JSON body. */
@@ -261,39 +349,39 @@ export function parseFreeflowPayInResponse(
   const obj = unwrapFreeflowRecord(data);
   if (!obj) return null;
 
-  const orderId = pickFreeflowString(obj, "order_id", "orderId", "id", "uuid");
-  let paywall = pickFreeflowString(
-    obj,
-    "paywall",
-    "paywall_url",
-    "paywallUrl",
-    "payment_url",
-    "paymentUrl",
-    "redirect_url",
-    "redirectUrl",
-    "url",
-  );
+  let orderId = pickFreeflowString(obj, "order_id", "orderId");
+  const idFallback = pickFreeflowString(obj, "id", "uuid");
+  if (!orderId && isFreeflowOrderUuid(idFallback)) orderId = idFallback;
 
+  let paywall = pickFreeflowString(obj, "paywall", "paywall_url", "paywallUrl");
   const paywallField = obj.paywall;
   if (!paywall && paywallField && typeof paywallField === "object" && !Array.isArray(paywallField)) {
     paywall = pickFreeflowString(paywallField as Record<string, unknown>, "url", "href", "link");
   }
-
-  if (!paywall && orderId) {
-    paywall = buildPaywallFromOrderId(orderId);
-  } else if (paywall) {
+  if (paywall) {
     paywall = normalizeFreeflowPaywallUrl(paywall, orderId);
+    if (!isValidFreeflowPaywallUrl(paywall, orderId)) paywall = "";
+  }
+  if (!paywall && orderId) {
+    const built = buildPaywallFromOrderId(orderId);
+    if (built) paywall = built;
   }
 
+  const invoice = parseFreeflowInvoice(obj);
   const status = pickFreeflowString(obj, "status") || "created";
-  if (!orderId || !paywall) return null;
+  const resolvedInternal = pickFreeflowString(obj, "internal_id", "internalId") || internalId;
 
-  return {
-    orderId,
-    paywall,
-    status,
-    internalId: pickFreeflowString(obj, "internal_id", "internalId") || internalId,
-  };
+  if (!orderId) return null;
+  if (paywall && isValidFreeflowPaywallUrl(paywall, orderId)) {
+    return { orderId, paywall, status, internalId: resolvedInternal, invoice };
+  }
+  if (hasPaymentInstructions(invoice)) {
+    return { orderId, paywall: null, status, internalId: resolvedInternal, invoice };
+  }
+  if (paywall) {
+    return { orderId, paywall, status, internalId: resolvedInternal, invoice };
+  }
+  return null;
 }
 
 export async function createFreeflowPayInOrder(
@@ -351,12 +439,16 @@ export async function createFreeflowPayInOrder(
     const location = res.headers.get("Location")?.trim();
     if (location) {
       const orderFromLoc = /\/paywall\/([^/]+)\/?/i.exec(location);
-      return {
-        orderId: orderFromLoc?.[1] ?? params.internalId,
-        paywall: normalizeFreeflowPaywallUrl(location, orderFromLoc?.[1] ?? ""),
-        status: "created",
-        internalId: params.internalId,
-      };
+      const orderId = orderFromLoc?.[1] ?? "";
+      const paywall = normalizeFreeflowPaywallUrl(location, orderId);
+      if (orderId && isValidFreeflowPaywallUrl(paywall, orderId)) {
+        return {
+          orderId,
+          paywall,
+          status: "created",
+          internalId: params.internalId,
+        };
+      }
     }
   }
 
