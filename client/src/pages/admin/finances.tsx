@@ -11,8 +11,6 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { BadgeDollarSign, ChevronLeft, ChevronRight, Coins, Search, Clock3 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { paginationPageItems } from "@/lib/paginationPageItems";
-import { FreeflowAdminTools } from "@/components/admin/freeflow-admin-tools";
-
 type AdminTopupRow = {
   id: number;
   userId: number;
@@ -203,10 +201,6 @@ export default function AdminFinances() {
           <span>{t.adminFinances.title}</span>
         </h1>
         <p className="text-sm text-muted-foreground mt-1">{t.adminFinances.subtitle}</p>
-      </div>
-
-      <div className="mb-4">
-        <FreeflowAdminTools />
       </div>
 
       <Card className="mb-4 min-w-0 max-w-full">
