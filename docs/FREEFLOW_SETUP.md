@@ -137,7 +137,7 @@ Keep existing card env if you still want DOKU/Pakar.
 1. Redeploy after saving env vars.
 2. `GET /api/billing/card-methods` — lists FreeFlow + legacy methods.
 3. Checkout → **Bank card** → e.g. **Т-банк СБП** → confirm.
-4. Expect redirect to **FreeFlow paywall** (not your `/payment/freeflow` page).
+4. Expect **`/payment/freeflow`** with card/SBP requisites (not auto-redirect to paywall).
 5. After payment, callback credits units; buyer may also return via Success URL.
 
 ---
