@@ -255,6 +255,7 @@ export const translationsId = {
     freeflowAfterPay: "After payment, return to the site.",
     freeflowOpenPaywall: "Open FreeFlow payment page",
     freeflowDone: "I have paid",
+    freeflowCrossBorder: "Cross-border transfer country",
   },
   play: {
     title: "Gunakan strategi",

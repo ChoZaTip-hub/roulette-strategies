@@ -26,6 +26,7 @@ export type FreeflowPaymentSession = {
       accountNumber?: string;
       link?: string;
       comment?: string;
+      crossBorderCountry?: string;
     };
   } | null;
   payUrl?: string | null;
@@ -118,6 +119,9 @@ export default function PaymentFreeflowPage() {
             ) : null}
             {payment.bank ? <CopyRow label={pc.freeflowBank} value={payment.bank} /> : null}
             {payment.comment ? <CopyRow label={pc.freeflowComment} value={payment.comment} /> : null}
+            {payment.crossBorderCountry ? (
+              <CopyRow label={pc.freeflowCrossBorder} value={payment.crossBorderCountry} />
+            ) : null}
           </div>
 
           {session.invoice.timeoutAt ? (

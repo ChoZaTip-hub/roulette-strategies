@@ -26,6 +26,7 @@ export type FreeflowPaymentInstructions = {
   accountNumber?: string;
   link?: string;
   comment?: string;
+  crossBorderCountry?: string;
 };
 
 export type FreeflowInvoice = {
@@ -107,6 +108,26 @@ export function verifyFreeflowCallbackHash(params: {
   );
   const got = params.hash.trim().toLowerCase();
   return got.length > 0 && got === expected.toLowerCase();
+}
+
+/** Compare callback `amount` with expected RUB using the same formatting rules as create-payment hash. */
+export function freeflowCallbackAmountMatches(
+  callbackAmount: string,
+  expectedFiatRub: number,
+): boolean {
+  const parsed = parseFloat(callbackAmount.replace(",", "."));
+  if (!Number.isFinite(parsed) || parsed <= 0) return false;
+  return formatFreeflowFiatAmount(parsed) === formatFreeflowFiatAmount(expectedFiatRub);
+}
+
+export function resolveFreeflowCheckoutMode(
+  created: FreeflowPayInCreateResult,
+): "invoice" | "redirect" | null {
+  if (hasPaymentInstructions(created.invoice)) return "invoice";
+  if (created.paywall && isValidFreeflowPaywallUrl(created.paywall, created.orderId)) {
+    return "redirect";
+  }
+  return null;
 }
 
 export function getFreeflowConfig(): FreeflowConfig | null {
@@ -291,6 +312,8 @@ function parseFreeflowPaymentData(raw: unknown): FreeflowPaymentInstructions | n
   if (account) payment.accountNumber = account;
   if (link) payment.link = link;
   if (comment) payment.comment = comment;
+  const crossBorder = pickFreeflowString(o, "cross_border_country", "crossBorderCountry");
+  if (crossBorder) payment.crossBorderCountry = crossBorder;
   return Object.keys(payment).length > 0 ? payment : null;
 }
 
@@ -317,7 +340,7 @@ function parseFreeflowInvoice(obj: Record<string, unknown>): FreeflowInvoice | u
   };
 }
 
-function hasPaymentInstructions(invoice?: FreeflowInvoice): boolean {
+export function hasPaymentInstructions(invoice?: FreeflowInvoice): boolean {
   if (!invoice?.payment) return false;
   return Object.values(invoice.payment).some((v) => typeof v === "string" && v.trim().length > 0);
 }

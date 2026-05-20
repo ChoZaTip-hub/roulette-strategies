@@ -24,10 +24,13 @@ import {
 } from "./doku";
 import {
   createFreeflowPayInOrder,
+  formatFreeflowFiatAmount,
   formatFreeflowMinAmountMessage,
+  freeflowCallbackAmountMatches,
   freeflowMinUnits,
   freeflowPaymentCreateFailedMessage,
   getFreeflowConfig,
+  resolveFreeflowCheckoutMode,
   verifyFreeflowCallbackHash,
 } from "./freeflow";
 
@@ -2409,12 +2412,7 @@ export async function registerRoutes(
           `FreeFlow pending freeflow:order:${internalId} freeflow:id:${created.orderId} rub:${fiatAmountRub} method:${body.paymentMethod}`,
         );
 
-        const hasInvoice =
-          created.invoice != null &&
-          Object.values(created.invoice.payment).some(
-            (v) => typeof v === "string" && v.trim().length > 0,
-          );
-        const mode = hasInvoice ? "invoice" : created.paywall ? "redirect" : null;
+        const mode = resolveFreeflowCheckoutMode(created);
         if (!mode) {
           throw Object.assign(new Error("FREEFLOW_BAD_RESPONSE"), {
             code: "FREEFLOW_BAD_RESPONSE",
@@ -2427,7 +2425,9 @@ export async function registerRoutes(
           orderId: internalId,
           provider: "freeflow",
           freeflowOrderId: created.orderId,
+          freeflowStatus: created.status,
           amountRub: fiatAmountRub,
+          fiatAmount: formatFreeflowFiatAmount(fiatAmountRub),
           paymentMethod: body.paymentMethod,
           topupId: pending.id,
           invoice: created.invoice ?? null,
@@ -2534,12 +2534,12 @@ export async function registerRoutes(
       }
 
       const expectedRub = Math.round(topup.unitsAmount * freeflowConfig.amountMultiplier);
-      const amountNum = parseFloat(amount);
-      if (Number.isFinite(amountNum) && amountNum > 0 && Math.round(amountNum) !== expectedRub) {
+      if (!freeflowCallbackAmountMatches(amount, expectedRub)) {
         console.warn("[freeflow] amount mismatch", {
           internalId,
           amount,
           expectedRub,
+          expectedFormatted: formatFreeflowFiatAmount(expectedRub),
           topupId: topup.id,
         });
         return res.status(400).json({ message: "Amount mismatch" });

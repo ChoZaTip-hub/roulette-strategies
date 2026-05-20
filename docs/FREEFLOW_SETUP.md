@@ -6,6 +6,86 @@ FreeFlow adds **RUB** payment methods (SBP, transfers, etc.) alongside the exist
 
 ---
 
+## How it works (official API)
+
+### Create payment (`POST /paysystem/v1/pay-in-orders/`)
+
+This app sends (same as [FreeFlow pay-in docs](https://docs.freeflow.fund/#/payin)):
+
+| Field | Our value |
+|-------|-----------|
+| `shop_id` | `FREEFLOW_SHOP_ID` |
+| `internal_id` | `TOPUP-{userId}-{timestamp}-…` |
+| `merchant_customer.uid` | User id as string |
+| `merchant_customer.email` / `phone_number` | If set on account |
+| `fiat_amount` | Units × `FREEFLOW_AMOUNT_MULTIPLIER`, formatted per rules below |
+| `fiat_currency` | `RUB` (or `FREEFLOW_FIAT_CURRENCY`) |
+| `payment_method` | Exact name from dashboard, e.g. `Т-банк СБП`, `Paykar RUB` |
+| `callback_url` | `https://spin-strategy.io/api/payments/freeflow/callback` |
+| `hash` | MD5 of signed string (see below) |
+
+**If `payment_method` is set**, FreeFlow tries to assign a requisite immediately. Response can include:
+
+- `order_id`, `status` (`processing`), `paywall`, **`invoice.payment_data`** (card, holder, bank, SBP phone, etc.)
+
+**If `payment_method` is omitted**, status is `created` and the buyer chooses the method on the **paywall** page.
+
+### Hash for create (secret1)
+
+Without `callback_url`:
+
+```text
+<shop_id>;<fiat_amount>;<fiat_currency>;<internal_id>;<secret1>
+```
+
+With `callback_url` (we always send it):
+
+```text
+<shop_id>;<fiat_amount>;<fiat_currency>;<internal_id>;<callback_url>;<secret1>
+```
+
+**`fiat_amount` formatting:** drop insignificant trailing zeros (`100.0` → `100`, `100.01` → `100.01`). The same string must be used in the JSON body and in the hash.
+
+### Customer UX on spin-strategy.io
+
+| API response | What the buyer sees |
+|--------------|---------------------|
+| `invoice.payment_data` present | Stay on **`/payment/freeflow`** — amount + requisites (card / SBP / bank), copy buttons, optional link to paywall |
+| Only valid `paywall` URL | Redirect to `https://freeflow.fund/paywall/{order_id}/` |
+| Neither | Error “Не удалось начать оплату…” |
+
+**`freeflow.fund` login (“Секретный токен”)** is the **merchant dashboard**, not checkout. Buyers must not land there without a valid `/paywall/{uuid}/` link.
+
+### HTTP callback (secret2)
+
+`POST /api/payments/freeflow/callback` — JSON, all values strings, e.g.:
+
+```json
+{
+  "order_id": "…",
+  "shop_id": "…",
+  "customer_id": "…",
+  "shop_internal_id": "TOPUP-…",
+  "amount": "1036",
+  "currency": "RUB",
+  "is_success": "True",
+  "status": "completed",
+  "hash": "…"
+}
+```
+
+Verify hash:
+
+```text
+<amount>;<currency>;<customer_id>;<is_success>;<order_id>;<shop_id>;<internal_id>;<secret2>
+```
+
+Use **`shop_internal_id`** as `internal_id` in the hash string. `customer_id` must match `merchant_customer.uid` from create.
+
+Redirect after pay (configured in FreeFlow shop): Success → `/topup/success`, Failed → `/topup/failed` (query string may include `is_success`, `order_id`, etc.).
+
+---
+
 ## 1. FreeFlow dashboard ([freeflow.fund](https://freeflow.fund))
 
 1. Create or open your **shop** (площадка).
@@ -28,7 +108,7 @@ Payment method names must match FreeFlow exactly (case-sensitive), e.g. `Т-ба
 
 ```bash
 FREEFLOW_API_TOKEN=your_api_token
-FREEFLOW_SHOP_ID=7160042b-c907-4346-a24c-5d7f5103674f
+FREEFLOW_SHOP_ID=your_shop_uuid
 FREEFLOW_SECRET1=your_secret1_from_shop_settings
 FREEFLOW_SECRET2=your_secret2_from_shop_settings
 
@@ -36,50 +116,42 @@ FREEFLOW_SECRET2=your_secret2_from_shop_settings
 FREEFLOW_BASE_URL=https://api.freeflow.fund
 FREEFLOW_FIAT_CURRENCY=RUB
 FREEFLOW_AMOUNT_MULTIPLIER=74
-# ↑ RUB per 1 unit — set the rate you want on the server (e.g. 74)
 FREEFLOW_MIN_FIAT_RUB=1000
-# ↑ FreeFlow minimum per payment (API often returns 1000 for SBP). At 74 ₽/unit → min 14 units.
 FREEFLOW_PAYMENT_METHODS=Т-банк СБП,ВТБ СБП,MultiTransfer,Paykar RUB,Tcell RUB
+APP_PUBLIC_URL=https://spin-strategy.io
 ```
 
-- **FREEFLOW_AMOUNT_MULTIPLIER** — **RUB per 1 unit** (you set this on Render; e.g. `74`). Checkout and FreeFlow charge use this value.
-- **FREEFLOW_MIN_FIAT_RUB** — minimum **rubles per transaction** imposed by FreeFlow (default `1000`). Site minimum 10 units (740 ₽) is below this — checkout uses `max(site min, ceil(1000/multiplier))` units for FreeFlow methods.
-- **FREEFLOW_PAYWALL_BASE** — optional; default `https://freeflow.fund/paywall`. If the API returns `order_id` without `paywall`, the server builds `{base}/{order_id}/`.
-- **FREEFLOW_PAYMENT_METHODS** — comma-separated list shown in checkout. Omit to use the built-in default five methods.
+- **FREEFLOW_AMOUNT_MULTIPLIER** — RUB per 1 unit (e.g. `74`).
+- **FREEFLOW_MIN_FIAT_RUB** — provider minimum per payment (often `1000` ₽).
+- **APP_PUBLIC_URL** — used for `callback_url` (must match the URL in hash).
+- **FREEFLOW_PAYWALL_BASE** — optional; default `https://freeflow.fund/paywall`.
 
-Keep existing card env if you still want DOKU/Pakar:
-
-- `DOKU_CLIENT_ID` / `DOKU_SECRET_KEY`, or
-- `ESMARTLINK_*`
-
-Both FreeFlow and legacy methods appear in the card sub-menu when configured.
+Keep existing card env if you still want DOKU/Pakar.
 
 ---
 
 ## 3. Deploy and test
 
 1. Redeploy after saving env vars.
-2. `GET https://spin-strategy.io/api/billing/card-methods` — should list FreeFlow methods + legacy if any.
-3. Log in → `/payment` → amount → checkout → **Bank card** → pick e.g. **Т-банк СБП** → confirm.
-   - If the API returns **payment requisites** (`invoice`), the user stays on **`/payment/freeflow`** on your site (card/phone/SBP details).
-   - If the API returns a valid **`paywall`** URL (`https://freeflow.fund/paywall/{uuid}/`), the user is redirected there.
-   - **`freeflow.fund` login (“secret token”)** is the **merchant dashboard**, not the customer checkout — do not send buyers there without a valid paywall link.
-4. After payment, FreeFlow sends `POST /api/payments/freeflow/callback`; wallet units are credited.
+2. `GET /api/billing/card-methods` — lists FreeFlow + legacy methods.
+3. Checkout → **Bank card** → e.g. **Т-банк СБП** → confirm.
+4. Expect **`/payment/freeflow`** with requisites when `invoice` is returned.
+5. After payment, callback credits units; buyer may also return via Success URL.
 
 ---
 
 ## API reference (this app)
 
-| Method | Path | Body |
-|--------|------|------|
-| GET | `/api/billing/card-methods` | — `{ methods, configured, rubMultiplier }` |
-| POST | `/api/payments/freeflow/create` | `{ amount, paymentMethod }` |
+| Method | Path | Body / response |
+|--------|------|-----------------|
+| GET | `/api/billing/card-methods` | `{ methods, rubMultiplier, … }` |
+| POST | `/api/payments/freeflow/create` | `{ amount, paymentMethod }` → `{ mode: "invoice" \| "redirect", invoice?, payUrl?, … }` |
 | POST | `/api/payments/freeflow/callback` | FreeFlow JSON + `hash` |
 
-Docs: [pay-in](https://docs.freeflow.fund/#/payin), [API](https://docs.freeflow.fund/#/api), [OpenAPI](https://api.freeflow.fund/docs/paysystem/v1/).
+Docs: [pay-in](https://docs.freeflow.fund/#/payin), [API](https://docs.freeflow.fund/#/api).
 
 ---
 
 ## Security
 
-If tokens were shared in chat or tickets, **rotate** API token and `secret1` / `secret2` in the FreeFlow dashboard and update Render.
+Rotate API token and `secret1` / `secret2` if they were exposed in chat or tickets.
