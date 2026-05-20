@@ -123,10 +123,10 @@ export function freeflowCallbackAmountMatches(
 export function resolveFreeflowCheckoutMode(
   created: FreeflowPayInCreateResult,
 ): "invoice" | "redirect" | null {
-  if (hasPaymentInstructions(created.invoice)) return "invoice";
   if (created.paywall && isValidFreeflowPaywallUrl(created.paywall, created.orderId)) {
     return "redirect";
   }
+  if (hasPaymentInstructions(created.invoice)) return "invoice";
   return null;
 }
 

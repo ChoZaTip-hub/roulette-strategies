@@ -50,11 +50,11 @@ With `callback_url` (we always send it):
 
 | API response | What the buyer sees |
 |--------------|---------------------|
-| `invoice.payment_data` present | Stay on **`/payment/freeflow`** — amount + requisites (card / SBP / bank), copy buttons, optional link to paywall |
-| Only valid `paywall` URL | Redirect to `https://freeflow.fund/paywall/{order_id}/` |
+| Valid `paywall` URL (usual case when `payment_method` is set) | **Immediate redirect** to `https://freeflow.fund/paywall/{order_id}/` |
+| No paywall, only `invoice` (fallback) | **`/payment/freeflow`** with requisites on your site |
 | Neither | Error “Не удалось начать оплату…” |
 
-**`freeflow.fund` login (“Секретный токен”)** is the **merchant dashboard**, not checkout. Buyers must not land there without a valid `/paywall/{uuid}/` link.
+**`freeflow.fund` login (“Секретный токен”)** is the **merchant dashboard**, not checkout. Redirect only to URLs containing `/paywall/{uuid}/`.
 
 ### HTTP callback (secret2)
 
@@ -135,7 +135,7 @@ Keep existing card env if you still want DOKU/Pakar.
 1. Redeploy after saving env vars.
 2. `GET /api/billing/card-methods` — lists FreeFlow + legacy methods.
 3. Checkout → **Bank card** → e.g. **Т-банк СБП** → confirm.
-4. Expect **`/payment/freeflow`** with requisites when `invoice` is returned.
+4. Expect redirect to **FreeFlow paywall** (not your `/payment/freeflow` page).
 5. After payment, callback credits units; buyer may also return via Success URL.
 
 ---

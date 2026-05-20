@@ -191,36 +191,12 @@ export default function PaymentCheckoutPage() {
         setCardError(typeof data.message === "string" ? data.message : pc.cardUnavailable);
         return;
       }
-      if (data.mode === "invoice" && data.invoice) {
-        try {
-          sessionStorage.setItem(
-            "freeflow_payment_session",
-            JSON.stringify({
-              mode: "invoice",
-              orderId: data.orderId,
-              freeflowOrderId: data.freeflowOrderId,
-              amountRub: data.amountRub,
-              paymentMethod: data.paymentMethod ?? picked.label,
-              units,
-              invoice: data.invoice,
-              payUrl: data.payUrl ?? null,
-            }),
-          );
-        } catch {
-          setCardError(pc.cardUnavailable);
-          return;
-        }
-        window.location.href = "/payment/freeflow";
-        return;
-      }
       if (data.payUrl && typeof data.payUrl === "string") {
         const u = data.payUrl;
         if (/\/paywall\/[^/]+/i.test(u)) {
           window.location.href = u;
           return;
         }
-        setCardError(pc.cardUnavailable);
-        return;
       }
       setCardError(pc.cardUnavailable);
     } catch {
