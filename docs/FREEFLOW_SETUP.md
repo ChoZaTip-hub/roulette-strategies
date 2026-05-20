@@ -44,6 +44,7 @@ FREEFLOW_PAYMENT_METHODS=Т-банк СБП,ВТБ СБП,MultiTransfer,Paykar R
 
 - **FREEFLOW_AMOUNT_MULTIPLIER** — **RUB per 1 unit** (you set this on Render; e.g. `74`). Checkout and FreeFlow charge use this value.
 - **FREEFLOW_MIN_FIAT_RUB** — minimum **rubles per transaction** imposed by FreeFlow (default `1000`). Site minimum 10 units (740 ₽) is below this — checkout uses `max(site min, ceil(1000/multiplier))` units for FreeFlow methods.
+- **FREEFLOW_PAYWALL_BASE** — optional; default `https://freeflow.fund/paywall`. If the API returns `order_id` without `paywall`, the server builds `{base}/{order_id}/`.
 - **FREEFLOW_PAYMENT_METHODS** — comma-separated list shown in checkout. Omit to use the built-in default five methods.
 
 Keep existing card env if you still want DOKU/Pakar:

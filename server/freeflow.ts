@@ -180,6 +180,122 @@ export function isFreeflowConfigured(): boolean {
   return getFreeflowConfig() !== null;
 }
 
+const DEFAULT_PAYWALL_BASE = "https://freeflow.fund/paywall";
+
+function pickFreeflowString(obj: Record<string, unknown> | null, ...keys: string[]): string {
+  if (!obj) return "";
+  for (const key of keys) {
+    const v = obj[key];
+    if (typeof v === "string" && v.trim()) return v.trim();
+    if (typeof v === "number" && Number.isFinite(v)) return String(v);
+  }
+  return "";
+}
+
+function unwrapFreeflowRecord(data: unknown): Record<string, unknown> | null {
+  if (!data || typeof data !== "object") return null;
+  if (Array.isArray(data)) {
+    const first = data[0];
+    return first && typeof first === "object" ? (first as Record<string, unknown>) : null;
+  }
+  let obj = data as Record<string, unknown>;
+  for (let depth = 0; depth < 3; depth++) {
+    let unwrapped = false;
+    for (const key of ["data", "result", "order", "pay_in_order", "payInOrder"]) {
+      const inner = obj[key];
+      if (inner && typeof inner === "object" && !Array.isArray(inner)) {
+        obj = inner as Record<string, unknown>;
+        unwrapped = true;
+        break;
+      }
+    }
+    if (!unwrapped) break;
+  }
+  return obj;
+}
+
+function normalizeFreeflowPaywallUrl(raw: string, orderId: string): string {
+  const trimmed = raw.trim();
+  if (!trimmed) return "";
+  if (/^https?:\/\//i.test(trimmed)) return trimmed;
+  if (trimmed.startsWith("/")) {
+    const base = (process.env.FREEFLOW_PAYWALL_BASE?.trim() || DEFAULT_PAYWALL_BASE).replace(/\/$/, "");
+    return `${base}${trimmed.endsWith("/") ? trimmed : `${trimmed}/`}`;
+  }
+  if (orderId) {
+    const base = (process.env.FREEFLOW_PAYWALL_BASE?.trim() || DEFAULT_PAYWALL_BASE).replace(/\/$/, "");
+    return `${base}/${orderId}/`;
+  }
+  return trimmed;
+}
+
+function buildPaywallFromOrderId(orderId: string): string {
+  const base = (process.env.FREEFLOW_PAYWALL_BASE?.trim() || DEFAULT_PAYWALL_BASE).replace(/\/$/, "");
+  return `${base}/${orderId}/`;
+}
+
+/** Collect validation / API error messages from FreeFlow JSON body. */
+export function extractFreeflowApiErrorMessages(data: unknown): string[] {
+  const obj = unwrapFreeflowRecord(data);
+  if (!obj) return [];
+  const messages: string[] = [];
+  const push = (v: unknown) => {
+    if (typeof v === "string" && v.trim()) messages.push(v.trim());
+    else if (Array.isArray(v)) v.forEach(push);
+  };
+  push(obj.detail);
+  push(obj.message);
+  push(obj.error);
+  push(obj.non_field_errors);
+  for (const [key, val] of Object.entries(obj)) {
+    if (["detail", "message", "error", "non_field_errors"].includes(key)) continue;
+    if (Array.isArray(val) || typeof val === "string") push(val);
+  }
+  return messages;
+}
+
+export function parseFreeflowPayInResponse(
+  data: unknown,
+  internalId: string,
+): FreeflowPayInCreateResult | null {
+  const obj = unwrapFreeflowRecord(data);
+  if (!obj) return null;
+
+  const orderId = pickFreeflowString(obj, "order_id", "orderId", "id", "uuid");
+  let paywall = pickFreeflowString(
+    obj,
+    "paywall",
+    "paywall_url",
+    "paywallUrl",
+    "payment_url",
+    "paymentUrl",
+    "redirect_url",
+    "redirectUrl",
+    "url",
+  );
+
+  const paywallField = obj.paywall;
+  if (!paywall && paywallField && typeof paywallField === "object" && !Array.isArray(paywallField)) {
+    paywall = pickFreeflowString(paywallField as Record<string, unknown>, "url", "href", "link");
+  }
+
+  if (!paywall && orderId) {
+    paywall = buildPaywallFromOrderId(orderId);
+  } else if (paywall) {
+    paywall = normalizeFreeflowPaywallUrl(paywall, orderId);
+  }
+
+  const status = pickFreeflowString(obj, "status") || "created";
+  if (!orderId || !paywall) return null;
+
+  return {
+    orderId,
+    paywall,
+    status,
+    internalId: pickFreeflowString(obj, "internal_id", "internalId") || internalId,
+  };
+}
+
 export async function createFreeflowPayInOrder(
   config: FreeflowConfig,
   params: {
@@ -228,43 +344,66 @@ export async function createFreeflowPayInOrder(
       Authorization: `Token ${config.apiToken}`,
     },
     body: JSON.stringify(body),
+    redirect: "manual",
   });
 
-  const data = await res.json().catch(() => null);
-  const obj = data && typeof data === "object" ? (data as Record<string, unknown>) : null;
+  if (res.status >= 301 && res.status <= 308) {
+    const location = res.headers.get("Location")?.trim();
+    if (location) {
+      const orderFromLoc = /\/paywall\/([^/]+)\/?/i.exec(location);
+      return {
+        orderId: orderFromLoc?.[1] ?? params.internalId,
+        paywall: normalizeFreeflowPaywallUrl(location, orderFromLoc?.[1] ?? ""),
+        status: "created",
+        internalId: params.internalId,
+      };
+    }
+  }
+
+  const rawText = await res.text();
+  let data: unknown = null;
+  if (rawText.trim()) {
+    try {
+      data = JSON.parse(rawText) as unknown;
+    } catch {
+      if (/^https?:\/\//i.test(rawText.trim())) {
+        data = { paywall: rawText.trim() };
+      }
+    }
+  }
+
+  const obj = unwrapFreeflowRecord(data);
+  const apiErrors = extractFreeflowApiErrorMessages(data);
+  const fiatField = obj?.fiat_amount;
+  const isMinAmountError =
+    apiErrors.some((m) => /minimum amount/i.test(m)) ||
+    (Array.isArray(fiatField) && fiatField.some((x) => /minimum amount/i.test(String(x)))) ||
+    (typeof fiatField === "string" && /minimum amount/i.test(fiatField));
+
   if (!res.ok) {
-    const fiatField = obj?.fiat_amount;
-    const isMinAmountError =
-      (Array.isArray(fiatField) &&
-        fiatField.some((x) => /minimum amount/i.test(String(x)))) ||
-      (typeof fiatField === "string" && /minimum amount/i.test(fiatField));
     if (isMinAmountError) {
       const err = new Error("FREEFLOW_MIN_AMOUNT");
       (err as Error & { code: string }).code = "FREEFLOW_MIN_AMOUNT";
       throw err;
     }
-    const detail =
-      obj && typeof obj.detail === "string"
-        ? obj.detail
-        : obj && typeof obj.message === "string"
-          ? obj.message
-          : JSON.stringify(data);
+    const detail = apiErrors[0] ?? JSON.stringify(data ?? rawText.slice(0, 500));
     const err = new Error(`FreeFlow pay-in failed (${res.status}): ${detail}`);
     (err as Error & { code: string }).code = "FREEFLOW_API_ERROR";
     throw err;
   }
 
-  const orderId = obj && typeof obj.order_id === "string" ? obj.order_id : "";
-  const paywall = obj && typeof obj.paywall === "string" ? obj.paywall : "";
-  const status = obj && typeof obj.status === "string" ? obj.status : "";
-  if (!orderId || !paywall) {
-    throw new Error("FreeFlow response missing order_id or paywall");
+  const parsed = parseFreeflowPayInResponse(data, params.internalId);
+  if (parsed) return parsed;
+
+  if (isMinAmountError) {
+    const err = new Error("FREEFLOW_MIN_AMOUNT");
+    (err as Error & { code: string }).code = "FREEFLOW_MIN_AMOUNT";
+    throw err;
   }
 
-  return {
-    orderId,
-    paywall,
-    status,
-    internalId: params.internalId,
-  };
+  const err = new Error("FREEFLOW_BAD_RESPONSE");
+  (err as Error & { code: string }).code = "FREEFLOW_BAD_RESPONSE";
+  (err as Error & { apiErrors: string[]; responseKeys: string[] }).apiErrors = apiErrors;
+  (err as Error & { responseKeys: string[] }).responseKeys = obj ? Object.keys(obj) : [];
+  throw err;
 }

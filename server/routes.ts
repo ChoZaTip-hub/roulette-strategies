@@ -2421,7 +2421,23 @@ export async function registerRoutes(
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : String(err);
         const code = err instanceof Error ? (err as Error & { code?: string }).code : undefined;
-        console.error("[freeflow] create pay-in failed", { internalId, msg, code });
+        const apiErrors =
+          err instanceof Error && Array.isArray((err as Error & { apiErrors?: string[] }).apiErrors)
+            ? (err as Error & { apiErrors: string[] }).apiErrors
+            : [];
+        const responseKeys =
+          err instanceof Error && Array.isArray((err as Error & { responseKeys?: string[] }).responseKeys)
+            ? (err as Error & { responseKeys: string[] }).responseKeys
+            : [];
+        console.error("[freeflow] create pay-in failed", {
+          internalId,
+          msg,
+          code,
+          apiErrors,
+          responseKeys,
+          paymentMethod: body.paymentMethod,
+          fiatAmountRub,
+        });
         await storage.expireTopupById(pending.id, {
           note: `FreeFlow create failed freeflow:order:${internalId}`,
         });
