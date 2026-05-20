@@ -26,6 +26,8 @@ export const translationsId = {
       "1 unit = 1 USD. Di halaman pembayaran nominal dalam dolar AS; saldo Anda bertambah sama banyak dalam unit.",
     unitIdrParity:
       "1 unit = 18200 IDR: Di halaman pembayaran nominal dalam IDR; saldo Anda bertambah dengan jumlah unit yang sama.",
+    unitRubParity:
+      "1 unit = {multiplier} RUB: pembayaran dalam rubel; saldo bertambah dengan jumlah unit yang sama.",
   },
   auth: {
     signIn: "Masuk",
@@ -236,6 +238,7 @@ export const translationsId = {
     cardStubTitle: "Pembayaran kartu",
     cardStubDescription: "Sedang dalam pengembangan.",
     cardStubOk: "OK",
+    chooseCardProvider: "Cara bayar dengan kartu",
   },
   play: {
     title: "Gunakan strategi",

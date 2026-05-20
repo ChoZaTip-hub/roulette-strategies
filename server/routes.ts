@@ -22,8 +22,21 @@ import {
   maskDokuClientId,
   verifyDokuNotificationSignature,
 } from "./doku";
+import {
+  createFreeflowPayInOrder,
+  getFreeflowConfig,
+  verifyFreeflowCallbackHash,
+} from "./freeflow";
 
 type AdminStrategyPayload = Parameters<IStorage["createStrategy"]>[0];
+
+type CardPaymentMethodOption = {
+  id: string;
+  label: string;
+  provider: "freeflow" | "doku" | "esmartlink";
+  currency: "RUB" | "IDR";
+  paymentMethod?: string;
+};
 
 function parseRouteParamId(param: string | string[] | undefined): number {
   const raw = Array.isArray(param) ? param[0] : param;
@@ -688,6 +701,38 @@ export async function registerRoutes(
         process.env.ESMARTLINK_CHANNEL?.trim() || process.env.ESMARTLINK_CARD_CHANNEL?.trim(),
       );
     return hasEsmartlink ? "esmartlink" : null;
+  };
+  const listAvailableCardPaymentMethods = (): CardPaymentMethodOption[] => {
+    const methods: CardPaymentMethodOption[] = [];
+    const freeflow = getFreeflowConfig();
+    if (freeflow) {
+      for (const pm of freeflow.paymentMethods) {
+        methods.push({
+          id: `freeflow:${pm}`,
+          label: pm,
+          provider: "freeflow",
+          currency: "RUB",
+          paymentMethod: pm,
+        });
+      }
+    }
+    const legacy = resolveCardPaymentProvider();
+    if (legacy === "doku") {
+      methods.push({
+        id: "legacy:doku",
+        label: "DOKU",
+        provider: "doku",
+        currency: "IDR",
+      });
+    } else if (legacy === "esmartlink") {
+      methods.push({
+        id: "legacy:esmartlink",
+        label: "Pakar",
+        provider: "esmartlink",
+        currency: "IDR",
+      });
+    }
+    return methods;
   };
   const buildDokuReturnUrls = (origin: string) => ({
     success: `${origin}/topup/success`,
@@ -1894,12 +1939,27 @@ export async function registerRoutes(
     }
   });
 
+  /** Card payment options (FreeFlow RUB methods + legacy DOKU/Pakar IDR). */
+  app.get("/api/billing/card-methods", (_req, res) => {
+    const methods = listAvailableCardPaymentMethods();
+    const legacy = resolveCardPaymentProvider();
+    const freeflow = getFreeflowConfig();
+    res.json({
+      methods,
+      configured: methods.length > 0,
+      legacyProvider: legacy,
+      rubMultiplier: freeflow?.amountMultiplier ?? null,
+    });
+  });
+
   /** Which card acquirer is active (DOKU preferred when configured). */
   app.get("/api/billing/card-provider", (_req, res) => {
-    const provider = resolveCardPaymentProvider();
+    const methods = listAvailableCardPaymentMethods();
+    const legacy = resolveCardPaymentProvider();
     res.json({
-      provider,
-      configured: provider !== null,
+      provider: legacy,
+      configured: methods.length > 0,
+      methods,
     });
   });
 
@@ -2256,6 +2316,183 @@ export async function registerRoutes(
       }
 
       return res.json({ ok: true, status: txStatus || "IGNORED" });
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  app.post("/api/payments/freeflow/create", requireAuth, async (req, res, next) => {
+    try {
+      const freeflowConfig = getFreeflowConfig();
+      if (!freeflowConfig) {
+        return res.status(503).json({
+          message:
+            "FreeFlow is not configured: set FREEFLOW_API_TOKEN, FREEFLOW_SHOP_ID, FREEFLOW_SECRET1, FREEFLOW_SECRET2",
+        });
+      }
+
+      const bodySchema = z.object({
+        amount: z.coerce.number().int().min(1),
+        paymentMethod: z.string().trim().min(1),
+      });
+      const body = bodySchema.parse(req.body ?? {});
+
+      if (!freeflowConfig.paymentMethods.includes(body.paymentMethod)) {
+        return res.status(400).json({ message: "Unknown FreeFlow payment method" });
+      }
+
+      const settings = await storage.getSettings();
+      const minCard = Math.max(1, settings.minUnitsPurchaseCard);
+      if (body.amount < minCard) {
+        return res.status(400).json({
+          message: `Minimum card top-up is ${minCard} units`,
+        });
+      }
+
+      const user = await storage.getUser(req.user!.id);
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      const internalId = `TOPUP-${user.id}-${Date.now()}-${Math.floor(Math.random() * 100000)}`;
+      const fiatAmountRub = Math.round(body.amount * freeflowConfig.amountMultiplier);
+      if (!Number.isFinite(fiatAmountRub) || fiatAmountRub < 1) {
+        return res.status(400).json({ message: "Invalid amount for FreeFlow" });
+      }
+
+      const pending = await storage.createPendingTopup(user.id, body.amount, {
+        paymentMethod: "CARD",
+        note: `FreeFlow pending freeflow:order:${internalId} rub:${fiatAmountRub} method:${body.paymentMethod}`,
+      });
+
+      const origin = resolveEsmartlinkOrigin();
+      const callbackUrl = `${origin}/api/payments/freeflow/callback`;
+
+      try {
+        const created = await createFreeflowPayInOrder(freeflowConfig, {
+          internalId,
+          fiatAmountRub,
+          paymentMethod: body.paymentMethod,
+          callbackUrl,
+          customer: {
+            uid: String(user.id),
+            email: user.email,
+            phone: user.phone,
+          },
+        });
+
+        await storage.updateTopupNoteById(
+          pending.id,
+          `FreeFlow pending freeflow:order:${internalId} freeflow:id:${created.orderId} rub:${fiatAmountRub} method:${body.paymentMethod}`,
+        );
+
+        return res.json({
+          payUrl: created.paywall,
+          orderId: internalId,
+          provider: "freeflow",
+          freeflowOrderId: created.orderId,
+          amountRub: fiatAmountRub,
+          paymentMethod: body.paymentMethod,
+          topupId: pending.id,
+        });
+      } catch (err: unknown) {
+        const msg = err instanceof Error ? err.message : String(err);
+        console.error("[freeflow] create pay-in failed", { internalId, msg });
+        await storage.expireTopupById(pending.id, {
+          note: `FreeFlow create failed freeflow:order:${internalId}`,
+        });
+        return res.status(502).json({ message: msg || "Failed to create FreeFlow payment" });
+      }
+    } catch (err) {
+      if (err instanceof z.ZodError) {
+        return res.status(400).json({ message: err.errors[0]?.message ?? "Invalid body" });
+      }
+      next(err);
+    }
+  });
+
+  app.post("/api/payments/freeflow/callback", async (req, res, next) => {
+    try {
+      const freeflowConfig = getFreeflowConfig();
+      if (!freeflowConfig) {
+        return res.status(503).json({ message: "FreeFlow not configured" });
+      }
+
+      const payload = req.body as Record<string, unknown>;
+      const orderId = typeof payload.order_id === "string" ? payload.order_id : "";
+      const shopId = typeof payload.shop_id === "string" ? payload.shop_id : "";
+      const customerId = typeof payload.customer_id === "string" ? payload.customer_id : "";
+      const internalId =
+        typeof payload.shop_internal_id === "string"
+          ? payload.shop_internal_id
+          : typeof payload.internal_id === "string"
+            ? payload.internal_id
+            : "";
+      const amount = typeof payload.amount === "string" ? payload.amount : String(payload.amount ?? "");
+      const currency = typeof payload.currency === "string" ? payload.currency : "";
+      const isSuccess = typeof payload.is_success === "string" ? payload.is_success : "";
+      const status = typeof payload.status === "string" ? payload.status : "";
+      const hash = typeof payload.hash === "string" ? payload.hash : "";
+
+      if (!orderId || !shopId || !internalId || !hash) {
+        return res.status(400).json({ message: "Missing callback fields" });
+      }
+
+      if (shopId !== freeflowConfig.shopId) {
+        return res.status(400).json({ message: "shop_id mismatch" });
+      }
+
+      if (
+        !verifyFreeflowCallbackHash({
+          amount,
+          currency,
+          customerId,
+          isSuccess,
+          orderId,
+          shopId,
+          internalId,
+          secret2: freeflowConfig.secret2,
+          hash,
+        })
+      ) {
+        return res.status(401).json({ message: "Invalid hash" });
+      }
+
+      const topup = await storage.getTopupByNoteToken(`freeflow:order:${internalId}`);
+      if (!topup || topup.status !== "PENDING") {
+        return res.status(404).json({ message: "Top-up not found or not pending" });
+      }
+
+      const expectedRub = Math.round(topup.unitsAmount * freeflowConfig.amountMultiplier);
+      const amountNum = parseFloat(amount);
+      if (Number.isFinite(amountNum) && amountNum > 0 && Math.round(amountNum) !== expectedRub) {
+        console.warn("[freeflow] amount mismatch", {
+          internalId,
+          amount,
+          expectedRub,
+          topupId: topup.id,
+        });
+        return res.status(400).json({ message: "Amount mismatch" });
+      }
+
+      const success =
+        isSuccess === "True" ||
+        isSuccess === "true" ||
+        status.toLowerCase() === "completed";
+      if (success) {
+        await storage.confirmTopupById(topup.id, {
+          note: `FreeFlow success freeflow:order:${internalId} freeflow:id:${orderId}`,
+        });
+        return res.json({ ok: true, status: "completed" });
+      }
+
+      if (["cancelled", "canceled", "failed"].includes(status.toLowerCase())) {
+        await storage.expireTopupById(topup.id, {
+          note: `FreeFlow ${status} freeflow:order:${internalId}`,
+        });
+      }
+
+      return res.json({ ok: true, status: status || "ignored" });
     } catch (err) {
       next(err);
     }

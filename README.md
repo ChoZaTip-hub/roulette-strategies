@@ -135,6 +135,29 @@ The create call sends `additional_info.doku_wallet_notify_url` = `{origin}/api/p
 
 **Merchant Public Key** (if DOKU asks you to upload one): generate an RSA key pair and upload the public part; not required for the hosted checkout path used here.
 
+### FreeFlow (RUB card / SBP / transfers)
+
+Second card rail for **Russian ruble** methods (SBP, Paykar, etc.). Users choose the method on checkout after selecting “Bank card”. Can run **together** with DOKU or Esmartlink.
+
+| Variable | Purpose |
+|----------|---------|
+| `FREEFLOW_API_TOKEN` | API token from FreeFlow dashboard |
+| `FREEFLOW_SHOP_ID` | Shop (площадка) UUID |
+| `FREEFLOW_SECRET1` | Signs create-payment `hash` |
+| `FREEFLOW_SECRET2` | Verifies callback `hash` |
+| `FREEFLOW_AMOUNT_MULTIPLIER` | **RUB per 1 site unit** (default `100`) |
+| `FREEFLOW_PAYMENT_METHODS` | Comma-separated method names (must match FreeFlow exactly) |
+| `FREEFLOW_FIAT_CURRENCY` | Default `RUB` |
+| `FREEFLOW_BASE_URL` | Default `https://api.freeflow.fund` |
+
+| URL | Role |
+|-----|------|
+| `GET /api/billing/card-methods` | Lists FreeFlow + legacy card options |
+| `POST /api/payments/freeflow/create` | Start top-up → redirect to FreeFlow paywall |
+| `POST /api/payments/freeflow/callback` | Webhook (MD5 `hash` with `secret2`) |
+
+Step-by-step: **[docs/FREEFLOW_SETUP.md](docs/FREEFLOW_SETUP.md)**. API docs: [pay-in](https://docs.freeflow.fund/#/payin).
+
 ### Esmartlink (card payments, Pakar Digital)
 
 Configure the create-order API and the **callback** used to confirm top-ups.

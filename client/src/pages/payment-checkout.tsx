@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useLocation } from "wouter";
 import { useI18n } from "@/lib/i18n";
@@ -14,9 +14,19 @@ type BillingMinUnits = {
   minUnitsPurchaseCrypto: number;
 };
 
-type CardProviderInfo = {
-  provider: "doku" | "esmartlink" | null;
+export type CardPaymentMethodOption = {
+  id: string;
+  label: string;
+  provider: "freeflow" | "doku" | "esmartlink";
+  currency: "RUB" | "IDR";
+  paymentMethod?: string;
+};
+
+type CardMethodsResponse = {
+  methods: CardPaymentMethodOption[];
   configured: boolean;
+  legacyProvider: "doku" | "esmartlink" | null;
+  rubMultiplier: number | null;
 };
 
 export default function PaymentCheckoutPage() {
@@ -40,17 +50,30 @@ export default function PaymentCheckoutPage() {
   const minContinue = Math.min(cardMin, cryptoMin);
 
   const [method, setMethod] = useState<"CARD" | "CRYPTO">("CRYPTO");
+  const [cardMethodId, setCardMethodId] = useState<string>("");
   const [cryptoError, setCryptoError] = useState<string | null>(null);
   const [cardError, setCardError] = useState<string | null>(null);
   const [configHint, setConfigHint] = useState(false);
   const [cryptoLoading, setCryptoLoading] = useState(false);
   const [cardLoading, setCardLoading] = useState(false);
 
-  const { data: cardProvider } = useQuery<CardProviderInfo>({
-    queryKey: ["/api/billing/card-provider"],
-    placeholderData: { provider: null, configured: false },
+  const { data: cardMethodsData } = useQuery<CardMethodsResponse>({
+    queryKey: ["/api/billing/card-methods"],
+    placeholderData: { methods: [], configured: false, legacyProvider: null, rubMultiplier: null },
   });
-  const cardConfigured = cardProvider?.configured ?? false;
+  const cardMethods = cardMethodsData?.methods ?? [];
+  const cardConfigured = (cardMethodsData?.configured ?? false) && cardMethods.length > 0;
+
+  const selectedCardMethod = useMemo(
+    () => cardMethods.find((m) => m.id === cardMethodId) ?? cardMethods[0],
+    [cardMethods, cardMethodId],
+  );
+
+  useEffect(() => {
+    if (cardMethods.length > 0 && !cardMethods.some((m) => m.id === cardMethodId)) {
+      setCardMethodId(cardMethods[0].id);
+    }
+  }, [cardMethods, cardMethodId]);
 
   if (!Number.isFinite(units) || units < minContinue) {
     return (
@@ -82,13 +105,10 @@ export default function PaymentCheckoutPage() {
         return;
       }
       if (!res.ok) {
-        setCryptoError(
-          typeof data.message === "string" ? data.message : pc.dvnetError,
-        );
+        setCryptoError(typeof data.message === "string" ? data.message : pc.dvnetError);
         return;
       }
       if (data.payUrl && typeof data.payUrl === "string") {
-        // Keep payment flow in the same tab.
         window.location.href = data.payUrl;
         return;
       }
@@ -110,16 +130,28 @@ export default function PaymentCheckoutPage() {
   const startCard = async () => {
     setCardError(null);
     setConfigHint(false);
-    const endpoint =
-      cardProvider?.provider === "esmartlink"
-        ? "/api/payments/esmartlink/create"
-        : "/api/payments/doku/create";
+    const picked = selectedCardMethod;
+    if (!picked) {
+      setCardError(pc.cardUnavailable);
+      return;
+    }
+
+    let endpoint = "/api/payments/doku/create";
+    let body: Record<string, unknown> = { amount: units };
+
+    if (picked.provider === "freeflow") {
+      endpoint = "/api/payments/freeflow/create";
+      body = { amount: units, paymentMethod: picked.paymentMethod ?? picked.label };
+    } else if (picked.provider === "esmartlink") {
+      endpoint = "/api/payments/esmartlink/create";
+    }
+
     try {
       const res = await fetch(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
-        body: JSON.stringify({ amount: units }),
+        body: JSON.stringify(body),
       });
       const data = await res.json().catch(() => ({}));
       if (res.status === 503) {
@@ -150,6 +182,12 @@ export default function PaymentCheckoutPage() {
     }
   };
 
+  const rubMultiplier = cardMethodsData?.rubMultiplier ?? 100;
+  const cardParityText =
+    selectedCardMethod?.currency === "RUB"
+      ? t.billing.unitRubParity.replace("{multiplier}", String(rubMultiplier))
+      : t.billing.unitIdrParity;
+
   return (
     <div className="max-w-lg mx-auto px-3 sm:px-4 py-4 sm:py-8">
       <Button variant="ghost" size="sm" className="mb-4 -ml-2 text-muted-foreground" asChild>
@@ -174,9 +212,9 @@ export default function PaymentCheckoutPage() {
               <p className="text-[11px] sm:text-xs text-muted-foreground leading-snug px-1">
                 {t.billing.unitUsdParity}
               </p>
-            ) : method === "CARD" ? (
+            ) : method === "CARD" && selectedCardMethod ? (
               <p className="text-[11px] sm:text-xs text-muted-foreground leading-snug px-1">
-                {t.billing.unitIdrParity}
+                {cardParityText}
               </p>
             ) : null}
           </div>
@@ -210,6 +248,31 @@ export default function PaymentCheckoutPage() {
                   {pc.minForCard.replace("{n}", String(cardMin))}
                 </p>
               ) : null}
+
+              {cardConfigured && cardMethods.length > 0 ? (
+                <div>
+                  <Label className="text-sm font-medium mb-2 block">{pc.chooseCardProvider}</Label>
+                  <RadioGroup
+                    value={cardMethodId || cardMethods[0]?.id}
+                    onValueChange={setCardMethodId}
+                    className="grid grid-cols-1 gap-2 max-h-48 overflow-y-auto pr-1"
+                  >
+                    {cardMethods.map((m) => (
+                      <label
+                        key={m.id}
+                        className="flex items-center gap-3 rounded-md border border-border/60 bg-muted/20 px-3 py-2.5 cursor-pointer"
+                      >
+                        <RadioGroupItem value={m.id} id={`card-${m.id}`} />
+                        <span className="text-sm leading-snug">{m.label}</span>
+                        <span className="ml-auto text-[10px] text-muted-foreground uppercase shrink-0">
+                          {m.currency}
+                        </span>
+                      </label>
+                    ))}
+                  </RadioGroup>
+                </div>
+              ) : null}
+
               {!cardConfigured ? (
                 <Alert className="border-border/80 bg-muted/40 text-foreground">
                   <AlertDescription className="text-sm leading-relaxed">
@@ -232,7 +295,9 @@ export default function PaymentCheckoutPage() {
               <Button
                 className="w-full"
                 type="button"
-                disabled={cardLoading || !cardConfigured || units < cardMin}
+                disabled={
+                  cardLoading || !cardConfigured || units < cardMin || !selectedCardMethod
+                }
                 onClick={handleCardClick}
               >
                 {cardLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : pc.confirmCard}
@@ -271,7 +336,6 @@ export default function PaymentCheckoutPage() {
           )}
         </CardContent>
       </Card>
-
     </div>
   );
 }

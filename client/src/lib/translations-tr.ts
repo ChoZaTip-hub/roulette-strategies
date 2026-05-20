@@ -26,6 +26,8 @@ export const translationsTr = {
       "1 birim = 1 USD. Ödeme sayfasında tutar ABD doları olarak gösterilir; bakiyenize aynı miktarda birim eklenir.",
     unitIdrParity:
       "1 birim = 18200 IDR: Ödeme sayfasında tutar IDR olarak gösterilir; bakiyenize aynı sayıda birim eklenir.",
+    unitRubParity:
+      "1 birim = {multiplier} RUB: ödeme ruble olarak; bakiyeye aynı birim sayısı eklenir.",
   },
   auth: {
     signIn: "Giriş yap",
@@ -236,6 +238,7 @@ export const translationsTr = {
     cardStubTitle: "Kart ödemesi",
     cardStubDescription: "Geliştirme aşamasında.",
     cardStubOk: "Tamam",
+    chooseCardProvider: "Kartla ödeme yöntemi",
   },
   play: {
     title: "Strateji kullan",
