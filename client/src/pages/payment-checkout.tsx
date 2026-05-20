@@ -286,20 +286,26 @@ export default function PaymentCheckoutPage() {
 
               {cardConfigured && cardMethods.length > 0 ? (
                 <div>
-                  <Label className="text-sm font-medium mb-2 block">{pc.chooseCardProvider}</Label>
+                  <Label className="text-sm font-medium mb-2 block">
+                    {pc.chooseCardProvider}
+                    <span className="text-muted-foreground font-normal">
+                      {" "}
+                      ({cardMethods.length})
+                    </span>
+                  </Label>
                   <RadioGroup
                     value={cardMethodId || cardMethods[0]?.id}
                     onValueChange={setCardMethodId}
-                    className="grid grid-cols-1 gap-2 max-h-48 overflow-y-auto pr-1"
+                    className="grid grid-cols-1 sm:grid-cols-2 gap-2"
                   >
                     {cardMethods.map((m) => (
                       <label
                         key={m.id}
-                        className="flex items-center gap-3 rounded-md border border-border/60 bg-muted/20 px-3 py-2.5 cursor-pointer"
+                        className="flex items-start gap-2.5 rounded-md border border-border/60 bg-muted/20 px-3 py-2.5 cursor-pointer min-h-[2.75rem]"
                       >
-                        <RadioGroupItem value={m.id} id={`card-${m.id}`} />
-                        <span className="text-sm leading-snug">{m.label}</span>
-                        <span className="ml-auto text-[10px] text-muted-foreground uppercase shrink-0">
+                        <RadioGroupItem value={m.id} id={`card-${m.id}`} className="mt-0.5 shrink-0" />
+                        <span className="text-sm leading-snug flex-1 min-w-0 break-words">{m.label}</span>
+                        <span className="text-[10px] text-muted-foreground uppercase shrink-0 pt-0.5">
                           {m.currency}
                         </span>
                       </label>
