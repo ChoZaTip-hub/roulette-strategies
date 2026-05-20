@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useLocation } from "wouter";
+import type { FreeflowPaymentSession } from "@/pages/payment-freeflow";
 import { useI18n } from "@/lib/i18n";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -37,7 +38,7 @@ export default function PaymentCheckoutPage() {
   const { t } = useI18n();
   const pc = t.paymentCheckout;
 
-  const [loc] = useLocation();
+  const [loc, navigate] = useLocation();
   const units = useMemo(() => {
     if (typeof window === "undefined") return NaN;
     const q = new URLSearchParams(window.location.search).get("amount");
@@ -191,17 +192,32 @@ export default function PaymentCheckoutPage() {
         setCardError(typeof data.message === "string" ? data.message : pc.cardUnavailable);
         return;
       }
-      if (data.payUrl && typeof data.payUrl === "string") {
-        const u = data.payUrl.trim();
-        if (picked.provider === "freeflow") {
-          if (/\/paywall\/[^/]+/i.test(u)) {
-            window.location.href = u;
+      if (picked.provider === "freeflow") {
+        if (data.mode === "invoice" && data.invoice) {
+          try {
+            const session: FreeflowPaymentSession = {
+              mode: "invoice",
+              orderId: data.orderId,
+              freeflowOrderId: data.freeflowOrderId,
+              amountRub: data.amountRub,
+              paymentMethod: data.paymentMethod ?? picked.label,
+              units,
+              invoice: data.invoice,
+              payUrl: data.payUrl ?? null,
+            };
+            sessionStorage.setItem("freeflow_payment_session", JSON.stringify(session));
+          } catch {
+            setCardError(pc.cardUnavailable);
             return;
           }
-          setCardError(pc.cardUnavailable);
+          navigate("/payment/freeflow");
           return;
         }
-        window.location.href = u;
+        setCardError(pc.cardUnavailable);
+        return;
+      }
+      if (data.payUrl && typeof data.payUrl === "string") {
+        window.location.href = data.payUrl.trim();
         return;
       }
       setCardError(pc.cardUnavailable);

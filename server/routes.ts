@@ -37,6 +37,7 @@ import {
   getFreeflowPayInOrder,
   getFreeflowPayInOrderByInternal,
   parseFreeflowNoteTokens,
+  enrichFreeflowPayInWithInvoice,
   resolveFreeflowCheckoutMode,
   resolveFreeflowPaymentMethods,
   verifyFreeflowCallbackHash,
@@ -2580,7 +2581,7 @@ export async function registerRoutes(
       const callbackUrl = `${origin}/api/payments/freeflow/callback`;
 
       try {
-        const created = await createFreeflowPayInOrder(freeflowConfig, {
+        let created = await createFreeflowPayInOrder(freeflowConfig, {
           internalId,
           fiatAmountRub,
           paymentMethod: body.paymentMethod,
@@ -2591,6 +2592,7 @@ export async function registerRoutes(
             phone: user.phone,
           },
         });
+        created = await enrichFreeflowPayInWithInvoice(freeflowConfig, created);
 
         await storage.updateTopupNoteById(
           pending.id,

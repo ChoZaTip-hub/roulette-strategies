@@ -123,11 +123,29 @@ export function freeflowCallbackAmountMatches(
 export function resolveFreeflowCheckoutMode(
   created: FreeflowPayInCreateResult,
 ): "invoice" | "redirect" | null {
+  if (hasPaymentInstructions(created.invoice)) return "invoice";
   if (created.paywall && isValidFreeflowPaywallUrl(created.paywall, created.orderId)) {
     return "redirect";
   }
-  if (hasPaymentInstructions(created.invoice)) return "invoice";
   return null;
+}
+
+/** Re-fetch order when create returned paywall but invoice/requisites were not in the body yet. */
+export async function enrichFreeflowPayInWithInvoice(
+  config: FreeflowConfig,
+  created: FreeflowPayInCreateResult,
+): Promise<FreeflowPayInCreateResult> {
+  if (hasPaymentInstructions(created.invoice)) return created;
+  const refreshed = await getFreeflowPayInOrderByInternal(config, created.internalId);
+  if (refreshed?.invoice && hasPaymentInstructions(refreshed.invoice)) {
+    return {
+      ...created,
+      invoice: refreshed.invoice,
+      status: refreshed.status || created.status,
+      paywall: created.paywall ?? refreshed.paywall,
+    };
+  }
+  return created;
 }
 
 export function getFreeflowConfig(): FreeflowConfig | null {
