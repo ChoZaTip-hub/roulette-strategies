@@ -230,6 +230,8 @@ export const translationsTr = {
     back: "Geri",
     invalidAmount: "Geçersiz tutar. Bu sayfa için minimum: {min} birim.",
     minForCard: "Kart ile minimum: {n} birim.",
+    minForFreeflowCard:
+      "FreeFlow (₽): en az {n} birim ({rub} ₽). Ödeme sağlayıcısı işlem başına en az {minRub} ₽ ister.",
     minForCrypto: "Kripto ile minimum: {n} birim.",
     continueHint: "Tutarı girin ve sonraki adımda kart veya kripto için + düğmesine basın.",
     cardUnavailable: "Kart ödemesi geçici olarak kullanılamıyor.",

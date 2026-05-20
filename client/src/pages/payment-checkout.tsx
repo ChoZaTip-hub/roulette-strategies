@@ -12,6 +12,8 @@ import { ArrowLeft, CreditCard, Loader2, Wallet } from "lucide-react";
 type BillingMinUnits = {
   minUnitsPurchaseCard: number;
   minUnitsPurchaseCrypto: number;
+  minUnitsPurchaseCardFreeflow?: number | null;
+  freeflowMinFiatRub?: number | null;
 };
 
 export type CardPaymentMethodOption = {
@@ -27,6 +29,8 @@ type CardMethodsResponse = {
   configured: boolean;
   legacyProvider: "doku" | "esmartlink" | null;
   rubMultiplier: number | null;
+  freeflowMinFiatRub: number | null;
+  freeflowMinUnits: number | null;
 };
 
 export default function PaymentCheckoutPage() {
@@ -59,7 +63,14 @@ export default function PaymentCheckoutPage() {
 
   const { data: cardMethodsData } = useQuery<CardMethodsResponse>({
     queryKey: ["/api/billing/card-methods"],
-    placeholderData: { methods: [], configured: false, legacyProvider: null, rubMultiplier: null },
+    placeholderData: {
+      methods: [],
+      configured: false,
+      legacyProvider: null,
+      rubMultiplier: null,
+      freeflowMinFiatRub: null,
+      freeflowMinUnits: null,
+    },
   });
   const cardMethods = cardMethodsData?.methods ?? [];
   const cardConfigured = (cardMethodsData?.configured ?? false) && cardMethods.length > 0;
@@ -74,6 +85,23 @@ export default function PaymentCheckoutPage() {
       setCardMethodId(cardMethods[0].id);
     }
   }, [cardMethods, cardMethodId]);
+
+  const effectiveCardMin = useMemo(() => {
+    if (selectedCardMethod?.provider === "freeflow") {
+      const ffMin = minUnits?.minUnitsPurchaseCardFreeflow ?? cardMethodsData?.freeflowMinUnits;
+      if (ffMin != null) return Math.max(cardMin, ffMin);
+    }
+    return cardMin;
+  }, [
+    selectedCardMethod?.provider,
+    cardMin,
+    minUnits?.minUnitsPurchaseCardFreeflow,
+    cardMethodsData?.freeflowMinUnits,
+  ]);
+
+  const freeflowMinRub =
+    cardMethodsData?.freeflowMinFiatRub ?? minUnits?.freeflowMinFiatRub ?? null;
+  const rubMult = cardMethodsData?.rubMultiplier ?? 74;
 
   if (!Number.isFinite(units) || units < minContinue) {
     return (
@@ -245,9 +273,14 @@ export default function PaymentCheckoutPage() {
 
           {method === "CARD" && (
             <div className="space-y-3">
-              {units < cardMin ? (
+              {units < effectiveCardMin ? (
                 <p className="text-xs text-muted-foreground">
-                  {pc.minForCard.replace("{n}", String(cardMin))}
+                  {selectedCardMethod?.provider === "freeflow" && freeflowMinRub != null
+                    ? pc.minForFreeflowCard
+                        .replace("{n}", String(effectiveCardMin))
+                        .replace("{rub}", String(effectiveCardMin * rubMult))
+                        .replace("{minRub}", String(freeflowMinRub))
+                    : pc.minForCard.replace("{n}", String(effectiveCardMin))}
                 </p>
               ) : null}
 
@@ -298,7 +331,7 @@ export default function PaymentCheckoutPage() {
                 className="w-full"
                 type="button"
                 disabled={
-                  cardLoading || !cardConfigured || units < cardMin || !selectedCardMethod
+                  cardLoading || !cardConfigured || units < effectiveCardMin || !selectedCardMethod
                 }
                 onClick={handleCardClick}
               >

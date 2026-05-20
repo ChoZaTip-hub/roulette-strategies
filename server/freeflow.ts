@@ -8,8 +8,15 @@ export type FreeflowConfig = {
   baseUrl: string;
   fiatCurrency: string;
   amountMultiplier: number;
+  /** Provider minimum charge in RUB (FreeFlow often returns 1000 for SBP methods). */
+  minFiatRub: number;
   paymentMethods: string[];
 };
+
+/** Minimum units so that units × multiplier ≥ FreeFlow min fiat. */
+export function freeflowMinUnits(config: Pick<FreeflowConfig, "amountMultiplier" | "minFiatRub">): number {
+  return Math.max(1, Math.ceil(config.minFiatRub / config.amountMultiplier));
+}
 
 export type FreeflowPayInCreateResult = {
   orderId: string;
@@ -97,6 +104,11 @@ export function getFreeflowConfig(): FreeflowConfig | null {
   const amountMultiplier =
     Number.isFinite(multParsed) && multParsed > 0 ? Math.round(multParsed) : 100;
 
+  const minFiatRaw = process.env.FREEFLOW_MIN_FIAT_RUB?.trim();
+  const minFiatParsed = Number(minFiatRaw || "1000");
+  const minFiatRub =
+    Number.isFinite(minFiatParsed) && minFiatParsed > 0 ? Math.round(minFiatParsed) : 1000;
+
   const methodsRaw = process.env.FREEFLOW_PAYMENT_METHODS?.trim();
   const paymentMethods = methodsRaw
     ? methodsRaw
@@ -119,8 +131,49 @@ export function getFreeflowConfig(): FreeflowConfig | null {
     baseUrl,
     fiatCurrency,
     amountMultiplier,
+    minFiatRub,
     paymentMethods,
   };
+}
+
+type FreeflowUiLang = "en" | "ru" | "es" | "fr" | "de" | "pt" | "zh" | "id" | "tr";
+
+function normalizeFreeflowLang(lang: string): FreeflowUiLang {
+  const l = lang.toLowerCase().slice(0, 2);
+  if (l === "ru" || l === "es" || l === "fr" || l === "de" || l === "pt" || l === "zh" || l === "id" || l === "tr") {
+    return l;
+  }
+  return "en";
+}
+
+/** User-facing message when amount is below provider minimum (not a system error). */
+export function formatFreeflowMinAmountMessage(
+  config: Pick<FreeflowConfig, "amountMultiplier" | "minFiatRub">,
+  requestedUnits: number,
+  lang = "ru",
+): string {
+  const rub = Math.round(requestedUnits * config.amountMultiplier);
+  const minUnits = freeflowMinUnits(config);
+  const l = normalizeFreeflowLang(lang);
+
+  if (l === "ru") {
+    return `Минимальная сумма оплаты для этого способа — ${config.minFiatRub} ₽ (от ${minUnits} юнитов). Вы указали ${rub} ₽ (${requestedUnits} юн.).`;
+  }
+  if (l === "es") {
+    return `El importe mínimo para este método es ${config.minFiatRub} ₽ (desde ${minUnits} unidades). Indicó ${rub} ₽ (${requestedUnits} un.).`;
+  }
+  return `Minimum payment for this method is ${config.minFiatRub} ₽ (from ${minUnits} units). You entered ${rub} ₽ (${requestedUnits} units).`;
+}
+
+export function freeflowPaymentCreateFailedMessage(lang = "ru"): string {
+  const l = normalizeFreeflowLang(lang);
+  if (l === "ru") {
+    return "Не удалось начать оплату. Попробуйте ещё раз или выберите другой способ.";
+  }
+  if (l === "es") {
+    return "No se pudo iniciar el pago. Inténtelo de nuevo u otro método.";
+  }
+  return "Could not start payment. Please try again or choose another method.";
 }
 
 export function isFreeflowConfigured(): boolean {
@@ -180,13 +233,25 @@ export async function createFreeflowPayInOrder(
   const data = await res.json().catch(() => null);
   const obj = data && typeof data === "object" ? (data as Record<string, unknown>) : null;
   if (!res.ok) {
+    const fiatField = obj?.fiat_amount;
+    const isMinAmountError =
+      (Array.isArray(fiatField) &&
+        fiatField.some((x) => /minimum amount/i.test(String(x)))) ||
+      (typeof fiatField === "string" && /minimum amount/i.test(fiatField));
+    if (isMinAmountError) {
+      const err = new Error("FREEFLOW_MIN_AMOUNT");
+      (err as Error & { code: string }).code = "FREEFLOW_MIN_AMOUNT";
+      throw err;
+    }
     const detail =
       obj && typeof obj.detail === "string"
         ? obj.detail
         : obj && typeof obj.message === "string"
           ? obj.message
           : JSON.stringify(data);
-    throw new Error(`FreeFlow pay-in failed (${res.status}): ${detail}`);
+    const err = new Error(`FreeFlow pay-in failed (${res.status}): ${detail}`);
+    (err as Error & { code: string }).code = "FREEFLOW_API_ERROR";
+    throw err;
   }
 
   const orderId = obj && typeof obj.order_id === "string" ? obj.order_id : "";

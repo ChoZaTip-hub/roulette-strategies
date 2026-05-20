@@ -24,6 +24,9 @@ import {
 } from "./doku";
 import {
   createFreeflowPayInOrder,
+  formatFreeflowMinAmountMessage,
+  freeflowMinUnits,
+  freeflowPaymentCreateFailedMessage,
   getFreeflowConfig,
   verifyFreeflowCallbackHash,
 } from "./freeflow";
@@ -1930,9 +1933,15 @@ export async function registerRoutes(
   app.get("/api/billing/min-units", async (_req, res, next) => {
     try {
       const s = await storage.getSettings();
+      const freeflow = getFreeflowConfig();
+      const siteCardMin = Math.max(1, s.minUnitsPurchaseCard);
+      const ffMinUnits = freeflow ? freeflowMinUnits(freeflow) : null;
       res.json({
-        minUnitsPurchaseCard: Math.max(1, s.minUnitsPurchaseCard),
+        minUnitsPurchaseCard: siteCardMin,
         minUnitsPurchaseCrypto: Math.max(1, s.minUnitsPurchaseCrypto),
+        minUnitsPurchaseCardFreeflow:
+          ffMinUnits != null ? Math.max(siteCardMin, ffMinUnits) : null,
+        freeflowMinFiatRub: freeflow?.minFiatRub ?? null,
       });
     } catch (err) {
       next(err);
@@ -1949,6 +1958,8 @@ export async function registerRoutes(
       configured: methods.length > 0,
       legacyProvider: legacy,
       rubMultiplier: freeflow?.amountMultiplier ?? null,
+      freeflowMinFiatRub: freeflow?.minFiatRub ?? null,
+      freeflowMinUnits: freeflow ? freeflowMinUnits(freeflow) : null,
     });
   });
 
@@ -2342,10 +2353,15 @@ export async function registerRoutes(
       }
 
       const settings = await storage.getSettings();
-      const minCard = Math.max(1, settings.minUnitsPurchaseCard);
+      const siteCardMin = Math.max(1, settings.minUnitsPurchaseCard);
+      const providerMinUnits = freeflowMinUnits(freeflowConfig);
+      const minCard = Math.max(siteCardMin, providerMinUnits);
+      const uiLang = getUiLang(req);
       if (body.amount < minCard) {
         return res.status(400).json({
-          message: `Minimum card top-up is ${minCard} units`,
+          message: formatFreeflowMinAmountMessage(freeflowConfig, body.amount, uiLang),
+          minUnits: minCard,
+          minFiatRub: freeflowConfig.minFiatRub,
         });
       }
 
@@ -2358,6 +2374,13 @@ export async function registerRoutes(
       const fiatAmountRub = Math.round(body.amount * freeflowConfig.amountMultiplier);
       if (!Number.isFinite(fiatAmountRub) || fiatAmountRub < 1) {
         return res.status(400).json({ message: "Invalid amount for FreeFlow" });
+      }
+      if (fiatAmountRub < freeflowConfig.minFiatRub) {
+        return res.status(400).json({
+          message: formatFreeflowMinAmountMessage(freeflowConfig, body.amount, uiLang),
+          minUnits: minCard,
+          minFiatRub: freeflowConfig.minFiatRub,
+        });
       }
 
       const pending = await storage.createPendingTopup(user.id, body.amount, {
@@ -2397,11 +2420,28 @@ export async function registerRoutes(
         });
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : String(err);
-        console.error("[freeflow] create pay-in failed", { internalId, msg });
+        const code = err instanceof Error ? (err as Error & { code?: string }).code : undefined;
+        console.error("[freeflow] create pay-in failed", { internalId, msg, code });
         await storage.expireTopupById(pending.id, {
           note: `FreeFlow create failed freeflow:order:${internalId}`,
         });
-        return res.status(502).json({ message: msg || "Failed to create FreeFlow payment" });
+        if (code === "FREEFLOW_MIN_AMOUNT" || /minimum amount is/i.test(msg)) {
+          const minMatch = /minimum amount is ([\d.]+)/i.exec(msg);
+          const apiMinRub = minMatch
+            ? Math.ceil(parseFloat(minMatch[1]))
+            : freeflowConfig.minFiatRub;
+          const minU = Math.max(freeflowMinUnits({ ...freeflowConfig, minFiatRub: apiMinRub }), minCard);
+          return res.status(400).json({
+            message: formatFreeflowMinAmountMessage(
+              { ...freeflowConfig, minFiatRub: apiMinRub },
+              body.amount,
+              uiLang,
+            ),
+            minUnits: minU,
+            minFiatRub: apiMinRub,
+          });
+        }
+        return res.status(502).json({ message: freeflowPaymentCreateFailedMessage(uiLang) });
       }
     } catch (err) {
       if (err instanceof z.ZodError) {

@@ -230,6 +230,8 @@ export const translationsId = {
     back: "Kembali",
     invalidAmount: "Jumlah tidak valid. Minimum untuk membuka halaman ini: {min} unit.",
     minForCard: "Minimum dengan kartu: {n} unit.",
+    minForFreeflowCard:
+      "FreeFlow (₽): minimum {n} unit ({rub} ₽). Penyedia mensyaratkan minimal {minRub} ₽ per transaksi.",
     minForCrypto: "Minimum dengan kripto: {n} unit.",
     continueHint: "Masukkan jumlah dan ketuk + untuk memilih kartu atau kripto di langkah berikutnya.",
     cardUnavailable: "Pembayaran kartu sementara tidak tersedia.",

@@ -37,10 +37,13 @@ FREEFLOW_BASE_URL=https://api.freeflow.fund
 FREEFLOW_FIAT_CURRENCY=RUB
 FREEFLOW_AMOUNT_MULTIPLIER=74
 # ↑ RUB per 1 unit — set the rate you want on the server (e.g. 74)
+FREEFLOW_MIN_FIAT_RUB=1000
+# ↑ FreeFlow minimum per payment (API often returns 1000 for SBP). At 74 ₽/unit → min 14 units.
 FREEFLOW_PAYMENT_METHODS=Т-банк СБП,ВТБ СБП,MultiTransfer,Paykar RUB,Tcell RUB
 ```
 
 - **FREEFLOW_AMOUNT_MULTIPLIER** — **RUB per 1 unit** (you set this on Render; e.g. `74`). Checkout and FreeFlow charge use this value.
+- **FREEFLOW_MIN_FIAT_RUB** — minimum **rubles per transaction** imposed by FreeFlow (default `1000`). Site minimum 10 units (740 ₽) is below this — checkout uses `max(site min, ceil(1000/multiplier))` units for FreeFlow methods.
 - **FREEFLOW_PAYMENT_METHODS** — comma-separated list shown in checkout. Omit to use the built-in default five methods.
 
 Keep existing card env if you still want DOKU/Pakar:
