@@ -223,6 +223,94 @@ export function isFreeflowConfigured(): boolean {
   return getFreeflowConfig() !== null;
 }
 
+/** Flatten nested arrays from FreeFlow OpenAPI list responses. */
+function flattenFreeflowListItems(data: unknown): Record<string, unknown>[] {
+  const items: Record<string, unknown>[] = [];
+  const walk = (node: unknown) => {
+    if (Array.isArray(node)) {
+      node.forEach(walk);
+      return;
+    }
+    if (node && typeof node === "object") {
+      const o = node as Record<string, unknown>;
+      if (typeof o.name === "string") items.push(o);
+      else Object.values(o).forEach(walk);
+    }
+  };
+  walk(data);
+  return items;
+}
+
+/**
+ * GET /paysystem/v1/payment-methods/{fiat_currency_key}/
+ * Returns method `name` values exactly as required in create pay-in `payment_method`.
+ */
+export async function fetchFreeflowPaymentMethodsFromApi(
+  config: Pick<FreeflowConfig, "baseUrl" | "apiToken" | "fiatCurrency">,
+): Promise<string[]> {
+  const key = encodeURIComponent(config.fiatCurrency.toUpperCase());
+  const url = `${config.baseUrl}/paysystem/v1/payment-methods/${key}/`;
+  try {
+    const res = await fetch(url, {
+      headers: {
+        Accept: "application/json",
+        Authorization: `Token ${config.apiToken}`,
+      },
+    });
+    if (!res.ok) return [];
+    const data = await res.json().catch(() => null);
+    const names = flattenFreeflowListItems(data)
+      .map((x) => (typeof x.name === "string" ? x.name.trim() : ""))
+      .filter(Boolean);
+    return Array.from(new Set(names));
+  } catch {
+    return [];
+  }
+}
+
+/** Env list, optionally replaced/synced from FreeFlow API (FREEFLOW_SYNC_PAYMENT_METHODS=1). */
+export async function resolveFreeflowPaymentMethods(config: FreeflowConfig): Promise<string[]> {
+  const syncRaw = process.env.FREEFLOW_SYNC_PAYMENT_METHODS?.trim().toLowerCase();
+  const syncFromApi = syncRaw === "1" || syncRaw === "true" || syncRaw === "yes";
+  if (syncFromApi) {
+    const fromApi = await fetchFreeflowPaymentMethodsFromApi(config);
+    if (fromApi.length > 0) {
+      const allowEnv = process.env.FREEFLOW_PAYMENT_METHODS?.trim();
+      if (allowEnv) {
+        const allow = new Set(config.paymentMethods);
+        const filtered = fromApi.filter((n) => allow.has(n));
+        return filtered.length > 0 ? filtered : config.paymentMethods;
+      }
+      return fromApi;
+    }
+  }
+  return config.paymentMethods;
+}
+
+export type FreeflowPayInOrderDetails = FreeflowPayInCreateResult;
+
+/** GET /paysystem/v1/pay-in-orders/{order_id}/ — order status / paywall refresh. */
+export async function getFreeflowPayInOrder(
+  config: FreeflowConfig,
+  orderId: string,
+): Promise<FreeflowPayInOrderDetails | null> {
+  if (!isFreeflowOrderUuid(orderId)) return null;
+  const url = `${config.baseUrl}/paysystem/v1/pay-in-orders/${encodeURIComponent(orderId)}/`;
+  try {
+    const res = await fetch(url, {
+      headers: {
+        Accept: "application/json",
+        Authorization: `Token ${config.apiToken}`,
+      },
+    });
+    if (!res.ok) return null;
+    const data = await res.json().catch(() => null);
+    return parseFreeflowPayInResponse(data, "");
+  } catch {
+    return null;
+  }
+}
+
 const DEFAULT_PAYWALL_BASE = "https://freeflow.fund/paywall";
 
 function pickFreeflowString(obj: Record<string, unknown> | null, ...keys: string[]): string {
@@ -299,7 +387,7 @@ function parseFreeflowPaymentData(raw: unknown): FreeflowPaymentInstructions | n
   const o = raw as Record<string, unknown>;
   const payment: FreeflowPaymentInstructions = {};
   const card = pickFreeflowString(o, "card_number", "cardNumber");
-  const holder = pickFreeflowString(o, "holder_name", "holderName");
+  const holder = pickFreeflowString(o, "holder", "holder_name", "holderName");
   const bank = pickFreeflowString(o, "bank");
   const phone = pickFreeflowString(o, "phone", "phone_number", "phoneNumber");
   const account = pickFreeflowString(o, "account_number", "accountNumber");
@@ -447,6 +535,7 @@ export async function createFreeflowPayInOrder(
   };
 
   const url = `${config.baseUrl}/paysystem/v1/pay-in-orders/`;
+  // OpenAPI: success response is HTTP 201 Created
   const res = await fetch(url, {
     method: "POST",
     headers: {

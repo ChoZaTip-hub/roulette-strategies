@@ -31,6 +31,7 @@ import {
   freeflowPaymentCreateFailedMessage,
   getFreeflowConfig,
   resolveFreeflowCheckoutMode,
+  resolveFreeflowPaymentMethods,
   verifyFreeflowCallbackHash,
 } from "./freeflow";
 
@@ -708,11 +709,12 @@ export async function registerRoutes(
       );
     return hasEsmartlink ? "esmartlink" : null;
   };
-  const listAvailableCardPaymentMethods = (): CardPaymentMethodOption[] => {
+  const listAvailableCardPaymentMethods = async (): Promise<CardPaymentMethodOption[]> => {
     const methods: CardPaymentMethodOption[] = [];
     const freeflow = getFreeflowConfig();
     if (freeflow) {
-      for (const pm of freeflow.paymentMethods) {
+      const paymentMethods = await resolveFreeflowPaymentMethods(freeflow);
+      for (const pm of paymentMethods) {
         methods.push({
           id: `freeflow:${pm}`,
           label: pm,
@@ -1952,29 +1954,37 @@ export async function registerRoutes(
   });
 
   /** Card payment options (FreeFlow RUB methods + legacy DOKU/Pakar IDR). */
-  app.get("/api/billing/card-methods", (_req, res) => {
-    const methods = listAvailableCardPaymentMethods();
-    const legacy = resolveCardPaymentProvider();
-    const freeflow = getFreeflowConfig();
-    res.json({
-      methods,
-      configured: methods.length > 0,
-      legacyProvider: legacy,
-      rubMultiplier: freeflow?.amountMultiplier ?? null,
-      freeflowMinFiatRub: freeflow?.minFiatRub ?? null,
-      freeflowMinUnits: freeflow ? freeflowMinUnits(freeflow) : null,
-    });
+  app.get("/api/billing/card-methods", async (_req, res, next) => {
+    try {
+      const methods = await listAvailableCardPaymentMethods();
+      const legacy = resolveCardPaymentProvider();
+      const freeflow = getFreeflowConfig();
+      res.json({
+        methods,
+        configured: methods.length > 0,
+        legacyProvider: legacy,
+        rubMultiplier: freeflow?.amountMultiplier ?? null,
+        freeflowMinFiatRub: freeflow?.minFiatRub ?? null,
+        freeflowMinUnits: freeflow ? freeflowMinUnits(freeflow) : null,
+      });
+    } catch (err) {
+      next(err);
+    }
   });
 
   /** Which card acquirer is active (DOKU preferred when configured). */
-  app.get("/api/billing/card-provider", (_req, res) => {
-    const methods = listAvailableCardPaymentMethods();
-    const legacy = resolveCardPaymentProvider();
-    res.json({
-      provider: legacy,
-      configured: methods.length > 0,
-      methods,
-    });
+  app.get("/api/billing/card-provider", async (_req, res, next) => {
+    try {
+      const methods = await listAvailableCardPaymentMethods();
+      const legacy = resolveCardPaymentProvider();
+      res.json({
+        provider: legacy,
+        configured: methods.length > 0,
+        methods,
+      });
+    } catch (err) {
+      next(err);
+    }
   });
 
   /** Admin: DOKU env sanity check (no secrets returned). */

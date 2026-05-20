@@ -148,7 +148,9 @@ Keep existing card env if you still want DOKU/Pakar.
 | POST | `/api/payments/freeflow/create` | `{ amount, paymentMethod }` → `{ mode: "invoice" \| "redirect", invoice?, payUrl?, … }` |
 | POST | `/api/payments/freeflow/callback` | FreeFlow JSON + `hash` |
 
-Docs: [pay-in](https://docs.freeflow.fund/#/payin), [API](https://docs.freeflow.fund/#/api).
+Docs: [pay-in](https://docs.freeflow.fund/#/payin), [API](https://docs.freeflow.fund/#/api), [OpenAPI schema](https://api.freeflow.fund/schema/paysystem/v1/), [FREEFLOW_API.md](./FREEFLOW_API.md) (endpoint map for this project).
+
+Optional: `FREEFLOW_SYNC_PAYMENT_METHODS=1` loads method names from `GET /payment-methods/RUB/` (must match create `payment_method` exactly).
 
 ---
 
