@@ -110,6 +110,141 @@ export function verifyFreeflowCallbackHash(params: {
   return got.length > 0 && got === expected.toLowerCase();
 }
 
+export type FreeflowCallbackFields = {
+  orderId: string;
+  shopId: string;
+  customerId: string;
+  internalId: string;
+  amount: string;
+  currency: string;
+  isSuccess: string;
+  status: string;
+  hash: string;
+};
+
+function pickFreeflowCallbackString(obj: Record<string, unknown>, ...keys: string[]): string {
+  for (const key of keys) {
+    const v = obj[key];
+    if (typeof v === "string" && v.trim()) return v.trim();
+    if (typeof v === "number" && Number.isFinite(v)) return String(v);
+  }
+  return "";
+}
+
+/** FreeFlow HTTP callback: all values are strings; is_success is often "True" / "False". */
+export function normalizeFreeflowCallbackIsSuccess(value: unknown): string {
+  if (value === true) return "True";
+  if (value === false) return "False";
+  if (typeof value === "string") {
+    const t = value.trim();
+    if (!t) return "";
+    if (/^(true|1|yes)$/i.test(t)) return "True";
+    if (/^(false|0|no)$/i.test(t)) return "False";
+    return t;
+  }
+  return "";
+}
+
+export function normalizeFreeflowCallbackAmount(value: unknown): string {
+  if (typeof value === "string") return value.trim();
+  if (typeof value === "number" && Number.isFinite(value)) {
+    if (Number.isInteger(value)) return String(Math.trunc(value));
+    return String(value);
+  }
+  return "";
+}
+
+export function parseFreeflowCallbackPayload(
+  payload: Record<string, unknown>,
+): FreeflowCallbackFields | null {
+  const orderId = pickFreeflowCallbackString(payload, "order_id", "orderId");
+  const shopId = pickFreeflowCallbackString(payload, "shop_id", "shopId");
+  const hash = pickFreeflowCallbackString(payload, "hash");
+  const internalId =
+    pickFreeflowCallbackString(payload, "shop_internal_id", "shopInternalId") ||
+    pickFreeflowCallbackString(payload, "internal_id", "internalId");
+  if (!orderId || !shopId || !internalId || !hash) return null;
+
+  const amount =
+    normalizeFreeflowCallbackAmount(payload.amount) ||
+    normalizeFreeflowCallbackAmount(payload.fiat_amount);
+
+  return {
+    orderId,
+    shopId,
+    customerId: pickFreeflowCallbackString(payload, "customer_id", "customerId"),
+    internalId,
+    amount,
+    currency:
+      pickFreeflowCallbackString(payload, "currency", "fiat_currency") || "RUB",
+    isSuccess: normalizeFreeflowCallbackIsSuccess(payload.is_success ?? payload.isSuccess),
+    status: pickFreeflowCallbackString(payload, "status"),
+    hash,
+  };
+}
+
+function freeflowCallbackAmountHashCandidates(amount: string): string[] {
+  const out = new Set<string>();
+  const raw = amount.trim();
+  if (raw) out.add(raw);
+  const parsed = parseFloat(raw.replace(",", "."));
+  if (!Number.isFinite(parsed) || parsed <= 0) return Array.from(out);
+  try {
+    out.add(formatFreeflowFiatAmount(parsed));
+  } catch {
+    /* skip */
+  }
+  if (Number.isInteger(parsed)) {
+    out.add(String(Math.trunc(parsed)));
+    out.add(`${Math.trunc(parsed)}.00`);
+  }
+  return Array.from(out);
+}
+
+function freeflowCallbackIsSuccessHashCandidates(isSuccess: string): string[] {
+  const out = new Set<string>();
+  const s = isSuccess.trim();
+  if (s) out.add(s);
+  const lower = s.toLowerCase();
+  if (lower === "true" || s === "True") {
+    out.add("True");
+    out.add("true");
+  } else if (lower === "false" || s === "False") {
+    out.add("False");
+    out.add("false");
+  }
+  return Array.from(out);
+}
+
+/** Verify callback hash; tries amount / is_success variants allowed by FreeFlow docs. */
+export function verifyFreeflowCallbackHashFromPayload(
+  fields: FreeflowCallbackFields,
+  secret2: string,
+): boolean {
+  const amounts = freeflowCallbackAmountHashCandidates(fields.amount);
+  const successes = freeflowCallbackIsSuccessHashCandidates(fields.isSuccess);
+  for (const amount of amounts) {
+    for (const isSuccess of successes) {
+      if (
+        verifyFreeflowCallbackHash({
+          amount,
+          currency: fields.currency,
+          customerId: fields.customerId,
+          isSuccess,
+          orderId: fields.orderId,
+          shopId: fields.shopId,
+          internalId: fields.internalId,
+          secret2,
+          hash: fields.hash,
+        })
+      ) {
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
 /** Compare callback `amount` with expected RUB using the same formatting rules as create-payment hash. */
 export function freeflowCallbackAmountMatches(
   callbackAmount: string,

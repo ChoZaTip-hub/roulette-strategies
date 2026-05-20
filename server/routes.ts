@@ -40,7 +40,8 @@ import {
   enrichFreeflowPayInWithInvoice,
   resolveFreeflowCheckoutMode,
   resolveFreeflowPaymentMethods,
-  verifyFreeflowCallbackHash,
+  parseFreeflowCallbackPayload,
+  verifyFreeflowCallbackHashFromPayload,
 } from "./freeflow";
 
 type AdminStrategyPayload = Parameters<IStorage["createStrategy"]>[0];
@@ -2676,44 +2677,29 @@ export async function registerRoutes(
       }
 
       const payload = req.body as Record<string, unknown>;
-      const orderId = typeof payload.order_id === "string" ? payload.order_id : "";
-      const shopId = typeof payload.shop_id === "string" ? payload.shop_id : "";
-      const customerId = typeof payload.customer_id === "string" ? payload.customer_id : "";
-      const internalId =
-        typeof payload.shop_internal_id === "string"
-          ? payload.shop_internal_id
-          : typeof payload.internal_id === "string"
-            ? payload.internal_id
-            : "";
-      const amount = typeof payload.amount === "string" ? payload.amount : String(payload.amount ?? "");
-      const currency = typeof payload.currency === "string" ? payload.currency : "";
-      const isSuccess = typeof payload.is_success === "string" ? payload.is_success : "";
-      const status = typeof payload.status === "string" ? payload.status : "";
-      const hash = typeof payload.hash === "string" ? payload.hash : "";
-
-      if (!orderId || !shopId || !internalId || !hash) {
+      const fields = parseFreeflowCallbackPayload(payload);
+      if (!fields) {
         return res.status(400).json({ message: "Missing callback fields" });
       }
 
-      if (shopId !== freeflowConfig.shopId) {
+      if (fields.shopId !== freeflowConfig.shopId) {
         return res.status(400).json({ message: "shop_id mismatch" });
       }
 
-      if (
-        !verifyFreeflowCallbackHash({
-          amount,
-          currency,
-          customerId,
-          isSuccess,
-          orderId,
-          shopId,
-          internalId,
-          secret2: freeflowConfig.secret2,
-          hash,
-        })
-      ) {
+      if (!verifyFreeflowCallbackHashFromPayload(fields, freeflowConfig.secret2)) {
+        console.warn("[freeflow] callback invalid hash", {
+          orderId: fields.orderId,
+          internalId: fields.internalId,
+          amount: fields.amount,
+          currency: fields.currency,
+          isSuccess: fields.isSuccess,
+          customerIdPresent: fields.customerId.length > 0,
+          hashPrefix: fields.hash.slice(0, 8),
+        });
         return res.status(401).json({ message: "Invalid hash" });
       }
+
+      const { orderId, internalId, amount, isSuccess, status } = fields;
 
       const topup = await storage.getTopupByNoteToken(`freeflow:order:${internalId}`);
       if (!topup || topup.status !== "PENDING") {
