@@ -23,13 +23,20 @@ import {
   verifyDokuNotificationSignature,
 } from "./doku";
 import {
+  cancelFreeflowPayInOrder,
+  createFreeflowDispute,
   createFreeflowPayInOrder,
+  fetchFreeflowExchangeRate,
+  fetchFreeflowPaymentMethodsFromApi,
   formatFreeflowFiatAmount,
   formatFreeflowMinAmountMessage,
   freeflowCallbackAmountMatches,
   freeflowMinUnits,
   freeflowPaymentCreateFailedMessage,
   getFreeflowConfig,
+  getFreeflowPayInOrder,
+  getFreeflowPayInOrderByInternal,
+  parseFreeflowNoteTokens,
   resolveFreeflowCheckoutMode,
   resolveFreeflowPaymentMethods,
   verifyFreeflowCallbackHash,
@@ -1959,6 +1966,8 @@ export async function registerRoutes(
       const methods = await listAvailableCardPaymentMethods();
       const legacy = resolveCardPaymentProvider();
       const freeflow = getFreeflowConfig();
+      const exchangeRateUsdtRub =
+        freeflow != null ? await fetchFreeflowExchangeRate(freeflow) : null;
       res.json({
         methods,
         configured: methods.length > 0,
@@ -1966,6 +1975,10 @@ export async function registerRoutes(
         rubMultiplier: freeflow?.amountMultiplier ?? null,
         freeflowMinFiatRub: freeflow?.minFiatRub ?? null,
         freeflowMinUnits: freeflow ? freeflowMinUnits(freeflow) : null,
+        exchangeRateUsdtRub,
+        paymentMethodsSyncedFromApi:
+          process.env.FREEFLOW_SYNC_PAYMENT_METHODS?.trim() === "1" ||
+          process.env.FREEFLOW_SYNC_PAYMENT_METHODS?.trim()?.toLowerCase() === "true",
       });
     } catch (err) {
       next(err);
@@ -1983,6 +1996,167 @@ export async function registerRoutes(
         methods,
       });
     } catch (err) {
+      next(err);
+    }
+  });
+
+  /** Admin: FreeFlow connectivity (methods, rate) — no secrets. */
+  app.get("/api/admin/billing/freeflow-health", requireAdmin, async (_req, res, next) => {
+    try {
+      const config = getFreeflowConfig();
+      if (!config) {
+        return res.json({
+          configured: false,
+          hints: [
+            "Set FREEFLOW_API_TOKEN, FREEFLOW_SHOP_ID, FREEFLOW_SECRET1, FREEFLOW_SECRET2 on Render.",
+            "See docs/FREEFLOW_SETUP.md",
+          ],
+        });
+      }
+      const [methodsFromApi, exchangeRateUsdtRub] = await Promise.all([
+        fetchFreeflowPaymentMethodsFromApi(config),
+        fetchFreeflowExchangeRate(config),
+      ]);
+      return res.json({
+        configured: true,
+        shopId: config.shopId,
+        fiatCurrency: config.fiatCurrency,
+        amountMultiplier: config.amountMultiplier,
+        minFiatRub: config.minFiatRub,
+        envPaymentMethods: config.paymentMethods,
+        apiPaymentMethods: methodsFromApi,
+        exchangeRateUsdtRub,
+        syncPaymentMethodsFromApi:
+          process.env.FREEFLOW_SYNC_PAYMENT_METHODS?.trim() === "1" ||
+          process.env.FREEFLOW_SYNC_PAYMENT_METHODS?.trim()?.toLowerCase() === "true",
+      });
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  /** Admin: FreeFlow order status by topup id, internal_id (TOPUP-…), or FreeFlow order_id. */
+  app.get("/api/admin/billing/freeflow-order", requireAdmin, async (req, res, next) => {
+    try {
+      const config = getFreeflowConfig();
+      if (!config) {
+        return res.status(503).json({ message: "FreeFlow not configured" });
+      }
+      const topupIdRaw = req.query.topupId;
+      const internalIdQ = typeof req.query.internalId === "string" ? req.query.internalId.trim() : "";
+      const orderIdQ = typeof req.query.orderId === "string" ? req.query.orderId.trim() : "";
+
+      let internalId = internalIdQ;
+      let orderId = orderIdQ;
+
+      if (topupIdRaw != null && String(topupIdRaw).trim()) {
+        const topupId = parseInt(String(topupIdRaw), 10);
+        if (!Number.isFinite(topupId)) {
+          return res.status(400).json({ message: "Invalid topupId" });
+        }
+        const topup = await storage.getTopupById(topupId);
+        if (!topup) return res.status(404).json({ message: "Top-up not found" });
+        const tokens = parseFreeflowNoteTokens(topup.note);
+        internalId = tokens.internalId ?? internalId;
+        orderId = tokens.orderId ?? orderId;
+      }
+
+      let order = orderId ? await getFreeflowPayInOrder(config, orderId) : null;
+      if (!order && internalId) {
+        order = await getFreeflowPayInOrderByInternal(config, internalId);
+      }
+      if (!order) {
+        return res.status(404).json({ message: "FreeFlow order not found" });
+      }
+      return res.json({ order, internalId: order.internalId || internalId, orderId: order.orderId });
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  /** Admin: cancel FreeFlow pay-in (processing/created) and expire local PENDING topup. */
+  app.post("/api/admin/billing/freeflow-order/cancel", requireAdmin, async (req, res, next) => {
+    try {
+      const config = getFreeflowConfig();
+      if (!config) {
+        return res.status(503).json({ message: "FreeFlow not configured" });
+      }
+      const bodySchema = z.object({
+        topupId: z.coerce.number().int().positive().optional(),
+        orderId: z.string().trim().optional(),
+      });
+      const body = bodySchema.parse(req.body ?? {});
+
+      let orderId = body.orderId ?? "";
+      let topup = body.topupId != null ? await storage.getTopupById(body.topupId) : null;
+      if (topup) {
+        const tokens = parseFreeflowNoteTokens(topup.note);
+        orderId = tokens.orderId ?? orderId;
+      }
+      if (!orderId) {
+        return res.status(400).json({ message: "orderId or topupId with freeflow:id required" });
+      }
+
+      const cancelled = await cancelFreeflowPayInOrder(config, orderId);
+      if (!cancelled) {
+        return res.status(502).json({ message: "FreeFlow cancel failed" });
+      }
+      if (topup && topup.status === "PENDING") {
+        await storage.expireTopupById(topup.id, {
+          note: `${topup.note ?? ""} admin-cancelled`.trim(),
+        });
+      }
+      return res.json({ ok: true, order: cancelled });
+    } catch (err) {
+      if (err instanceof z.ZodError) {
+        return res.status(400).json({ message: err.errors[0]?.message ?? "Invalid body" });
+      }
+      next(err);
+    }
+  });
+
+  /** Admin: open FreeFlow dispute for an order (payment not credited). */
+  app.post("/api/admin/billing/freeflow-dispute", requireAdmin, async (req, res, next) => {
+    try {
+      const config = getFreeflowConfig();
+      if (!config) {
+        return res.status(503).json({ message: "FreeFlow not configured" });
+      }
+      const bodySchema = z.object({
+        topupId: z.coerce.number().int().positive().optional(),
+        orderId: z.string().trim().optional(),
+        appealKind: z.enum(["pay_in_research", "pay_in_recalculate"]),
+        description: z.string().trim().optional(),
+        finalAmount: z.string().trim().min(1),
+        filesBase64: z.array(z.string()).optional(),
+      });
+      const body = bodySchema.parse(req.body ?? {});
+
+      let orderId = body.orderId ?? "";
+      if (body.topupId != null) {
+        const topup = await storage.getTopupById(body.topupId);
+        if (!topup) return res.status(404).json({ message: "Top-up not found" });
+        orderId = parseFreeflowNoteTokens(topup.note).orderId ?? orderId;
+      }
+      if (!orderId) {
+        return res.status(400).json({ message: "orderId or topupId with freeflow:id required" });
+      }
+
+      const dispute = await createFreeflowDispute(config, {
+        orderId,
+        appealKind: body.appealKind,
+        description: body.description,
+        finalAmount: body.finalAmount,
+        filesBase64: body.filesBase64,
+      });
+      if (!dispute) {
+        return res.status(502).json({ message: "FreeFlow dispute create failed" });
+      }
+      return res.json({ ok: true, dispute });
+    } catch (err) {
+      if (err instanceof z.ZodError) {
+        return res.status(400).json({ message: err.errors[0]?.message ?? "Invalid body" });
+      }
       next(err);
     }
   });
@@ -2361,7 +2535,8 @@ export async function registerRoutes(
       });
       const body = bodySchema.parse(req.body ?? {});
 
-      if (!freeflowConfig.paymentMethods.includes(body.paymentMethod)) {
+      const allowedMethods = await resolveFreeflowPaymentMethods(freeflowConfig);
+      if (!allowedMethods.includes(body.paymentMethod)) {
         return res.status(400).json({ message: "Unknown FreeFlow payment method" });
       }
 

@@ -146,3 +146,106 @@ FREEFLOW_PAYMENT_METHODS=…        # optional allowlist when sync is on
 | `disputed` | Dispute |
 
 Setup env: see [FREEFLOW_SETUP.md](./FREEFLOW_SETUP.md).
+
+---
+
+## Где и как включить (по-русски)
+
+### 1. Способы оплаты на чекауте — `GET /payment-methods/RUB/`
+
+| Где | Что сделать |
+|-----|-------------|
+| **Render** → Environment | `FREEFLOW_SYNC_PAYMENT_METHODS=1` |
+| Опционально | `FREEFLOW_PAYMENT_METHODS=Т-банк СБП,ВТБ СБП,...` — белый список, если API отдаёт лишнее |
+| **Сайт** | Пользователь: `/payment` → карта → список методов с `/api/billing/card-methods` |
+| **Код** | `server/freeflow.ts` → `resolveFreeflowPaymentMethods()` |
+
+Без sync список только из `FREEFLOW_PAYMENT_METHODS` в env.
+
+---
+
+### 2. Статус заказа — `GET /pay-in-orders/{order_id}/`
+
+| Где | Что сделать |
+|-----|-------------|
+| **Админка** | `/admin/finances` → блок **FreeFlow (админ)** → ID пополнения → «Статус в FreeFlow» |
+| **API** | `GET /api/admin/billing/freeflow-order?topupId=123` (нужен вход админа) |
+| **Код** | `server/freeflow.ts` → `getFreeflowPayInOrder()` |
+
+В note пополнения хранится `freeflow:id:{uuid}` после успешного create.
+
+---
+
+### 3. Отмена зависшего `processing` — `POST …/cancel/`
+
+| Где | Что сделать |
+|-----|-------------|
+| **Админка** | `/admin/finances` → тот же ID → «Отменить заказ» |
+| **API** | `POST /api/admin/billing/freeflow-order/cancel` body `{ "topupId": 123 }` |
+| **Код** | `cancelFreeflowPayInOrder()` |
+
+Локальный topup со статусом PENDING переводится в EXPIRED.
+
+---
+
+### 4. Спор, если не зачислили — `POST /disputes/`
+
+| Где | Что сделать |
+|-----|-------------|
+| **Админка** | `/admin/finances` → блок спора: тип, сумма ₽, комментарий |
+| **API** | `POST /api/admin/billing/freeflow-dispute` |
+| **Кабинет FreeFlow** | Можно и вручную на [freeflow.fund](https://freeflow.fund) |
+| **Код** | `createFreeflowDispute()` |
+
+Типы: `pay_in_research` (поиск платежа), `pay_in_recalculate` (перерасчёт).  
+Файлы чека — `files_base64` (Data URI); в UI пока не добавлены, только через API/curl.
+
+---
+
+### 5. Курс USDT–RUB — `GET /exchange-rates/`
+
+| Где | Что сделать |
+|-----|-------------|
+| **Render** | Сверяйте `FREEFLOW_AMOUNT_MULTIPLIER` (₽ за 1 юнит на сайте) с курсом API |
+| **Админка** | `/admin/finances` → блок FreeFlow показывает курс из health |
+| **API** | `GET /api/admin/billing/freeflow-health` |
+| **Чекаут** | В ответе `GET /api/billing/card-methods` поле `exchangeRateUsdtRub` (информационно) |
+
+Списание с пользователя идёт по **вашему** multiplier, не автоматически по курсу FreeFlow.
+
+---
+
+### 6. Реквизиты / `by-requisite` — `GET /requisites/`, `POST /pay-in-orders/by-requisite/`
+
+| Где | Что сделать |
+|-----|-------------|
+| **Сейчас** | **Не подключено** к сайту — отдельный пул мерчанта, другой hash |
+| **Где настраивать** | Кабинет FreeFlow + их саппорт (pool_code, requisite_id) |
+| **Если нужно в коде** | Новый flow: выбор реквизита → create `by-requisite` (отдельная задача) |
+
+Обычному пополнению на spin-strategy.io достаточно `POST /pay-in-orders/` + paywall.
+
+---
+
+### 7. Проверка настроек одной кнопкой
+
+| Где | Что |
+|-----|-----|
+| `GET /api/admin/billing/freeflow-health` | configured, методы из API, курс, multiplier |
+| Браузер (админ) | Откройте DevTools → Network на странице `/admin/finances` |
+
+### curl (с сервера или Postman, подставьте токен)
+
+```bash
+# Методы оплаты
+curl -s -H "Authorization: Token $FREEFLOW_API_TOKEN" \
+  "https://api.freeflow.fund/paysystem/v1/payment-methods/RUB/"
+
+# Статус заказа
+curl -s -H "Authorization: Token $FREEFLOW_API_TOKEN" \
+  "https://api.freeflow.fund/paysystem/v1/pay-in-orders/{ORDER_UUID}/"
+
+# Курс
+curl -s -H "Authorization: Token $FREEFLOW_API_TOKEN" \
+  "https://api.freeflow.fund/paysystem/v1/exchange-rates/?pair=USDT-RUB"
+```

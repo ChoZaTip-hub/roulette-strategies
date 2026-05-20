@@ -311,6 +311,126 @@ export async function getFreeflowPayInOrder(
   }
 }
 
+/** GET /paysystem/v1/pay-in-orders/{shop_id}/{internal_id}/ */
+export async function getFreeflowPayInOrderByInternal(
+  config: FreeflowConfig,
+  internalId: string,
+): Promise<FreeflowPayInOrderDetails | null> {
+  const url = `${config.baseUrl}/paysystem/v1/pay-in-orders/${encodeURIComponent(config.shopId)}/${encodeURIComponent(internalId)}/`;
+  try {
+    const res = await fetch(url, {
+      headers: {
+        Accept: "application/json",
+        Authorization: `Token ${config.apiToken}`,
+      },
+    });
+    if (!res.ok) return null;
+    const data = await res.json().catch(() => null);
+    return parseFreeflowPayInResponse(data, internalId);
+  } catch {
+    return null;
+  }
+}
+
+/** POST /paysystem/v1/pay-in-orders/{order_id}/cancel/ */
+export async function cancelFreeflowPayInOrder(
+  config: FreeflowConfig,
+  orderId: string,
+): Promise<FreeflowPayInOrderDetails | null> {
+  if (!isFreeflowOrderUuid(orderId)) return null;
+  const url = `${config.baseUrl}/paysystem/v1/pay-in-orders/${encodeURIComponent(orderId)}/cancel/`;
+  try {
+    const res = await fetch(url, {
+      method: "POST",
+      headers: {
+        Accept: "application/json",
+        Authorization: `Token ${config.apiToken}`,
+      },
+    });
+    if (!res.ok) return null;
+    const data = await res.json().catch(() => null);
+    return parseFreeflowPayInResponse(data, "");
+  } catch {
+    return null;
+  }
+}
+
+/** GET /paysystem/v1/exchange-rates/?pair=USDT-RUB */
+export async function fetchFreeflowExchangeRate(
+  config: Pick<FreeflowConfig, "baseUrl" | "apiToken">,
+  pair = "USDT-RUB",
+): Promise<string | null> {
+  const url = `${config.baseUrl}/paysystem/v1/exchange-rates/?pair=${encodeURIComponent(pair)}`;
+  try {
+    const res = await fetch(url, {
+      headers: {
+        Accept: "application/json",
+        Authorization: `Token ${config.apiToken}`,
+      },
+    });
+    if (!res.ok) return null;
+    const data = await res.json().catch(() => null);
+    if (Array.isArray(data) && data[0] && typeof data[0] === "object") {
+      const rate = (data[0] as { rate?: unknown }).rate;
+      return typeof rate === "string" ? rate : typeof rate === "number" ? String(rate) : null;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+export type FreeflowDisputeCreateParams = {
+  orderId: string;
+  appealKind: "pay_in_research" | "pay_in_recalculate";
+  finalAmount: string;
+  description?: string;
+  filesBase64?: string[];
+};
+
+/** POST /paysystem/v1/disputes/ */
+export async function createFreeflowDispute(
+  config: FreeflowConfig,
+  params: FreeflowDisputeCreateParams,
+): Promise<Record<string, unknown> | null> {
+  const url = `${config.baseUrl}/paysystem/v1/disputes/`;
+  try {
+    const res = await fetch(url, {
+      method: "POST",
+      headers: {
+        Accept: "application/json",
+        "Content-Type": "application/json",
+        Authorization: `Token ${config.apiToken}`,
+      },
+      body: JSON.stringify({
+        order: params.orderId,
+        appeal_kind: params.appealKind,
+        description: params.description ?? "",
+        final_amount: params.finalAmount,
+        files_base64: params.filesBase64 ?? [],
+      }),
+    });
+    const data = await res.json().catch(() => null);
+    if (!res.ok) return null;
+    return data && typeof data === "object" ? (data as Record<string, unknown>) : null;
+  } catch {
+    return null;
+  }
+}
+
+export function parseFreeflowNoteTokens(note: string | null | undefined): {
+  internalId: string | null;
+  orderId: string | null;
+} {
+  if (!note) return { internalId: null, orderId: null };
+  const internalMatch = /freeflow:order:([^\s]+)/.exec(note);
+  const orderMatch = /freeflow:id:([^\s]+)/.exec(note);
+  return {
+    internalId: internalMatch?.[1] ?? null,
+    orderId: orderMatch?.[1] ?? null,
+  };
+}
+
 const DEFAULT_PAYWALL_BASE = "https://freeflow.fund/paywall";
 
 function pickFreeflowString(obj: Record<string, unknown> | null, ...keys: string[]): string {
