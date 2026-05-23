@@ -119,7 +119,7 @@ export function PromoPopup() {
 
   return (
     <Dialog open={open} onOpenChange={(v) => (v ? setOpen(true) : closePopup())}>
-      <DialogContent className="w-[calc(100vw-1rem)] max-w-[min(calc(100vw-1rem),440px)] sm:max-w-[min(98vw,900px)] p-0 overflow-hidden border-amber-500/25 bg-zinc-950 gap-0 rounded-xl sm:rounded-lg [&>button]:hidden">
+      <DialogContent className="w-[calc(100vw-1rem)] max-w-[min(calc(100vw-1rem),440px)] sm:max-w-[min(88vw,780px)] p-0 overflow-hidden border-amber-500/25 bg-zinc-950 gap-0 rounded-xl sm:rounded-lg [&>button]:hidden">
         <DialogTitle className="sr-only">{pp.title}</DialogTitle>
         <DialogDescription className="sr-only">{message}</DialogDescription>
 
@@ -139,7 +139,13 @@ export function PromoPopup() {
             alt=""
             className="absolute inset-0 hidden h-full w-full object-cover object-center pointer-events-none sm:block"
           />
-          <div className="absolute inset-0 bg-gradient-to-b from-black/55 via-black/25 to-black/65 pointer-events-none sm:bg-gradient-to-r sm:from-black/15 sm:via-black/45 sm:to-black/80" />
+          <div className="absolute inset-0 bg-gradient-to-b from-black/55 via-black/25 to-black/65 pointer-events-none sm:bg-gradient-to-r sm:from-black/92 sm:via-black/55 sm:to-black/25" />
+
+          <img
+            src="/images/promo-logo.png"
+            alt=""
+            className="absolute left-2.5 top-2.5 sm:left-5 sm:top-5 z-[60] h-9 w-9 sm:h-12 sm:w-12 rounded-lg object-cover shadow-lg ring-2 ring-amber-500/50 pointer-events-none"
+          />
 
           <button
             type="button"
@@ -185,12 +191,12 @@ export function PromoPopup() {
             </button>
           </div>
 
-          <div className="absolute inset-0 z-[40] flex items-center justify-center p-3 sm:justify-end sm:pr-6 sm:pl-[38%] pointer-events-none">
-            <div className="pointer-events-auto w-full max-w-[min(88vw,360px)] sm:max-w-[min(42vw,400px)] rounded-2xl border border-white/25 bg-black/25 backdrop-blur-[2px] sm:bg-black/55 sm:backdrop-blur-md px-4 py-4 sm:px-6 sm:py-6 shadow-2xl space-y-2.5 sm:space-y-4 text-center">
-              <p className="text-sm sm:text-lg md:text-xl font-display font-bold leading-snug text-amber-400/95 uppercase tracking-wide max-sm:leading-tight">
+          <div className="absolute inset-0 z-[40] flex items-center justify-center p-3 sm:p-8 pointer-events-none">
+            <div className="pointer-events-auto w-full max-w-[min(88vw,360px)] sm:max-w-[min(88%,560px)] rounded-2xl border border-white/25 bg-black/25 backdrop-blur-[2px] sm:bg-black/20 sm:backdrop-blur-sm px-4 py-4 sm:px-8 sm:py-7 shadow-2xl space-y-2.5 sm:space-y-4 text-center">
+              <p className="text-sm sm:text-xl md:text-2xl font-display font-bold leading-snug text-amber-400/95 uppercase tracking-wide max-sm:leading-tight">
                 {pp.badge}
               </p>
-              <p className="text-sm sm:text-lg md:text-xl font-display font-bold leading-snug text-white uppercase tracking-wide max-sm:leading-tight">
+              <p className="text-sm sm:text-xl md:text-2xl font-display font-bold leading-snug text-white uppercase tracking-wide max-sm:leading-tight">
                 {message}
               </p>
               <p
