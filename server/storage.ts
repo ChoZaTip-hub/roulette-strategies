@@ -470,6 +470,7 @@ class DatabaseStorage implements IStorage {
   }
 
   async getUser(id: number): Promise<User | undefined> {
+    await this.ensureSiteSettingsColumns();
     const [user] = await db.select().from(users).where(eq(users.id, id));
     return user;
   }

@@ -263,6 +263,30 @@ CREATE INDEX IF NOT EXISTS idx_dvnet_mempool_events_created_at ON dvnet_mempool_
     console.error("Migration dvnet_mempool_events:", e);
   }
   try {
+    await pool.query(`
+ALTER TABLE site_settings ADD COLUMN IF NOT EXISTS promo_popup_enabled boolean NOT NULL DEFAULT true;
+ALTER TABLE site_settings ADD COLUMN IF NOT EXISTS promo_popup_delay_seconds integer NOT NULL DEFAULT 3;
+ALTER TABLE site_settings ADD COLUMN IF NOT EXISTS first_topup_bonus_percent integer NOT NULL DEFAULT 100;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS promo_topup_code varchar(8);
+CREATE UNIQUE INDEX IF NOT EXISTS users_promo_topup_code_unique
+  ON users (promo_topup_code)
+  WHERE promo_topup_code IS NOT NULL AND promo_topup_code <> '';
+CREATE TABLE IF NOT EXISTS first_topup_promo_grants (
+  id serial PRIMARY KEY,
+  user_id integer NOT NULL UNIQUE REFERENCES users(id) ON DELETE CASCADE,
+  topup_id integer NOT NULL REFERENCES unit_topups(id) ON DELETE RESTRICT,
+  source_units integer NOT NULL,
+  bonus_units integer NOT NULL,
+  promo_topup_code varchar(8) NOT NULL,
+  created_at timestamp NOT NULL DEFAULT now()
+);
+`);
+    const { storage: storagePromo } = await import("./storage");
+    await storagePromo.ensureAllUsersHavePromoTopupCodes();
+  } catch (e) {
+    console.error("Migration promo popup / first top-up bonus:", e);
+  }
+  try {
     await pool.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS referral_code varchar(10);`);
     await pool.query(`
 ALTER TABLE users
@@ -282,7 +306,6 @@ CREATE TABLE IF NOT EXISTS referral_rewards (
 `);
     const { storage } = await import("./storage");
     await storage.ensureAllUsersHaveReferralCodes();
-    await storage.ensureAllUsersHavePromoTopupCodes();
     await pool.query(`ALTER TABLE users ALTER COLUMN referral_code SET NOT NULL;`);
     await pool.query(
       `CREATE UNIQUE INDEX IF NOT EXISTS users_referral_code_unique ON users (referral_code);`,
