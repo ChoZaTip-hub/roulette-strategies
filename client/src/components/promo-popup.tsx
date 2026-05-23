@@ -119,12 +119,12 @@ export function PromoPopup() {
 
   return (
     <Dialog open={open} onOpenChange={(v) => (v ? setOpen(true) : closePopup())}>
-      <DialogContent className="w-[min(calc(100vw-1rem),440px)] max-w-[min(calc(100vw-1rem),440px)] p-0 overflow-hidden border-amber-500/25 bg-zinc-950 gap-0 rounded-xl sm:rounded-lg [&>button]:hidden">
+      <DialogContent className="w-[calc(100vw-1rem)] max-w-[min(calc(100vw-1rem),440px)] sm:max-w-[min(98vw,900px)] p-0 overflow-hidden border-amber-500/25 bg-zinc-950 gap-0 rounded-xl sm:rounded-lg [&>button]:hidden">
         <DialogTitle className="sr-only">{pp.title}</DialogTitle>
         <DialogDescription className="sr-only">{message}</DialogDescription>
 
         <div
-          className="relative w-full aspect-[963/1871] max-h-[min(92dvh,820px)]"
+          className="relative w-full aspect-square max-h-[min(92dvh,calc(100vw-1rem))] sm:aspect-[16/10] sm:max-h-none sm:min-h-[min(52vh,520px)]"
           onClick={() => {
             if (infoOpen) setInfoOpen(false);
           }}
@@ -132,9 +132,14 @@ export function PromoPopup() {
           <img
             src="/images/promo-banner.png"
             alt=""
-            className="absolute inset-0 h-full w-full object-cover object-center pointer-events-none"
+            className="absolute inset-0 h-full w-full object-cover object-center pointer-events-none sm:hidden"
           />
-          <div className="absolute inset-0 bg-gradient-to-b from-black/50 via-black/15 to-black/45 pointer-events-none" />
+          <img
+            src="/images/promo-banner-desktop.png"
+            alt=""
+            className="absolute inset-0 hidden h-full w-full object-cover object-center pointer-events-none sm:block"
+          />
+          <div className="absolute inset-0 bg-gradient-to-b from-black/55 via-black/25 to-black/65 pointer-events-none sm:bg-gradient-to-r sm:from-black/15 sm:via-black/45 sm:to-black/80" />
 
           <button
             type="button"
@@ -180,12 +185,12 @@ export function PromoPopup() {
             </button>
           </div>
 
-          <div className="absolute inset-x-0 top-[8%] bottom-[22%] z-[40] flex items-center justify-center px-3 sm:px-5 pointer-events-none">
-            <div className="pointer-events-auto w-full max-w-[min(94%,360px)] rounded-2xl border border-white/25 bg-black/20 backdrop-blur-sm px-4 py-4 sm:px-6 sm:py-6 shadow-2xl space-y-2.5 sm:space-y-4 text-center">
-              <p className="text-sm sm:text-xl font-display font-bold leading-snug text-amber-400/95 uppercase tracking-wide max-sm:leading-tight">
+          <div className="absolute inset-0 z-[40] flex items-center justify-center p-3 sm:justify-end sm:pr-6 sm:pl-[38%] pointer-events-none">
+            <div className="pointer-events-auto w-full max-w-[min(88vw,360px)] sm:max-w-[min(42vw,400px)] rounded-2xl border border-white/25 bg-black/25 backdrop-blur-[2px] sm:bg-black/55 sm:backdrop-blur-md px-4 py-4 sm:px-6 sm:py-6 shadow-2xl space-y-2.5 sm:space-y-4 text-center">
+              <p className="text-sm sm:text-lg md:text-xl font-display font-bold leading-snug text-amber-400/95 uppercase tracking-wide max-sm:leading-tight">
                 {pp.badge}
               </p>
-              <p className="text-sm sm:text-xl font-display font-bold leading-snug text-white uppercase tracking-wide max-sm:leading-tight">
+              <p className="text-sm sm:text-lg md:text-xl font-display font-bold leading-snug text-white uppercase tracking-wide max-sm:leading-tight">
                 {message}
               </p>
               <p
