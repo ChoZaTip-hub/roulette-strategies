@@ -76,6 +76,7 @@ export type TelegramAuthBlockProps = {
   /** Required when variant=register without canProceed: main form legal checkbox */
   legalAccepted?: boolean;
   referralCode?: string;
+  postAuthPath?: string;
   /** Hide top divider (parent shows oauthDivider) */
   embedded?: boolean;
   /** Round icon button only (in SocialAuthSection row) */
@@ -87,6 +88,7 @@ export function TelegramAuthBlock({
   canProceed: canProceedProp,
   legalAccepted,
   referralCode,
+  postAuthPath = "/",
   embedded,
   iconOnly,
 }: TelegramAuthBlockProps) {
@@ -165,7 +167,7 @@ export function TelegramAuthBlock({
             referralCode: ref,
           });
           queryClient.invalidateQueries({ queryKey: ["/api/auth/me"] });
-          navigate("/");
+          navigate(postAuthPath);
         } catch (e) {
           const msg = e instanceof Error ? e.message : String(e);
           toastRef.current({

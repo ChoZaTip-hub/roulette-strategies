@@ -1,7 +1,8 @@
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useLocation } from "wouter";
 import { useI18n } from "@/lib/i18n";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -16,9 +17,17 @@ type BillingMinUnits = {
   minUnitsPurchaseCrypto: number;
 };
 
+type PromoTopupAccount = {
+  promoTopupCode: string;
+  eligible: boolean;
+  bonusGranted: boolean;
+  bonusPercent: number;
+};
+
 export default function TopupPage() {
   const [, navigate] = useLocation();
   const { t } = useI18n();
+  const pp = t.promoPopup;
   const [amount, setAmount] = useState("100");
 
   const { data: wallet, isLoading: walletLoading } = useQuery<WalletType>({
@@ -33,6 +42,25 @@ export default function TopupPage() {
   const { data: topups, isLoading: topupsLoading } = useQuery<UnitTopup[]>({
     queryKey: ["/api/topups"],
   });
+
+  const { data: promoStatus } = useQuery<PromoTopupAccount>({
+    queryKey: ["/api/account/promo-topup"],
+    staleTime: 30_000,
+  });
+
+  const firstTopupBonusHint = useMemo(() => {
+    if (!promoStatus?.eligible || promoStatus.bonusPercent <= 0) return null;
+    return pp.message.replace("{percent}", String(promoStatus.bonusPercent));
+  }, [promoStatus, pp.message]);
+
+  useEffect(() => {
+    if (!promoStatus?.eligible || !promoStatus.promoTopupCode) return;
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("pt")?.trim()) return;
+    params.set("pt", promoStatus.promoTopupCode);
+    navigate(`/payment?${params.toString()}`, { replace: true });
+  }, [promoStatus?.eligible, promoStatus?.promoTopupCode, navigate]);
 
   const cardMin = minUnits?.minUnitsPurchaseCard ?? 10;
   const cryptoMin = minUnits?.minUnitsPurchaseCrypto ?? 10;
@@ -63,6 +91,12 @@ export default function TopupPage() {
         <p className="text-sm text-muted-foreground">{t.topup.subtitle}</p>
         <p className="text-xs text-muted-foreground/90 mt-2 max-w-xl leading-relaxed">{t.billing.unitUsdParity}</p>
       </div>
+
+      {firstTopupBonusHint ? (
+        <Alert className="mb-4 sm:mb-6 border-amber-500/35 bg-amber-500/10">
+          <AlertDescription className="text-sm leading-relaxed">{firstTopupBonusHint}</AlertDescription>
+        </Alert>
+      ) : null}
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-6 mb-6 sm:mb-8">
         <Card>

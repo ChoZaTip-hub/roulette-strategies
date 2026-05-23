@@ -17,10 +17,16 @@ type GoogleConfigResponse = {
 export type GoogleAuthBlockProps = {
   canProceed: boolean;
   referralCode?: string;
+  postAuthPath?: string;
   iconOnly?: boolean;
 };
 
-function GoogleSignInButton({ canProceed, referralCode, iconOnly }: GoogleAuthBlockProps) {
+function GoogleSignInButton({
+  canProceed,
+  referralCode,
+  postAuthPath = "/",
+  iconOnly,
+}: GoogleAuthBlockProps) {
   const { t } = useI18n();
   const { toast } = useToast();
   const [, navigate] = useLocation();
@@ -43,7 +49,7 @@ function GoogleSignInButton({ canProceed, referralCode, iconOnly }: GoogleAuthBl
       referralCode: ref,
     });
     await queryClient.invalidateQueries({ queryKey: ["/api/auth/me"] });
-    navigate("/");
+    navigate(postAuthPath);
   };
 
   const onSuccess = (response: CredentialResponse) => {

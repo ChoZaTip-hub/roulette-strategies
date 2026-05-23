@@ -28,6 +28,7 @@ import { Loader2, ArrowLeft, X } from "lucide-react";
 import { SiteLogo } from "@/components/site-logo";
 import { SocialAuthSection } from "@/components/auth/social-auth-section";
 import { Checkbox } from "@/components/ui/checkbox";
+import { resolvePostAuthPath } from "@/lib/promo-topup";
 
 const LoginPasswordResetPanel = lazy(async () => {
   const m = await import("@/components/auth/login-password-reset-panel");
@@ -45,7 +46,7 @@ function parseReferralQuery(search: string): { wantsRegister: boolean; refNormal
   return { wantsRegister, refNormalized };
 }
 
-function LoginForm() {
+function LoginForm({ postAuthPath }: { postAuthPath: string }) {
   const [, navigate] = useLocation();
   const { refetch } = useAuth();
   const { toast } = useToast();
@@ -64,7 +65,7 @@ function LoginForm() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/auth/me"] });
       refetch();
-      navigate("/");
+      navigate(postAuthPath);
     },
     onError: (error: Error) => {
       toast({ title: t.auth.loginFailed, description: error.message, variant: "destructive" });
@@ -192,7 +193,7 @@ function LoginForm() {
           </button>
         </div>
 
-        <SocialAuthSection variant="login" />
+        <SocialAuthSection variant="login" postAuthPath={postAuthPath} />
       </form>
 
       {resetOpen && (
@@ -226,7 +227,13 @@ function LoginForm() {
   );
 }
 
-function RegisterForm({ referralFromUrl }: { referralFromUrl?: string }) {
+function RegisterForm({
+  referralFromUrl,
+  postAuthPath,
+}: {
+  referralFromUrl?: string;
+  postAuthPath: string;
+}) {
   const [, navigate] = useLocation();
   const { refetch } = useAuth();
   const { toast } = useToast();
@@ -279,7 +286,7 @@ function RegisterForm({ referralFromUrl }: { referralFromUrl?: string }) {
         setEmailVerifyOpen(true);
         return;
       }
-      navigate("/");
+      navigate(postAuthPath);
     },
     onError: (error: Error) => {
       toast({
@@ -302,7 +309,7 @@ function RegisterForm({ referralFromUrl }: { referralFromUrl?: string }) {
       toast({ title: t.accountPage.emailSaved });
       queryClient.invalidateQueries({ queryKey: ["/api/auth/me"] });
       refetch();
-      navigate("/");
+      navigate(postAuthPath);
     },
     onError: (error: Error) => {
       toast({
@@ -493,6 +500,7 @@ function RegisterForm({ referralFromUrl }: { referralFromUrl?: string }) {
           variant="register"
           legalAccepted={!!form.watch("acceptedLegal")}
           referralCode={telegramReferral}
+          postAuthPath={postAuthPath}
         />
       </form>
 
@@ -555,6 +563,7 @@ export default function AuthPage() {
   const { t } = useI18n();
   const [, navigate] = useLocation();
   const search = useSearch();
+  const postAuthPath = useMemo(() => resolvePostAuthPath(search), [search]);
   const { wantsRegister, refNormalized } = useMemo(() => parseReferralQuery(search), [search]);
   const [authTab, setAuthTab] = useState<"login" | "register">(() =>
     parseReferralQuery(search).wantsRegister ? "register" : "login",
@@ -609,10 +618,13 @@ export default function AuthPage() {
             </CardHeader>
             <CardContent className="pt-6 px-4 sm:px-6">
               <TabsContent value="login" className="mt-0">
-                <LoginForm />
+                <LoginForm postAuthPath={postAuthPath} />
               </TabsContent>
               <TabsContent value="register" className="mt-0">
-                <RegisterForm referralFromUrl={refNormalized || undefined} />
+                <RegisterForm
+                  referralFromUrl={refNormalized || undefined}
+                  postAuthPath={postAuthPath}
+                />
               </TabsContent>
             </CardContent>
           </Tabs>

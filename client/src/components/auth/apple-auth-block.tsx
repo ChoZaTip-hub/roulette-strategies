@@ -72,10 +72,16 @@ function loadAppleScript(): Promise<AppleAuthAPI> {
 export type AppleAuthBlockProps = {
   canProceed: boolean;
   referralCode?: string;
+  postAuthPath?: string;
   iconOnly?: boolean;
 };
 
-export function AppleAuthBlock({ canProceed, referralCode, iconOnly }: AppleAuthBlockProps) {
+export function AppleAuthBlock({
+  canProceed,
+  referralCode,
+  postAuthPath = "/",
+  iconOnly,
+}: AppleAuthBlockProps) {
   const { t } = useI18n();
   const { toast } = useToast();
   const [, navigate] = useLocation();
@@ -156,7 +162,7 @@ export function AppleAuthBlock({ canProceed, referralCode, iconOnly }: AppleAuth
         user: result.user,
       });
       await queryClient.invalidateQueries({ queryKey: ["/api/auth/me"] });
-      navigate("/");
+      navigate(postAuthPath);
     } catch (e) {
       const msg = e instanceof Error ? e.message : String(e);
       if (!/popup closed|user_cancelled|cancel/i.test(msg)) {
