@@ -68,6 +68,8 @@ export const translationsId = {
     hidePassword: "Sembunyikan kata sandi",
     referralCodeOptional: "Kode referral (opsional)",
     referralCodePlaceholder: "10 karakter, a–z dan 0–9",
+    welcomeBonusCodeOptional: "Kode bonus (opsional)",
+    welcomeBonusCodePlaceholder: "9 karakter, A–Z dan 0–9",
     oauthDivider: "Atau lanjutkan dengan",
     oauthLegalRequired: "Centang kotak untuk menyetujui dokumen hukum, lalu pilih metode masuk.",
     oauthAuthFailed: "Masuk gagal",

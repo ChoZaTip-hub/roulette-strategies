@@ -17,7 +17,9 @@ export type SocialAuthIdentity = {
 export type SocialAuthContext = {
   legalOkForNewUser: boolean;
   referralCode?: string;
+  welcomeBonusCode?: string;
   invalidReferralMessage: string;
+  invalidWelcomeBonusMessage: string;
   legalRequiredMessage: string;
 };
 
@@ -152,6 +154,19 @@ export async function performSocialAuthLogin(
       googleSub: identity.provider === "google" ? identity.subject : null,
       appleSub: identity.provider === "apple" ? identity.subject : null,
     });
+
+    if (ctx.welcomeBonusCode) {
+      const redeemed = await storage.redeemWelcomeBonusCode(ctx.welcomeBonusCode, user.id);
+      if (!redeemed) {
+        try {
+          await storage.deleteUser(user.id, { skipRegistrationBlock: true });
+        } catch {
+          /* ignore */
+        }
+        res.status(400).json({ message: ctx.invalidWelcomeBonusMessage });
+        return;
+      }
+    }
 
     await loginExistingUser(req, res, next, storage, loginUser, user.id, {
       lastLoginAt: new Date(),

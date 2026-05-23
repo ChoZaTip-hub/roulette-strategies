@@ -76,6 +76,7 @@ export type TelegramAuthBlockProps = {
   /** Required when variant=register without canProceed: main form legal checkbox */
   legalAccepted?: boolean;
   referralCode?: string;
+  welcomeBonusCode?: string;
   postAuthPath?: string;
   /** Hide top divider (parent shows oauthDivider) */
   embedded?: boolean;
@@ -88,6 +89,7 @@ export function TelegramAuthBlock({
   canProceed: canProceedProp,
   legalAccepted,
   referralCode,
+  welcomeBonusCode,
   postAuthPath = "/",
   embedded,
   iconOnly,
@@ -105,6 +107,7 @@ export function TelegramAuthBlock({
   const postExtrasRef = useRef({
     acceptedLegal: false,
     referralCode: undefined as string | undefined,
+    welcomeBonusCode: undefined as string | undefined,
   });
 
   const canProceed =
@@ -118,6 +121,7 @@ export function TelegramAuthBlock({
   postExtrasRef.current = {
     acceptedLegal: canProceed,
     referralCode: referralCode?.length === 10 ? referralCode : undefined,
+    welcomeBonusCode: welcomeBonusCode?.length === 9 ? welcomeBonusCode : undefined,
   };
 
   const { data: config, isLoading } = useQuery({
@@ -160,11 +164,12 @@ export function TelegramAuthBlock({
             });
             return;
           }
-          const { acceptedLegal, referralCode: ref } = postExtrasRef.current;
+          const { acceptedLegal, referralCode: ref, welcomeBonusCode: welcome } = postExtrasRef.current;
           await apiRequest("POST", "/api/auth/telegram", {
             id_token: result.id_token,
             acceptedLegal,
             referralCode: ref,
+            welcomeBonusCode: welcome,
           });
           queryClient.invalidateQueries({ queryKey: ["/api/auth/me"] });
           navigate(postAuthPath);

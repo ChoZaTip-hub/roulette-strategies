@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/dialog";
 import {
   ensurePromoOfferEndsAt,
+  ensureWelcomeBonusCodeForGuest,
   formatPromoCountdown,
   markPromoTopupAfterAuth,
   PROMO_AUTH_REGISTER_HREF,
@@ -32,7 +33,7 @@ type BillingMinUnits = {
 export function PromoPopup() {
   const { t } = useI18n();
   const pp = t.promoPopup;
-  const [pathname] = useLocation();
+  const [pathname, navigate] = useLocation();
   const { isAuthenticated, isLoading: authLoading } = useAuth();
   const [open, setOpen] = useState(false);
   const [infoOpen, setInfoOpen] = useState(false);
@@ -105,21 +106,25 @@ export function PromoPopup() {
 
   const closePopup = () => setOpen(false);
 
-  const onCtaClick = () => {
-    markPromoTopupAfterAuth();
-    closePopup();
+  const onCtaClick = (e: React.MouseEvent) => {
+    e.preventDefault();
+    void ensureWelcomeBonusCodeForGuest().finally(() => {
+      markPromoTopupAfterAuth();
+      closePopup();
+      navigate(PROMO_AUTH_REGISTER_HREF);
+    });
   };
 
   if (!config?.enabled || isMiniApp || !showToGuest) return null;
 
   return (
     <Dialog open={open} onOpenChange={(v) => (v ? setOpen(true) : closePopup())}>
-      <DialogContent className="w-[calc(100vw-1rem)] max-w-[min(98vw,900px)] p-0 overflow-hidden border-amber-500/25 bg-zinc-950 gap-0 rounded-xl sm:rounded-lg [&>button]:hidden">
+      <DialogContent className="w-[min(calc(100vw-1rem),440px)] max-w-[min(calc(100vw-1rem),440px)] p-0 overflow-hidden border-amber-500/25 bg-zinc-950 gap-0 rounded-xl sm:rounded-lg [&>button]:hidden">
         <DialogTitle className="sr-only">{pp.title}</DialogTitle>
         <DialogDescription className="sr-only">{message}</DialogDescription>
 
         <div
-          className="relative w-full aspect-square max-h-[min(92dvh,calc(100vw-1rem))] sm:aspect-[16/9] sm:max-h-none sm:min-h-[min(58vh,600px)]"
+          className="relative w-full aspect-[963/1871] max-h-[min(92dvh,820px)]"
           onClick={() => {
             if (infoOpen) setInfoOpen(false);
           }}
@@ -127,15 +132,9 @@ export function PromoPopup() {
           <img
             src="/images/promo-banner.png"
             alt=""
-            className="absolute inset-0 h-full w-full object-cover object-center sm:object-center pointer-events-none"
+            className="absolute inset-0 h-full w-full object-cover object-center pointer-events-none"
           />
-          <div className="absolute inset-0 bg-gradient-to-b from-black/55 via-black/25 to-black/65 pointer-events-none sm:bg-gradient-to-r sm:from-black/92 sm:via-black/55 sm:to-black/25" />
-
-          <img
-            src="/images/promo-logo.png"
-            alt=""
-            className="absolute left-2.5 top-2.5 sm:left-5 sm:top-5 h-9 w-9 sm:h-12 sm:w-12 rounded-lg object-cover ring-2 ring-amber-500/50 shadow-lg z-[60] pointer-events-none"
-          />
+          <div className="absolute inset-0 bg-gradient-to-b from-black/50 via-black/15 to-black/45 pointer-events-none" />
 
           <button
             type="button"
@@ -151,10 +150,10 @@ export function PromoPopup() {
             <X className="h-6 w-6 sm:h-5 sm:w-5" strokeWidth={2.5} />
           </button>
 
-          <div className="absolute bottom-3 left-3 sm:bottom-4 sm:left-4 z-[65] flex flex-col items-start gap-2">
+          <div className="absolute bottom-3 left-3 sm:bottom-4 sm:left-4 z-[65] flex flex-col items-start gap-2 max-w-[58%]">
             {infoOpen ? (
               <div
-                className="w-[min(78vw,280px)] rounded-xl border border-white/25 bg-black/65 backdrop-blur-md px-3.5 py-3 shadow-xl text-left text-xs sm:text-sm text-white/95 space-y-2 pointer-events-auto"
+                className="w-full min-w-[200px] max-w-[280px] rounded-xl border border-white/25 bg-black/65 backdrop-blur-md px-3.5 py-3 shadow-xl text-left text-xs sm:text-sm text-white/95 space-y-2 pointer-events-auto"
                 role="dialog"
                 aria-label={pp.infoAriaLabel}
               >
@@ -181,12 +180,12 @@ export function PromoPopup() {
             </button>
           </div>
 
-          <div className="absolute inset-0 z-[40] flex items-center justify-center p-3 sm:p-8 pointer-events-none">
-            <div className="pointer-events-auto w-full max-w-[min(88vw,420px)] sm:max-w-[560px] rounded-2xl border border-white/25 bg-black/25 backdrop-blur-[2px] sm:bg-black/20 sm:backdrop-blur-sm px-4 py-4 sm:px-8 sm:py-7 shadow-2xl space-y-2.5 sm:space-y-4 text-center">
-              <p className="text-sm sm:text-xl md:text-2xl font-display font-bold leading-snug text-amber-400/95 uppercase tracking-wide max-sm:leading-tight">
+          <div className="absolute inset-x-0 top-[8%] bottom-[22%] z-[40] flex items-center justify-center px-3 sm:px-5 pointer-events-none">
+            <div className="pointer-events-auto w-full max-w-[min(94%,360px)] rounded-2xl border border-white/25 bg-black/20 backdrop-blur-sm px-4 py-4 sm:px-6 sm:py-6 shadow-2xl space-y-2.5 sm:space-y-4 text-center">
+              <p className="text-sm sm:text-xl font-display font-bold leading-snug text-amber-400/95 uppercase tracking-wide max-sm:leading-tight">
                 {pp.badge}
               </p>
-              <p className="text-sm sm:text-xl md:text-2xl font-display font-bold leading-snug text-white uppercase tracking-wide max-sm:leading-tight">
+              <p className="text-sm sm:text-xl font-display font-bold leading-snug text-white uppercase tracking-wide max-sm:leading-tight">
                 {message}
               </p>
               <p

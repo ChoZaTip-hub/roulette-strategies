@@ -51,7 +51,19 @@ export const users = pgTable("users", {
   appleSub: text("apple_sub").unique(),
   /** Unique 8-char code for promo top-up tracking (`?pt=` on /payment). */
   promoTopupCode: varchar("promo_topup_code", { length: 8 }).unique(),
+  /** 9-char welcome bonus code entered at registration; enables first top-up deposit bonus. */
+  registrationBonusCode: varchar("registration_bonus_code", { length: 9 }),
 });
+
+/** Issued welcome bonus codes (banner / promo); redeemed once at registration. */
+export const welcomeBonusCodes = pgTable("welcome_bonus_codes", {
+  code: varchar("code", { length: 9 }).primaryKey(),
+  userId: integer("user_id").references(() => users.id, { onDelete: "set null" }),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  expiresAt: timestamp("expires_at").notNull(),
+});
+
+export type WelcomeBonusCode = typeof welcomeBonusCodes.$inferSelect;
 
 /**
  * Express / connect-pg-simple session store (see node_modules/connect-pg-simple/table.sql).
@@ -112,6 +124,13 @@ export const registerSchema = z.object({
       const t = v.trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
       return t === "" ? undefined : t;
     }, z.string().length(10).regex(/^[A-Z0-9]{10}$/).optional()),
+  welcomeBonusCode: z
+    .preprocess((v) => {
+      if (v === undefined || v === null) return undefined;
+      if (typeof v !== "string") return undefined;
+      const t = v.trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
+      return t === "" ? undefined : t;
+    }, z.string().length(9).regex(/^[A-Z0-9]{9}$/).optional()),
 })
   .refine((d) => !!d.email || !!d.phone, {
     message: "Email or phone is required",

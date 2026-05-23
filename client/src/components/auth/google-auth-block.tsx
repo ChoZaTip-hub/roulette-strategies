@@ -17,6 +17,7 @@ type GoogleConfigResponse = {
 export type GoogleAuthBlockProps = {
   canProceed: boolean;
   referralCode?: string;
+  welcomeBonusCode?: string;
   postAuthPath?: string;
   iconOnly?: boolean;
 };
@@ -24,6 +25,7 @@ export type GoogleAuthBlockProps = {
 function GoogleSignInButton({
   canProceed,
   referralCode,
+  welcomeBonusCode,
   postAuthPath = "/",
   iconOnly,
 }: GoogleAuthBlockProps) {
@@ -35,18 +37,24 @@ function GoogleSignInButton({
   const hiddenGoogleRef = useRef<HTMLDivElement>(null);
   const failTitleRef = useRef(t.auth.oauthAuthFailed);
   failTitleRef.current = t.auth.oauthAuthFailed;
-  const postExtrasRef = useRef({ acceptedLegal: false, referralCode: undefined as string | undefined });
+  const postExtrasRef = useRef({
+    acceptedLegal: false,
+    referralCode: undefined as string | undefined,
+    welcomeBonusCode: undefined as string | undefined,
+  });
   postExtrasRef.current = {
     acceptedLegal: canProceed,
     referralCode: referralCode?.length === 10 ? referralCode : undefined,
+    welcomeBonusCode: welcomeBonusCode?.length === 9 ? welcomeBonusCode : undefined,
   };
 
   const finishLogin = async (idToken: string) => {
-    const { acceptedLegal, referralCode: ref } = postExtrasRef.current;
+    const { acceptedLegal, referralCode: ref, welcomeBonusCode: welcome } = postExtrasRef.current;
     await apiRequest("POST", "/api/auth/google", {
       idToken,
       acceptedLegal,
       referralCode: ref,
+      welcomeBonusCode: welcome,
     });
     await queryClient.invalidateQueries({ queryKey: ["/api/auth/me"] });
     navigate(postAuthPath);

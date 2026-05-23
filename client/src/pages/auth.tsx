@@ -28,7 +28,7 @@ import { Loader2, ArrowLeft, X } from "lucide-react";
 import { SiteLogo } from "@/components/site-logo";
 import { SocialAuthSection } from "@/components/auth/social-auth-section";
 import { Checkbox } from "@/components/ui/checkbox";
-import { resolvePostAuthPath } from "@/lib/promo-topup";
+import { readStoredWelcomeBonusCode, resolvePostAuthPath } from "@/lib/promo-topup";
 
 const LoginPasswordResetPanel = lazy(async () => {
   const m = await import("@/components/auth/login-password-reset-panel");
@@ -255,6 +255,7 @@ function RegisterForm({
       confirmPassword: "",
       acceptedLegal: false,
       referralCode: "",
+      welcomeBonusCode: "",
     },
   });
 
@@ -264,13 +265,26 @@ function RegisterForm({
     }
   }, [referralFromUrl, form]);
 
+  useEffect(() => {
+    const stored = readStoredWelcomeBonusCode();
+    if (stored) form.setValue("welcomeBonusCode", stored);
+  }, [form]);
+
   const referralCodeWatched = form.watch("referralCode");
+  const welcomeBonusCodeWatched = form.watch("welcomeBonusCode");
   const telegramReferral = useMemo(() => {
     const fromForm = (referralCodeWatched ?? "").trim().toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 10);
     if (fromForm.length === 10) return fromForm;
     const fromUrl = (referralFromUrl ?? "").trim().toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 10);
     return fromUrl.length === 10 ? fromUrl : undefined;
   }, [referralCodeWatched, referralFromUrl]);
+
+  const telegramWelcomeBonus = useMemo(() => {
+    const fromForm = (welcomeBonusCodeWatched ?? "").trim().toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 9);
+    if (fromForm.length === 9) return fromForm;
+    const stored = readStoredWelcomeBonusCode();
+    return stored.length === 9 ? stored : undefined;
+  }, [welcomeBonusCodeWatched]);
 
   const mutation = useMutation({
     mutationFn: async (data: z.infer<typeof registerSchema>) => {
@@ -455,6 +469,27 @@ function RegisterForm({
         />
         <FormField
           control={form.control}
+          name="welcomeBonusCode"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel className="font-description">{t.auth.welcomeBonusCodeOptional}</FormLabel>
+              <FormControl>
+                <Input
+                  {...field}
+                  value={field.value ?? ""}
+                  placeholder={t.auth.welcomeBonusCodePlaceholder}
+                  maxLength={9}
+                  autoComplete="off"
+                  data-testid="input-register-welcome-bonus"
+                  onChange={(e) => field.onChange(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""))}
+                />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          control={form.control}
           name="acceptedLegal"
           render={({ field }) => (
             <FormItem>
@@ -500,6 +535,7 @@ function RegisterForm({
           variant="register"
           legalAccepted={!!form.watch("acceptedLegal")}
           referralCode={telegramReferral}
+          welcomeBonusCode={telegramWelcomeBonus}
           postAuthPath={postAuthPath}
         />
       </form>

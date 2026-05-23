@@ -68,6 +68,8 @@ export const translationsTr = {
     hidePassword: "Şifreyi gizle",
     referralCodeOptional: "Referans kodu (isteğe bağlı)",
     referralCodePlaceholder: "10 karakter, a–z ve 0–9",
+    welcomeBonusCodeOptional: "Bonus kodu (isteğe bağlı)",
+    welcomeBonusCodePlaceholder: "9 karakter, A–Z ve 0–9",
     oauthDivider: "Veya şununla devam edin",
     oauthLegalRequired: "Yasal metinleri kabul etmek için kutuyu işaretleyin, ardından bir giriş yöntemi seçin.",
     oauthAuthFailed: "Giriş başarısız",

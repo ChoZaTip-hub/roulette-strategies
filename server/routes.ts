@@ -424,6 +424,7 @@ export async function registerRoutes(
       smsNotConfigured: string;
       smsCustomBodyNotSupported: string;
       invalidReferralCode: string;
+      invalidWelcomeBonusCode: string;
     }> = {
       en: {
         unavailable: "Phone registration is not available in your country. Please use email registration.",
@@ -443,6 +444,7 @@ export async function registerRoutes(
         smsCustomBodyNotSupported:
           "This action needs an SMS provider with a custom message (Vonage, Infobip, SMS.RU, Twilio SMS, or HTTP). Twilio Verify alone only supports sign-up.",
         invalidReferralCode: "Invalid referral code.",
+        invalidWelcomeBonusCode: "Invalid or expired welcome bonus code.",
       },
       ru: {
         unavailable: "В вашей стране регистрация по телефону недоступна. Используйте регистрацию по почте.",
@@ -462,6 +464,7 @@ export async function registerRoutes(
         smsCustomBodyNotSupported:
           "Для этого действия нужен SMS-провайдер с произвольным текстом (Vonage, Infobip, SMS.RU, Twilio SMS или HTTP). Один только Twilio Verify поддерживает только регистрацию.",
         invalidReferralCode: "Неверный реферальный код.",
+        invalidWelcomeBonusCode: "Неверный или просроченный бонусный код.",
       },
       es: {
         unavailable: "El registro por teléfono no está disponible en tu país. Usa el registro por correo.",
@@ -481,6 +484,7 @@ export async function registerRoutes(
         smsCustomBodyNotSupported:
           "Esta acción requiere un proveedor SMS con mensaje personalizado (Vonage, Infobip, SMS.RU, Twilio SMS o HTTP). Solo Twilio Verify no es suficiente.",
         invalidReferralCode: "Código de referido no válido.",
+        invalidWelcomeBonusCode: "Invalid or expired welcome bonus code.",
       },
       fr: {
         unavailable: "L'inscription par téléphone n'est pas disponible dans votre pays. Utilisez l'inscription par e-mail.",
@@ -500,6 +504,7 @@ export async function registerRoutes(
         smsCustomBodyNotSupported:
           "Cette action nécessite un fournisseur SMS avec message personnalisé (Vonage, Infobip, SMS.RU, Twilio SMS ou HTTP). Twilio Verify seul ne suffit pas.",
         invalidReferralCode: "Code de parrainage invalide.",
+        invalidWelcomeBonusCode: "Invalid or expired welcome bonus code.",
       },
       de: {
         unavailable: "Die Registrierung per Telefon ist in Ihrem Land nicht verfügbar. Bitte nutzen Sie die E-Mail-Registrierung.",
@@ -519,6 +524,7 @@ export async function registerRoutes(
         smsCustomBodyNotSupported:
           "Diese Aktion erfordert einen SMS-Anbieter mit eigenem Text (Vonage, Infobip, SMS.RU, Twilio SMS oder HTTP). Nur Twilio Verify reicht nicht.",
         invalidReferralCode: "Ungültiger Empfehlungscode.",
+        invalidWelcomeBonusCode: "Invalid or expired welcome bonus code.",
       },
       pt: {
         unavailable: "O registo por telefone não está disponível no seu país. Use o registo por e-mail.",
@@ -538,6 +544,7 @@ export async function registerRoutes(
         smsCustomBodyNotSupported:
           "Esta ação precisa de um fornecedor SMS com mensagem personalizada (Vonage, Infobip, SMS.RU, Twilio SMS ou HTTP). Só Twilio Verify não chega.",
         invalidReferralCode: "Código de indicação inválido.",
+        invalidWelcomeBonusCode: "Invalid or expired welcome bonus code.",
       },
       zh: {
         unavailable: "您所在国家/地区暂不支持手机号注册。请使用邮箱注册。",
@@ -557,6 +564,7 @@ export async function registerRoutes(
         smsCustomBodyNotSupported:
           "此操作需要可发送自定义短信的服务商（Vonage、Infobip、SMS.RU、Twilio 短信或 HTTP）。仅 Twilio Verify 不足以支持。",
         invalidReferralCode: "推荐码无效。",
+        invalidWelcomeBonusCode: "Invalid or expired welcome bonus code.",
       },
       id: {
         unavailable: "Pendaftaran lewat telepon tidak tersedia di negara Anda. Gunakan pendaftaran email.",
@@ -576,6 +584,7 @@ export async function registerRoutes(
         smsCustomBodyNotSupported:
           "Tindakan ini memerlukan penyedia SMS dengan pesan kustom (Vonage, Infobip, SMS.RU, Twilio SMS, atau HTTP). Hanya Twilio Verify tidak cukup.",
         invalidReferralCode: "Kode referral tidak valid.",
+        invalidWelcomeBonusCode: "Invalid or expired welcome bonus code.",
       },
     };
     return copy[lang] ?? copy.en;
@@ -823,6 +832,18 @@ export async function registerRoutes(
         referredByUserId,
       });
 
+      if (data.welcomeBonusCode) {
+        const redeemed = await storage.redeemWelcomeBonusCode(data.welcomeBonusCode, user.id);
+        if (!redeemed) {
+          try {
+            await storage.deleteUser(user.id, { skipRegistrationBlock: true });
+          } catch {
+            /* ignore */
+          }
+          return res.status(400).json({ message: copy.invalidWelcomeBonusCode });
+        }
+      }
+
       const { passwordHash: _, ...safeUser } = user;
 
       // If user registered with email, require email verification. Phone sign-up has no SMS step.
@@ -964,6 +985,7 @@ export async function registerRoutes(
       /** For new accounts only: legal acceptance from the client (Telegram login + POST). */
       legalOkForNewUser: boolean;
       referralCode?: string | null;
+      welcomeBonusCode?: string | null;
     },
   ): Promise<void> {
     const telegramUserId = String(payload.id);
@@ -1027,6 +1049,21 @@ export async function registerRoutes(
       telegramUsername: payload.username?.trim() || null,
     });
 
+    const welcomeRaw = typeof ctx.welcomeBonusCode === "string" ? ctx.welcomeBonusCode : "";
+    const welcomeNorm = welcomeRaw.trim().toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 9);
+    if (welcomeNorm.length === 9) {
+      const redeemed = await storage.redeemWelcomeBonusCode(welcomeNorm, user.id);
+      if (!redeemed) {
+        try {
+          await storage.deleteUser(user.id, { skipRegistrationBlock: true });
+        } catch {
+          /* ignore */
+        }
+        res.status(400).json({ message: phoneRegCopy(req).invalidWelcomeBonusCode });
+        return;
+      }
+    }
+
     await storage.updateUser(user.id, { lastLoginAt: new Date(), failedLoginCount: 0 });
     const fresh = await storage.getUser(user.id);
     if (!fresh) {
@@ -1084,12 +1121,14 @@ export async function registerRoutes(
     auth_date: z.coerce.number().int(),
     hash: z.string().min(1),
     referralCode: z.string().optional(),
+    welcomeBonusCode: z.string().optional(),
     acceptedLegal: z.boolean().optional(),
   });
 
   const telegramOidcBodySchema = z.object({
     id_token: z.string().min(20),
     referralCode: z.string().optional(),
+    welcomeBonusCode: z.string().optional(),
     acceptedLegal: z.boolean().optional(),
   });
 
@@ -1103,6 +1142,7 @@ export async function registerRoutes(
   const telegramMiniAppBodySchema = z.object({
     initData: z.string().min(1).max(50_000),
     referralCode: z.string().optional(),
+    welcomeBonusCode: z.string().optional(),
     acceptedLegal: z.boolean().optional(),
   });
 
@@ -1134,9 +1174,12 @@ export async function registerRoutes(
       const { user } = verified;
       const refRaw = typeof body.referralCode === "string" ? body.referralCode : "";
       const refNorm = refRaw.trim().toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 10);
+      const welcomeRaw = typeof body.welcomeBonusCode === "string" ? body.welcomeBonusCode : "";
+      const welcomeNorm = welcomeRaw.trim().toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 9);
       await performTelegramLogin(req, res, next, { id: user.id, username: user.username ?? null }, {
         legalOkForNewUser: body.acceptedLegal === true,
         referralCode: refNorm.length === 10 ? refNorm : undefined,
+        welcomeBonusCode: welcomeNorm.length === 9 ? welcomeNorm : undefined,
       });
     } catch (err: any) {
       if (err instanceof z.ZodError) {
@@ -1168,6 +1211,8 @@ export async function registerRoutes(
         }
         const refRaw = typeof body.referralCode === "string" ? body.referralCode : "";
         const refNorm = refRaw.trim().toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 10);
+        const welcomeRaw = typeof body.welcomeBonusCode === "string" ? body.welcomeBonusCode : "";
+        const welcomeNorm = welcomeRaw.trim().toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 9);
         await performTelegramLogin(
           req,
           res,
@@ -1176,6 +1221,7 @@ export async function registerRoutes(
           {
             legalOkForNewUser: body.acceptedLegal === true,
             referralCode: refNorm.length === 10 ? refNorm : undefined,
+            welcomeBonusCode: welcomeNorm.length === 9 ? welcomeNorm : undefined,
           },
         );
         return;
@@ -1197,10 +1243,13 @@ export async function registerRoutes(
 
       const refRaw = typeof body.referralCode === "string" ? body.referralCode : "";
       const refNorm = refRaw.trim().toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 10);
+      const welcomeRaw = typeof body.welcomeBonusCode === "string" ? body.welcomeBonusCode : "";
+      const welcomeNorm = welcomeRaw.trim().toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 9);
 
       await performTelegramLogin(req, res, next, widgetPayload, {
         legalOkForNewUser: body.acceptedLegal === true,
         referralCode: refNorm.length === 10 ? refNorm : undefined,
+        welcomeBonusCode: welcomeNorm.length === 9 ? welcomeNorm : undefined,
       });
     } catch (err: any) {
       if (err instanceof z.ZodError) {
@@ -1214,12 +1263,14 @@ export async function registerRoutes(
     idToken: z.string().min(20),
     acceptedLegal: z.boolean().optional(),
     referralCode: z.string().optional(),
+    welcomeBonusCode: z.string().optional(),
   });
 
   const appleAuthBodySchema = z.object({
     identityToken: z.string().min(20),
     acceptedLegal: z.boolean().optional(),
     referralCode: z.string().optional(),
+    welcomeBonusCode: z.string().optional(),
     user: z
       .object({
         email: z.string().email().optional(),
@@ -1238,10 +1289,16 @@ export async function registerRoutes(
     return refNorm.length === 10 ? refNorm : undefined;
   }
 
+  function parseSocialWelcomeBonus(raw: string | undefined): string | undefined {
+    const norm = (raw ?? "").trim().toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 9);
+    return norm.length === 9 ? norm : undefined;
+  }
+
   function socialAuthMessages(req: Request) {
     const copy = phoneRegCopy(req);
     return {
       invalidReferralMessage: copy.invalidReferralCode,
+      invalidWelcomeBonusMessage: copy.invalidWelcomeBonusCode,
       legalRequiredMessage:
         "You must accept the legal terms before signing in with Google or Apple",
     };
@@ -1286,6 +1343,7 @@ export async function registerRoutes(
         {
           legalOkForNewUser: body.acceptedLegal === true,
           referralCode: parseSocialReferral(body.referralCode),
+          welcomeBonusCode: parseSocialWelcomeBonus(body.welcomeBonusCode),
           ...msgs,
         },
       );
@@ -1335,6 +1393,7 @@ export async function registerRoutes(
         {
           legalOkForNewUser: body.acceptedLegal === true,
           referralCode: parseSocialReferral(body.referralCode),
+          welcomeBonusCode: parseSocialWelcomeBonus(body.welcomeBonusCode),
           ...msgs,
         },
       );
@@ -1941,6 +2000,16 @@ export async function registerRoutes(
       const topups = await storage.getTopups(req.user!.id);
       res.json(topups);
     } catch (err) { next(err); }
+  });
+
+  /** Issue a 9-char welcome bonus code for guest promo banner (24h validity). */
+  app.get("/api/billing/welcome-bonus-code", async (_req, res, next) => {
+    try {
+      const code = await storage.issueWelcomeBonusCode();
+      res.json({ code });
+    } catch (err) {
+      next(err);
+    }
   });
 
   /** Promo pop-up timing and bonus percent (public). */

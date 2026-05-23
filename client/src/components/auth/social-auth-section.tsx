@@ -10,6 +10,7 @@ export type SocialAuthSectionProps = {
   /** Register tab: main form legal checkbox */
   legalAccepted?: boolean;
   referralCode?: string;
+  welcomeBonusCode?: string;
   postAuthPath?: string;
 };
 
@@ -17,6 +18,7 @@ export function SocialAuthSection({
   variant,
   legalAccepted,
   referralCode,
+  welcomeBonusCode,
   postAuthPath = "/",
 }: SocialAuthSectionProps) {
   const { t } = useI18n();
@@ -48,6 +50,7 @@ export function SocialAuthSection({
           variant={variant}
           canProceed={canProceed}
           referralCode={referralCode}
+          welcomeBonusCode={welcomeBonusCode}
           postAuthPath={postAuthPath}
           embedded
           iconOnly
@@ -55,12 +58,14 @@ export function SocialAuthSection({
         <GoogleAuthBlock
           canProceed={canProceed}
           referralCode={referralCode}
+          welcomeBonusCode={welcomeBonusCode}
           postAuthPath={postAuthPath}
           iconOnly
         />
         <AppleAuthBlock
           canProceed={canProceed}
           referralCode={referralCode}
+          welcomeBonusCode={welcomeBonusCode}
           postAuthPath={postAuthPath}
           iconOnly
         />

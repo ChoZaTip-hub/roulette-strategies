@@ -65,3 +65,50 @@ export function formatPromoCountdown(remainingMs: number): string {
   const s = totalSec % 60;
   return [h, m, s].map((n) => String(n).padStart(2, "0")).join(":");
 }
+
+/** 9-char welcome bonus code from promo banner (sessionStorage). */
+export const WELCOME_BONUS_CODE_KEY = "roulettestrat_welcome_bonus_code";
+
+export function normalizeWelcomeBonusCode(raw: string): string {
+  return raw.trim().toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 9);
+}
+
+export function storeWelcomeBonusCode(code: string): void {
+  const norm = normalizeWelcomeBonusCode(code);
+  if (norm.length !== 9) return;
+  try {
+    sessionStorage.setItem(WELCOME_BONUS_CODE_KEY, norm);
+  } catch {
+    /* ignore */
+  }
+}
+
+export function readStoredWelcomeBonusCode(): string {
+  try {
+    const raw = sessionStorage.getItem(WELCOME_BONUS_CODE_KEY);
+    if (!raw) return "";
+    const norm = normalizeWelcomeBonusCode(raw);
+    return norm.length === 9 ? norm : "";
+  } catch {
+    return "";
+  }
+}
+
+/** Fetch a fresh code for guests (banner CTA) and store for registration prefill. */
+export async function ensureWelcomeBonusCodeForGuest(): Promise<string> {
+  const existing = readStoredWelcomeBonusCode();
+  if (existing) return existing;
+  try {
+    const res = await fetch("/api/billing/welcome-bonus-code", { credentials: "include" });
+    if (!res.ok) return "";
+    const data = (await res.json()) as { code?: string };
+    const norm = normalizeWelcomeBonusCode(typeof data.code === "string" ? data.code : "");
+    if (norm.length === 9) {
+      storeWelcomeBonusCode(norm);
+      return norm;
+    }
+  } catch {
+    /* ignore */
+  }
+  return "";
+}

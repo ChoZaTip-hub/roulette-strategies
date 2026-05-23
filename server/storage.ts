@@ -17,6 +17,7 @@ import {
   wallets,
   unitTopups,
   firstTopupPromoGrants,
+  welcomeBonusCodes,
   dvnetMempoolEvents,
   strategyPurchases,
   gameSessions,
@@ -183,6 +184,8 @@ export interface IStorage {
     bonusGranted: boolean;
     bonusPercent: number;
   }>;
+  issueWelcomeBonusCode(): Promise<string>;
+  redeemWelcomeBonusCode(code: string, userId: number): Promise<boolean>;
   updateUser(id: number, data: Partial<User>): Promise<void>;
   getAllUsers(opts?: {
     search?: string;
@@ -527,6 +530,57 @@ class DatabaseStorage implements IStorage {
     return s;
   }
 
+  private randomWelcomeBonusCode(): string {
+    let s = "";
+    const bytes = randomBytes(9);
+    for (let i = 0; i < 9; i++) {
+      s += REFERRAL_ALPHABET[bytes[i]! % REFERRAL_ALPHABET.length];
+    }
+    return s;
+  }
+
+  async issueWelcomeBonusCode(): Promise<string> {
+    const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000);
+    for (let attempt = 0; attempt < 80; attempt++) {
+      const code = this.randomWelcomeBonusCode();
+      const hit = await db
+        .select({ code: welcomeBonusCodes.code })
+        .from(welcomeBonusCodes)
+        .where(eq(welcomeBonusCodes.code, code))
+        .limit(1);
+      if (hit.length > 0) continue;
+      await db.insert(welcomeBonusCodes).values({ code, expiresAt });
+      return code;
+    }
+    throw new Error("Could not generate welcome bonus code");
+  }
+
+  async redeemWelcomeBonusCode(code: string, userId: number): Promise<boolean> {
+    const normalized = code.trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
+    if (normalized.length !== 9) return false;
+
+    return db.transaction(async (tx) => {
+      const [row] = await tx
+        .select()
+        .from(welcomeBonusCodes)
+        .where(eq(welcomeBonusCodes.code, normalized))
+        .limit(1);
+      if (!row) return false;
+      if (row.userId != null) return false;
+      if (row.expiresAt.getTime() < Date.now()) return false;
+
+      await tx
+        .update(welcomeBonusCodes)
+        .set({ userId })
+        .where(and(eq(welcomeBonusCodes.code, normalized), isNull(welcomeBonusCodes.userId)));
+      await tx
+        .update(users)
+        .set({ registrationBonusCode: normalized })
+        .where(eq(users.id, userId));
+      return true;
+    });
+  }
+
   private async generateUniquePromoTopupCode(): Promise<string> {
     for (let attempt = 0; attempt < 80; attempt++) {
       const code = this.randomPromoTopupCode();
@@ -569,6 +623,8 @@ class DatabaseStorage implements IStorage {
   }> {
     const settings = await this.getSettings();
     const percent = Math.max(0, Math.min(200, settings.firstTopupBonusPercent ?? 100));
+    const user = await this.getUser(userId);
+    const hasWelcomeCode = Boolean(user?.registrationBonusCode?.trim());
     const code = await this.ensureUserPromoTopupCode(userId);
     const [grant] = await db
       .select()
@@ -592,7 +648,7 @@ class DatabaseStorage implements IStorage {
       .limit(1);
     return {
       promoTopupCode: code,
-      eligible: !paid && percent > 0,
+      eligible: !paid && percent > 0 && hasWelcomeCode,
       bonusGranted: false,
       bonusPercent: percent,
     };
@@ -602,6 +658,9 @@ class DatabaseStorage implements IStorage {
     const topup = await this.getTopupById(topupId);
     if (!topup || topup.status !== "CONFIRMED") return;
     if (topup.paymentMethod === "ADMIN" || topup.unitsAmount < 1) return;
+
+    const user = await this.getUser(topup.userId);
+    if (!user?.registrationBonusCode?.trim()) return;
 
     const settings = await this.getSettings();
     const percent = Math.max(0, Math.min(200, settings.firstTopupBonusPercent ?? 100));
@@ -630,6 +689,7 @@ class DatabaseStorage implements IStorage {
     if (!firstPaid || firstPaid.id !== topup.id) return;
 
     const promoTopupCode = await this.ensureUserPromoTopupCode(topup.userId);
+    const welcomeCode = user.registrationBonusCode!.trim();
     const bonusUnits = Math.max(1, Math.floor((topup.unitsAmount * percent) / 100));
 
     await db.transaction(async (tx) => {
@@ -648,7 +708,7 @@ class DatabaseStorage implements IStorage {
         .where(eq(wallets.userId, topup.userId));
     });
 
-    const noteSuffix = `promo_first_topup_bonus:+${bonusUnits} code:${promoTopupCode}`;
+    const noteSuffix = `promo_first_topup_bonus:+${bonusUnits} welcome:${welcomeCode}`;
     const merged = topup.note?.trim() ? `${topup.note.trim()} ${noteSuffix}` : noteSuffix;
     await this.updateTopupNoteById(topup.id, merged);
     console.log("[promo] first top-up bonus granted", {
@@ -1065,6 +1125,7 @@ class DatabaseStorage implements IStorage {
         role: users.role,
         referralCode: users.referralCode,
         promoTopupCode: users.promoTopupCode,
+        registrationBonusCode: users.registrationBonusCode,
         referredByUserId: users.referredByUserId,
         referralAdminBonusPercent: users.referralAdminBonusPercent,
         preferredPaymentMethod: users.preferredPaymentMethod,
@@ -1098,6 +1159,7 @@ class DatabaseStorage implements IStorage {
       role: r.role,
       referralCode: r.referralCode,
       promoTopupCode: r.promoTopupCode,
+      registrationBonusCode: r.registrationBonusCode,
       referredByUserId: r.referredByUserId,
       referralAdminBonusPercent: r.referralAdminBonusPercent ?? 0,
       preferredPaymentMethod: r.preferredPaymentMethod,

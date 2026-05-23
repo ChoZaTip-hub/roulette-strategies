@@ -72,6 +72,7 @@ function loadAppleScript(): Promise<AppleAuthAPI> {
 export type AppleAuthBlockProps = {
   canProceed: boolean;
   referralCode?: string;
+  welcomeBonusCode?: string;
   postAuthPath?: string;
   iconOnly?: boolean;
 };
@@ -79,6 +80,7 @@ export type AppleAuthBlockProps = {
 export function AppleAuthBlock({
   canProceed,
   referralCode,
+  welcomeBonusCode,
   postAuthPath = "/",
   iconOnly,
 }: AppleAuthBlockProps) {
@@ -90,10 +92,15 @@ export function AppleAuthBlock({
   const [sdkReady, setSdkReady] = useState(false);
   const failTitleRef = useRef(t.auth.oauthAuthFailed);
   failTitleRef.current = t.auth.oauthAuthFailed;
-  const postExtrasRef = useRef({ acceptedLegal: false, referralCode: undefined as string | undefined });
+  const postExtrasRef = useRef({
+    acceptedLegal: false,
+    referralCode: undefined as string | undefined,
+    welcomeBonusCode: undefined as string | undefined,
+  });
   postExtrasRef.current = {
     acceptedLegal: canProceed,
     referralCode: referralCode?.length === 10 ? referralCode : undefined,
+    welcomeBonusCode: welcomeBonusCode?.length === 9 ? welcomeBonusCode : undefined,
   };
 
   const { data: config, isLoading } = useQuery({
@@ -154,11 +161,12 @@ export function AppleAuthBlock({
       const result = await api.signIn();
       const token = result.authorization?.id_token;
       if (!token) throw new Error("Missing Apple token");
-      const { acceptedLegal, referralCode: ref } = postExtrasRef.current;
+      const { acceptedLegal, referralCode: ref, welcomeBonusCode: welcome } = postExtrasRef.current;
       await apiRequest("POST", "/api/auth/apple", {
         identityToken: token,
         acceptedLegal,
         referralCode: ref,
+        welcomeBonusCode: welcome,
         user: result.user,
       });
       await queryClient.invalidateQueries({ queryKey: ["/api/auth/me"] });
