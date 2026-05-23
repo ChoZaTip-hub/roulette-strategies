@@ -155,10 +155,10 @@ export function PromoPopup() {
               closePopup();
             }}
             onPointerDown={(e) => e.stopPropagation()}
-            className="absolute right-2 top-2 sm:right-3 sm:top-3 z-[70] flex h-11 w-11 sm:h-10 sm:w-10 items-center justify-center rounded-full bg-black/55 text-white shadow-lg ring-1 ring-white/25 touch-manipulation active:bg-black/75"
+            className="absolute right-2 top-2 sm:right-3 sm:top-3 z-[70] flex h-5 w-5 items-center justify-center rounded-full bg-black/55 text-white shadow-md ring-1 ring-white/25 touch-manipulation active:bg-black/75"
             aria-label={pp.close}
           >
-            <X className="h-6 w-6 sm:h-5 sm:w-5" strokeWidth={2.5} />
+            <X className="h-3 w-3" strokeWidth={2.5} />
           </button>
 
           <div className="absolute bottom-3 left-3 sm:bottom-4 sm:left-4 z-[65] flex flex-col items-start gap-2 max-w-[58%]">
