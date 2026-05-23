@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useLocation } from "wouter";
-import { X } from "lucide-react";
+import { CircleAlert, X } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import { useAuth } from "@/lib/auth";
 import { Button } from "@/components/ui/button";
@@ -11,12 +11,22 @@ import {
   DialogDescription,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { markPromoTopupAfterAuth, PROMO_AUTH_REGISTER_HREF } from "@/lib/promo-topup";
+import {
+  ensurePromoOfferEndsAt,
+  formatPromoCountdown,
+  markPromoTopupAfterAuth,
+  PROMO_AUTH_REGISTER_HREF,
+} from "@/lib/promo-topup";
 
 type PromoPopupConfig = {
   enabled: boolean;
   delaySeconds: number;
   bonusPercent: number;
+};
+
+type BillingMinUnits = {
+  minUnitsPurchaseCard: number;
+  minUnitsPurchaseCrypto: number;
 };
 
 export function PromoPopup() {
@@ -25,6 +35,8 @@ export function PromoPopup() {
   const [pathname] = useLocation();
   const { isAuthenticated, isLoading: authLoading } = useAuth();
   const [open, setOpen] = useState(false);
+  const [infoOpen, setInfoOpen] = useState(false);
+  const [countdown, setCountdown] = useState("24:00:00");
 
   const isMiniApp = pathname.startsWith("/mini-app");
   const isAuthPage = pathname.startsWith("/auth");
@@ -35,11 +47,33 @@ export function PromoPopup() {
     staleTime: 60_000,
   });
 
+  const { data: minUnits } = useQuery<BillingMinUnits>({
+    queryKey: ["/api/billing/min-units"],
+    staleTime: 60_000,
+    placeholderData: { minUnitsPurchaseCard: 10, minUnitsPurchaseCrypto: 10 },
+  });
+
   const bonusPercent = config?.bonusPercent ?? 100;
+  const minTopupUnits = Math.max(
+    1,
+    Math.min(
+      minUnits?.minUnitsPurchaseCard ?? 10,
+      minUnits?.minUnitsPurchaseCrypto ?? 10,
+    ),
+  );
 
   const message = useMemo(
     () => pp.message.replace("{percent}", String(bonusPercent)),
     [pp.message, bonusPercent],
+  );
+
+  const infoLines = useMemo(
+    () => [
+      pp.infoMinTopup.replace("{min}", String(minTopupUnits)),
+      pp.infoBonus.replace("{percent}", String(bonusPercent)),
+      pp.infoLimited,
+    ],
+    [pp, minTopupUnits, bonusPercent],
   );
 
   useEffect(() => {
@@ -55,6 +89,21 @@ export function PromoPopup() {
     const timer = window.setTimeout(() => setOpen(true), delayMs);
     return () => window.clearTimeout(timer);
   }, [showToGuest, config?.enabled, config?.delaySeconds, isMiniApp, isAuthPage]);
+
+  useEffect(() => {
+    if (!open || !showToGuest) return;
+    const endsAt = ensurePromoOfferEndsAt();
+    const tick = () => {
+      setCountdown(formatPromoCountdown(endsAt - Date.now()));
+    };
+    tick();
+    const id = window.setInterval(tick, 1000);
+    return () => window.clearInterval(id);
+  }, [open, showToGuest]);
+
+  useEffect(() => {
+    if (!open) setInfoOpen(false);
+  }, [open]);
 
   const closePopup = () => setOpen(false);
 
@@ -99,14 +148,55 @@ export function PromoPopup() {
             <X className="h-6 w-6 sm:h-5 sm:w-5" strokeWidth={2.5} />
           </button>
 
+          <div className="absolute bottom-3 right-3 sm:bottom-4 sm:right-4 z-[65] flex flex-col items-end gap-2">
+            {infoOpen ? (
+              <div
+                className="w-[min(72vw,240px)] rounded-xl border border-white/20 bg-black/75 backdrop-blur-md px-3 py-2.5 shadow-xl text-left text-[11px] sm:text-xs text-white/90 space-y-1.5 pointer-events-auto"
+                role="dialog"
+                aria-label={pp.infoAriaLabel}
+              >
+                {infoLines.map((line) => (
+                  <p key={line} className="leading-snug">
+                    {line}
+                  </p>
+                ))}
+              </div>
+            ) : null}
+            <button
+              type="button"
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                setInfoOpen((v) => !v);
+              }}
+              onPointerDown={(e) => e.stopPropagation()}
+              className="flex h-9 w-9 items-center justify-center rounded-full bg-black/55 text-amber-300 shadow-lg ring-1 ring-amber-500/40 touch-manipulation active:bg-black/75"
+              aria-label={pp.infoAriaLabel}
+              aria-expanded={infoOpen}
+            >
+              <CircleAlert className="h-5 w-5" strokeWidth={2.25} />
+            </button>
+          </div>
+
           <div className="absolute inset-0 z-[40] flex items-center justify-center p-4 sm:p-8 pointer-events-none">
-            <div className="pointer-events-auto w-full max-w-[min(94vw,520px)] sm:max-w-[560px] rounded-2xl border border-white/20 bg-black/30 backdrop-blur-sm px-5 py-5 sm:px-8 sm:py-7 shadow-2xl space-y-4 sm:space-y-5 text-center">
-              <p className="text-[11px] sm:text-xs uppercase tracking-[0.22em] text-amber-400/95 font-semibold">
+            <div className="pointer-events-auto w-full max-w-[min(94vw,520px)] sm:max-w-[560px] rounded-2xl border border-white/20 bg-black/30 backdrop-blur-sm px-5 py-5 sm:px-8 sm:py-7 shadow-2xl space-y-3 sm:space-y-4 text-center">
+              <p className="text-[11px] sm:text-xs tracking-wide text-amber-400/95 font-semibold leading-snug normal-case">
                 {pp.badge}
               </p>
               <p className="text-base sm:text-xl md:text-2xl font-display font-bold leading-snug text-white uppercase tracking-wide">
                 {message}
               </p>
+              <div className="flex items-center justify-center gap-2 text-amber-300/95">
+                <span className="text-[10px] sm:text-xs uppercase tracking-wider text-white/70">
+                  {pp.timerLabel}
+                </span>
+                <span
+                  className="font-mono text-lg sm:text-xl font-bold tabular-nums tracking-wider"
+                  aria-live="polite"
+                >
+                  {countdown}
+                </span>
+              </div>
               <Button
                 className="w-full casino-gold-bg text-white font-bold uppercase tracking-wider text-sm sm:text-base hover:opacity-90 h-11 sm:h-12"
                 asChild

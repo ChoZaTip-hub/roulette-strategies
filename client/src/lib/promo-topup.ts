@@ -34,3 +34,34 @@ export function resolvePostAuthPath(search: string): string {
 }
 
 export const PROMO_AUTH_REGISTER_HREF = "/auth?tab=register&next=/payment";
+
+/** 24h countdown for guest welcome offer (stored in localStorage). */
+export const PROMO_OFFER_ENDS_KEY = "roulettestrat_promo_offer_ends_at";
+const PROMO_OFFER_DURATION_MS = 24 * 60 * 60 * 1000;
+
+export function ensurePromoOfferEndsAt(): number {
+  try {
+    const raw = localStorage.getItem(PROMO_OFFER_ENDS_KEY);
+    if (raw) {
+      const ends = parseInt(raw, 10);
+      if (Number.isFinite(ends) && ends > Date.now()) return ends;
+    }
+  } catch {
+    /* ignore */
+  }
+  const ends = Date.now() + PROMO_OFFER_DURATION_MS;
+  try {
+    localStorage.setItem(PROMO_OFFER_ENDS_KEY, String(ends));
+  } catch {
+    /* ignore */
+  }
+  return ends;
+}
+
+export function formatPromoCountdown(remainingMs: number): string {
+  const totalSec = Math.max(0, Math.floor(remainingMs / 1000));
+  const h = Math.floor(totalSec / 3600);
+  const m = Math.floor((totalSec % 3600) / 60);
+  const s = totalSec % 60;
+  return [h, m, s].map((n) => String(n).padStart(2, "0")).join(":");
+}
