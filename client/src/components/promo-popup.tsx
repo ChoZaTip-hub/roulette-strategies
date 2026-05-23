@@ -100,11 +100,11 @@ export function PromoPopup() {
           </button>
 
           <div className="absolute inset-0 z-[40] flex items-center justify-center p-4 sm:p-8 pointer-events-none">
-            <div className="pointer-events-auto w-full max-w-[min(94vw,520px)] sm:max-w-[560px] rounded-2xl border border-white/15 bg-black/55 backdrop-blur-md px-5 py-5 sm:px-8 sm:py-7 shadow-2xl space-y-4 sm:space-y-5 text-center">
-              <p className="text-xs sm:text-sm uppercase tracking-[0.25em] text-amber-400 font-semibold">
+            <div className="pointer-events-auto w-full max-w-[min(94vw,520px)] sm:max-w-[560px] rounded-2xl border border-white/20 bg-black/30 backdrop-blur-sm px-5 py-5 sm:px-8 sm:py-7 shadow-2xl space-y-4 sm:space-y-5 text-center">
+              <p className="text-[11px] sm:text-xs uppercase tracking-[0.22em] text-amber-400/95 font-semibold">
                 {pp.badge}
               </p>
-              <p className="text-lg sm:text-2xl md:text-3xl font-display font-bold leading-snug text-white uppercase tracking-wide">
+              <p className="text-base sm:text-xl md:text-2xl font-display font-bold leading-snug text-white uppercase tracking-wide">
                 {message}
               </p>
               <Button
