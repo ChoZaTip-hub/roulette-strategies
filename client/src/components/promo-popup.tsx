@@ -67,7 +67,7 @@ export function PromoPopup() {
 
   return (
     <Dialog open={open} onOpenChange={(v) => (v ? setOpen(true) : closePopup())}>
-      <DialogContent className="max-w-[min(98vw,900px)] p-0 overflow-hidden border-amber-500/25 bg-zinc-950 gap-0">
+      <DialogContent className="max-w-[min(98vw,900px)] p-0 overflow-hidden border-amber-500/25 bg-zinc-950 gap-0 [&>button]:hidden">
         <DialogTitle className="sr-only">{pp.title}</DialogTitle>
         <DialogDescription className="sr-only">{message}</DialogDescription>
 
@@ -75,35 +75,40 @@ export function PromoPopup() {
           <img
             src="/images/promo-banner.png"
             alt=""
-            className="absolute inset-0 h-full w-full object-cover"
+            className="absolute inset-0 h-full w-full object-cover pointer-events-none"
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-black/92 via-black/55 to-black/25" />
+          <div className="absolute inset-0 bg-gradient-to-r from-black/92 via-black/55 to-black/25 pointer-events-none" />
 
           <img
             src="/images/promo-logo.png"
             alt=""
-            className="absolute left-3 top-3 sm:left-4 sm:top-4 h-5 w-5 sm:h-6 sm:w-6 rounded-md object-cover ring-2 ring-amber-500/50 shadow-lg z-10"
+            className="absolute left-3 top-3 sm:left-5 sm:top-5 h-10 w-10 sm:h-12 sm:w-12 rounded-lg object-cover ring-2 ring-amber-500/50 shadow-lg z-[60] pointer-events-none"
           />
 
           <button
             type="button"
-            onClick={closePopup}
-            className="absolute right-2 top-2 z-20 rounded-full p-1.5 text-white/80 hover:text-white hover:bg-white/10 transition-colors"
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              closePopup();
+            }}
+            onPointerDown={(e) => e.stopPropagation()}
+            className="absolute right-2 top-2 sm:right-3 sm:top-3 z-[70] flex h-11 w-11 sm:h-10 sm:w-10 items-center justify-center rounded-full bg-black/55 text-white shadow-lg ring-1 ring-white/25 touch-manipulation active:bg-black/75"
             aria-label={pp.close}
           >
-            <X className="h-5 w-5" />
+            <X className="h-6 w-6 sm:h-5 sm:w-5" strokeWidth={2.5} />
           </button>
 
-          <div className="absolute inset-0 z-10 flex flex-col justify-end p-4 sm:p-6">
-            <div className="w-full max-w-[min(100%,320px)] sm:max-w-[min(75%,320px)] rounded-xl border border-white/10 bg-black/45 backdrop-blur-md px-4 py-3.5 sm:px-5 sm:py-4 shadow-xl space-y-3">
-              <p className="text-[10px] sm:text-xs uppercase tracking-[0.2em] text-amber-400/90 font-medium">
+          <div className="absolute inset-0 z-[40] flex items-center justify-center p-4 sm:p-8 pointer-events-none">
+            <div className="pointer-events-auto w-full max-w-[min(94vw,520px)] sm:max-w-[560px] rounded-2xl border border-white/15 bg-black/55 backdrop-blur-md px-5 py-5 sm:px-8 sm:py-7 shadow-2xl space-y-4 sm:space-y-5 text-center">
+              <p className="text-xs sm:text-sm uppercase tracking-[0.25em] text-amber-400 font-semibold">
                 {pp.badge}
               </p>
-              <p className="text-base sm:text-lg font-display font-semibold leading-snug text-white">
+              <p className="text-lg sm:text-2xl md:text-3xl font-display font-bold leading-snug text-white uppercase tracking-wide">
                 {message}
               </p>
               <Button
-                className="w-full casino-gold-bg text-white font-semibold hover:opacity-90"
+                className="w-full casino-gold-bg text-white font-bold uppercase tracking-wider text-sm sm:text-base hover:opacity-90 h-11 sm:h-12"
                 asChild
                 onClick={onCtaClick}
               >
