@@ -264,9 +264,9 @@ export const translationsId = {
     close: "Tutup",
     yourCode: "Kode promo Anda",
     timerLabel: "Sisa waktu",
-    infoMinTopup: "Top-up minimum: {min} unit",
-    infoBonus: "+{percent}% pada deposit",
-    infoLimited: "Penawaran terbatas",
+    infoMinTopup: "*Top-up minimum: {min} unit",
+    infoBonus: "*+{percent}% pada deposit",
+    infoLimited: "*Penawaran terbatas",
     infoAriaLabel: "Ketentuan penawaran",
   },
   play: {

@@ -264,9 +264,9 @@ export const translationsTr = {
     close: "Kapat",
     yourCode: "Promo kodunuz",
     timerLabel: "Kalan süre",
-    infoMinTopup: "Minimum yükleme: {min} birim",
-    infoBonus: "Depozitoya +{percent}%",
-    infoLimited: "Sınırlı teklif",
+    infoMinTopup: "*Minimum yükleme: {min} birim",
+    infoBonus: "*Depozitoya +{percent}%",
+    infoLimited: "*Sınırlı teklif",
     infoAriaLabel: "Teklif koşulları",
   },
   play: {
