@@ -18,6 +18,7 @@ import {
 } from "@/components/ui/form";
 import { useToast } from "@/hooks/use-toast";
 import { Settings, Loader2, Save } from "lucide-react";
+import { Checkbox } from "@/components/ui/checkbox";
 import type { SiteSettings } from "@shared/schema";
 import { useEffect } from "react";
 import { useI18n } from "@/lib/i18n";
@@ -27,6 +28,9 @@ const settingsFormSchema = z.object({
   minUnitsPurchaseCard: z.coerce.number().int().min(1),
   minUnitsPurchaseCrypto: z.coerce.number().int().min(1),
   dailyResetTimeUtc: z.string(),
+  promoPopupEnabled: z.boolean(),
+  promoPopupDelaySeconds: z.coerce.number().int().min(0).max(120),
+  firstTopupBonusPercent: z.coerce.number().int().min(0).max(200),
 });
 
 type SettingsForm = z.infer<typeof settingsFormSchema>;
@@ -46,6 +50,9 @@ export default function AdminSettings() {
       minUnitsPurchaseCard: 10,
       minUnitsPurchaseCrypto: 10,
       dailyResetTimeUtc: "00:00",
+      promoPopupEnabled: true,
+      promoPopupDelaySeconds: 3,
+      firstTopupBonusPercent: 100,
     },
   });
 
@@ -56,6 +63,9 @@ export default function AdminSettings() {
         minUnitsPurchaseCard: settings.minUnitsPurchaseCard,
         minUnitsPurchaseCrypto: settings.minUnitsPurchaseCrypto,
         dailyResetTimeUtc: settings.dailyResetTimeUtc,
+        promoPopupEnabled: settings.promoPopupEnabled ?? true,
+        promoPopupDelaySeconds: settings.promoPopupDelaySeconds ?? 3,
+        firstTopupBonusPercent: settings.firstTopupBonusPercent ?? 100,
       });
     }
   }, [settings]);
@@ -144,6 +154,48 @@ export default function AdminSettings() {
                       <FormControl>
                         <Input type="time" data-testid="input-reset-time" {...field} />
                       </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="promoPopupEnabled"
+                  render={({ field }) => (
+                    <FormItem className="flex flex-row items-start gap-3 space-y-0 md:col-span-2">
+                      <FormControl>
+                        <Checkbox checked={field.value} onCheckedChange={field.onChange} />
+                      </FormControl>
+                      <div>
+                        <FormLabel>{t.adminSettings.promoPopupEnabled}</FormLabel>
+                      </div>
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="promoPopupDelaySeconds"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>{t.adminSettings.promoPopupDelaySeconds}</FormLabel>
+                      <FormControl>
+                        <Input type="number" min={0} max={120} data-testid="input-promo-delay" {...field} />
+                      </FormControl>
+                      <FormDescription>{t.adminSettings.promoPopupDelaySecondsDesc}</FormDescription>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="firstTopupBonusPercent"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>{t.adminSettings.firstTopupBonusPercent}</FormLabel>
+                      <FormControl>
+                        <Input type="number" min={0} max={200} data-testid="input-first-topup-bonus" {...field} />
+                      </FormControl>
+                      <FormDescription>{t.adminSettings.firstTopupBonusPercentDesc}</FormDescription>
                       <FormMessage />
                     </FormItem>
                   )}

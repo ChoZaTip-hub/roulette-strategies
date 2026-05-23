@@ -49,6 +49,8 @@ export const users = pgTable("users", {
   googleSub: text("google_sub").unique(),
   /** Sign in with Apple `sub` claim; unique when set. */
   appleSub: text("apple_sub").unique(),
+  /** Unique 8-char code for promo top-up tracking (`?pt=` on /payment). */
+  promoTopupCode: varchar("promo_topup_code", { length: 8 }).unique(),
 });
 
 /**
@@ -216,6 +218,10 @@ export const siteSettings = pgTable("site_settings", {
   freeStrategyWinLimit: integer("free_strategy_win_limit").notNull().default(50),
   maxWinsPerStrategy: integer("max_wins_per_strategy").notNull().default(1),
   treasuryEthAddress: text("treasury_eth_address").notNull().default(""),
+  promoPopupEnabled: boolean("promo_popup_enabled").notNull().default(true),
+  promoPopupDelaySeconds: integer("promo_popup_delay_seconds").notNull().default(3),
+  /** Bonus units on first CARD/CRYPTO top-up = floor(sourceUnits × percent / 100). */
+  firstTopupBonusPercent: integer("first_topup_bonus_percent").notNull().default(100),
 });
 
 export const insertSiteSettingsSchema = createInsertSchema(siteSettings).omit({
@@ -249,6 +255,24 @@ export const unitTopups = pgTable("unit_topups", {
 });
 
 export type UnitTopup = typeof unitTopups.$inferSelect;
+
+/** One-time 100% (configurable) bonus on user's first real top-up. */
+export const firstTopupPromoGrants = pgTable("first_topup_promo_grants", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id")
+    .notNull()
+    .unique()
+    .references(() => users.id, { onDelete: "cascade" }),
+  topupId: integer("topup_id")
+    .notNull()
+    .references(() => unitTopups.id, { onDelete: "restrict" }),
+  sourceUnits: integer("source_units").notNull(),
+  bonusUnits: integer("bonus_units").notNull(),
+  promoTopupCode: varchar("promo_topup_code", { length: 8 }).notNull(),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+export type FirstTopupPromoGrant = typeof firstTopupPromoGrants.$inferSelect;
 
 /** One row per invitee: bonus to referrer after invitee's first confirmed top-up. */
 export const referralRewards = pgTable("referral_rewards", {

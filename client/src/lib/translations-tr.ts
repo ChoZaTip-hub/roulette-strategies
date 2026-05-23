@@ -256,6 +256,14 @@ export const translationsTr = {
     freeflowDone: "I have paid",
     freeflowCrossBorder: "Cross-border transfer country",
   },
+  promoPopup: {
+    title: "Sınırlı promosyon",
+    badge: "Sınırlı teklif",
+    message: "Sınırlı promosyon: ilk yüklemenizde {percent}% birim bonusu.",
+    cta: "Bakiye yükle",
+    close: "Kapat",
+    yourCode: "Promo kodunuz",
+  },
   play: {
     title: "Strateji kullan",
     subtitle: "Oturum başlatmak için satın aldığınız bir strateji seçin",
@@ -551,6 +559,11 @@ export const translationsTr = {
     maxWinsPerStrategyDesc:
       "Strateji oturumunun otomatik kapanmadan önce izin verilen galibiyet sayısı",
     treasuryEthAddress: "Hazine ETH adresi",
+    promoPopupEnabled: "Promo pop-up göster",
+    promoPopupDelaySeconds: "Pop-up gecikmesi (saniye)",
+    promoPopupDelaySecondsDesc: "Site açıldıktan kaç saniye sonra banner gösterilsin (0–120).",
+    firstTopupBonusPercent: "İlk yükleme bonusu (%)",
+    firstTopupBonusPercentDesc: "İlk kart/kripto yüklemesinde bir kez ekstra birim (100 = iki kat).",
     save: "Ayarları kaydet",
     saved: "Ayarlar kaydedildi",
     error: "Hata",

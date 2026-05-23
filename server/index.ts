@@ -282,6 +282,7 @@ CREATE TABLE IF NOT EXISTS referral_rewards (
 `);
     const { storage } = await import("./storage");
     await storage.ensureAllUsersHaveReferralCodes();
+    await storage.ensureAllUsersHavePromoTopupCodes();
     await pool.query(`ALTER TABLE users ALTER COLUMN referral_code SET NOT NULL;`);
     await pool.query(
       `CREATE UNIQUE INDEX IF NOT EXISTS users_referral_code_unique ON users (referral_code);`,

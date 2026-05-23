@@ -41,7 +41,13 @@ export default function TopupPage() {
   const goToCheckout = () => {
     const n = parseInt(amount, 10);
     if (!Number.isFinite(n) || n < minToContinue) return;
-    navigate(`/payment/checkout?amount=${n}`);
+    const pt =
+      typeof window !== "undefined"
+        ? new URLSearchParams(window.location.search).get("pt")?.trim()
+        : "";
+    const q = new URLSearchParams({ amount: String(n) });
+    if (pt) q.set("pt", pt);
+    navigate(`/payment/checkout?${q.toString()}`);
   };
 
   return (

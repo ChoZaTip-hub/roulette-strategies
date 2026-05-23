@@ -9,6 +9,7 @@ import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/app-sidebar";
 import { SiteFooter } from "@/components/site-footer";
 import { CookieConsent } from "@/components/cookie-consent";
+import { PromoPopup } from "@/components/promo-popup";
 import { MobileHamburgerMenu } from "@/components/mobile-nav";
 import { AuthProvider, useAuth } from "@/lib/auth";
 import { ThemeProvider } from "@/components/theme-provider";
@@ -299,6 +300,7 @@ function App() {
               <AppLayout />
               <TidioChat />
               <CookieConsent />
+              <PromoPopup />
             </AuthProvider>
             <Toaster />
           </TooltipProvider>

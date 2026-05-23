@@ -16,6 +16,7 @@ import {
   siteSettings,
   wallets,
   unitTopups,
+  firstTopupPromoGrants,
   dvnetMempoolEvents,
   strategyPurchases,
   gameSessions,
@@ -175,6 +176,13 @@ export interface IStorage {
     }[];
   }>;
   ensureAllUsersHaveReferralCodes(): Promise<void>;
+  ensureAllUsersHavePromoTopupCodes(): Promise<void>;
+  getPromoTopupStatus(userId: number): Promise<{
+    promoTopupCode: string;
+    eligible: boolean;
+    bonusGranted: boolean;
+    bonusPercent: number;
+  }>;
   updateUser(id: number, data: Partial<User>): Promise<void>;
   getAllUsers(opts?: {
     search?: string;
@@ -448,6 +456,16 @@ class DatabaseStorage implements IStorage {
         min_units_purchase_card = COALESCE(min_units_purchase_card, min_units_purchase),
         min_units_purchase_crypto = COALESCE(min_units_purchase_crypto, min_units_purchase)
     `);
+    await db.execute(
+      sql`ALTER TABLE site_settings ADD COLUMN IF NOT EXISTS promo_popup_enabled boolean NOT NULL DEFAULT true`,
+    );
+    await db.execute(
+      sql`ALTER TABLE site_settings ADD COLUMN IF NOT EXISTS promo_popup_delay_seconds integer NOT NULL DEFAULT 3`,
+    );
+    await db.execute(
+      sql`ALTER TABLE site_settings ADD COLUMN IF NOT EXISTS first_topup_bonus_percent integer NOT NULL DEFAULT 100`,
+    );
+    await db.execute(sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS promo_topup_code varchar(8)`);
     this.siteSettingsColumnsEnsured = true;
   }
 
@@ -497,6 +515,148 @@ class DatabaseStorage implements IStorage {
       if (hit.length === 0) return code;
     }
     throw new Error("Could not generate unique referral code");
+  }
+
+  private randomPromoTopupCode(): string {
+    let s = "";
+    const bytes = randomBytes(8);
+    for (let i = 0; i < 8; i++) {
+      s += REFERRAL_ALPHABET[bytes[i]! % REFERRAL_ALPHABET.length];
+    }
+    return s;
+  }
+
+  private async generateUniquePromoTopupCode(): Promise<string> {
+    for (let attempt = 0; attempt < 80; attempt++) {
+      const code = this.randomPromoTopupCode();
+      const hit = await db
+        .select({ id: users.id })
+        .from(users)
+        .where(eq(users.promoTopupCode, code))
+        .limit(1);
+      if (hit.length === 0) return code;
+    }
+    throw new Error("Could not generate unique promo top-up code");
+  }
+
+  async ensureAllUsersHavePromoTopupCodes(): Promise<void> {
+    const rows = await db
+      .select({ id: users.id })
+      .from(users)
+      .where(or(isNull(users.promoTopupCode), eq(users.promoTopupCode, "")));
+    for (const row of rows) {
+      const code = await this.generateUniquePromoTopupCode();
+      await db.update(users).set({ promoTopupCode: code }).where(eq(users.id, row.id));
+    }
+  }
+
+  private async ensureUserPromoTopupCode(userId: number): Promise<string> {
+    const user = await this.getUser(userId);
+    if (!user) throw new Error("User not found");
+    const existing = user.promoTopupCode?.trim();
+    if (existing && existing.length === 8) return existing;
+    const code = await this.generateUniquePromoTopupCode();
+    await db.update(users).set({ promoTopupCode: code }).where(eq(users.id, userId));
+    return code;
+  }
+
+  async getPromoTopupStatus(userId: number): Promise<{
+    promoTopupCode: string;
+    eligible: boolean;
+    bonusGranted: boolean;
+    bonusPercent: number;
+  }> {
+    const settings = await this.getSettings();
+    const percent = Math.max(0, Math.min(200, settings.firstTopupBonusPercent ?? 100));
+    const code = await this.ensureUserPromoTopupCode(userId);
+    const [grant] = await db
+      .select()
+      .from(firstTopupPromoGrants)
+      .where(eq(firstTopupPromoGrants.userId, userId))
+      .limit(1);
+    if (grant) {
+      return { promoTopupCode: code, eligible: false, bonusGranted: true, bonusPercent: percent };
+    }
+    const [paid] = await db
+      .select({ id: unitTopups.id })
+      .from(unitTopups)
+      .where(
+        and(
+          eq(unitTopups.userId, userId),
+          eq(unitTopups.status, "CONFIRMED"),
+          inArray(unitTopups.paymentMethod, ["CARD", "CRYPTO"]),
+          gte(unitTopups.unitsAmount, 1),
+        ),
+      )
+      .limit(1);
+    return {
+      promoTopupCode: code,
+      eligible: !paid && percent > 0,
+      bonusGranted: false,
+      bonusPercent: percent,
+    };
+  }
+
+  private async processFirstTopupPromoBonus(topupId: number): Promise<void> {
+    const topup = await this.getTopupById(topupId);
+    if (!topup || topup.status !== "CONFIRMED") return;
+    if (topup.paymentMethod === "ADMIN" || topup.unitsAmount < 1) return;
+
+    const settings = await this.getSettings();
+    const percent = Math.max(0, Math.min(200, settings.firstTopupBonusPercent ?? 100));
+    if (percent <= 0) return;
+
+    const [existingGrant] = await db
+      .select({ id: firstTopupPromoGrants.id })
+      .from(firstTopupPromoGrants)
+      .where(eq(firstTopupPromoGrants.userId, topup.userId))
+      .limit(1);
+    if (existingGrant) return;
+
+    const [firstPaid] = await db
+      .select()
+      .from(unitTopups)
+      .where(
+        and(
+          eq(unitTopups.userId, topup.userId),
+          eq(unitTopups.status, "CONFIRMED"),
+          inArray(unitTopups.paymentMethod, ["CARD", "CRYPTO"]),
+          gte(unitTopups.unitsAmount, 1),
+        ),
+      )
+      .orderBy(asc(unitTopups.confirmedAt), asc(unitTopups.id))
+      .limit(1);
+    if (!firstPaid || firstPaid.id !== topup.id) return;
+
+    const promoTopupCode = await this.ensureUserPromoTopupCode(topup.userId);
+    const bonusUnits = Math.max(1, Math.floor((topup.unitsAmount * percent) / 100));
+
+    await db.transaction(async (tx) => {
+      await tx.insert(firstTopupPromoGrants).values({
+        userId: topup.userId,
+        topupId: topup.id,
+        sourceUnits: topup.unitsAmount,
+        bonusUnits,
+        promoTopupCode,
+      });
+      const [wallet] = await tx.select().from(wallets).where(eq(wallets.userId, topup.userId)).limit(1);
+      const balance = wallet?.balanceUnits ?? 0;
+      await tx
+        .update(wallets)
+        .set({ balanceUnits: balance + bonusUnits })
+        .where(eq(wallets.userId, topup.userId));
+    });
+
+    const noteSuffix = `promo_first_topup_bonus:+${bonusUnits} code:${promoTopupCode}`;
+    const merged = topup.note?.trim() ? `${topup.note.trim()} ${noteSuffix}` : noteSuffix;
+    await this.updateTopupNoteById(topup.id, merged);
+    console.log("[promo] first top-up bonus granted", {
+      userId: topup.userId,
+      topupId: topup.id,
+      sourceUnits: topup.unitsAmount,
+      bonusUnits,
+      promoTopupCode,
+    });
   }
 
   async getUserByReferralCode(code: string): Promise<User | undefined> {
@@ -848,9 +1008,11 @@ class DatabaseStorage implements IStorage {
   ): Promise<User> {
     const { referredByUserId, googleSub, appleSub, ...rest } = data;
     const referralCode = await this.generateUniqueReferralCode();
+    const promoTopupCode = await this.generateUniquePromoTopupCode();
     const row: InferInsertModel<typeof users> = {
       ...rest,
       referralCode,
+      promoTopupCode,
       referredByUserId: referredByUserId ?? null,
       googleSub: googleSub ?? null,
       appleSub: appleSub ?? null,
@@ -901,6 +1063,7 @@ class DatabaseStorage implements IStorage {
         phone: users.phone,
         role: users.role,
         referralCode: users.referralCode,
+        promoTopupCode: users.promoTopupCode,
         referredByUserId: users.referredByUserId,
         referralAdminBonusPercent: users.referralAdminBonusPercent,
         preferredPaymentMethod: users.preferredPaymentMethod,
@@ -933,6 +1096,7 @@ class DatabaseStorage implements IStorage {
       phone: r.phone,
       role: r.role,
       referralCode: r.referralCode,
+      promoTopupCode: r.promoTopupCode,
       referredByUserId: r.referredByUserId,
       referralAdminBonusPercent: r.referralAdminBonusPercent ?? 0,
       preferredPaymentMethod: r.preferredPaymentMethod,
@@ -1672,6 +1836,7 @@ class DatabaseStorage implements IStorage {
 
     await this.updateWalletBalance(userId, amount);
     await this.processReferralBonusAfterTopup(topup.id);
+    await this.processFirstTopupPromoBonus(topup.id);
     return topup;
   }
 
@@ -1765,6 +1930,7 @@ class DatabaseStorage implements IStorage {
     if (updated) {
       await this.updateWalletBalance(existing.userId, existing.unitsAmount);
       await this.processReferralBonusAfterTopup(topupId);
+      await this.processFirstTopupPromoBonus(topupId);
     }
 
     return updated;

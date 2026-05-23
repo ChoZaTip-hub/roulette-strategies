@@ -1943,6 +1943,41 @@ export async function registerRoutes(
     } catch (err) { next(err); }
   });
 
+  /** Promo pop-up timing and bonus percent (public). */
+  app.get("/api/billing/promo-popup", async (_req, res, next) => {
+    try {
+      const s = await storage.getSettings();
+      const delayRaw = s.promoPopupDelaySeconds ?? 3;
+      const delaySeconds = Number.isFinite(delayRaw)
+        ? Math.max(0, Math.min(120, Math.round(delayRaw)))
+        : 3;
+      const bonusPercent = Math.max(
+        0,
+        Math.min(200, Math.round(s.firstTopupBonusPercent ?? 100)),
+      );
+      res.json({
+        enabled: s.promoPopupEnabled !== false,
+        delaySeconds,
+        bonusPercent,
+      });
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  /** Per-user promo top-up link code and first top-up bonus eligibility. */
+  app.get("/api/account/promo-topup", requireAuth, async (req, res, next) => {
+    try {
+      const status = await storage.getPromoTopupStatus(req.user!.id);
+      res.json({
+        ...status,
+        paymentPath: `/payment?pt=${encodeURIComponent(status.promoTopupCode)}`,
+      });
+    } catch (err) {
+      next(err);
+    }
+  });
+
   /** Public minimum unit amounts for card vs crypto (checkout + top-up page). */
   app.get("/api/billing/min-units", async (_req, res, next) => {
     try {
