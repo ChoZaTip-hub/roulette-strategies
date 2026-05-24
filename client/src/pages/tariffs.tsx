@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "wouter";
 import { useI18n } from "@/lib/i18n";
@@ -39,6 +40,16 @@ export default function TariffsPage() {
     refetchOnMount: "always",
   });
 
+  const sortedRows = useMemo(() => {
+    if (!rows?.length) return [];
+    return [...rows].sort((a, b) => {
+      const pa = a.latestVersion.priceUnitsSnapshot ?? 0;
+      const pb = b.latestVersion.priceUnitsSnapshot ?? 0;
+      if (pa !== pb) return pa - pb;
+      return a.id - b.id;
+    });
+  }, [rows]);
+
   const buyHref = isAuthenticated ? "/strategies" : "/auth?tab=register";
   const unitsWord = (n: number) => unitsLabelForCount(n, language, t.topup.units);
 
@@ -79,9 +90,9 @@ export default function TariffsPage() {
             <Skeleton key={i} className="h-56" />
           ))}
         </div>
-      ) : rows && rows.length > 0 ? (
+      ) : sortedRows.length > 0 ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
-          {rows.map((s) => {
+          {sortedRows.map((s) => {
             const v = s.latestVersion;
             const localizedDesc = pickLocalizedStrategyDescription(v, language);
             return (
