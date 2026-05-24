@@ -264,7 +264,7 @@ export type TranslationKeys = {
     cardStubOk: string;
     /** Sub-choice when bank card is selected */
     chooseCardProvider: string;
-    /** DOKU / international card checkout option label */
+    /** DOKU card checkout option (RU: instrumental case in locale file) */
     bankCreditCard: string;
     /** Currencies shown next to DOKU card option */
     bankCreditCardCurrencies: string;

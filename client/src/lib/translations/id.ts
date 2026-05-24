@@ -243,7 +243,7 @@ const translation: TranslationKeys = {
     cardStubDescription: "Sedang dalam pengembangan.",
     cardStubOk: "OK",
     chooseCardProvider: "Cara bayar dengan kartu",
-    bankCreditCard: "Kartu bank/kredit",
+    bankCreditCard: "Debit card",
     bankCreditCardCurrencies: "USD/EUR/IDR",
     freeflowPayTitle: "Complete your payment",
     freeflowPaySubtitle: "Transfer the exact amount using the details below",

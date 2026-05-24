@@ -234,7 +234,7 @@ const translation: TranslationKeys = {
     cardStubDescription: "En desarrollo por el momento.",
     cardStubOk: "Entendido",
     chooseCardProvider: "Forma de pago con tarjeta",
-    bankCreditCard: "Tarjeta bancaria/de crédito",
+    bankCreditCard: "Debit card",
     bankCreditCardCurrencies: "USD/EUR/IDR",
     freeflowPayTitle: "Complete your payment",
     freeflowPaySubtitle: "Transfer the exact amount using the details below",
