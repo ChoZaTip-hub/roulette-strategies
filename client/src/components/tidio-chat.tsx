@@ -80,9 +80,9 @@ export function TidioChat() {
     };
     const idleId =
       typeof requestIdleCallback !== "undefined"
-        ? requestIdleCallback(arm, { timeout: 4000 })
+        ? requestIdleCallback(arm, { timeout: 6000 })
         : null;
-    const timeoutId = window.setTimeout(arm, 2800);
+    const timeoutId = window.setTimeout(arm, 4500);
     return () => {
       cancelled = true;
       window.clearTimeout(timeoutId);

@@ -8,6 +8,7 @@ import {
   Settings, Users, UserPlus, Shield, Menu, MessageSquare, ScrollText, LogOut, BadgeDollarSign, Table2, Banknote,
 } from "lucide-react";
 import { apiRequest, queryClient } from "@/lib/queryClient";
+import { navWarmHandlers } from "@/lib/route-prefetch";
 import { useToast } from "@/hooks/use-toast";
 
 export function MobileHamburgerMenu() {
@@ -126,7 +127,7 @@ export function MobileHamburgerMenu() {
             const isActive = location === item.url;
             return (
               <SheetClose asChild key={item.url}>
-                <Link href={item.url}>
+                <Link href={item.url} {...navWarmHandlers(item.url, language)}>
                   <button
                     type="button"
                     className={`flex w-full items-center gap-3 rounded-md px-3 py-2.5 text-left text-sm font-normal font-description tracking-wider uppercase transition-colors ${
@@ -173,7 +174,7 @@ export function MobileHamburgerMenu() {
           ) : null}
           {user && !isAdmin ? (
             <SheetClose asChild>
-              <Link href="/play">
+              <Link href="/play" {...navWarmHandlers("/play", language)}>
                 <Button
                   variant="default"
                   className="mt-2 w-full min-h-10 h-auto justify-start gap-3 px-3 py-2.5 text-[0.9375rem] font-semibold"

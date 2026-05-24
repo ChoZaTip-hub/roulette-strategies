@@ -1,8 +1,6 @@
-/**
- * Turkish (Türkçe) — full UI strings.
- * Kept separate from i18n.tsx to limit file size; loaded via static import there.
- */
-export const translationsTr = {
+import type { TranslationKeys } from "../i18n-types";
+
+const translation: TranslationKeys = {
   nav: {
     home: "Ana sayfa",
     dashboard: "Panel",
@@ -647,3 +645,6 @@ export const translationsTr = {
     pageNotFound: "404 Sayfa bulunamadı",
   },
 };
+
+
+export default translation;

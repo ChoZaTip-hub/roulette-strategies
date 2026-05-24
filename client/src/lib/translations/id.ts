@@ -1,8 +1,6 @@
-/**
- * Indonesian (Bahasa Indonesia) — full UI strings.
- * Kept separate from i18n.tsx to limit file size; loaded via static import there.
- */
-export const translationsId = {
+import type { TranslationKeys } from "../i18n-types";
+
+const translation: TranslationKeys = {
   nav: {
     home: "Beranda",
     dashboard: "Dasbor",
@@ -646,3 +644,6 @@ export const translationsId = {
     pageNotFound: "404 Halaman tidak ditemukan",
   },
 };
+
+
+export default translation;

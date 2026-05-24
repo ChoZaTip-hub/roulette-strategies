@@ -22,6 +22,10 @@ export default defineConfig({
         manualChunks(id) {
           if (id.includes("node_modules/recharts")) return "recharts";
           if (id.includes("/pages/admin/") || id.includes("\\pages\\admin\\")) return "admin";
+          if (id.includes("/lib/translations/") || id.includes("\\lib\\translations\\")) {
+            const match = id.match(/translations[\\/](\w+)\./);
+            return match ? `locale-${match[1]}` : "locales";
+          }
         },
       },
     },

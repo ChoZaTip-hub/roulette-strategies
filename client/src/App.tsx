@@ -21,8 +21,9 @@ import { SiteLogo } from "@/components/site-logo";
 import { Link } from "wouter";
 import type { Wallet } from "@shared/schema";
 
-import Home from "@/pages/home";
+import { DeferredAnalytics } from "@/components/deferred-analytics";
 
+const Home = lazy(() => import("@/pages/home"));
 const AuthPage = lazy(() => import("@/pages/auth"));
 const Dashboard = lazy(() => import("@/pages/dashboard"));
 const StrategiesPage = lazy(() => import("@/pages/strategies"));
@@ -298,6 +299,7 @@ function App() {
           <TooltipProvider>
             <AuthProvider>
               <AppLayout />
+              <DeferredAnalytics />
               <TidioChat />
               <CookieConsent />
               <PromoPopup />

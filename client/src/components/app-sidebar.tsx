@@ -22,6 +22,7 @@ import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { SiteLogo } from "@/components/site-logo";
 import { userSidebarFootnote } from "@/lib/user-sidebar-footnote";
+import { navWarmHandlers } from "@/lib/route-prefetch";
 
 export function AppSidebar() {
   const { user, isAdmin } = useAuth();
@@ -102,7 +103,7 @@ export function AppSidebar() {
                   tooltip={{ children: t.nav.home, className: "px-2 py-1 text-xs text-muted-foreground" }}
                   className="[&>span:last-child]:font-bold [&>span:last-child]:casino-gold-text [&>svg]:text-amber-400 [&>span:last-child]:hover:casino-gold-text [&>svg]:hover:text-amber-400"
                 >
-                  <Link href="/" data-testid="link-home">
+                  <Link href="/" data-testid="link-home" {...navWarmHandlers("/", language)}>
                     <Home className="h-4 w-4" />
                     <span>{t.nav.home}</span>
                   </Link>
@@ -114,7 +115,7 @@ export function AppSidebar() {
                   isActive={location === "/tariffs"}
                   tooltip={{ children: t.nav.tariffs, className: "px-2 py-1 text-xs text-muted-foreground" }}
                 >
-                  <Link href="/tariffs" data-testid="link-tariffs">
+                  <Link href="/tariffs" data-testid="link-tariffs" {...navWarmHandlers("/tariffs", language)}>
                     <Banknote className="h-4 w-4" />
                     <span>{t.nav.tariffs}</span>
                   </Link>
@@ -159,7 +160,11 @@ export function AppSidebar() {
                       isActive={location === item.url}
                       tooltip={{ children: item.title, className: "px-2 py-1 text-xs text-muted-foreground" }}
                     >
-                      <Link href={item.url} data-testid={`link-${item.url.slice(1)}`}>
+                      <Link
+                        href={item.url}
+                        data-testid={`link-${item.url.slice(1)}`}
+                        {...navWarmHandlers(item.url, language)}
+                      >
                         <item.icon className="h-4 w-4" />
                         <span>{item.title}</span>
                       </Link>
