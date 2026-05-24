@@ -305,6 +305,14 @@ CREATE INDEX IF NOT EXISTS welcome_bonus_codes_expires_at_idx ON welcome_bonus_c
     console.error("Migration welcome bonus codes:", e);
   }
   try {
+    await pool.query(`
+ALTER TABLE game_steps
+  ADD COLUMN IF NOT EXISTS previous_recommended_numbers json;
+`);
+  } catch (e) {
+    console.error("Migration game_steps previous_recommended_numbers:", e);
+  }
+  try {
     await pool.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS referral_code varchar(10);`);
     await pool.query(`
 ALTER TABLE users

@@ -452,6 +452,8 @@ export const gameSteps = pgTable("game_steps", {
   id: serial("id").primaryKey(),
   sessionId: integer("session_id").notNull(),
   inputNumber: integer("input_number").notNull(),
+  /** Bet layout active for this spin (before input is applied). */
+  previousRecommendedNumbers: json("previous_recommended_numbers").$type<number[]>(),
   recommendedNumbers: json("recommended_numbers").$type<number[]>().notNull(),
   betSize: integer("bet_size").notNull(),
   isWin: boolean("is_win").notNull().default(false),

@@ -3711,6 +3711,7 @@ export async function registerRoutes(
       const step = await storage.addGameStep({
         sessionId: session.id,
         inputNumber,
+        previousRecommendedNumbers: previousRecommended,
         recommendedNumbers,
         betSize,
         isWin,

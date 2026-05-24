@@ -36,7 +36,7 @@ import { pickLocalizedStrategyDescription } from "@shared/strategyDescription";
 import type { StrategyDescriptionLocale } from "@shared/strategyDescription";
 import { translateStrategyDescriptionToAllLanguages } from "./strategyDescriptionTranslate";
 import type { StrategyDescriptionTranslationSaveInfo } from "@shared/strategyDescription";
-import { applyOneInputRound, initialMutableRoundState } from "./game-session-round";
+import { replaySessionStateFromSteps } from "./game-session-round";
 import type { InferInsertModel } from "drizzle-orm";
 import type {
   User,
@@ -425,7 +425,15 @@ export interface IStorage {
     | null
   >;
   updateGameSession(id: number, data: Partial<GameSession>): Promise<void>;
-  addGameStep(data: { sessionId: number; inputNumber: number; recommendedNumbers: number[]; betSize: number; isWin: boolean; balanceAfter: number }): Promise<GameStep>;
+  addGameStep(data: {
+    sessionId: number;
+    inputNumber: number;
+    previousRecommendedNumbers: number[];
+    recommendedNumbers: number[];
+    betSize: number;
+    isWin: boolean;
+    balanceAfter: number;
+  }): Promise<GameStep>;
   undoLastGameInput(userId: number): Promise<void>;
   getSessionSteps(sessionId: number): Promise<GameStep[]>;
   /** Удаляет все шаги активной сессии и сбрасывает баланс/шаг/победы к началу сессии */
@@ -2893,6 +2901,7 @@ class DatabaseStorage implements IStorage {
   async addGameStep(data: {
     sessionId: number;
     inputNumber: number;
+    previousRecommendedNumbers: number[];
     recommendedNumbers: number[];
     betSize: number;
     isWin: boolean;
@@ -2903,6 +2912,7 @@ class DatabaseStorage implements IStorage {
       .values({
         sessionId: data.sessionId,
         inputNumber: data.inputNumber,
+        previousRecommendedNumbers: data.previousRecommendedNumbers,
         recommendedNumbers: data.recommendedNumbers,
         betSize: data.betSize,
         isWin: data.isWin,
@@ -2931,11 +2941,7 @@ class DatabaseStorage implements IStorage {
     if (!version) throw new Error("Strategy version not found");
     const recCap = coerceStrategyRecommendedCount(version.recommendedCount);
 
-    let state = initialMutableRoundState(active.fifteenMode);
-    for (const st of remaining) {
-      const prevRec = normalizeRouletteRecommendedNumbers(st.recommendedNumbers, recCap);
-      state = applyOneInputRound(state, active.fifteenMode, prevRec, st.inputNumber, recCap).next;
-    }
+    const state = replaySessionStateFromSteps(remaining, active.fifteenMode, recCap);
 
     const lastWinningNumber = remaining.length > 0 ? remaining[remaining.length - 1]!.inputNumber : null;
 
@@ -2948,10 +2954,10 @@ class DatabaseStorage implements IStorage {
     };
 
     if (active.fifteenMode) {
-      patch.fifteenLadderStep = remaining.length === 0 ? 1 : state.fifteenLadderStep;
-      patch.fifteenBetMultiplier = remaining.length === 0 ? 1 : state.fifteenBetMultiplier;
-      patch.fifteenConsecutiveMisses = remaining.length === 0 ? 0 : state.fifteenConsecutiveMisses;
-      patch.fifteenAwaitingFirstWin = remaining.length === 0 ? true : state.fifteenAwaitingFirstWin;
+      patch.fifteenLadderStep = state.fifteenLadderStep;
+      patch.fifteenBetMultiplier = state.fifteenBetMultiplier;
+      patch.fifteenConsecutiveMisses = state.fifteenConsecutiveMisses;
+      patch.fifteenAwaitingFirstWin = state.fifteenAwaitingFirstWin;
     }
 
     await this.updateGameSession(active.id, patch);

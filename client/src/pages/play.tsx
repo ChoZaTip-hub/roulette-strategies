@@ -466,8 +466,14 @@ export default function PlayPage() {
     mutationFn: async () => {
       await apiRequest("POST", "/api/sessions/undo-last-step", {});
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/sessions/active"] });
+    onSuccess: async () => {
+      setShowFirework(false);
+      const activeRes = await apiRequest(
+        "GET",
+        `/api/sessions/active?locale=${encodeURIComponent(language)}`,
+      );
+      const active = (await activeRes.json()) as ActiveSession | null;
+      queryClient.setQueryData(["/api/sessions/active", language], active);
       queryClient.invalidateQueries({ queryKey: ["/api/sessions"] });
     },
     onError: (error: Error) => {

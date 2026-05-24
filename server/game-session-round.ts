@@ -1,4 +1,4 @@
-import { getBetSize } from "@shared/schema";
+import { getBetSize, normalizeRouletteRecommendedNumbers } from "@shared/schema";
 
 /** In-memory slice of session fields that advance each input round (mirrors POST /api/sessions/input). */
 export type MutableRoundState = {
@@ -102,4 +102,31 @@ export function applyOneInputRound(
     isWin,
     betSize,
   };
+}
+
+export type StepReplayInput = {
+  inputNumber: number;
+  recommendedNumbers: number[];
+  previousRecommendedNumbers?: number[] | null;
+};
+
+/** Rebuild session progression from stored steps (undo / consistency checks). */
+export function replaySessionStateFromSteps(
+  steps: StepReplayInput[],
+  fifteenMode: boolean,
+  recCap: number,
+): MutableRoundState {
+  let state = initialMutableRoundState(fifteenMode);
+  for (let i = 0; i < steps.length; i++) {
+    const st = steps[i]!;
+    const prevRaw =
+      st.previousRecommendedNumbers != null
+        ? st.previousRecommendedNumbers
+        : i === 0
+          ? []
+          : steps[i - 1]!.recommendedNumbers;
+    const prevRec = normalizeRouletteRecommendedNumbers(prevRaw, recCap);
+    state = applyOneInputRound(state, fifteenMode, prevRec, st.inputNumber, recCap).next;
+  }
+  return state;
 }
