@@ -733,14 +733,14 @@ export default function PlayPage() {
               <div className="flex items-center justify-center gap-1 sm:gap-2 mb-1">
                 <TrendingUp className="h-3 w-3 sm:h-4 sm:w-4 text-green-500" />
                 <p className="text-[10px] sm:text-xs text-muted-foreground font-medium tracking-wide uppercase">
-                  {t.play.winLimit}
+                  {t.play.recommendedChipReserve}
                 </p>
               </div>
               <p
                 className="text-lg sm:text-2xl font-display font-bold text-green-500 tabular-nums"
-                data-testid="text-win-limit"
+                data-testid="text-recommended-chip-reserve"
               >
-                {(session.winLimit ?? 0) > 0 ? session.winLimit : t.play.winLimitNone}
+                980
               </p>
             </CardContent>
           </Card>
