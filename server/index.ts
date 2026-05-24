@@ -313,6 +313,17 @@ ALTER TABLE game_steps
     console.error("Migration game_steps previous_recommended_numbers:", e);
   }
   try {
+    await pool.query(`
+CREATE INDEX IF NOT EXISTS idx_game_steps_session_id ON game_steps (session_id);
+CREATE INDEX IF NOT EXISTS idx_strategy_rules_table_last
+  ON strategy_rules (strategy_rule_table_id, last_number);
+CREATE INDEX IF NOT EXISTS idx_strategy_rules_version_last
+  ON strategy_rules (strategy_version_id, last_number);
+`);
+  } catch (e) {
+    console.error("Migration game input perf indexes:", e);
+  }
+  try {
     await pool.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS referral_code varchar(10);`);
     await pool.query(`
 ALTER TABLE users

@@ -88,11 +88,23 @@ function maskReviewAuthor(email: string | null, phone: string | null): string {
   return "User";
 }
 
+/** Active session payload returned by GET /api/sessions/active and built after input. */
+export type ActiveGameSession = Omit<GameSession, "sessionUndoCount"> & {
+  strategyName: string;
+  strategyDescription: string;
+  steps: GameStep[];
+  recommendedNumbers: number[];
+  recommendedCount?: number;
+  purchaseExpiresAt?: Date | null;
+  /** Rule table locked for this purchase (set at session start). */
+  strategyRuleTableId: number | null;
+};
+
 /** Strict `===` on lastNumber can miss rows (string/BigInt); duplicate last_number rows → pick fullest / newest. */
 function pickStrategyRuleForLastNumber(
-  rules: { id: number; lastNumber: unknown; recommendedNumbers: unknown }[],
+  rules: StrategyRule[],
   lastNumber: number,
-): (typeof rules)[number] | undefined {
+): StrategyRule | undefined {
   const t = Number(lastNumber);
   const matches = rules.filter((r) => Number(r.lastNumber) === t);
   if (matches.length === 0) return undefined;
@@ -413,17 +425,32 @@ export interface IStorage {
   getActiveSession(
     userId: number,
     descriptionLocale?: StrategyDescriptionLocale,
-  ): Promise<
-    | (Omit<GameSession, "sessionUndoCount"> & {
-        strategyName: string;
-        strategyDescription: string;
-        steps: GameStep[];
-        recommendedNumbers: number[];
-        recommendedCount?: number;
-        purchaseExpiresAt?: Date | null;
-      })
-    | null
-  >;
+  ): Promise<ActiveGameSession | null>;
+  /** Fast path for POST /api/sessions/input (indexed lookup, no full rule table scan). */
+  lookupRecommendedNumbersForInput(
+    lastNumber: number,
+    opts: {
+      strategyVersionId: number;
+      strategyRuleTableId: number | null;
+      recommendedCount?: number;
+    },
+  ): Promise<number[]>;
+  /** Build session JSON after a step without re-querying all game_steps. */
+  composeActiveSessionAfterStep(
+    prior: ActiveGameSession,
+    patch: {
+      step: GameStep;
+      recommendedNumbers: number[];
+      balanceChips: number;
+      stepIndex: number;
+      winsCount: number;
+      lastWinningNumber: number;
+      fifteenLadderStep: number;
+      fifteenBetMultiplier: number;
+      fifteenConsecutiveMisses: number;
+      fifteenAwaitingFirstWin: boolean;
+    },
+  ): ActiveGameSession;
   updateGameSession(id: number, data: Partial<GameSession>): Promise<void>;
   addGameStep(data: {
     sessionId: number;
@@ -1830,6 +1857,79 @@ class DatabaseStorage implements IStorage {
       .orderBy(asc(strategyRules.lastNumber), asc(strategyRules.id));
   }
 
+  private async findStrategyRuleForTableAndLastNumber(
+    tableId: number,
+    lastNumber: number,
+  ): Promise<StrategyRule | undefined> {
+    const rows: StrategyRule[] = await db
+      .select()
+      .from(strategyRules)
+      .where(
+        and(eq(strategyRules.strategyRuleTableId, tableId), eq(strategyRules.lastNumber, lastNumber)),
+      )
+      .orderBy(desc(strategyRules.id));
+    return pickStrategyRuleForLastNumber(rows, lastNumber);
+  }
+
+  private async findStrategyRuleForVersionAndLastNumber(
+    versionId: number,
+    lastNumber: number,
+  ): Promise<StrategyRule | undefined> {
+    const rows: StrategyRule[] = await db
+      .select()
+      .from(strategyRules)
+      .where(
+        and(eq(strategyRules.strategyVersionId, versionId), eq(strategyRules.lastNumber, lastNumber)),
+      )
+      .orderBy(desc(strategyRules.id));
+    return pickStrategyRuleForLastNumber(rows, lastNumber);
+  }
+
+  async lookupRecommendedNumbersForInput(
+    lastNumber: number,
+    opts: {
+      strategyVersionId: number;
+      strategyRuleTableId: number | null;
+      recommendedCount?: number;
+    },
+  ): Promise<number[]> {
+    const cap = coerceStrategyRecommendedCount(opts.recommendedCount);
+    if (opts.strategyRuleTableId != null) {
+      const rule = await this.findStrategyRuleForTableAndLastNumber(opts.strategyRuleTableId, lastNumber);
+      return normalizeRouletteRecommendedNumbers(rule?.recommendedNumbers ?? [], cap);
+    }
+    const rule = await this.findStrategyRuleForVersionAndLastNumber(opts.strategyVersionId, lastNumber);
+    return normalizeRouletteRecommendedNumbers(rule?.recommendedNumbers ?? [], cap);
+  }
+
+  composeActiveSessionAfterStep(prior: ActiveGameSession, patch: {
+    step: GameStep;
+    recommendedNumbers: number[];
+    balanceChips: number;
+    stepIndex: number;
+    winsCount: number;
+    lastWinningNumber: number;
+    fifteenLadderStep: number;
+    fifteenBetMultiplier: number;
+    fifteenConsecutiveMisses: number;
+    fifteenAwaitingFirstWin: boolean;
+  }): ActiveGameSession {
+    const cap = coerceStrategyRecommendedCount(prior.recommendedCount);
+    return {
+      ...prior,
+      balanceChips: patch.balanceChips,
+      stepIndex: patch.stepIndex,
+      winsCount: patch.winsCount,
+      lastWinningNumber: patch.lastWinningNumber,
+      fifteenLadderStep: patch.fifteenLadderStep,
+      fifteenBetMultiplier: patch.fifteenBetMultiplier,
+      fifteenConsecutiveMisses: patch.fifteenConsecutiveMisses,
+      fifteenAwaitingFirstWin: patch.fifteenAwaitingFirstWin,
+      steps: [...prior.steps, patch.step],
+      recommendedNumbers: normalizeRouletteRecommendedNumbers(patch.recommendedNumbers, cap),
+    };
+  }
+
   async getRandomRecommendedNumbers(versionId: number, lastNumber: number): Promise<number[]> {
     const version = await this.getStrategyVersion(versionId);
     const cap = coerceStrategyRecommendedCount(version?.recommendedCount);
@@ -2596,38 +2696,33 @@ class DatabaseStorage implements IStorage {
   ): Promise<number[]> {
     const version = await this.getStrategyVersion(strategyVersionId);
     const cap = coerceStrategyRecommendedCount(version?.recommendedCount);
-
-    const rawForLastNumber = async (): Promise<unknown> => {
-      const purchase =
-        strategyPurchaseId != null
-          ? await this.getPurchaseByIdForUser(userId, strategyPurchaseId)
-          : await this.getPurchaseByUserAndVersion(userId, strategyVersionId);
-      if (purchase && purchase.strategyVersionId !== strategyVersionId) {
-        return [];
+    let tableId: number | null = null;
+    if (strategyPurchaseId != null) {
+      const purchase = await this.getPurchaseByIdForUser(userId, strategyPurchaseId);
+      if (purchase && purchase.strategyVersionId === strategyVersionId) {
+        tableId = purchase.strategyRuleTableId ?? null;
       }
-      if (purchase?.strategyRuleTableId) {
-        const rules = await this.getStrategyRulesByTableId(purchase.strategyRuleTableId);
-        const rule = pickStrategyRuleForLastNumber(rules, lastNumber);
-        return rule?.recommendedNumbers ?? [];
-      }
+    } else {
+      const purchase = await this.getPurchaseByUserAndVersion(userId, strategyVersionId);
+      tableId = purchase?.strategyRuleTableId ?? null;
+    }
+    if (tableId == null) {
       let tables: { id: number; name: string; sortOrder: number }[] = [];
       try {
         tables = await this.getStrategyRuleTables(strategyVersionId);
       } catch {
-        // strategy_rule_tables may not exist
+        /* strategy_rule_tables may not exist */
       }
       if (tables.length > 0) {
-        const randomTable = tables[Math.floor(Math.random() * tables.length)];
-        const rules = await this.getStrategyRulesByTableId(randomTable.id);
-        const rule = pickStrategyRuleForLastNumber(rules, lastNumber);
-        return rule?.recommendedNumbers ?? [];
+        const randomTable = tables[Math.floor(Math.random() * tables.length)]!;
+        tableId = randomTable.id;
       }
-      const rules = await this.getStrategyRules(strategyVersionId);
-      const rule = pickStrategyRuleForLastNumber(rules, lastNumber);
-      return rule?.recommendedNumbers ?? [];
-    };
-
-    return normalizeRouletteRecommendedNumbers(await rawForLastNumber(), cap);
+    }
+    return this.lookupRecommendedNumbersForInput(lastNumber, {
+      strategyVersionId,
+      strategyRuleTableId: tableId,
+      recommendedCount: cap,
+    });
   }
 
   async getUserPurchases(userId: number): Promise<(StrategyPurchase & { strategyName: string })[]> {
@@ -2842,7 +2937,7 @@ class DatabaseStorage implements IStorage {
     return session;
   }
 
-  async getActiveSession(userId: number, descriptionLocale?: StrategyDescriptionLocale) {
+  async getActiveSession(userId: number, descriptionLocale?: StrategyDescriptionLocale): Promise<ActiveGameSession | null> {
     const [session] = await db
       .select()
       .from(gameSessions)
@@ -2891,6 +2986,7 @@ class DatabaseStorage implements IStorage {
       recommendedNumbers,
       recommendedCount: cap,
       purchaseExpiresAt,
+      strategyRuleTableId: purchase?.strategyRuleTableId ?? null,
     };
   }
 

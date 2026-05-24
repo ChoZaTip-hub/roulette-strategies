@@ -3673,8 +3673,7 @@ export async function registerRoutes(
         return res.status(400).json({ message: "No active session" });
       }
 
-      const version = await storage.getStrategyVersion(session.strategyVersionId);
-      const recCap = coerceStrategyRecommendedCount(version?.recommendedCount);
+      const recCap = coerceStrategyRecommendedCount(session.recommendedCount);
       const maxBetStep = getMaxBetStepForRecommendedCount(recCap);
 
       const previousRecommended = session.recommendedNumbers;
@@ -3702,12 +3701,11 @@ export async function registerRoutes(
       const newFifteenMisses = nextRound.fifteenConsecutiveMisses;
       const newFifteenAwaiting = nextRound.fifteenAwaitingFirstWin;
 
-      const recommendedNumbers = await storage.getRecommendedNumbersForPurchase(
-        req.user!.id,
-        session.strategyVersionId,
-        inputNumber,
-        session.strategyPurchaseId,
-      );
+      const recommendedNumbers = await storage.lookupRecommendedNumbersForInput(inputNumber, {
+        strategyVersionId: session.strategyVersionId,
+        strategyRuleTableId: session.strategyRuleTableId,
+        recommendedCount: recCap,
+      });
 
       const step = await storage.addGameStep({
         sessionId: session.id,
@@ -3781,7 +3779,18 @@ export async function registerRoutes(
 
       const freshSession = sessionEnded
         ? null
-        : await storage.getActiveSession(req.user!.id, locale);
+        : storage.composeActiveSessionAfterStep(session, {
+            step,
+            recommendedNumbers,
+            balanceChips: newBalance,
+            stepIndex: newStepIndex,
+            winsCount: newWinsCount,
+            lastWinningNumber: inputNumber,
+            fifteenLadderStep: newFifteenLadder,
+            fifteenBetMultiplier: newFifteenMult,
+            fifteenConsecutiveMisses: newFifteenMisses,
+            fifteenAwaitingFirstWin: newFifteenAwaiting,
+          });
 
       res.json({
         step,
