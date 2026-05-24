@@ -2378,14 +2378,38 @@ class DatabaseStorage implements IStorage {
       if (st && Number.isFinite(st.h)) cooldownHours = Math.min(8760, Math.max(0, Math.floor(Number(st.h))));
     }
     const expiresAt = new Date(Date.now() + cooldownHours * 60 * 60 * 1000);
-    const [purchase] = await db
-      .insert(strategyPurchases)
-      .values({ userId, strategyVersionId, priceUnits, expiresAt })
-      .returning();
 
-    await this.updateWalletBalance(userId, -priceUnits);
-    // Table is selected randomly when the user starts a session, not at purchase time.
-    return purchase;
+    return db.transaction(async (tx) => {
+      const [wallet] = await tx.select().from(wallets).where(eq(wallets.userId, userId)).limit(1);
+      const balance = wallet?.balanceUnits ?? 0;
+      if (balance < priceUnits) {
+        throw new Error("Insufficient balance");
+      }
+
+      const [purchase] = await tx
+        .insert(strategyPurchases)
+        .values({ userId, strategyVersionId, priceUnits, expiresAt })
+        .returning();
+      if (!purchase) throw new Error("Failed to create purchase");
+
+      await tx
+        .update(wallets)
+        .set({ balanceUnits: balance - priceUnits })
+        .where(eq(wallets.userId, userId));
+
+      if (priceUnits > 0) {
+        await tx.insert(unitTopups).values({
+          userId,
+          unitsAmount: -priceUnits,
+          status: "CONFIRMED",
+          paymentMethod: "STRATEGY",
+          confirmedAt: new Date(),
+          note: `Strategy purchase #${purchase.id}`,
+        });
+      }
+
+      return purchase;
+    });
   }
 
   // A purchase is valid until it's consumed by a completed run.

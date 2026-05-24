@@ -21,7 +21,7 @@ export type CardPaymentMethodOption = {
   id: string;
   label: string;
   provider: "freeflow" | "doku" | "esmartlink";
-  currency: "RUB" | "IDR";
+  currency: string;
   paymentMethod?: string;
 };
 
@@ -229,11 +229,18 @@ export default function PaymentCheckoutPage() {
 
   const rubMultiplier = cardMethodsData?.rubMultiplier;
   const cardParityText =
-    selectedCardMethod?.currency === "RUB" && rubMultiplier != null
-      ? t.billing.unitRubParity.replace("{multiplier}", String(rubMultiplier))
-      : selectedCardMethod?.currency === "IDR"
-        ? t.billing.unitIdrParity
-        : null;
+    selectedCardMethod?.provider === "doku"
+      ? t.billing.unitIdrParity
+      : selectedCardMethod?.currency === "RUB" && rubMultiplier != null
+        ? t.billing.unitRubParity.replace("{multiplier}", String(rubMultiplier))
+        : selectedCardMethod?.currency === "IDR"
+          ? t.billing.unitIdrParity
+          : null;
+
+  const cardMethodLabel = (m: CardPaymentMethodOption) =>
+    m.provider === "doku" ? pc.bankCreditCard : m.label;
+  const cardMethodCurrency = (m: CardPaymentMethodOption) =>
+    m.provider === "doku" ? pc.bankCreditCardCurrencies : m.currency;
 
   return (
     <div className="max-w-lg mx-auto px-3 sm:px-4 py-4 sm:py-8">
@@ -325,9 +332,11 @@ export default function PaymentCheckoutPage() {
                         className="flex items-start gap-2.5 rounded-md border border-border/60 bg-muted/20 px-3 py-2.5 cursor-pointer min-h-[2.75rem]"
                       >
                         <RadioGroupItem value={m.id} id={`card-${m.id}`} className="mt-0.5 shrink-0" />
-                        <span className="text-sm leading-snug flex-1 min-w-0 break-words">{m.label}</span>
+                        <span className="text-sm leading-snug flex-1 min-w-0 break-words">
+                          {cardMethodLabel(m)}
+                        </span>
                         <span className="text-[10px] text-muted-foreground uppercase shrink-0 pt-0.5">
-                          {m.currency}
+                          {cardMethodCurrency(m)}
                         </span>
                       </label>
                     ))}

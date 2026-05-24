@@ -50,7 +50,8 @@ type CardPaymentMethodOption = {
   id: string;
   label: string;
   provider: "freeflow" | "doku" | "esmartlink";
-  currency: "RUB" | "IDR";
+  /** Shown in checkout UI (e.g. RUB, IDR, USD/EUR/IDR). */
+  currency: string;
   paymentMethod?: string;
 };
 
@@ -729,6 +730,15 @@ export async function registerRoutes(
   };
   const listAvailableCardPaymentMethods = async (): Promise<CardPaymentMethodOption[]> => {
     const methods: CardPaymentMethodOption[] = [];
+    const legacy = resolveCardPaymentProvider();
+    if (legacy === "doku") {
+      methods.push({
+        id: "legacy:doku",
+        label: "Bank/Credit card",
+        provider: "doku",
+        currency: "USD/EUR/IDR",
+      });
+    }
     const freeflow = getFreeflowConfig();
     if (freeflow) {
       const paymentMethods = await resolveFreeflowPaymentMethods(freeflow);
@@ -742,15 +752,7 @@ export async function registerRoutes(
         });
       }
     }
-    const legacy = resolveCardPaymentProvider();
-    if (legacy === "doku") {
-      methods.push({
-        id: "legacy:doku",
-        label: "DOKU",
-        provider: "doku",
-        currency: "IDR",
-      });
-    } else if (legacy === "esmartlink") {
+    if (legacy === "esmartlink") {
       methods.push({
         id: "legacy:esmartlink",
         label: "Pakar",

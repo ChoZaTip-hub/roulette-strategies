@@ -420,6 +420,17 @@ ALTER TABLE site_reviews
   } catch (e) {
     console.error("Migration site_reviews:", e);
   }
+  try {
+    await pool.query(`
+DO $$ BEGIN
+  ALTER TYPE topup_payment_method ADD VALUE 'STRATEGY';
+EXCEPTION
+  WHEN duplicate_object THEN null;
+END $$;
+`);
+  } catch (e) {
+    console.error("Migration topup_payment_method STRATEGY:", e);
+  }
 
   // Open Graph / X card images: skip Helmet entirely. Stacking XFO, nosniff, HSTS, etc. on PNG bytes
   // breaks link previews in Safari/X even with CORP; crawlers still get a valid file.

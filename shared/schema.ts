@@ -259,7 +259,12 @@ export const wallets = pgTable("wallets", {
 export type Wallet = typeof wallets.$inferSelect;
 
 export const topupStatusEnum = pgEnum("topup_status", ["PENDING", "CONFIRMED", "EXPIRED"]);
-export const topupPaymentMethodEnum = pgEnum("topup_payment_method", ["CARD", "CRYPTO", "ADMIN"]);
+export const topupPaymentMethodEnum = pgEnum("topup_payment_method", [
+  "CARD",
+  "CRYPTO",
+  "ADMIN",
+  "STRATEGY",
+]);
 
 export const unitTopups = pgTable("unit_topups", {
   id: serial("id").primaryKey(),

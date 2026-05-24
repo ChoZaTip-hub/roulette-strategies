@@ -11,6 +11,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Label } from "@/components/ui/label";
 import { History, Plus, Coins, Wallet } from "lucide-react";
 import type { Wallet as WalletType, UnitTopup } from "@shared/schema";
+import { topupHistoryMethodLabel } from "@/lib/topup-history-label";
 
 type BillingMinUnits = {
   minUnitsPurchaseCard: number;
@@ -197,7 +198,7 @@ export default function TopupPage() {
                     </div>
                     <div className="flex items-center gap-1.5 sm:gap-2 shrink-0 flex-wrap justify-end">
                       <Badge variant="outline" className="text-[10px] sm:text-xs">
-                        {tp.paymentMethod === "CRYPTO" ? t.topup.methodCrypto : tp.paymentMethod === "ADMIN" ? t.topup.methodAdmin : t.topup.methodCard}
+                        {topupHistoryMethodLabel(tp, t)}
                       </Badge>
                       <Badge
                         variant={tp.status === "CONFIRMED" ? "default" : "secondary"}

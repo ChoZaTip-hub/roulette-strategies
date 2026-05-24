@@ -218,6 +218,8 @@ export type TranslationKeys = {
     methodCard: string;
     methodCrypto: string;
     methodAdmin: string;
+    methodAdminDeduction: string;
+    methodStrategyPurchase: string;
     amountToAdd: string;
     /** Placeholders: {card}, {crypto} */
     minimumByPayment: string;
@@ -262,6 +264,10 @@ export type TranslationKeys = {
     cardStubOk: string;
     /** Sub-choice when bank card is selected */
     chooseCardProvider: string;
+    /** DOKU / international card checkout option label */
+    bankCreditCard: string;
+    /** Currencies shown next to DOKU card option */
+    bankCreditCardCurrencies: string;
     freeflowPayTitle: string;
     freeflowPaySubtitle: string;
     freeflowAmount: string;
