@@ -3662,12 +3662,13 @@ export async function registerRoutes(
 
   app.post("/api/sessions/input", requireAuth, async (req, res, next) => {
     try {
-      const { inputNumber } = req.body;
+      const { inputNumber, locale: localeRaw } = req.body ?? {};
+      const locale = parseStrategyDescriptionLocaleQuery(localeRaw ?? req.query.locale);
       if (inputNumber === undefined || inputNumber < 0 || inputNumber > 36) {
         return res.status(400).json({ message: "Invalid number (0-36)" });
       }
 
-      const session = await storage.getActiveSession(req.user!.id);
+      const session = await storage.getActiveSession(req.user!.id, locale);
       if (!session) {
         return res.status(400).json({ message: "No active session" });
       }
@@ -3778,6 +3779,10 @@ export async function registerRoutes(
         ? Math.max(1, newFifteenLadder) * Math.max(1, newFifteenMult)
         : getBetSize(newStepIndex + 1, recCap);
 
+      const freshSession = sessionEnded
+        ? null
+        : await storage.getActiveSession(req.user!.id, locale);
+
       res.json({
         step,
         isWin,
@@ -3787,6 +3792,7 @@ export async function registerRoutes(
         endedByChipCap,
         recommendedNumbers,
         betSize: nextBetSize,
+        session: freshSession,
       });
     } catch (err) { next(err); }
   });

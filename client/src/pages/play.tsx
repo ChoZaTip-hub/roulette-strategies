@@ -58,6 +58,10 @@ import {
 import { playChipsSound } from "@/lib/sounds";
 import type { GameSession, GameStep, StrategyPurchase, StrategyVersion } from "@shared/schema";
 import { pickLocalizedStrategyDescription } from "@shared/strategyDescription";
+import {
+  applySessionInputToCache,
+  type SessionInputResponse,
+} from "@/lib/session-input-cache";
 
 type PurchasedStrategy = StrategyPurchase & {
   strategyName: string;
@@ -423,23 +427,23 @@ export default function PlayPage() {
 
   const inputMutation = useMutation({
     mutationFn: async (inputNumber: number) => {
-      const res = await apiRequest("POST", "/api/sessions/input", { inputNumber });
-      return res.json();
+      const res = await apiRequest("POST", "/api/sessions/input", {
+        inputNumber,
+        locale: language,
+      });
+      return res.json() as Promise<SessionInputResponse>;
     },
-    onSuccess: (data: {
-      isWin?: boolean;
-      sessionEnded?: boolean;
-      status?: string;
-      endedByChipCap?: boolean;
-    }) => {
+    onSuccess: (data) => {
       if (data.isWin) {
         playChipsSound();
         setShowFirework(true);
         setTimeout(() => setShowFirework(false), 2200);
       }
-      queryClient.invalidateQueries({ queryKey: ["/api/sessions/active"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/sessions"] });
+      if (!applySessionInputToCache(queryClient, language, data)) {
+        queryClient.invalidateQueries({ queryKey: ["/api/sessions/active", language] });
+      }
       if (data.sessionEnded) {
+        queryClient.invalidateQueries({ queryKey: ["/api/sessions"] });
         // Purchase becomes invalid when the session ends (WON/LOST),
         // so refresh "owned" lists across the app.
         queryClient.invalidateQueries({ queryKey: ["/api/purchases/playable"] });

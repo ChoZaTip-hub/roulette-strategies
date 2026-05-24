@@ -26,6 +26,10 @@ import type { GameSession, GameStep, StrategyPurchase, StrategyVersion } from "@
 import { playChipsSound } from "@/lib/sounds";
 import type { Wallet } from "@shared/schema";
 import { userSidebarFootnote } from "@/lib/user-sidebar-footnote";
+import {
+  applySessionInputToCache,
+  type SessionInputResponse,
+} from "@/lib/session-input-cache";
 import { LanguageSwitcher } from "@/components/language-switcher";
 
 const TG_WEBAPP_SCRIPT = "https://telegram.org/js/telegram-web-app.js";
@@ -194,18 +198,19 @@ export default function TelegramMiniAppPage() {
 
   const inputMutation = useMutation({
     mutationFn: async (inputNumber: number) => {
-      const res = await apiRequest("POST", "/api/sessions/input", { inputNumber });
-      return res.json() as Promise<{
-        isWin?: boolean;
-        sessionEnded?: boolean;
-        status?: string;
-        endedByChipCap?: boolean;
-      }>;
+      const res = await apiRequest("POST", "/api/sessions/input", {
+        inputNumber,
+        locale: language,
+      });
+      return res.json() as Promise<SessionInputResponse>;
     },
     onSuccess: (data) => {
       if (data.isWin) playChipsSound();
-      queryClient.invalidateQueries({ queryKey: ["/api/sessions/active"] });
+      if (!applySessionInputToCache(queryClient, language, data)) {
+        queryClient.invalidateQueries({ queryKey: ["/api/sessions/active", language] });
+      }
       if (data.sessionEnded) {
+        queryClient.invalidateQueries({ queryKey: ["/api/sessions"] });
         queryClient.invalidateQueries({ queryKey: ["/api/purchases/playable"] });
         if (data.status === "WON" && data.endedByChipCap) {
           toast({ title: t.play.congratsWinLimit });
