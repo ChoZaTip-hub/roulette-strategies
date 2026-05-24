@@ -3781,7 +3781,11 @@ export async function registerRoutes(
       let freshSession: Awaited<ReturnType<typeof storage.getActiveSession>> = null;
       if (!sessionEnded) {
         const steps = await storage.getSessionSteps(session.id);
-        const prior = storage.toActiveGameSessionFromInput(ctx, steps);
+        // Steps from DB already include the step we just inserted; prior must not duplicate it.
+        const prior = storage.toActiveGameSessionFromInput(
+          ctx,
+          steps.length > 0 ? steps.slice(0, -1) : [],
+        );
         freshSession = storage.composeActiveSessionAfterStep(prior, {
           step,
           recommendedNumbers,

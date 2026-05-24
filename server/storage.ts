@@ -1942,7 +1942,10 @@ class DatabaseStorage implements IStorage {
       fifteenBetMultiplier: patch.fifteenBetMultiplier,
       fifteenConsecutiveMisses: patch.fifteenConsecutiveMisses,
       fifteenAwaitingFirstWin: patch.fifteenAwaitingFirstWin,
-      steps: [...prior.steps, patch.step],
+      steps:
+        prior.steps.at(-1)?.id === patch.step.id
+          ? prior.steps
+          : [...prior.steps, patch.step],
       recommendedNumbers: normalizeRouletteRecommendedNumbers(patch.recommendedNumbers, cap),
     };
   }
