@@ -332,7 +332,11 @@ export default function PaymentCheckoutPage() {
                         className="flex items-start gap-2.5 rounded-md border border-border/60 bg-muted/20 px-3 py-2.5 cursor-pointer min-h-[2.75rem]"
                       >
                         <RadioGroupItem value={m.id} id={`card-${m.id}`} className="mt-0.5 shrink-0" />
-                        <span className="text-sm leading-snug flex-1 min-w-0 break-words">
+                        <span
+                          className={`text-sm leading-snug flex-1 min-w-0 ${
+                            m.provider === "doku" ? "whitespace-pre-line" : "break-words"
+                          }`}
+                        >
                           {cardMethodLabel(m)}
                         </span>
                         <span className="text-[10px] text-muted-foreground uppercase shrink-0 pt-0.5">

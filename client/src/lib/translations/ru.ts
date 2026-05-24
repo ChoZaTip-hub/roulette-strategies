@@ -235,7 +235,7 @@ const translation: TranslationKeys = {
     cardStubDescription: "В данный момент в разработке.",
     cardStubOk: "Понятно",
     chooseCardProvider: "Способ оплаты картой",
-    bankCreditCard: "Банковской картой",
+    bankCreditCard: "Банковской\nкартой",
     bankCreditCardCurrencies: "USD/EUR/IDR",
     freeflowPayTitle: "Оплата",
     freeflowPaySubtitle: "Переведите указанную сумму по реквизитам ниже",
