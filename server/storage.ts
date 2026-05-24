@@ -88,6 +88,17 @@ function maskReviewAuthor(email: string | null, phone: string | null): string {
   return "User";
 }
 
+/** Minimal state loaded for POST /api/sessions/input (no full step history). */
+export type GameInputContext = {
+  session: Omit<GameSession, "sessionUndoCount">;
+  strategyName: string;
+  strategyDescription: string;
+  recommendedCount: number;
+  strategyRuleTableId: number | null;
+  purchaseExpiresAt: Date | null;
+  recommendedNumbers: number[];
+};
+
 /** Active session payload returned by GET /api/sessions/active and built after input. */
 export type ActiveGameSession = Omit<GameSession, "sessionUndoCount"> & {
   strategyName: string;
@@ -426,6 +437,12 @@ export interface IStorage {
     userId: number,
     descriptionLocale?: StrategyDescriptionLocale,
   ): Promise<ActiveGameSession | null>;
+  /** Light load for input: session + last step only (not full history). */
+  getGameInputContext(
+    userId: number,
+    descriptionLocale?: StrategyDescriptionLocale,
+  ): Promise<GameInputContext | null>;
+  toActiveGameSessionFromInput(ctx: GameInputContext, steps: GameStep[]): ActiveGameSession;
   /** Fast path for POST /api/sessions/input (indexed lookup, no full rule table scan). */
   lookupRecommendedNumbersForInput(
     lastNumber: number,
@@ -2935,6 +2952,79 @@ class DatabaseStorage implements IStorage {
       })
       .returning();
     return session;
+  }
+
+  toActiveGameSessionFromInput(ctx: GameInputContext, steps: GameStep[]): ActiveGameSession {
+    return {
+      ...ctx.session,
+      strategyName: ctx.strategyName,
+      strategyDescription: ctx.strategyDescription,
+      steps,
+      recommendedNumbers: ctx.recommendedNumbers,
+      recommendedCount: ctx.recommendedCount,
+      purchaseExpiresAt: ctx.purchaseExpiresAt,
+      strategyRuleTableId: ctx.strategyRuleTableId,
+    };
+  }
+
+  async getGameInputContext(
+    userId: number,
+    descriptionLocale?: StrategyDescriptionLocale,
+  ): Promise<GameInputContext | null> {
+    const [session] = await db
+      .select()
+      .from(gameSessions)
+      .where(and(eq(gameSessions.userId, userId), eq(gameSessions.status, "ACTIVE")))
+      .orderBy(desc(gameSessions.startedAt))
+      .limit(1);
+
+    if (!session) return null;
+
+    const { sessionUndoCount: _omit, ...sessionBase } = session;
+
+    const versionPromise = this.getStrategyVersion(sessionBase.strategyVersionId);
+    const lastStepPromise = db
+      .select()
+      .from(gameSteps)
+      .where(eq(gameSteps.sessionId, sessionBase.id))
+      .orderBy(desc(gameSteps.id))
+      .limit(1);
+    const purchasePromise =
+      sessionBase.strategyPurchaseId != null
+        ? this.getPurchaseByIdForUser(userId, sessionBase.strategyPurchaseId)
+        : this.getPurchaseByUserAndVersion(userId, sessionBase.strategyVersionId);
+
+    const [version, lastStepRows, purchase] = await Promise.all([
+      versionPromise,
+      lastStepPromise,
+      purchasePromise,
+    ]);
+
+    const cap = coerceStrategyRecommendedCount(version?.recommendedCount);
+    const strategyRuleTableId = purchase?.strategyRuleTableId ?? null;
+    const purchaseExpiresAt = purchase ? this.getPurchaseExpiryDate(purchase) : null;
+
+    let recommendedNumbers: number[] = [];
+    const lastStep = lastStepRows[0];
+    if (lastStep) {
+      recommendedNumbers = normalizeRouletteRecommendedNumbers(lastStep.recommendedNumbers, cap);
+    } else if (sessionBase.lastWinningNumber != null) {
+      recommendedNumbers = await this.lookupRecommendedNumbersForInput(sessionBase.lastWinningNumber, {
+        strategyVersionId: sessionBase.strategyVersionId,
+        strategyRuleTableId,
+        recommendedCount: cap,
+      });
+    }
+
+    return {
+      session: sessionBase,
+      strategyName: version?.nameSnapshot ?? "Unknown",
+      strategyDescription: pickLocalizedStrategyDescription(version, descriptionLocale),
+      recommendedCount: cap,
+      strategyRuleTableId,
+      purchaseExpiresAt,
+      recommendedNumbers,
+    };
   }
 
   async getActiveSession(userId: number, descriptionLocale?: StrategyDescriptionLocale): Promise<ActiveGameSession | null> {

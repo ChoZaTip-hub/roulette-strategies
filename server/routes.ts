@@ -3668,15 +3668,16 @@ export async function registerRoutes(
         return res.status(400).json({ message: "Invalid number (0-36)" });
       }
 
-      const session = await storage.getActiveSession(req.user!.id, locale);
-      if (!session) {
+      const ctx = await storage.getGameInputContext(req.user!.id, locale);
+      if (!ctx) {
         return res.status(400).json({ message: "No active session" });
       }
 
-      const recCap = coerceStrategyRecommendedCount(session.recommendedCount);
+      const session = ctx.session;
+      const recCap = ctx.recommendedCount;
       const maxBetStep = getMaxBetStepForRecommendedCount(recCap);
 
-      const previousRecommended = session.recommendedNumbers;
+      const previousRecommended = ctx.recommendedNumbers;
       const stateIn: MutableRoundState = {
         balanceChips: session.balanceChips,
         stepIndex: session.stepIndex,
@@ -3703,7 +3704,7 @@ export async function registerRoutes(
 
       const recommendedNumbers = await storage.lookupRecommendedNumbersForInput(inputNumber, {
         strategyVersionId: session.strategyVersionId,
-        strategyRuleTableId: session.strategyRuleTableId,
+        strategyRuleTableId: ctx.strategyRuleTableId,
         recommendedCount: recCap,
       });
 
@@ -3777,20 +3778,23 @@ export async function registerRoutes(
         ? Math.max(1, newFifteenLadder) * Math.max(1, newFifteenMult)
         : getBetSize(newStepIndex + 1, recCap);
 
-      const freshSession = sessionEnded
-        ? null
-        : storage.composeActiveSessionAfterStep(session, {
-            step,
-            recommendedNumbers,
-            balanceChips: newBalance,
-            stepIndex: newStepIndex,
-            winsCount: newWinsCount,
-            lastWinningNumber: inputNumber,
-            fifteenLadderStep: newFifteenLadder,
-            fifteenBetMultiplier: newFifteenMult,
-            fifteenConsecutiveMisses: newFifteenMisses,
-            fifteenAwaitingFirstWin: newFifteenAwaiting,
-          });
+      let freshSession: Awaited<ReturnType<typeof storage.getActiveSession>> = null;
+      if (!sessionEnded) {
+        const steps = await storage.getSessionSteps(session.id);
+        const prior = storage.toActiveGameSessionFromInput(ctx, steps);
+        freshSession = storage.composeActiveSessionAfterStep(prior, {
+          step,
+          recommendedNumbers,
+          balanceChips: newBalance,
+          stepIndex: newStepIndex,
+          winsCount: newWinsCount,
+          lastWinningNumber: inputNumber,
+          fifteenLadderStep: newFifteenLadder,
+          fifteenBetMultiplier: newFifteenMult,
+          fifteenConsecutiveMisses: newFifteenMisses,
+          fifteenAwaitingFirstWin: newFifteenAwaiting,
+        });
+      }
 
       res.json({
         step,
