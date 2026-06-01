@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "wouter";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
@@ -186,18 +186,42 @@ export default function StrategiesPage() {
   const goPlayButtonClassName =
     "gap-0.5 shrink-0 font-semibold !min-h-7 h-7 py-0.5 px-2.5 text-[11px] sm:text-xs [&_svg]:size-3";
 
-  const goPlayButtonDesktop = (
-    <Link href="/play">
-      <Button size="sm" className={goPlayButtonClassName} data-testid="button-strategies-go-play">
-        {t.strategies.goToPlay}
-        <ChevronRight className="shrink-0" />
-      </Button>
-    </Link>
-  );
+  const goPlayDesktopRef = useRef<HTMLSpanElement>(null);
+  const goPlayMobileRef = useRef<HTMLSpanElement>(null);
+  const [showFloatingGoPlay, setShowFloatingGoPlay] = useState(false);
 
-  const goPlayButtonMobile = (
+  useEffect(() => {
+    const scrollRoot = document.querySelector("main.app-scroll");
+    if (!scrollRoot) return;
+
+    const mq = window.matchMedia("(min-width: 1024px)");
+    let observer: IntersectionObserver | null = null;
+
+    const observe = () => {
+      observer?.disconnect();
+      const target = mq.matches ? goPlayDesktopRef.current : goPlayMobileRef.current;
+      if (!target) {
+        setShowFloatingGoPlay(false);
+        return;
+      }
+      observer = new IntersectionObserver(
+        ([entry]) => setShowFloatingGoPlay(!entry.isIntersecting),
+        { root: scrollRoot, threshold: 0 },
+      );
+      observer.observe(target);
+    };
+
+    observe();
+    mq.addEventListener("change", observe);
+    return () => {
+      mq.removeEventListener("change", observe);
+      observer?.disconnect();
+    };
+  }, [isLoading]);
+
+  const renderGoPlayButton = (testId: string) => (
     <Link href="/play">
-      <Button size="sm" className={goPlayButtonClassName} data-testid="button-strategies-go-play-mobile">
+      <Button size="sm" className={goPlayButtonClassName} data-testid={testId}>
         {t.strategies.goToPlay}
         <ChevronRight className="shrink-0" />
       </Button>
@@ -257,7 +281,9 @@ export default function StrategiesPage() {
           <p className="text-sm text-muted-foreground">{t.strategies.subtitle}</p>
         </div>
         <div className="hidden lg:flex flex-wrap items-center gap-2 lg:gap-3 justify-end">
-          <div className="order-first">{goPlayButtonDesktop}</div>
+          <span ref={goPlayDesktopRef} className="order-first inline-flex">
+            {renderGoPlayButton("button-strategies-go-play")}
+          </span>
           {renderUnitsBadge()}
           {selected.size > 0 ? purchaseButton : null}
         </div>
@@ -265,7 +291,9 @@ export default function StrategiesPage() {
 
       <div className="flex justify-between items-center gap-2 mb-4 lg:hidden">
         {renderUnitsBadge()}
-        {goPlayButtonMobile}
+        <span ref={goPlayMobileRef} className="inline-flex">
+          {renderGoPlayButton("button-strategies-go-play-mobile")}
+        </span>
       </div>
 
       {isLoading ? (
@@ -523,6 +551,14 @@ export default function StrategiesPage() {
           </CardContent>
         </Card>
       )}
+
+      {showFloatingGoPlay ? (
+        <div className="fixed z-40 top-14 right-3 sm:right-4 lg:top-[3.25rem] lg:right-6 pointer-events-none">
+          <div className="pointer-events-auto">
+            {renderGoPlayButton("button-strategies-go-play-floating")}
+          </div>
+        </div>
+      ) : null}
 
       {showMobilePurchaseBar ? (
         <div
