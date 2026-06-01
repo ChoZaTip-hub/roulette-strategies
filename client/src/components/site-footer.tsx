@@ -16,42 +16,77 @@ function scrollToTopAfterFooterNav() {
   setTimeout(run, 80);
 }
 
-const FOOTER_TEXT: Record<string, { main: string; ageNote: string }> = {
+const FOOTER_TEXT: Record<string, { mainLines: string[]; ageNote: string }> = {
   en: {
-    main: "This is not a game or financial product and not a call to gamble or visit casinos. Recommendations are informational only.",
+    mainLines: [
+      "This is not a game or financial product.",
+      "It is not a call to gamble or visit casinos.",
+      "Recommendations are informational only.",
+    ],
     ageNote: "Only 18+ and must be conscious.",
   },
   ru: {
-    main: "Это не игра и не финансовый продукт, и не является призывом к ставкам или посещению казино. Рекомендации носят исключительно информационный характер.",
+    mainLines: [
+      "Это не игра и не финансовый продукт.",
+      "Это не призыв к ставкам или посещению казино.",
+      "Рекомендации носят исключительно информационный характер.",
+    ],
     ageNote: "Только 18+ и должно быть осознанным.",
   },
   es: {
-    main: "Esto no es un juego ni un producto financiero y no es un llamado a apostar ni a visitar casinos. Las recomendaciones son solo informativas.",
+    mainLines: [
+      "Esto no es un juego ni un producto financiero.",
+      "No es una invitación a apostar ni a visitar casinos.",
+      "Las recomendaciones son solo informativas.",
+    ],
     ageNote: "Solo 18+ y debe ser consciente.",
   },
   fr: {
-    main: "Ce n’est ni un jeu ni un produit financier et ne constitue pas un appel à parier ou à visiter des casinos. Les recommandations sont purement informatives.",
+    mainLines: [
+      "Ce n’est ni un jeu ni un produit financier.",
+      "Ce n’est pas un appel à parier ou à visiter des casinos.",
+      "Les recommandations sont purement informatives.",
+    ],
     ageNote: "18+ uniquement et usage conscient.",
   },
   de: {
-    main: "Dies ist weder ein Spiel noch ein Finanzprodukt und keine Aufforderung zum Spielen oder zum Besuch von Casinos. Die Empfehlungen dienen ausschließlich Informationszwecken.",
+    mainLines: [
+      "Dies ist weder ein Spiel noch ein Finanzprodukt.",
+      "Es ist keine Aufforderung zum Spielen oder zum Besuch von Casinos.",
+      "Die Empfehlungen dienen ausschließlich Informationszwecken.",
+    ],
     ageNote: "Nur 18+ und bewusst nutzen.",
   },
   pt: {
-    main: "Isto não é um jogo nem um produto financeiro e não é um convite para apostar ou visitar casinos. As recomendações são apenas informativas.",
+    mainLines: [
+      "Isto não é um jogo nem um produto financeiro.",
+      "Não é um convite para apostar ou visitar casinos.",
+      "As recomendações são apenas informativas.",
+    ],
     ageNote: "Apenas 18+ e de forma consciente.",
   },
   zh: {
-    main: "本平台不是游戏或金融产品，也不是鼓励赌博或前往赌场。所有建议仅供参考。",
+    mainLines: [
+      "本平台不是游戏或金融产品。",
+      "也不是鼓励赌博或前往赌场。",
+      "所有建议仅供参考。",
+    ],
     ageNote: "仅限18+，请理性对待。",
   },
   id: {
-    main: "Ini bukan permainan atau produk keuangan dan bukan ajakan untuk berjudi atau mengunjungi kasino. Rekomendasi hanya bersifat informasi.",
+    mainLines: [
+      "Ini bukan permainan atau produk keuangan.",
+      "Bukan ajakan untuk berjudi atau mengunjungi kasino.",
+      "Rekomendasi hanya bersifat informasi.",
+    ],
     ageNote: "Hanya 18+ dan harus disadari.",
   },
   tr: {
-    main:
-      "Bu bir oyun veya finansal ürün değildir; kumar oynamaya veya kumarhane ziyaretine çağrı niteliği taşımaz. Öneriler yalnızca bilgilendiricidir.",
+    mainLines: [
+      "Bu bir oyun veya finansal ürün değildir.",
+      "Kumar oynamaya veya kumarhane ziyaretine çağrı niteliği taşımaz.",
+      "Öneriler yalnızca bilgilendiricidir.",
+    ],
     ageNote: "Yalnızca 18+ ve bilinçli kullanım.",
   },
 };
@@ -161,9 +196,14 @@ export function SiteFooter() {
           </div>
           <p className="text-center sm:text-right w-full sm:flex-1 sm:min-w-0 max-w-[min(100%,42rem)] sm:max-w-none">
             <span className="block space-y-1.5 text-left sm:ml-auto sm:max-w-2xl sm:text-right">
-              <span className="block text-[10px] sm:text-[11px] md:text-xs font-description text-amber-500/60 tracking-normal leading-tight">
-                {footerCopy.main}
-              </span>
+              {footerCopy.mainLines.map((line) => (
+                <span
+                  key={line}
+                  className="block text-[10px] sm:text-[11px] md:text-xs font-description text-amber-500/60 tracking-normal leading-snug"
+                >
+                  {line}
+                </span>
+              ))}
               <span className="block text-[11px] sm:text-xs md:text-sm font-description text-amber-500/60 tracking-normal leading-snug">
                 {footerCopy.ageNote}
               </span>
