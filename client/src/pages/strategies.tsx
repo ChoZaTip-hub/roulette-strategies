@@ -191,11 +191,21 @@ export default function StrategiesPage() {
   const [showFloatingGoPlay, setShowFloatingGoPlay] = useState(false);
 
   useEffect(() => {
-    const scrollRoot = document.querySelector("main.app-scroll");
-    if (!scrollRoot) return;
-
     const mq = window.matchMedia("(min-width: 1024px)");
     let observer: IntersectionObserver | null = null;
+
+    const getScrollRoot = (): Element | null => {
+      const main = document.querySelector("main.app-scroll");
+      if (!(main instanceof HTMLElement)) return null;
+      const { overflowY } = window.getComputedStyle(main);
+      return overflowY === "auto" || overflowY === "scroll" || overflowY === "overlay" ? main : null;
+    };
+
+    /** On window scroll the sticky header still covers the anchor — shrink the visible band. */
+    const getRootMargin = (root: Element | null) =>
+      root
+        ? "0px"
+        : "calc(-1 * (env(safe-area-inset-top, 0px) + 4.75rem)) 0px 0px 0px";
 
     const observe = () => {
       observer?.disconnect();
@@ -204,17 +214,20 @@ export default function StrategiesPage() {
         setShowFloatingGoPlay(false);
         return;
       }
+      const root = getScrollRoot();
       observer = new IntersectionObserver(
         ([entry]) => setShowFloatingGoPlay(!entry.isIntersecting),
-        { root: scrollRoot, threshold: 0 },
+        { root, threshold: 0, rootMargin: getRootMargin(root) },
       );
       observer.observe(target);
     };
 
     observe();
     mq.addEventListener("change", observe);
+    window.addEventListener("resize", observe);
     return () => {
       mq.removeEventListener("change", observe);
+      window.removeEventListener("resize", observe);
       observer?.disconnect();
     };
   }, [isLoading]);
@@ -553,8 +566,14 @@ export default function StrategiesPage() {
       )}
 
       {showFloatingGoPlay ? (
-        <div className="fixed z-40 top-[4.75rem] right-3 sm:right-4 lg:top-[4.25rem] lg:right-6 pointer-events-none">
-          <div className="pointer-events-auto">
+        <div
+          className={cn(
+            "fixed z-40 pointer-events-none",
+            "top-[calc(env(safe-area-inset-top,0px)+4.75rem)] right-3 sm:right-4",
+            "lg:top-[4.25rem] lg:right-6",
+          )}
+        >
+          <div className="pointer-events-auto max-lg:shadow-md max-lg:shadow-black/25 max-lg:rounded-md">
             {renderGoPlayButton("button-strategies-go-play-floating")}
           </div>
         </div>
