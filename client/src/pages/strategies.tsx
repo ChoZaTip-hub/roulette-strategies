@@ -193,33 +193,100 @@ export default function StrategiesPage() {
   useEffect(() => {
     const mq = window.matchMedia("(min-width: 1024px)");
     let observer: IntersectionObserver | null = null;
+    let raf = 0;
+    let scrollEl: Element | null = null;
 
-    const getScrollRoot = (): Element | null => {
+    const getScrollRoot = (): HTMLElement | null => {
       const main = document.querySelector("main.app-scroll");
       if (!(main instanceof HTMLElement)) return null;
       const { overflowY } = window.getComputedStyle(main);
       return overflowY === "auto" || overflowY === "scroll" || overflowY === "overlay" ? main : null;
     };
 
-    /** On window scroll the sticky header still covers the anchor — shrink the visible band. */
-    const getRootMargin = (root: Element | null) =>
-      root
-        ? "0px"
-        : "calc(-1 * (env(safe-area-inset-top, 0px) + 4.75rem)) 0px 0px 0px";
+    const getMobileHeaderInset = () => {
+      const header = document.querySelector("[data-testid=mobile-header]");
+      return header instanceof HTMLElement ? header.getBoundingClientRect().height : 72;
+    };
 
-    const observe = () => {
-      observer?.disconnect();
+    const updateFromRect = () => {
       const target = mq.matches ? goPlayDesktopRef.current : goPlayMobileRef.current;
       if (!target) {
         setShowFloatingGoPlay(false);
         return;
       }
+      const rect = target.getBoundingClientRect();
+      if (!mq.matches) {
+        setShowFloatingGoPlay(rect.bottom < getMobileHeaderInset() + 4);
+        return;
+      }
       const root = getScrollRoot();
-      observer = new IntersectionObserver(
-        ([entry]) => setShowFloatingGoPlay(!entry.isIntersecting),
-        { root, threshold: 0, rootMargin: getRootMargin(root) },
-      );
-      observer.observe(target);
+      if (root) {
+        const rootRect = root.getBoundingClientRect();
+        setShowFloatingGoPlay(rect.bottom < rootRect.top + 4 || rect.top > rootRect.bottom);
+      } else {
+        setShowFloatingGoPlay(rect.bottom < 0);
+      }
+    };
+
+    const scheduleUpdate = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(updateFromRect);
+    };
+
+    const teardownScroll = () => {
+      window.removeEventListener("scroll", scheduleUpdate);
+      scrollEl?.removeEventListener("scroll", scheduleUpdate);
+      scrollEl = null;
+      cancelAnimationFrame(raf);
+    };
+
+    const setupScroll = () => {
+      teardownScroll();
+      scheduleUpdate();
+      window.addEventListener("scroll", scheduleUpdate, { passive: true });
+      const root = getScrollRoot();
+      if (root) {
+        root.addEventListener("scroll", scheduleUpdate, { passive: true });
+        scrollEl = root;
+      }
+    };
+
+    const teardownObserver = () => {
+      observer?.disconnect();
+      observer = null;
+    };
+
+    const observe = () => {
+      teardownObserver();
+      teardownScroll();
+
+      const target = mq.matches ? goPlayDesktopRef.current : goPlayMobileRef.current;
+      if (!target) {
+        setShowFloatingGoPlay(false);
+        return;
+      }
+
+      // Mobile: avoid IntersectionObserver (Safari quirks / disabled flag / env in rootMargin).
+      if (!mq.matches) {
+        setupScroll();
+        return;
+      }
+
+      const root = getScrollRoot();
+      if (root && typeof IntersectionObserver === "function") {
+        try {
+          observer = new IntersectionObserver(
+            ([entry]) => setShowFloatingGoPlay(!entry.isIntersecting),
+            { root, threshold: 0 },
+          );
+          observer.observe(target);
+          return;
+        } catch {
+          /* fall through to scroll listeners */
+        }
+      }
+
+      setupScroll();
     };
 
     observe();
@@ -228,7 +295,8 @@ export default function StrategiesPage() {
     return () => {
       mq.removeEventListener("change", observe);
       window.removeEventListener("resize", observe);
-      observer?.disconnect();
+      teardownObserver();
+      teardownScroll();
     };
   }, [isLoading]);
 

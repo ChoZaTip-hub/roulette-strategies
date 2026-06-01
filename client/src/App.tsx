@@ -22,11 +22,12 @@ import { Link } from "wouter";
 import type { Wallet } from "@shared/schema";
 
 import { DeferredAnalytics } from "@/components/deferred-analytics";
+import { lazyWithReload } from "@/lib/lazy-with-reload";
 
 const Home = lazy(() => import("@/pages/home"));
 const AuthPage = lazy(() => import("@/pages/auth"));
 const Dashboard = lazy(() => import("@/pages/dashboard"));
-const StrategiesPage = lazy(() => import("@/pages/strategies"));
+const StrategiesPage = lazy(lazyWithReload(() => import("@/pages/strategies")));
 const PlayPage = lazy(() => import("@/pages/play"));
 const TopupPage = lazy(() => import("@/pages/topup"));
 const PaymentCheckoutPage = lazy(() => import("@/pages/payment-checkout"));
