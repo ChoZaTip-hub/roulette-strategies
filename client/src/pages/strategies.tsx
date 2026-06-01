@@ -553,7 +553,7 @@ export default function StrategiesPage() {
       )}
 
       {showFloatingGoPlay ? (
-        <div className="fixed z-40 top-14 right-3 sm:right-4 lg:top-[3.25rem] lg:right-6 pointer-events-none">
+        <div className="fixed z-40 top-[4.75rem] right-3 sm:right-4 lg:top-[4.25rem] lg:right-6 pointer-events-none">
           <div className="pointer-events-auto">
             {renderGoPlayButton("button-strategies-go-play-floating")}
           </div>
