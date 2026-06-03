@@ -5,8 +5,12 @@ import bcrypt from "bcryptjs";
 import crypto from "crypto";
 import rateLimit from "express-rate-limit";
 import { storage, type IStorage } from "./storage";
-import sgMail from "@sendgrid/mail";
 import { parsePhoneNumberFromString } from "libphonenumber-js";
+import {
+  configureSendGridClient,
+  logAndWrapSendGridError,
+  sgMail,
+} from "./sendgrid-mail";
 import {
   sendCustomOtpSms,
   isSmsNotConfiguredError,
@@ -1623,20 +1627,7 @@ export async function registerRoutes(
   const contactFieldSchema = z.enum(["email", "phone"]);
 
   const sendOtpEmail = async (toEmail: string, code: string, purpose: "password_reset" | "email_change"): Promise<void> => {
-    const apiKey = process.env.SENDGRID_API_KEY?.trim();
-    const fromEmail = process.env.SENDGRID_FROM_EMAIL?.trim();
-    if (!apiKey || !fromEmail) {
-      throw new Error("SendGrid is not configured: set SENDGRID_API_KEY and SENDGRID_FROM_EMAIL");
-    }
-
-    sgMail.setApiKey(apiKey);
-
-    // Only needed for EU data resident / EU-pinned subusers.
-    if (String(process.env.SENDGRID_DATA_RESIDENCY ?? "").trim().toLowerCase() === "eu") {
-      // Types in @sendgrid/mail may not expose setDataResidency depending on version.
-      // At runtime this is still available for the EU data residency flow.
-      (sgMail as any).setDataResidency?.("eu");
-    }
+    const { fromEmail } = configureSendGridClient();
 
     const appOrigin = resolvePublicAppOrigin() ?? "";
     const subject = purpose === "password_reset" ? "Your password reset code" : "Your verification code";
@@ -1669,17 +1660,10 @@ export async function registerRoutes(
         to: toEmail,
         from: fromEmail,
         purpose,
-        messageId: (result as any)?.messageId,
+        messageId: (result as { messageId?: string })?.messageId,
       });
-    } catch (err: any) {
-      // SendGrid errors often have response body with details; log it for Render troubleshooting.
-      const details =
-        err?.response?.body ??
-        err?.response ??
-        err?.message ??
-        String(err);
-      console.error("[sendgrid] otp email failed", { to: toEmail, from: fromEmail, purpose, details });
-      throw err;
+    } catch (err: unknown) {
+      throw logAndWrapSendGridError(err, { to: toEmail, from: fromEmail, purpose });
     }
   };
 
@@ -1690,17 +1674,8 @@ export async function registerRoutes(
     message: string;
     source?: "contact_page" | "support_chat";
   }): Promise<void> => {
-    const apiKey = process.env.SENDGRID_API_KEY?.trim();
-    const fromEmail = process.env.SENDGRID_FROM_EMAIL?.trim();
+    const { fromEmail } = configureSendGridClient();
     const toEmail = process.env.CONTACT_FORM_TO_EMAIL?.trim() || SITE_CONTACT_EMAIL;
-    if (!apiKey || !fromEmail) {
-      throw new Error("SendGrid is not configured: set SENDGRID_API_KEY and SENDGRID_FROM_EMAIL");
-    }
-
-    sgMail.setApiKey(apiKey);
-    if (String(process.env.SENDGRID_DATA_RESIDENCY ?? "").trim().toLowerCase() === "eu") {
-      (sgMail as any).setDataResidency?.("eu");
-    }
 
     const esc = (s: string) =>
       s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -1740,12 +1715,10 @@ export async function registerRoutes(
         to: toEmail,
         from: fromEmail,
         replyTo: email,
-        messageId: (result as any)?.messageId,
+        messageId: (result as { messageId?: string })?.messageId,
       });
-    } catch (err: any) {
-      const details = err?.response?.body ?? err?.response ?? err?.message ?? String(err);
-      console.error("[sendgrid] contact form failed", { to: toEmail, from: fromEmail, details });
-      throw err;
+    } catch (err: unknown) {
+      throw logAndWrapSendGridError(err, { to: toEmail, from: fromEmail, purpose: "contact_form" });
     }
   };
 

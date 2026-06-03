@@ -82,6 +82,9 @@ const start = async () => {
     process.env.NODE_ENV || "(unset)",
   );
 
+  const { logSendGridBootStatus } = await import("./sendgrid-mail");
+  logSendGridBootStatus();
+
   const { pool } = await import("./db");
   try {
     await pool.query('ALTER TABLE users ADD COLUMN IF NOT EXISTS blocked_until TIMESTAMP');
