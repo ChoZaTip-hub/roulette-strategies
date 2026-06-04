@@ -108,6 +108,9 @@ export function TelegramStrategiesTab({ onPurchased }: Props) {
 
   const showPurchaseBar = selected.size > 0;
 
+  /** Cormorant (font-classic on Button) uses oldstyle figures — match site purchase button. */
+  const purchaseButtonClassName = "[font-variant-numeric:lining-nums_tabular-nums]";
+
   return (
     <div className={cn("space-y-3", showPurchaseBar ? "pb-20" : "")}>
       <div className="flex items-start justify-between gap-2">
@@ -118,7 +121,7 @@ export function TelegramStrategiesTab({ onPurchased }: Props) {
           </h2>
           <p className="text-xs text-muted-foreground mt-0.5">{t.strategies.subtitle}</p>
         </div>
-        <Badge variant="secondary" className="text-xs shrink-0 tabular-nums">
+        <Badge variant="secondary" className="text-xs shrink-0 [font-variant-numeric:lining-nums_tabular-nums]">
           <Coins className="h-3 w-3 mr-1 text-amber-500" />
           {wallet?.balanceUnits ?? 0} {unitsWord(wallet?.balanceUnits ?? 0, t.topup.units)}
         </Badge>
@@ -177,7 +180,7 @@ export function TelegramStrategiesTab({ onPurchased }: Props) {
                   <div className="grid grid-cols-2 gap-x-2 gap-y-1 text-xs">
                     <p>
                       <span className="text-muted-foreground">{t.strategies.price}: </span>
-                      <span className="font-medium casino-gold-text tabular-nums">
+                      <span className="font-medium casino-gold-text [font-variant-numeric:lining-nums_tabular-nums]">
                         {v.priceUnitsSnapshot} {unitsWord(v.priceUnitsSnapshot, t.topup.units)}
                       </span>
                     </p>
@@ -206,7 +209,7 @@ export function TelegramStrategiesTab({ onPurchased }: Props) {
           <div className="max-w-lg mx-auto pointer-events-auto">
             <Button
               type="button"
-              className="w-full shadow-lg shadow-black/30"
+              className={cn("w-full shadow-lg shadow-black/30", purchaseButtonClassName)}
               disabled={purchaseMutation.isPending}
               onClick={() => purchaseMutation.mutate(Array.from(selected))}
               data-testid="button-tg-purchase"

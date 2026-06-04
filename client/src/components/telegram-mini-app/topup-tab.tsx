@@ -141,7 +141,7 @@ export function TelegramTopupTab({ origin, openExternal }: Props) {
                 type="button"
                 variant="outline"
                 size="sm"
-                className="h-7 px-2.5 text-xs font-description font-semibold"
+                className="h-7 px-2.5 text-xs normal-case font-description font-semibold tracking-normal [font-variant-numeric:lining-nums_tabular-nums]"
                 onClick={() => setAmount(String(v))}
                 data-testid={`button-tg-preset-${v}`}
               >
