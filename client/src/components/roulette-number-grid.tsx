@@ -1,5 +1,25 @@
 import { useI18n, chipsWordRu } from "@/lib/i18n";
-import { fifteenModeCellHighlight } from "@shared/schema";
+import { fifteenModeCellHighlight, getNumberColor } from "@shared/schema";
+
+export function RouletteNumber({ num, size = "md" }: { num: number; size?: "sm" | "md" | "lg" }) {
+  const color = getNumberColor(num);
+  const sizeClasses = {
+    sm: "h-6 w-6 text-xs",
+    md: "h-8 w-8 text-sm",
+    lg: "h-10 w-10 text-base",
+  };
+
+  return (
+    <div
+      className={`${sizeClasses[size]} rounded-full flex items-center justify-center font-bold text-white shrink-0 relative ${
+        color === "red" ? "bg-red-700" : color === "black" ? "bg-gray-900 dark:bg-gray-800" : "bg-green-700"
+      }`}
+      data-testid={`roulette-number-${num}`}
+    >
+      {num}
+    </div>
+  );
+}
 
 function BetChip({ amount, size = "sm" }: { amount: number; size?: "xs" | "sm" }) {
   const { t, language } = useI18n();

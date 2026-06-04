@@ -78,6 +78,10 @@ const translation: TranslationKeys = {
     telegramAuthFailed: "Masuk gagal",
     telegramSignIn: "Masuk dengan Telegram",
     telegramLoginPopupHint: "Jendela Telegram yang aman akan terbuka untuk masuk.",
+    telegramAuthOnSiteTitle: "Masuk dengan Telegram",
+    telegramAuthOnSiteBody:
+      "Untuk masuk dengan Telegram, buka situs web kami dan gunakan «Masuk dengan Telegram» di halaman login.",
+    telegramAuthOnSiteButton: "Buka halaman masuk",
   },
   home: {
     premiumPlatform: "Penganalisis roulette premium",

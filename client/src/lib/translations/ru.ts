@@ -80,6 +80,10 @@ const translation: TranslationKeys = {
     telegramAuthFailed: "Не удалось войти",
     telegramSignIn: "Войти через Telegram",
     telegramLoginPopupHint: "Откроется окно Telegram для входа.",
+    telegramAuthOnSiteTitle: "Вход через Telegram",
+    telegramAuthOnSiteBody:
+      "Для авторизации через Telegram перейдите на сайт и нажмите «Войти через Telegram» на странице входа.",
+    telegramAuthOnSiteButton: "Перейти к авторизации",
   },
   home: {
     premiumPlatform: "Премиум анализатор рулетки",

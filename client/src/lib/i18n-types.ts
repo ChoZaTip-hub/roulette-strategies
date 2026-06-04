@@ -99,6 +99,10 @@ export type TranslationKeys = {
     telegramSignIn: string;
     /** Shown when legal is accepted: OIDC opens a Telegram popup */
     telegramLoginPopupHint: string;
+    /** Mini app / bot: sign-in happens on the website */
+    telegramAuthOnSiteTitle: string;
+    telegramAuthOnSiteBody: string;
+    telegramAuthOnSiteButton: string;
   };
   home: {
     premiumPlatform: string;

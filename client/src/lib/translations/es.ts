@@ -80,6 +80,10 @@ const translation: TranslationKeys = {
     telegramAuthFailed: "Error al iniciar sesión",
     telegramSignIn: "Entrar con Telegram",
     telegramLoginPopupHint: "Se abrirá una ventana segura de Telegram para iniciar sesión.",
+    telegramAuthOnSiteTitle: "Entrar con Telegram",
+    telegramAuthOnSiteBody:
+      "Para iniciar sesión con Telegram, abre el sitio web y usa «Entrar con Telegram» en la página de acceso.",
+    telegramAuthOnSiteButton: "Ir a iniciar sesión",
   },
   home: {
     premiumPlatform: "Analizador premium de ruleta",

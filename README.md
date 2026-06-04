@@ -95,6 +95,19 @@ New users get `telegram_user_id` stored; password login is disabled until they s
 
 **Your steps:** create a bot → copy the token → in [@BotFather](https://t.me/botfather) open **Bot Settings → Web Login**, add **Allowed URLs** for every origin **and path** users use for `/auth` (the Telegram script sets `redirect_uri` to `origin` + `pathname`, e.g. `https://your-domain.com/auth`). Put `TELEGRAM_BOT_TOKEN` in the server environment and redeploy. Without the token, the Telegram block is hidden on the auth page.
 
+**Bot `/start` (chat):** `POST /api/telegram/webhook` handles the **Start** button for users who are not yet linked in the database (`telegram_user_id`). They receive a short message (RU/EN by Telegram language) and an inline button to `{PUBLIC_APP_URL}/auth`. Registered users get a welcome line and a **web_app** button to `/mini-app`. Register the webhook once (replace domain and optional secret):
+
+```bash
+curl -X POST "https://api.telegram.org/bot<TELEGRAM_BOT_TOKEN>/setWebhook" \
+  -H "Content-Type: application/json" \
+  -d '{"url":"https://your-domain.com/api/telegram/webhook","secret_token":"<TELEGRAM_WEBHOOK_SECRET>","allowed_updates":["message"]}'
+```
+
+| Variable | Purpose |
+|----------|---------|
+| `PUBLIC_APP_URL` or `APP_PUBLIC_URL` | Public site origin for auth / mini-app links in bot replies (same as payments). |
+| `TELEGRAM_WEBHOOK_SECRET` | Optional. If set, Telegram must send this value in `X-Telegram-Bot-Api-Secret-Token` (use the same string in `setWebhook`). |
+
 ### Google & Apple Sign-In
 
 Hosted checkout-style OAuth on `/auth` (same session cookies as email login). Buttons show only when configured.

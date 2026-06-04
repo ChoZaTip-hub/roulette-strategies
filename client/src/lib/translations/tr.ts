@@ -78,6 +78,10 @@ const translation: TranslationKeys = {
     telegramAuthFailed: "Giriş başarısız",
     telegramSignIn: "Telegram ile giriş yap",
     telegramLoginPopupHint: "Giriş için güvenli bir Telegram penceresi açılacak.",
+    telegramAuthOnSiteTitle: "Telegram ile giriş",
+    telegramAuthOnSiteBody:
+      "Telegram ile giriş yapmak için web sitemizi açın ve giriş sayfasında «Telegram ile giriş yap» düğmesini kullanın.",
+    telegramAuthOnSiteButton: "Giriş sayfasına git",
   },
   home: {
     premiumPlatform: "Premium rulet analiz platformu",

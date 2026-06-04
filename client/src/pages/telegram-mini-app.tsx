@@ -13,7 +13,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { Loader2, Coins, PlayCircle, StopCircle, LogOut, TrendingUp, Undo2 } from "lucide-react";
+import { Loader2, Coins, PlayCircle, StopCircle, LogOut, TrendingUp, Undo2, RotateCcw, Wallet as WalletIcon, Target } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import {
   coerceStrategyRecommendedCount,
@@ -31,7 +31,12 @@ import {
   type SessionInputResponse,
 } from "@/lib/session-input-cache";
 import { LanguageSwitcher } from "@/components/language-switcher";
-import { RouletteNumberGrid } from "@/components/roulette-number-grid";
+import { RouletteNumber, RouletteNumberGrid } from "@/components/roulette-number-grid";
+import { TelegramTopupTab } from "@/components/telegram-mini-app/topup-tab";
+import { TelegramStrategiesTab } from "@/components/telegram-mini-app/strategies-tab";
+import { cn } from "@/lib/utils";
+
+type TgTab = "play" | "strategies" | "topup";
 
 const TG_WEBAPP_SCRIPT = "https://telegram.org/js/telegram-web-app.js";
 
@@ -88,6 +93,7 @@ export default function TelegramMiniAppPage() {
   const { user, refetch: refetchAuth, isAuthenticated, isLoading: authLoading } = useAuth();
   const [sdkReady, setSdkReady] = useState(false);
   const [legalAccepted, setLegalAccepted] = useState(false);
+  const [tab, setTab] = useState<TgTab>("play");
 
   useEffect(() => {
     if (document.querySelector(`script[src="${TG_WEBAPP_SCRIPT}"]`)) {
@@ -260,6 +266,26 @@ export default function TelegramMiniAppPage() {
     },
   });
 
+  const clearHistoryMutation = useMutation({
+    mutationFn: async () => {
+      const res = await apiRequest("POST", "/api/sessions/clear-history", {});
+      return res.json();
+    },
+    onSuccess: async () => {
+      const activeRes = await apiRequest(
+        "GET",
+        `/api/sessions/active?locale=${encodeURIComponent(language)}`,
+      );
+      const active = (await activeRes.json()) as ActiveSession | null;
+      queryClient.setQueryData(["/api/sessions/active", language], active);
+      queryClient.invalidateQueries({ queryKey: ["/api/sessions"] });
+      toast({ title: t.play.roundHistoryCleared });
+    },
+    onError: (e: Error) => {
+      toast({ title: t.play.error, description: e.message, variant: "destructive" });
+    },
+  });
+
   const maxBetStep = useMemo(() => {
     if (!activeSession) return 28;
     const cap = coerceStrategyRecommendedCount(activeSession.recommendedCount ?? 5);
@@ -288,6 +314,8 @@ export default function TelegramMiniAppPage() {
     return activeSession.steps[activeSession.steps.length - 1]?.inputNumber ?? null;
   }, [activeSession]);
 
+  const fifteenActive = Boolean(activeSession?.fifteenMode);
+
   const rouletteOutside = useMemo(
     () => ({
       first12: t.play.rouletteFirst12,
@@ -303,6 +331,13 @@ export default function TelegramMiniAppPage() {
 
   const origin = typeof window !== "undefined" ? window.location.origin : "";
 
+  const hasTelegramInitData = useMemo(() => {
+    if (!sdkReady) return false;
+    const initData = (window as unknown as { Telegram?: { WebApp?: { initData?: string } } }).Telegram
+      ?.WebApp?.initData;
+    return Boolean(initData?.trim());
+  }, [sdkReady]);
+
   if (!sdkReady || authLoading) {
     return (
       <div className="flex min-h-dvh flex-col items-center justify-center gap-3 p-6 bg-background">
@@ -313,6 +348,27 @@ export default function TelegramMiniAppPage() {
   }
 
   if (!isAuthenticated) {
+    const authOnSiteUrl = `${origin}/auth`;
+
+    if (!hasTelegramInitData) {
+      return (
+        <div className="flex min-h-dvh flex-col gap-4 p-4 pt-8 bg-background">
+          <h1 className="text-lg font-semibold text-center font-display">SpinStrategy</h1>
+          <Card>
+            <CardHeader className="pb-2">
+              <CardTitle className="text-base">{t.auth.telegramAuthOnSiteTitle}</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <p className="text-sm text-muted-foreground leading-snug">{t.auth.telegramAuthOnSiteBody}</p>
+              <Button type="button" className="w-full" onClick={() => openExternal(authOnSiteUrl)}>
+                {t.auth.telegramAuthOnSiteButton}
+              </Button>
+            </CardContent>
+          </Card>
+        </div>
+      );
+    }
+
     return (
       <div className="flex min-h-dvh flex-col gap-4 p-4 pt-8 bg-background">
         <h1 className="text-lg font-semibold text-center font-display">SpinStrategy</h1>
@@ -367,29 +423,78 @@ export default function TelegramMiniAppPage() {
               {loginMutation.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
               {t.auth.telegramSignIn}
             </Button>
+            <Button type="button" variant="outline" className="w-full" onClick={() => openExternal(authOnSiteUrl)}>
+              {t.auth.telegramAuthOnSiteButton}
+            </Button>
           </CardContent>
         </Card>
       </div>
     );
   }
 
+  const bottomNav = (
+    <nav
+      className="fixed inset-x-0 bottom-0 z-30 border-t border-border/50 bg-background/95 backdrop-blur-md pb-[max(0.35rem,env(safe-area-inset-bottom,0px))] pt-1"
+      aria-label="Main"
+    >
+      <div className="grid grid-cols-3 max-w-lg mx-auto">
+        {(
+          [
+            { id: "play" as const, label: t.nav.play, icon: PlayCircle },
+            { id: "strategies" as const, label: t.nav.strategies, icon: Target },
+            { id: "topup" as const, label: t.nav.topUp, icon: WalletIcon },
+          ] as const
+        ).map(({ id, label, icon: Icon }) => {
+          const active = tab === id;
+          return (
+            <button
+              key={id}
+              type="button"
+              onClick={() => setTab(id)}
+              className={cn(
+                "flex flex-col items-center justify-center gap-0.5 py-2 px-1 text-[10px] font-medium transition-colors",
+                active ? "text-amber-400" : "text-muted-foreground hover:text-foreground",
+              )}
+              data-testid={`tab-tg-${id}`}
+            >
+              <Icon className={cn("h-5 w-5", active && "text-amber-500")} aria-hidden />
+              <span className="truncate max-w-full">{label}</span>
+            </button>
+          );
+        })}
+      </div>
+    </nav>
+  );
+
   return (
-    <div className="min-h-dvh bg-background pb-8 pt-[max(0.5rem,env(safe-area-inset-top,0px))]">
+    <div className="min-h-dvh bg-background pt-[max(0.5rem,env(safe-area-inset-top,0px))] pb-[calc(4.5rem+env(safe-area-inset-bottom,0px))]">
       <header className="sticky top-0 z-10 flex items-center justify-between gap-2 border-b border-border/50 bg-background/95 px-3 py-2 backdrop-blur-md">
         <span className="min-w-0 truncate font-display text-sm font-bold tracking-wide">SpinStrategy</span>
         <div className="flex shrink-0 items-center gap-1">
           <LanguageSwitcher />
           {wallet != null && (
-            <div className="flex items-center gap-1.5 rounded-md border border-amber-500/20 bg-amber-500/10 px-2 py-1">
+            <button
+              type="button"
+              onClick={() => setTab("topup")}
+              className="flex items-center gap-1.5 rounded-md border border-amber-500/20 bg-amber-500/10 px-2 py-1 hover:bg-amber-500/15 transition-colors"
+              data-testid="button-tg-wallet"
+            >
               <Coins className="h-3.5 w-3.5 text-amber-500" />
               <span className="text-xs font-semibold text-amber-400 tabular-nums">{wallet.balanceUnits}</span>
-            </div>
+            </button>
           )}
         </div>
       </header>
 
       <div className="p-3 space-y-4">
-        {activeSession ? (
+        {tab === "strategies" ? (
+          <TelegramStrategiesTab onPurchased={() => setTab("play")} />
+        ) : null}
+
+        {tab === "topup" ? <TelegramTopupTab origin={origin} openExternal={openExternal} /> : null}
+
+        {tab === "play" && activeSession ? (
+          <>
           <Card>
             <CardHeader className="pb-2">
               <CardTitle className="text-base leading-tight">{activeSession.strategyName}</CardTitle>
@@ -467,7 +572,7 @@ export default function TelegramMiniAppPage() {
                   lastInputNumber={lastInputNumber}
                   highlightedText={t.play.highlightedRecommended}
                   rouletteOutside={rouletteOutside}
-                  fifteenMode={Boolean(activeSession.fifteenMode)}
+                  fifteenMode={fifteenActive}
                   fifteenAnchorIndex={activeSession.fifteenAnchorIndex ?? 0}
                 />
               </div>
@@ -483,7 +588,76 @@ export default function TelegramMiniAppPage() {
               </Button>
             </CardContent>
           </Card>
-        ) : (
+
+          {activeSession.steps.length > 0 && (
+            <Card>
+              <CardHeader className="px-3 pb-2">
+                <CardTitle className="text-sm font-display tracking-wide flex items-center gap-2 flex-wrap">
+                  <button
+                    type="button"
+                    className="inline-flex items-center justify-center rounded-md p-1 -m-1 text-muted-foreground hover:text-amber-500 hover:bg-amber-500/10 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-40"
+                    onClick={() => clearHistoryMutation.mutate()}
+                    disabled={clearHistoryMutation.isPending}
+                    aria-label={t.play.clearRoundHistory}
+                    title={t.play.clearRoundHistory}
+                    data-testid="button-clear-round-history-tg"
+                  >
+                    {clearHistoryMutation.isPending ? (
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                    ) : (
+                      <RotateCcw className="h-4 w-4" />
+                    )}
+                  </button>
+                  <span className="flex items-center gap-2 min-w-0">
+                    {t.play.roundHistory}
+                    <Badge variant="secondary" className="h-5 text-[10px] px-2 tabular-nums">
+                      {activeSession.steps.length}
+                    </Badge>
+                  </span>
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="px-3 pb-3 pt-0">
+                <div className="space-y-1 max-h-56 overflow-y-auto">
+                  {[...activeSession.steps].reverse().map((step, idx) => (
+                    <div
+                      key={step.id}
+                      className={`flex items-center justify-between gap-2 p-2 rounded-md ${step.isWin ? "bg-green-500/10" : "bg-muted/50"}`}
+                      data-testid={`history-step-tg-${step.id}`}
+                    >
+                      <div className="flex items-center gap-2 min-w-0">
+                        <span className="text-[10px] text-muted-foreground w-4 text-right shrink-0 tabular-nums">
+                          #{activeSession.steps.length - idx}
+                        </span>
+                        <RouletteNumber num={step.inputNumber} size="sm" />
+                        <span className="text-xs text-muted-foreground truncate">
+                          {fifteenActive && (step.recommendedNumbers as number[]).length === 15
+                            ? `${step.betSize}×15`
+                            : `${step.betSize}x${(step.recommendedNumbers as number[]).length}`}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        {step.isWin ? (
+                          <Badge className="bg-green-700 text-white text-[10px]">{t.play.win}</Badge>
+                        ) : (
+                          <Badge variant="secondary" className="text-[10px]">
+                            {t.play.miss}
+                          </Badge>
+                        )}
+                        <span
+                          className={`text-xs font-mono font-bold min-w-10 text-right tabular-nums ${step.balanceAfter >= 0 ? "text-green-500" : "text-red-500"}`}
+                        >
+                          {step.balanceAfter >= 0 ? "+" : ""}
+                          {step.balanceAfter}
+                        </span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+          )}
+          </>
+        ) : tab === "play" ? (
           <Card>
             <CardHeader className="pb-2">
               <CardTitle className="text-base">{t.play.subtitle}</CardTitle>
@@ -492,9 +666,12 @@ export default function TelegramMiniAppPage() {
               {playableLoading ? (
                 <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
               ) : !playable?.length ? (
-                <div className="text-center py-4 space-y-1">
+                <div className="text-center py-4 space-y-2">
                   <p className="text-sm font-medium">{t.play.noStrategiesAvailable}</p>
                   <p className="text-xs text-muted-foreground">{t.play.purchaseFirst}</p>
+                  <Button type="button" size="sm" variant="outline" onClick={() => setTab("strategies")}>
+                    {t.nav.strategies}
+                  </Button>
                 </div>
               ) : (
                 playable.map((p) => {
@@ -547,7 +724,7 @@ export default function TelegramMiniAppPage() {
               )}
             </CardContent>
           </Card>
-        )}
+        ) : null}
 
         {isAuthenticated && user ? (
           <div className="flex items-center justify-between gap-2 rounded-lg border border-border/50 bg-card/40 px-3 py-2">
@@ -566,26 +743,8 @@ export default function TelegramMiniAppPage() {
             </Button>
           </div>
         ) : null}
-        <p className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 px-3 text-center text-base font-display font-bold tracking-wide">
-          <button
-            type="button"
-            className="casino-gold-text underline decoration-amber-500/45 underline-offset-[5px] hover:opacity-90 active:opacity-80 py-1"
-            onClick={() => openExternal(`${origin}/payment`)}
-          >
-            {t.topup.title}
-          </button>
-          <span className="text-amber-500/35 select-none" aria-hidden>
-            ·
-          </span>
-          <button
-            type="button"
-            className="casino-gold-text underline decoration-amber-500/45 underline-offset-[5px] hover:opacity-90 active:opacity-80 py-1"
-            onClick={() => openExternal(`${origin}/`)}
-          >
-            {t.nav.home}
-          </button>
-        </p>
       </div>
+      {bottomNav}
     </div>
   );
 }

@@ -17,6 +17,7 @@ import {
   isSmsCustomBodyNotSupportedError,
 } from "./sms/otpSms";
 import { runSupportChat, type SupportChatMessage } from "./supportChat";
+import { handleTelegramBotWebhook } from "./telegram-bot";
 import {
   createDokuCheckoutSession,
   formatDokuCheckoutError,
@@ -981,6 +982,22 @@ export async function registerRoutes(
     }
     return telegramBotUsernameCache;
   };
+
+  app.post("/api/telegram/webhook", async (req, res) => {
+    const secret = process.env.TELEGRAM_WEBHOOK_SECRET?.trim();
+    if (secret) {
+      const header = req.get("X-Telegram-Bot-Api-Secret-Token");
+      if (header !== secret) {
+        return res.sendStatus(403);
+      }
+    }
+    try {
+      await handleTelegramBotWebhook(req.body, storage);
+    } catch (e) {
+      console.error("[telegram-bot] webhook handler error:", e);
+    }
+    return res.sendStatus(200);
+  });
 
   async function performTelegramLogin(
     req: Request,
