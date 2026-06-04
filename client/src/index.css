@@ -575,6 +575,12 @@
   animation: none !important;
 }
 
+/* Telegram mini app: thin static gold outline on recommended cells */
+.roulette-table-compact .roulette-cell-recommended::after {
+  animation: none !important;
+  box-shadow: inset 0 0 0 1px hsl(45 85% 52% / 0.95);
+}
+
 @utility bet-chip {
   .roulette-cell-recommended & {
     position: relative;

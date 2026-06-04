@@ -31,6 +31,7 @@ import {
   type SessionInputResponse,
 } from "@/lib/session-input-cache";
 import { LanguageSwitcher } from "@/components/language-switcher";
+import { RouletteNumberGrid } from "@/components/roulette-number-grid";
 
 const TG_WEBAPP_SCRIPT = "https://telegram.org/js/telegram-web-app.js";
 
@@ -48,6 +49,8 @@ type ActiveSession = GameSession & {
   recommendedNumbers: number[];
   recommendedCount?: number;
   strategyPurchaseId?: number | null;
+  fifteenMode?: boolean;
+  fifteenAnchorIndex?: number;
 };
 
 function recommendedForUi(session: ActiveSession): number[] {
@@ -269,6 +272,35 @@ export default function TelegramMiniAppPage() {
     return String(getBetSize(activeSession.stepIndex + 1, cap));
   }, [activeSession]);
 
+  const recommendedOnTable = useMemo(
+    () => (activeSession ? recommendedForUi(activeSession) : []),
+    [activeSession],
+  );
+
+  const currentBetSize = useMemo(() => {
+    if (!activeSession) return 1;
+    const cap = coerceStrategyRecommendedCount(activeSession.recommendedCount ?? 5);
+    return getBetSize(activeSession.stepIndex + 1, cap);
+  }, [activeSession]);
+
+  const lastInputNumber = useMemo(() => {
+    if (!activeSession?.steps.length) return activeSession?.lastWinningNumber ?? null;
+    return activeSession.steps[activeSession.steps.length - 1]?.inputNumber ?? null;
+  }, [activeSession]);
+
+  const rouletteOutside = useMemo(
+    () => ({
+      first12: t.play.rouletteFirst12,
+      second12: t.play.rouletteSecond12,
+      third12: t.play.rouletteThird12,
+      low: t.play.rouletteLow,
+      even: t.play.rouletteEven,
+      odd: t.play.rouletteOdd,
+      high: t.play.rouletteHigh,
+    }),
+    [t],
+  );
+
   const origin = typeof window !== "undefined" ? window.location.origin : "";
 
   if (!sdkReady || authLoading) {
@@ -424,21 +456,20 @@ export default function TelegramMiniAppPage() {
                     </Tooltip>
                   )}
                 </div>
-                <div className="grid grid-cols-7 gap-1.5">
-                  {Array.from({ length: 37 }, (_, n) => (
-                    <Button
-                      key={n}
-                      type="button"
-                      variant="secondary"
-                      size="sm"
-                      className="h-9 min-w-0 px-0 font-serif text-sm font-semibold tabular-nums normal-case tracking-normal"
-                      disabled={inputMutation.isPending}
-                      onClick={() => inputMutation.mutate(n)}
-                    >
-                      {n}
-                    </Button>
-                  ))}
-                </div>
+                <RouletteNumberGrid
+                  compact
+                  showOutsideBets={false}
+                  showHighlightLegend={false}
+                  onSelect={(num) => inputMutation.mutate(num)}
+                  disabled={inputMutation.isPending}
+                  recommendedNumbers={recommendedOnTable}
+                  chipsPerNumber={currentBetSize}
+                  lastInputNumber={lastInputNumber}
+                  highlightedText={t.play.highlightedRecommended}
+                  rouletteOutside={rouletteOutside}
+                  fifteenMode={Boolean(activeSession.fifteenMode)}
+                  fifteenAnchorIndex={activeSession.fifteenAnchorIndex ?? 0}
+                />
               </div>
               <Button
                 type="button"

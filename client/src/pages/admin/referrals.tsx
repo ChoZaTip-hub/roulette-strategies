@@ -10,11 +10,14 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/hooks/use-toast";
 import { Search, Loader2, UserPlus } from "lucide-react";
 import { format } from "date-fns";
+import { formatAdminUserContactPrimary } from "@/lib/admin-user-contact";
 
 type ReferralSummaryRow = {
   id: number;
   email: string | null;
   phone: string | null;
+  telegramUsername: string | null;
+  telegramUserId: string | null;
   referralCode: string;
   invitedCount: number;
   rewardedDirectCount: number;
@@ -30,10 +33,14 @@ type ReferralDetail = {
     id: number;
     email: string | null;
     phone: string | null;
+    telegramUsername: string | null;
+    telegramUserId: string | null;
     referralCode: string;
     referredByUserId: number | null;
     referredByEmail: string | null;
     referredByPhone: string | null;
+    referredByTelegramUsername: string | null;
+    referredByTelegramUserId: string | null;
     adminBonusPercent: number;
   };
   invitedCount: number;
@@ -46,28 +53,12 @@ type ReferralDetail = {
     id: number;
     email: string | null;
     phone: string | null;
+    telegramUsername: string | null;
+    telegramUserId: string | null;
     createdAt: string;
     firstTopupRewarded: boolean;
   }[];
 };
-
-function displayName(email: string | null, phone: string | null): string {
-  const e = email?.trim();
-  if (e) return e;
-  const p = phone?.trim();
-  if (p) return p;
-  return "—";
-}
-
-function displayReferrer(
-  referredByUserId: number,
-  referredByEmail: string | null,
-  referredByPhone: string | null,
-): string {
-  const label = displayName(referredByEmail, referredByPhone);
-  if (label !== "—") return label;
-  return `#${referredByUserId}`;
-}
 
 function formatPct(n: number): string {
   if (!Number.isFinite(n)) return "0";
@@ -79,6 +70,12 @@ function formatPct(n: number): string {
 export default function AdminReferrals() {
   const { t } = useI18n();
   const ar = t.adminReferrals;
+  const contactLabel = (u: {
+    email: string | null;
+    phone: string | null;
+    telegramUsername?: string | null;
+    telegramUserId?: string | null;
+  }) => formatAdminUserContactPrimary(u, t.adminUsers.telegramLoginById);
   const { toast } = useToast();
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
@@ -189,7 +186,7 @@ export default function AdminReferrals() {
                         }`}
                         data-testid={`button-referral-user-${r.id}`}
                       >
-                        <div className="font-medium truncate">{displayName(r.email, r.phone)}</div>
+                        <div className="font-medium truncate">{contactLabel(r)}</div>
                         <div className="text-xs text-muted-foreground font-mono">{r.referralCode}</div>
                         <div className="text-xs text-muted-foreground mt-1 tabular-nums">
                           {ar.invitedRegistered}: {r.invitedCount} · {ar.tierLabel}: {formatPct(r.nextTierPercent)}% +{" "}
@@ -219,6 +216,7 @@ export default function AdminReferrals() {
             ) : detail ? (
               <>
                 <div className="text-sm space-y-1">
+                  <p className="font-medium break-all">{contactLabel(detail.user)}</p>
                   <p>
                     <span className="text-muted-foreground">{ar.code}</span>{" "}
                     <span className="font-mono">{detail.user.referralCode}</span>
@@ -227,10 +225,15 @@ export default function AdminReferrals() {
                     <p className="text-xs text-muted-foreground break-all">
                       {ar.referredBy}:{" "}
                       <span className="text-foreground font-medium">
-                        {displayReferrer(
-                          detail.user.referredByUserId,
-                          detail.user.referredByEmail,
-                          detail.user.referredByPhone,
+                        {formatAdminUserContactPrimary(
+                          {
+                            email: detail.user.referredByEmail,
+                            phone: detail.user.referredByPhone,
+                            telegramUsername: detail.user.referredByTelegramUsername,
+                            telegramUserId: detail.user.referredByTelegramUserId,
+                          },
+                          t.adminUsers.telegramLoginById,
+                          `#${detail.user.referredByUserId}`,
                         )}
                       </span>
                     </p>
@@ -301,7 +304,7 @@ export default function AdminReferrals() {
                     <ul className="border rounded-md divide-y max-h-48 overflow-y-auto text-xs">
                       {detail.invitees.map((inv) => (
                         <li key={inv.id} className="px-3 py-2 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
-                          <span className="truncate">{displayName(inv.email, inv.phone)}</span>
+                          <span className="truncate">{contactLabel(inv)}</span>
                           <span className="text-muted-foreground shrink-0">
                             {format(new Date(inv.createdAt), "yyyy-MM-dd")}
                             {" · "}

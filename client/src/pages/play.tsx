@@ -53,8 +53,8 @@ import {
   normalizeRouletteRecommendedNumbers,
   coerceStrategyRecommendedCount,
   fifteenModeCardNumbers,
-  fifteenModeCellHighlight,
 } from "@shared/schema";
+import { RouletteNumberGrid } from "@/components/roulette-number-grid";
 import { playChipsSound } from "@/lib/sounds";
 import type { GameSession, GameStep, StrategyPurchase, StrategyVersion } from "@shared/schema";
 import { pickLocalizedStrategyDescription } from "@shared/strategyDescription";
@@ -228,147 +228,6 @@ function RouletteNumber({ num, size = "md" }: { num: number; size?: "sm" | "md" 
       data-testid={`roulette-number-${num}`}
     >
       {num}
-    </div>
-  );
-}
-
-function BetChip({ amount, size = "sm" }: { amount: number; size?: "xs" | "sm" }) {
-  const { t, language } = useI18n();
-  const sizeClasses = size === "xs" ? "w-5 h-5 text-[10px]" : "w-6 h-6 sm:w-7 sm:h-7 text-xs";
-  const chipTitle =
-    language === "ru" ? `${amount} ${chipsWordRu(amount)}` : `${amount} ${t.play.chips}`;
-  return (
-    <div
-      className={`bet-chip ${sizeClasses} rounded-full flex items-center justify-center shrink-0`}
-      title={chipTitle}
-    >
-      <span className="bet-chip-number">{amount}</span>
-    </div>
-  );
-}
-
-function RouletteNumberGrid({
-  onSelect,
-  disabled,
-  recommendedNumbers = [],
-  chipsPerNumber = 1,
-  lastInputNumber,
-  highlightedText,
-  rouletteOutside,
-  fifteenMode = false,
-  fifteenAnchorIndex = 0,
-}: {
-  onSelect: (n: number) => void;
-  disabled: boolean;
-  recommendedNumbers?: number[];
-  chipsPerNumber?: number;
-  lastInputNumber?: number | null;
-  highlightedText?: string;
-  rouletteOutside: {
-    first12: string;
-    second12: string;
-    third12: string;
-    low: string;
-    even: string;
-    odd: string;
-    high: string;
-  };
-  fifteenMode?: boolean;
-  fifteenAnchorIndex?: number;
-}) {
-  const redNumbers = [1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36];
-
-  const row3 = [3,6,9,12,15,18,21,24,27,30,33,36];
-  const row2 = [2,5,8,11,14,17,20,23,26,29,32,35];
-  const row1 = [1,4,7,10,13,16,19,22,25,28,31,34];
-
-  const getCellColor = (num: number) => {
-    if (num === 0) return "roulette-cell-green";
-    return redNumbers.includes(num) ? "roulette-cell-red" : "roulette-cell-black";
-  };
-
-  const recommendedCountAt = (num: number) => recommendedNumbers.filter((n) => n === num).length;
-
-  const recommendClassForCell = (num: number, recCount: number): string => {
-    if (recCount <= 0) return "";
-    if (fifteenMode && recommendedNumbers.length > 0) {
-      const tier = fifteenModeCellHighlight(num, recommendedNumbers, fifteenAnchorIndex);
-      if (tier === "primary") return "roulette-cell-fifteen-primary";
-      if (tier === "secondary") return "roulette-cell-fifteen-secondary";
-    }
-    return "roulette-cell-recommended";
-  };
-
-  const renderCell = (num: number, extraClass = "") => {
-    const recCount = recommendedCountAt(num);
-    const chipTotal = chipsPerNumber * recCount;
-    const recClass = recommendClassForCell(num, recCount);
-    return (
-    <button
-      key={num}
-      onClick={() => onSelect(num)}
-      disabled={disabled}
-      className={`roulette-cell ${getCellColor(num)} ${recClass} ${lastInputNumber === num ? "roulette-cell-flash" : ""} ${extraClass} flex flex-col items-center justify-center gap-0.5 text-white font-bold text-sm sm:text-base select-none disabled:opacity-50 disabled:cursor-not-allowed relative`}
-      data-testid={`button-input-${num}`}
-    >
-      <span className="relative z-1 drop-shadow-[0_1px_2px_rgba(0,0,0,0.5)]">{num}</span>
-      {recCount > 0 && (
-        <BetChip amount={chipTotal} size={num === 0 ? "xs" : "sm"} />
-      )}
-    </button>
-    );
-  };
-
-  return (
-    <div className="roulette-table-border rounded-md" data-testid="roulette-table">
-      <div className="roulette-table rounded-sm p-2 sm:p-4">
-        <div
-          className="grid"
-          style={{
-            gridTemplateColumns: "minmax(1.8rem, 2.5rem) repeat(12, 1fr)",
-            gridTemplateRows: "repeat(3, minmax(2.8rem, 1fr))",
-          }}
-        >
-          {renderCell(0, "row-span-3")}
-          {row3.map((num) => renderCell(num))}
-          {row2.map((num) => renderCell(num))}
-          {row1.map((num) => renderCell(num))}
-        </div>
-
-        <div className="grid grid-cols-3">
-          <div className="flex items-center justify-center text-white/50 text-[10px] sm:text-xs font-semibold tracking-wider uppercase py-2 sm:py-2 border border-white/8">
-            {rouletteOutside.first12}
-          </div>
-          <div className="flex items-center justify-center text-white/50 text-[10px] sm:text-xs font-semibold tracking-wider uppercase py-2 sm:py-2 border border-white/8">
-            {rouletteOutside.second12}
-          </div>
-          <div className="flex items-center justify-center text-white/50 text-[10px] sm:text-xs font-semibold tracking-wider uppercase py-2 sm:py-2 border border-white/8">
-            {rouletteOutside.third12}
-          </div>
-        </div>
-
-        <div className="grid grid-cols-6">
-          <div className="flex items-center justify-center text-white/50 text-[10px] sm:text-xs font-semibold py-1.5 sm:py-1.5 border border-white/8">{rouletteOutside.low}</div>
-          <div className="flex items-center justify-center text-white/50 text-[10px] sm:text-xs font-semibold py-1.5 sm:py-1.5 border border-white/8">{rouletteOutside.even}</div>
-          <div className="flex items-center justify-center py-1.5 sm:py-1.5 border border-white/8">
-            <div className="w-3 h-3 rounded-sm bg-red-600 shadow-xs" />
-          </div>
-          <div className="flex items-center justify-center py-1.5 sm:py-1.5 border border-white/8">
-            <div className="w-3 h-3 rounded-sm bg-gray-800 shadow-xs" />
-          </div>
-          <div className="flex items-center justify-center text-white/50 text-[10px] sm:text-xs font-semibold py-1.5 sm:py-1.5 border border-white/8">{rouletteOutside.odd}</div>
-          <div className="flex items-center justify-center text-white/50 text-[10px] sm:text-xs font-semibold py-1.5 sm:py-1.5 border border-white/8">{rouletteOutside.high}</div>
-        </div>
-
-        {recommendedNumbers.length > 0 && !fifteenMode && highlightedText ? (
-          <div className="mt-3 flex items-center gap-2 px-1">
-            <div className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
-            <span className="text-amber-300/80 text-xs font-medium tracking-wide">
-              {highlightedText}
-            </span>
-          </div>
-        ) : null}
-      </div>
     </div>
   );
 }

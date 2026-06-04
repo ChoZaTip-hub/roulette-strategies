@@ -843,15 +843,27 @@ class DatabaseStorage implements IStorage {
     const phoneDigits = raw.replace(/[^\d]/g, "");
     const searchCond =
       pattern && phoneDigits.length >= 3
-        ? or(ilike(users.email, pattern), ilike(users.phone, `%${phoneDigits}%`))!
+        ? or(
+            ilike(users.email, pattern),
+            ilike(users.phone, `%${phoneDigits}%`),
+            ilike(users.telegramUsername, pattern),
+            ilike(users.telegramUserId, pattern),
+          )!
         : pattern
-          ? or(ilike(users.email, pattern), ilike(users.phone, pattern))!
+          ? or(
+              ilike(users.email, pattern),
+              ilike(users.phone, pattern),
+              ilike(users.telegramUsername, pattern),
+              ilike(users.telegramUserId, pattern),
+            )!
           : undefined;
     const base = db
       .select({
         id: users.id,
         email: users.email,
         phone: users.phone,
+        telegramUsername: users.telegramUsername,
+        telegramUserId: users.telegramUserId,
         referralCode: users.referralCode,
         adminBonusPercent: users.referralAdminBonusPercent,
       })
@@ -863,6 +875,8 @@ class DatabaseStorage implements IStorage {
       id: number;
       email: string | null;
       phone: string | null;
+      telegramUsername: string | null;
+      telegramUserId: string | null;
       referralCode: string;
       invitedCount: number;
       rewardedDirectCount: number;
@@ -892,6 +906,8 @@ class DatabaseStorage implements IStorage {
         id: u.id,
         email: u.email,
         phone: u.phone,
+        telegramUsername: u.telegramUsername,
+        telegramUserId: u.telegramUserId,
         referralCode: u.referralCode,
         invitedCount,
         rewardedDirectCount,
@@ -928,6 +944,8 @@ class DatabaseStorage implements IStorage {
         id: users.id,
         email: users.email,
         phone: users.phone,
+        telegramUsername: users.telegramUsername,
+        telegramUserId: users.telegramUserId,
         createdAt: users.createdAt,
       })
       .from(users)
@@ -944,6 +962,8 @@ class DatabaseStorage implements IStorage {
           id: row.id,
           email: row.email,
           phone: row.phone,
+          telegramUsername: row.telegramUsername,
+          telegramUserId: row.telegramUserId,
           createdAt: row.createdAt,
           firstTopupRewarded: !!rw,
         };
@@ -951,11 +971,15 @@ class DatabaseStorage implements IStorage {
     );
     let referredByEmail: string | null = null;
     let referredByPhone: string | null = null;
+    let referredByTelegramUsername: string | null = null;
+    let referredByTelegramUserId: string | null = null;
     if (user.referredByUserId != null) {
       const refUser = await this.getUser(user.referredByUserId);
       if (refUser) {
         referredByEmail = refUser.email ?? null;
         referredByPhone = refUser.phone ?? null;
+        referredByTelegramUsername = refUser.telegramUsername ?? null;
+        referredByTelegramUserId = refUser.telegramUserId ?? null;
       }
     }
     return {
@@ -963,10 +987,14 @@ class DatabaseStorage implements IStorage {
         id: user.id,
         email: user.email,
         phone: user.phone,
+        telegramUsername: user.telegramUsername,
+        telegramUserId: user.telegramUserId,
         referralCode: user.referralCode,
         referredByUserId: user.referredByUserId ?? null,
         referredByEmail,
         referredByPhone,
+        referredByTelegramUsername,
+        referredByTelegramUserId,
         adminBonusPercent: adminBonus,
       },
       invitedCount,
