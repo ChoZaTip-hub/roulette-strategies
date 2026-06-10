@@ -35,9 +35,16 @@ export function pushGtag(...args: unknown[]): void {
 
 export function loadGtagScript(): void {
   if (typeof document === "undefined") return;
+  ensureGtagStub();
+  const gtag = window.gtag;
+  if (!gtag) return;
+  // Already configured in index.html on production builds.
+  if (document.querySelector('script[src*="googletagmanager.com/gtag/js"]')) {
+    gtag("config", GTAG_ID);
+    return;
+  }
   if (document.querySelector('script[data-gtag-managed="true"]')) return;
 
-  const gtag = ensureGtagStub();
   gtag("js", new Date());
   gtag("config", GTAG_ID);
 
@@ -46,10 +53,6 @@ export function loadGtagScript(): void {
   script.src = `https://www.googletagmanager.com/gtag/js?id=${GTAG_ID}`;
   script.setAttribute("data-gtag-managed", "true");
   document.head.appendChild(script);
-
-  if (window.gtag) {
-    window.gtag.__isStub = false;
-  }
 }
 
 export { GTAG_ID };
