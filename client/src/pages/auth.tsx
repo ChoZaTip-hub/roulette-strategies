@@ -301,7 +301,7 @@ function RegisterForm({
         setEmailVerifyOpen(true);
         return;
       }
-      navigateAfterAuthOutcome(navigate, postAuthPath, data?.isNewRegistration === true, "email");
+      navigateAfterAuthOutcome(navigate, postAuthPath, data?.isNewRegistration === true);
     },
     onError: (error: Error) => {
       toast({
@@ -328,7 +328,6 @@ function RegisterForm({
         navigate,
         postAuthPath,
         data?.isNewRegistration === true,
-        "email",
       );
     },
     onError: (error: Error) => {

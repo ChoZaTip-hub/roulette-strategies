@@ -1,19 +1,8 @@
+import { ensureGtagStub, pushGtag } from "./gtag";
+
 const SIGNUP_TRACKED_KEY = "signup_conversion_tracked";
 
-type GtagFn = (...args: unknown[]) => void;
-
-function pushGtag(...args: unknown[]): void {
-  if (typeof window === "undefined") return;
-  const w = window as Window & { gtag?: GtagFn; dataLayer?: unknown[] };
-  w.dataLayer = w.dataLayer ?? [];
-  if (typeof w.gtag === "function") {
-    w.gtag(...args);
-  } else {
-    w.dataLayer.push(args);
-  }
-}
-
-/** GA4 sign_up + optional Google Ads conversion (VITE_GOOGLE_ADS_SIGNUP_SEND_TO). Deduped per session. */
+/** GA4 sign_up + Google Ads conversion_event_signup (+ optional AW send_to). Deduped per session. */
 export function trackSignupConversion(method = "email"): void {
   if (typeof window === "undefined") return;
   try {
@@ -23,6 +12,7 @@ export function trackSignupConversion(method = "email"): void {
     /* ignore */
   }
 
+  ensureGtagStub();
   pushGtag("event", "sign_up", { method });
   pushGtag("event", "conversion_event_signup", { method });
 
@@ -44,10 +34,8 @@ export function navigateAfterAuthOutcome(
   navigate: (path: string) => void,
   postAuthPath: string,
   isNewRegistration: boolean,
-  method?: string,
 ): void {
   if (isNewRegistration) {
-    trackSignupConversion(method);
     navigate(buildWelcomeUrl(postAuthPath));
     return;
   }
@@ -62,6 +50,7 @@ export async function completeAuthFromResponse(
   response: Response,
   method: string,
 ): Promise<void> {
+  void method;
   let isNewRegistration = false;
   try {
     const data = (await response.json()) as AuthOutcomePayload;
@@ -69,5 +58,5 @@ export async function completeAuthFromResponse(
   } catch {
     /* empty or non-json body */
   }
-  navigateAfterAuthOutcome(navigate, postAuthPath, isNewRegistration, method);
+  navigateAfterAuthOutcome(navigate, postAuthPath, isNewRegistration);
 }

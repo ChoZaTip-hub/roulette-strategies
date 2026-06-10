@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n";
 import { parseAuthNextParam } from "@/lib/promo-topup";
 import { trackSignupConversion } from "@/lib/signup-conversion";
+import { loadGtagScript } from "@/lib/gtag";
 
 export default function WelcomePage() {
   const { t } = useI18n();
@@ -23,6 +24,7 @@ export default function WelcomePage() {
 
   useEffect(() => {
     if (!isRegistrationLanding) return;
+    loadGtagScript();
     trackSignupConversion("welcome_page");
   }, [isRegistrationLanding]);
 
