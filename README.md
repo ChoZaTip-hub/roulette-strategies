@@ -108,6 +108,14 @@ curl -X POST "https://api.telegram.org/bot<TELEGRAM_BOT_TOKEN>/setWebhook" \
 | `PUBLIC_APP_URL` or `APP_PUBLIC_URL` | Public site origin for auth / mini-app links in bot replies (same as payments). |
 | `TELEGRAM_WEBHOOK_SECRET` | Optional. If set, Telegram must send this value in `X-Telegram-Bot-Api-Secret-Token` (use the same string in `setWebhook`). |
 
+**Google Ads signup conversion:** after registration, users land on `/welcome?registered=1`. The app sends GA4 `sign_up`, Google Ads `conversion_event_signup`, and an optional Ads `conversion` tag.
+
+| Variable | Purpose |
+|----------|---------|
+| `VITE_GOOGLE_ADS_SIGNUP_SEND_TO` | Optional. Google Ads conversion label, e.g. `AW-123456789/AbCdEfGhIj`. Set in the **client** build env on Render. |
+
+In Google Ads → conversion → **Page load**, use URL **contains** `registered=1` or path `/welcome`.
+
 ### Google & Apple Sign-In
 
 Hosted checkout-style OAuth on `/auth` (same session cookies as email login). Buttons show only when configured.

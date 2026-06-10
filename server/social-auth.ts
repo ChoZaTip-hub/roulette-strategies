@@ -45,6 +45,7 @@ async function loginExistingUser(
   loginUser: LoginUserFn,
   userId: number,
   patch: Partial<User>,
+  isNewRegistration = false,
 ): Promise<void> {
   await storage.updateUser(userId, patch);
   const fresh = await storage.getUser(userId);
@@ -58,7 +59,7 @@ async function loginExistingUser(
   } catch (e) {
     return next(e);
   }
-  res.json(safeUser);
+  res.json(isNewRegistration ? { ...safeUser, isNewRegistration: true } : safeUser);
 }
 
 export async function performSocialAuthLogin(
@@ -168,13 +169,22 @@ export async function performSocialAuthLogin(
       }
     }
 
-    await loginExistingUser(req, res, next, storage, loginUser, user.id, {
-      lastLoginAt: new Date(),
-      failedLoginCount: 0,
-      ...(identity.emailVerified && identity.email
-        ? { email: identity.email, isEmailVerified: true }
-        : {}),
-    });
+    await loginExistingUser(
+      req,
+      res,
+      next,
+      storage,
+      loginUser,
+      user.id,
+      {
+        lastLoginAt: new Date(),
+        failedLoginCount: 0,
+        ...(identity.emailVerified && identity.email
+          ? { email: identity.email, isEmailVerified: true }
+          : {}),
+      },
+      true,
+    );
   } catch (err: unknown) {
     const code =
       err && typeof err === "object" && "code" in err

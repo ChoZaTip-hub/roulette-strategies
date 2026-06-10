@@ -7,6 +7,7 @@ import { OAuthIconButton } from "@/components/auth/oauth-icon-button";
 import { AppleBrandIcon } from "@/components/auth/oauth-brand-icons";
 import { useI18n } from "@/lib/i18n";
 import { apiRequest } from "@/lib/queryClient";
+import { completeAuthFromResponse } from "@/lib/signup-conversion";
 import { useToast } from "@/hooks/use-toast";
 
 const APPLE_SCRIPT = "https://appleid.cdn-apple.com/appleauth/static/jsapi/appleid/1/en_US/appleid.auth.js";
@@ -162,7 +163,7 @@ export function AppleAuthBlock({
       const token = result.authorization?.id_token;
       if (!token) throw new Error("Missing Apple token");
       const { acceptedLegal, referralCode: ref, welcomeBonusCode: welcome } = postExtrasRef.current;
-      await apiRequest("POST", "/api/auth/apple", {
+      const res = await apiRequest("POST", "/api/auth/apple", {
         identityToken: token,
         acceptedLegal,
         referralCode: ref,
@@ -170,7 +171,7 @@ export function AppleAuthBlock({
         user: result.user,
       });
       await queryClient.invalidateQueries({ queryKey: ["/api/auth/me"] });
-      navigate(postAuthPath);
+      await completeAuthFromResponse(navigate, postAuthPath, res, "apple");
     } catch (e) {
       const msg = e instanceof Error ? e.message : String(e);
       if (!/popup closed|user_cancelled|cancel/i.test(msg)) {

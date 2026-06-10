@@ -7,6 +7,7 @@ import { OAuthIconButton } from "@/components/auth/oauth-icon-button";
 import { GoogleBrandIcon } from "@/components/auth/oauth-brand-icons";
 import { useI18n } from "@/lib/i18n";
 import { apiRequest } from "@/lib/queryClient";
+import { completeAuthFromResponse } from "@/lib/signup-conversion";
 import { useToast } from "@/hooks/use-toast";
 
 type GoogleConfigResponse = {
@@ -50,14 +51,14 @@ function GoogleSignInButton({
 
   const finishLogin = async (idToken: string) => {
     const { acceptedLegal, referralCode: ref, welcomeBonusCode: welcome } = postExtrasRef.current;
-    await apiRequest("POST", "/api/auth/google", {
+    const res = await apiRequest("POST", "/api/auth/google", {
       idToken,
       acceptedLegal,
       referralCode: ref,
       welcomeBonusCode: welcome,
     });
     await queryClient.invalidateQueries({ queryKey: ["/api/auth/me"] });
-    navigate(postAuthPath);
+    await completeAuthFromResponse(navigate, postAuthPath, res, "google");
   };
 
   const onSuccess = (response: CredentialResponse) => {

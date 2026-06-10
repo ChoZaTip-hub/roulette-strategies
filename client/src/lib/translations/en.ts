@@ -83,6 +83,11 @@ const translation: TranslationKeys = {
       "To sign in with Telegram, open our website and use «Sign in with Telegram» on the login page.",
     telegramAuthOnSiteButton: "Open sign-in page",
   },
+  welcome: {
+    title: "Registration complete",
+    subtitle: "Your account is ready. Top up your balance and choose strategies to play.",
+    continue: "Continue",
+  },
   home: {
     premiumPlatform: "Premium Roulette Analyzer",
     heroTitle1: "Real-time number recommendations.",

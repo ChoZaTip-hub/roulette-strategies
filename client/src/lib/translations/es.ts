@@ -85,6 +85,11 @@ const translation: TranslationKeys = {
       "Para iniciar sesión con Telegram, abre el sitio web y usa «Entrar con Telegram» en la página de acceso.",
     telegramAuthOnSiteButton: "Ir a iniciar sesión",
   },
+  welcome: {
+    title: "Registro completado",
+    subtitle: "Tu cuenta está lista. Recarga el saldo y elige estrategias.",
+    continue: "Continuar",
+  },
   home: {
     premiumPlatform: "Analizador premium de ruleta",
     heroTitle1: "Recomendaciones de números en tiempo real.",

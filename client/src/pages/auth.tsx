@@ -29,6 +29,7 @@ import { SiteLogo } from "@/components/site-logo";
 import { SocialAuthSection } from "@/components/auth/social-auth-section";
 import { Checkbox } from "@/components/ui/checkbox";
 import { readStoredWelcomeBonusCode, resolvePostAuthPath } from "@/lib/promo-topup";
+import { navigateAfterAuthOutcome } from "@/lib/signup-conversion";
 
 const LoginPasswordResetPanel = lazy(async () => {
   const m = await import("@/components/auth/login-password-reset-panel");
@@ -300,7 +301,7 @@ function RegisterForm({
         setEmailVerifyOpen(true);
         return;
       }
-      navigate(postAuthPath);
+      navigateAfterAuthOutcome(navigate, postAuthPath, data?.isNewRegistration === true, "email");
     },
     onError: (error: Error) => {
       toast({
@@ -316,14 +317,19 @@ function RegisterForm({
       const res = await apiRequest("POST", "/api/auth/email-verify/confirm", { code: emailVerifyCode.trim() });
       return res.json();
     },
-    onSuccess: () => {
+    onSuccess: (data) => {
       setEmailVerifyOpen(false);
       setEmailVerifyCode("");
       setEmailVerifyDebugCode(null);
       toast({ title: t.accountPage.emailSaved });
       queryClient.invalidateQueries({ queryKey: ["/api/auth/me"] });
       refetch();
-      navigate(postAuthPath);
+      navigateAfterAuthOutcome(
+        navigate,
+        postAuthPath,
+        data?.isNewRegistration === true,
+        "email",
+      );
     },
     onError: (error: Error) => {
       toast({

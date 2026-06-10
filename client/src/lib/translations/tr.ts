@@ -83,6 +83,11 @@ const translation: TranslationKeys = {
       "Telegram ile giriş yapmak için web sitemizi açın ve giriş sayfasında «Telegram ile giriş yap» düğmesini kullanın.",
     telegramAuthOnSiteButton: "Giriş sayfasına git",
   },
+  welcome: {
+    title: "Kayıt tamamlandı",
+    subtitle: "Hesabınız hazır. Bakiyenizi yükleyin ve strateji seçin.",
+    continue: "Devam et",
+  },
   home: {
     premiumPlatform: "Premium rulet analiz platformu",
     heroTitle1: "Hükmedin",

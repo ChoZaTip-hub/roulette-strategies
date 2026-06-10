@@ -85,6 +85,11 @@ const translation: TranslationKeys = {
       "Для авторизации через Telegram перейдите на сайт и нажмите «Войти через Telegram» на странице входа.",
     telegramAuthOnSiteButton: "Перейти к авторизации",
   },
+  welcome: {
+    title: "Регистрация завершена",
+    subtitle: "Аккаунт создан. Можно пополнить баланс и выбрать стратегии.",
+    continue: "Продолжить",
+  },
   home: {
     premiumPlatform: "Премиум анализатор рулетки",
     heroTitle1: "Рекомендации номеров в реальном времени.",

@@ -886,6 +886,7 @@ export async function registerRoutes(
         return res.json({
           ...safeUser,
           emailVerificationRequired,
+          isNewRegistration: true,
           emailVerificationDebugCode:
             process.env.OTP_DEBUG === "1" ? emailVerificationCode : undefined,
         });
@@ -920,7 +921,7 @@ export async function registerRoutes(
 
       await storage.updateUser(userId, { isEmailVerified: true });
       emailSignupVerificationStore.delete(key);
-      return res.json({ message: "Email verified" });
+      return res.json({ message: "Email verified", isNewRegistration: true });
     } catch (err) {
       next(err);
     }
@@ -1099,7 +1100,7 @@ export async function registerRoutes(
     } catch (e) {
       return next(e);
     }
-    res.json(safeUser);
+    res.json({ ...safeUser, isNewRegistration: true });
   }
 
   app.get("/api/auth/telegram-config", async (_req, res) => {

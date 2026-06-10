@@ -83,6 +83,11 @@ const translation: TranslationKeys = {
       "Untuk masuk dengan Telegram, buka situs web kami dan gunakan «Masuk dengan Telegram» di halaman login.",
     telegramAuthOnSiteButton: "Buka halaman masuk",
   },
+  welcome: {
+    title: "Pendaftaran selesai",
+    subtitle: "Akun Anda siap. Isi saldo dan pilih strategi.",
+    continue: "Lanjutkan",
+  },
   home: {
     premiumPlatform: "Penganalisis roulette premium",
     heroTitle1: "Kuasai",

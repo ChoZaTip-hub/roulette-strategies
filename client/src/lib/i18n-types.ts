@@ -104,6 +104,11 @@ export type TranslationKeys = {
     telegramAuthOnSiteBody: string;
     telegramAuthOnSiteButton: string;
   };
+  welcome: {
+    title: string;
+    subtitle: string;
+    continue: string;
+  };
   home: {
     premiumPlatform: string;
     heroTitle1: string;

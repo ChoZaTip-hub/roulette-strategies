@@ -8,6 +8,7 @@ import { OAuthIconButton } from "@/components/auth/oauth-icon-button";
 import { TelegramBrandIcon } from "@/components/auth/oauth-brand-icons";
 import { useI18n } from "@/lib/i18n";
 import { apiRequest } from "@/lib/queryClient";
+import { completeAuthFromResponse } from "@/lib/signup-conversion";
 import { useToast } from "@/hooks/use-toast";
 
 const TELEGRAM_LOGIN_SCRIPT = "https://telegram.org/js/telegram-login.js";
@@ -165,14 +166,14 @@ export function TelegramAuthBlock({
             return;
           }
           const { acceptedLegal, referralCode: ref, welcomeBonusCode: welcome } = postExtrasRef.current;
-          await apiRequest("POST", "/api/auth/telegram", {
+          const res = await apiRequest("POST", "/api/auth/telegram", {
             id_token: result.id_token,
             acceptedLegal,
             referralCode: ref,
             welcomeBonusCode: welcome,
           });
           queryClient.invalidateQueries({ queryKey: ["/api/auth/me"] });
-          navigate(postAuthPath);
+          await completeAuthFromResponse(navigate, postAuthPath, res, "telegram");
         } catch (e) {
           const msg = e instanceof Error ? e.message : String(e);
           toastRef.current({
