@@ -9,7 +9,7 @@ export { LANGUAGES, chipsWordRu } from "./i18n-types";
 
 primeTranslationCache("en", en);
 
-const SUPPORTED: Language[] = ["en", "ru", "es", "fr", "de", "pt", "zh", "id", "tr"];
+const SUPPORTED: Language[] = ["en", "ru", "es", "fr", "de", "pt", "zh", "id", "tr", "th", "vi"];
 
 function isLanguage(value: string | null | undefined): value is Language {
   return value != null && (SUPPORTED as string[]).includes(value);

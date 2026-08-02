@@ -168,6 +168,44 @@ const RULES_I18N: Record<
       "Hesap bu nedenlerle (veya politikalarımıza uygun olarak) silindikten sonra aynı e-posta veya telefon numarasıyla yeniden kayıt mümkün değildir — platform bunu kayıt sisteminde teknik olarak uygular.",
     age: "Platform yalnızca yetişkinler içindir (18+). Önerileri sorumlu kullanın. Bu kumar tavsiyesi veya oynamaya çağrı değildir; yalnızca bilgilendirme ve eğitim amaçlıdır.",
   },
+  th: {
+    title: "กฎ",
+    intro: "กฎและหลักการสรุปของแพลตฟอร์ม SpinStrategy Premium",
+    strategiesTitle: "กลยุทธ์",
+    strategies:
+      "กลยุทธ์คือระบบวิเคราะห์ที่แนะนำหมายเลขตามผลรูเล็ตล่าสุด คุณซื้อการเข้าถึงด้วยหน่วยภายใน แต่ละกลยุทธ์มีราคาคงที่เป็นหน่วย",
+    unitsTitle: "หน่วย",
+    units:
+      "หน่วยคือสกุลเงินภายในของแพลตฟอร์ม คุณเติมกระเป๋าเงินด้วยหน่วยและใช้ปลดล็อกกลยุทธ์ หน่วยไม่ใช่เงินจริงและถอนไม่ได้",
+    sessionsTitle: "เซสชัน",
+    sessions:
+      "เมื่อเล่น คุณเริ่มเซสชันสำหรับกลยุทธ์ที่ซื้อ ใส่หมายเลขที่ชนะล่าสุดจากโต๊ะและรับหมายเลขที่แนะนำ เซสชันมีขีดจำกัดการชนะและการหยุด มีการพัก 24 ชม. หลังแต่ละเซสชัน",
+    misconductTitle: "คำเตือน — การฉ้อโกงและการละเมิด",
+    misconduct:
+      "ในกรณีฉ้อโกง การละเมิด การหลีกเลี่ยงกฎ หรือพฤติกรรมไม่สุจริตอื่น เราอาจบล็อกและลบโปรไฟล์ถาวรโดยไม่คืนเงินที่จ่ายและไม่ชดเชยยอดภายในหรือการเข้าถึงที่ซื้อ",
+    reregisterTech:
+      "หลังลบบัญชีด้วยเหตุผลดังกล่าว (หรือตามนโยบายของเรา) ไม่สามารถลงทะเบียนซ้ำด้วยอีเมลหรือเบอร์โทรเดิม — แพลตฟอร์มจำกัดทางเทคนิคในระบบลงทะเบียน",
+    age: "แพลตฟอร์มสำหรับผู้ใหญ่เท่านั้น (18+) ใช้คำแนะนำอย่างมีความรับผิดชอบ นี่ไม่ใช่คำแนะนำการพนันหรือการชวนเล่น มีไว้เพื่อข้อมูลและการศึกษาเท่านั้น",
+  },
+  vi: {
+    title: "Quy tắc",
+    intro: "Quy tắc và nguyên tắc tóm tắt của nền tảng SpinStrategy Premium.",
+    strategiesTitle: "Chiến lược",
+    strategies:
+      "Chiến lược là hệ thống phân tích gợi ý số dựa trên kết quả roulette gần nhất. Bạn mua quyền truy cập bằng đơn vị nội bộ; mỗi chiến lược có giá cố định tính bằng đơn vị.",
+    unitsTitle: "Đơn vị",
+    units:
+      "Đơn vị là tiền tệ nội bộ của nền tảng. Bạn nạp ví bằng đơn vị và dùng để mở khóa chiến lược. Đơn vị không phải tiền thật và không rút được.",
+    sessionsTitle: "Phiên",
+    sessions:
+      "Khi chơi, bạn bắt đầu phiên cho một chiến lược đã mua. Nhập số trúng cuối cùng trên bàn và nhận số được gợi ý. Phiên có giới hạn thắng và dừng; nghỉ 24 giờ sau mỗi phiên.",
+    misconductTitle: "Cảnh báo — gian lận và lạm dụng",
+    misconduct:
+      "Với gian lận, lạm dụng, cố trốn quy tắc hoặc hành vi không trung thực khác, chúng tôi có thể chặn và xóa hồ sơ vĩnh viễn mà không hoàn tiền đã trả và không bồi thường số dư nội bộ hay quyền truy cập đã mua.",
+    reregisterTech:
+      "Sau khi tài khoản bị xóa vì các lý do đó (hoặc theo chính sách), không thể đăng ký lại bằng cùng email hoặc số điện thoại — nền tảng áp dụng hạn chế kỹ thuật trên hệ thống đăng ký.",
+    age: "Nền tảng chỉ dành cho người lớn (18+). Dùng gợi ý có trách nhiệm. Đây không phải lời khuyên cờ bạc hay lời kêu gọi chơi; chỉ nhằm thông tin và giáo dục.",
+  },
 };
 
 export default function RulesPage() {

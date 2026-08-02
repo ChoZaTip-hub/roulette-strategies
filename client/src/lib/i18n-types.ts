@@ -1,4 +1,4 @@
-export type Language = "en" | "ru" | "es" | "fr" | "de" | "pt" | "zh" | "id" | "tr";
+export type Language = "en" | "ru" | "es" | "fr" | "de" | "pt" | "zh" | "id" | "tr" | "th" | "vi";
 
 export const LANGUAGES: { code: Language; name: string; nativeName: string }[] = [
   { code: "en", name: "English", nativeName: "English" },
@@ -10,6 +10,8 @@ export const LANGUAGES: { code: Language; name: string; nativeName: string }[] =
   { code: "zh", name: "Chinese", nativeName: "中文" },
   { code: "id", name: "Indonesian", nativeName: "Bahasa Indonesia" },
   { code: "tr", name: "Turkish", nativeName: "Türkçe" },
+  { code: "th", name: "Thai", nativeName: "ไทย" },
+  { code: "vi", name: "Vietnamese", nativeName: "Tiếng Việt" },
 ];
 
 export type TranslationKeys = {
@@ -126,6 +128,11 @@ export type TranslationKeys = {
     howItWorksDescription: string;
     /** Green table screenshot caption under "How it works" on home */
     howItWorksIllustrationCaption: string;
+    watchDemoVideo: string;
+    watchDemoVideoHint: string;
+    demoVideoDialogTitle: string;
+    demoVideoDialogDescription: string;
+    demoVideoUnsupported: string;
     chooseStrategy: string;
     chooseStrategyDesc: string;
     enterNumbers: string;

@@ -533,6 +533,116 @@ const HOW_TO_PLAY: Record<string, HowToPlayLang> = {
     tableImageCaption:
       "Görsel: Kazanan numarayı girdiğiniz ve vurgulanan önerileri gördüğünüz yeşil masa.",
   },
+  th: {
+    title: "วิธีใช้งานแพลตฟอร์ม",
+    intro:
+      "ด้านล่างเป็นคู่มือทีละขั้นตอน ตั้งแต่การสมัครสมาชิก การกรอกหมายเลขที่ชนะ ไปจนถึงการจบเซสชันกลยุทธ์",
+    sections: [
+      {
+        title: "1. สมัครสมาชิกและเตรียมบัญชี",
+        body: "ขั้นแรก สร้างบัญชีและเตรียมหน่วยสำหรับซื้อกลยุทธ์",
+        bullets: [
+          "ไปที่หน้าเข้าสู่ระบบ / สมัครสมาชิก และสร้างบัญชีด้วยอีเมลและรหัสผ่าน",
+          "หลังเข้าสู่ระบบ เปิดส่วน «เติมเงิน» — จะแสดงยอดหน่วยปัจจุบันของคุณ",
+          "เติมหน่วยด้วยวิธีชำระเงินที่มี (เพื่อความปลอดภัย ข้อมูลบัตรจะถูกประมวลผลโดยผู้ให้บริการชำระเงิน ไม่ใช่แพลตฟอร์ม)",
+          "ไปที่ส่วน «กลยุทธ์» และซื้อกลยุทธ์ที่ต้องการด้วยหน่วยภายใน",
+        ],
+      },
+      {
+        title: "2. เริ่มเซสชันการเล่น",
+        body: "หลังซื้อกลยุทธ์แล้ว คุณสามารถเริ่มเซสชันได้จากส่วน «เล่น»",
+        bullets: [
+          "เปิดส่วน «เล่น» และเลือกกลยุทธ์ที่ซื้อไว้จากรายการ",
+          "บนการ์ดกลยุทธ์จะเห็นขีดจำกัดการชนะและราคาเป็นหน่วย",
+          "คลิก «เริ่มเซสชัน» หน้าจอเล่นหลักพร้อมโต๊ะรูเล็ตจะเปิดขึ้น",
+          "ด้านบนของหน้าจอจะแสดงกลยุทธ์ที่เลือก ยอดคงเหลือของเซสชัน และขีดจำกัดของคุณ",
+        ],
+      },
+      {
+        title: "3. กรอกหมายเลขที่ชนะและอ่านคำแนะนำ",
+        body:
+          "แพลตฟอร์มไม่ได้หมุนวงล้อเอง — คุณเล่นบนแพลตฟอร์มอื่นที่มีรูเล็ต และกรอกหมายเลขที่ชนะจริงกับหมายเลขที่ออกในแต่ละรอบที่นี่เพื่อรับคำแนะนำ",
+        bullets: [
+          "หลังแต่ละรอบบนแพลตฟอร์มที่คุณเล่น ดูหมายเลขที่ชนะและหาในโต๊ะสีเขียวในส่วน «เล่น»",
+          "คลิกช่องที่ตรงกัน — หมายเลขจะถูกบันทึกเป็นผลชนะของขั้นตอนนี้",
+          "ในบล็อก «หมายเลขที่แนะนำ» จะเห็นหมายเลขที่แนะนำสำหรับรอบถัดไป ช่องเดียวกันจะถูกไฮไลต์สีทองบนโต๊ะ",
+          "ใต้หัวข้อจะแสดงขนาดเดิมพันเป็นชิปต่อหมายเลข และจำนวนชิปรวมต่อรอบ",
+          "รอบถัดไปบนแพลตฟอร์มของคุณ ให้เดิมพันตามคำแนะนำเหล่านี้ (ตามดุลยพินิจของคุณ) แล้วกรอกหมายเลขที่ชนะจริงอีกครั้ง",
+        ],
+      },
+      {
+        title: "4. ประวัติรอบและการจบเซสชัน",
+        body:
+          "แพลตฟอร์มช่วยติดตามผลกลยุทธ์ภายในเซสชันเดียวและไม่ให้เกินขีดจำกัดที่ตั้งไว้",
+        bullets: [
+          "ด้านล่างหน้าจอมี «ประวัติรอบ»: แต่ละขั้นตอนแสดงหมายเลขที่กรอก ขนาดเดิมพัน ป้าย «ชนะ» หรือ «พลาด» และการเปลี่ยนแปลงยอดคงเหลือ",
+          "หากยอดคงเหลือถึงขีดจำกัดการชนะหรือขีดจำกัดอื่น เซสชันจะจบอัตโนมัติและเปิดช่วงพัก 24 ชั่วโมง",
+          "คุณสามารถหยุดเซสชันด้วยตนเองด้วยปุ่ม «หยุดเซสชัน» หากต้องการพักและเล่นต่อภายหลัง ตามดุลยพินิจของคุณ ไม่มีขีดจำกัดเวลาสำหรับกลยุทธ์ที่ซื้อ",
+          "โปรดจำว่าคำแนะนำทั้งหมดเป็นเพียงข้อเสนอแนะ การตัดสินใจเดิมพันเป็นของคุณเสมอ",
+        ],
+      },
+    ],
+    sessionImageAlt: "หน้าจอกลยุทธ์ที่มีก่อนเริ่มเซสชัน",
+    sessionImageCaption: "ภาพประกอบ: การเลือกกลยุทธ์ก่อนเริ่มเซสชัน",
+    tableImageAlt: "โต๊ะรูเล็ตสีเขียวพร้อมหมายเลขที่แนะนำไฮไลต์",
+    tableImageCaption:
+      "ภาพประกอบ: โต๊ะสีเขียวที่คุณกรอกหมายเลขที่ชนะและดูคำแนะนำที่ไฮไลต์",
+  },
+  vi: {
+    title: "Cách sử dụng nền tảng",
+    intro:
+      "Dưới đây là hướng dẫn từng bước: từ đăng ký, nhập số trúng, đến kết thúc phiên chiến lược.",
+    sections: [
+      {
+        title: "1. Đăng ký và chuẩn bị tài khoản",
+        body: "Trước tiên, tạo tài khoản và chuẩn bị đơn vị để mua chiến lược.",
+        bullets: [
+          "Vào trang đăng nhập / đăng ký và tạo tài khoản bằng email và mật khẩu.",
+          "Sau khi đăng nhập, mở mục «Nạp tiền» — tại đây hiển thị số dư đơn vị hiện tại.",
+          "Nạp đơn vị bằng phương thức thanh toán có sẵn (vì lý do bảo mật, dữ liệu thẻ được xử lý bởi nhà cung cấp thanh toán, không phải nền tảng).",
+          "Vào mục «Chiến lược» và mua chiến lược bạn muốn bằng đơn vị nội bộ.",
+        ],
+      },
+      {
+        title: "2. Bắt đầu phiên chơi",
+        body: "Sau khi mua chiến lược, bạn có thể bắt đầu phiên từ mục «Chơi».",
+        bullets: [
+          "Mở mục «Chơi» và chọn một trong các chiến lược đã mua từ danh sách.",
+          "Trên thẻ chiến lược bạn sẽ thấy giới hạn thắng và giá bằng đơn vị.",
+          "Nhấn «Bắt đầu phiên». Màn hình chơi chính với bàn roulette sẽ mở ra.",
+          "Phía trên màn hình hiển thị chiến lược đã chọn, số dư phiên hiện tại và các giới hạn của bạn.",
+        ],
+      },
+      {
+        title: "3. Nhập số trúng và đọc khuyến nghị",
+        body:
+          "Nền tảng không tự quay bánh xe — bạn chơi trên nền tảng khác có roulette và nhập tại đây số trúng thực tế cùng số ra mỗi vòng để nhận khuyến nghị.",
+        bullets: [
+          "Sau mỗi vòng trên nền tảng bạn chơi, xem số trúng và tìm trên bàn xanh trong mục «Chơi».",
+          "Nhấn ô tương ứng — số đó được ghi là kết quả trúng của bước này.",
+          "Trong khối «Số được khuyến nghị» bạn thấy số gợi ý cho vòng tiếp theo. Các ô tương ứng được tô vàng trên bàn.",
+          "Dưới tiêu đề hiển thị mức cược bằng chip cho mỗi số và tổng chip cho vòng.",
+          "Vòng tiếp theo trên nền tảng của bạn, đặt cược theo các khuyến nghị này (tùy quyết định của bạn), rồi lại nhập số trúng thực tế.",
+        ],
+      },
+      {
+        title: "4. Lịch sử vòng và kết thúc phiên",
+        body:
+          "Nền tảng giúp theo dõi hiệu suất chiến lược trong một phiên và tránh vượt giới hạn đã đặt.",
+        bullets: [
+          "Phía dưới màn hình có «Lịch sử vòng»: mỗi bước hiển thị số đã nhập, mức cược, nhãn «Thắng» hoặc «Trượt» và thay đổi số dư.",
+          "Nếu số dư đạt giới hạn thắng hoặc giới hạn khác, phiên tự động kết thúc và kích hoạt thời gian chờ 24 giờ.",
+          "Bạn cũng có thể dừng phiên thủ công bằng nút «Dừng phiên» nếu muốn tạm dừng và chơi tiếp sau, tùy quyết định của bạn. Không có giới hạn thời gian cho chiến lược đã mua.",
+          "Hãy nhớ mọi khuyến nghị chỉ là gợi ý. Quyết định cuối cùng về cược luôn thuộc về bạn.",
+        ],
+      },
+    ],
+    sessionImageAlt: "Màn hình chiến lược có sẵn trước khi bắt đầu phiên",
+    sessionImageCaption: "Minh họa: chọn chiến lược trước khi bắt đầu phiên.",
+    tableImageAlt: "Bàn roulette xanh với số khuyến nghị được tô sáng",
+    tableImageCaption:
+      "Minh họa: bàn xanh nơi bạn nhập số trúng và xem khuyến nghị được tô sáng.",
+  },
 };
 
 function HowToSectionBlock({ section }: { section: HowToSection }) {

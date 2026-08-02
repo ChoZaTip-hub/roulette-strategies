@@ -60,6 +60,8 @@ const LOCALE_BY_LANGUAGE: Record<Language, string> = {
   zh: "zh-CN",
   id: "id-ID",
   tr: "tr-TR",
+  th: "th-TH",
+  vi: "vi-VN",
 };
 
 function formatMonthYearWords(ym: string, language: Language): string {

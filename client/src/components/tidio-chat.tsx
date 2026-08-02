@@ -22,8 +22,8 @@ function mapLanguageToTidio(lang: Language): string {
       return "zh-CN";
     case "tr":
       return "tr";
-    case "en":
-      return "en";
+    case "th":
+    case "vi":
     case "id":
     default:
       return "en";

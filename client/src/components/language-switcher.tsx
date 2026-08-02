@@ -23,7 +23,7 @@ export function LanguageSwitcher() {
           <DropdownMenuItem
             key={lang.code}
             onClick={() => setLanguage(lang.code)}
-            className={`font-description text-sm uppercase tracking-wider ${language === lang.code ? "bg-accent" : ""}`}
+            className={`font-description text-sm tracking-wider ${lang.code === "th" || lang.code === "vi" ? "" : "uppercase"} ${language === lang.code ? "bg-accent" : ""}`}
             data-testid={`option-lang-${lang.code}`}
           >
             <span className="mr-2">{lang.nativeName}</span>

@@ -10,6 +10,8 @@ const loaders: Record<Language, () => Promise<{ default: TranslationKeys }>> = {
   zh: () => import("./translations/zh"),
   id: () => import("./translations/id"),
   tr: () => import("./translations/tr"),
+  th: () => import("./translations/th"),
+  vi: () => import("./translations/vi"),
 };
 
 const cache = new Map<Language, TranslationKeys>();

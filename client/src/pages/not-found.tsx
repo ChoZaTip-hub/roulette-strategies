@@ -15,6 +15,8 @@ export default function NotFound() {
     zh: "404 页面未找到",
     id: "404 Halaman tidak ditemukan",
     tr: "404 Sayfa bulunamadı",
+    th: "404 ไม่พบหน้า",
+    vi: "404 Không tìm thấy trang",
   };
   const textByLang: Record<string, string> = {
     en: "This page does not exist.",
@@ -26,6 +28,8 @@ export default function NotFound() {
     zh: "该页面不存在。",
     id: "Halaman ini tidak ada.",
     tr: "Bu sayfa mevcut değil.",
+    th: "ไม่มีหน้านี้อยู่",
+    vi: "Trang này không tồn tại.",
   };
   const title = titleByLang[language] ?? titleByLang.en;
   const text = textByLang[language] ?? textByLang.en;

@@ -93,6 +93,20 @@ export default function TopupResultPage({ status }: TopupResultPageProps) {
       failedDesc: "Silakan coba lagi atau gunakan metode pembayaran lain.",
       statusLabel: "Status",
     },
+    th: {
+      successTitle: "ได้รับการชำระเงินแล้ว",
+      failedTitle: "การชำระเงินยังไม่เสร็จสมบูรณ์",
+      successDesc: "หากผู้ให้บริการส่ง callback SUCCESS แล้ว หน่วยจะปรากฏในยอดคงเหลือของคุณในไม่ช้า",
+      failedDesc: "โปรดลองอีกครั้งหรือใช้วิธีชำระเงินอื่น",
+      statusLabel: "สถานะ",
+    },
+    vi: {
+      successTitle: "Đã nhận thanh toán",
+      failedTitle: "Thanh toán chưa hoàn tất",
+      successDesc: "Nếu nhà cung cấp đã gửi callback SUCCESS, đơn vị sẽ sớm hiển thị trong số dư của bạn.",
+      failedDesc: "Vui lòng thử lại hoặc dùng phương thức thanh toán khác.",
+      statusLabel: "Trạng thái",
+    },
   };
   const c = copyByLang[language] ?? copyByLang.en;
   const title = isSuccess ? c.successTitle : c.failedTitle;

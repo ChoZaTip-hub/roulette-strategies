@@ -105,6 +105,11 @@ const translation: TranslationKeys = {
     howItWorksDescription: "Our platform delivers strategy-driven recommendations based on real roulette outcomes, helping you make informed decisions with confidence.",
     howItWorksIllustrationCaption:
       "Illustration: the green table where you enter winning numbers and see highlighted recommendations.",
+    watchDemoVideo: "Watch demo video",
+    watchDemoVideoHint: "See how recommendations appear on the table in under a minute.",
+    demoVideoDialogTitle: "Platform demo",
+    demoVideoDialogDescription: "How to enter numbers and follow strategy recommendations on SpinStrategy.",
+    demoVideoUnsupported: "Your browser does not support embedded video playback.",
     chooseStrategy: "Choose Strategy",
     chooseStrategyDesc: "Browse expert-curated strategies, each offering unique number recommendations tailored to every roulette outcome.",
     enterNumbers: "Enter Numbers",
@@ -318,9 +323,8 @@ const translation: TranslationKeys = {
     youWon: "You Won!",
     sessionEnded: "Session Ended",
     congratsWinLimit: "Congratulations! Balance reached win limit.",
-    maxWinsCompleteTitle: "Maximum wins reached",
-    maxWinsCompleteDescription:
-      "You have reached the maximum number of wins for this strategy. The session has ended and the strategy is marked as completed.",
+    maxWinsCompleteTitle: "Strategy completed",
+    maxWinsCompleteDescription: "Switch to another strategy.",
     maxWinsCompleteCta: "To strategies",
     error: "Error",
     winsProgressLabel: "Wins",

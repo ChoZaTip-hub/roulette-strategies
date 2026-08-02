@@ -107,6 +107,11 @@ const translation: TranslationKeys = {
       "Platformumuz gerçek rulet sonuçlarına dayalı strateji önerileri sunar; bilinçli kararlar vermenize yardımcı olur.",
     howItWorksIllustrationCaption:
       "Görsel: Kazanan numarayı girdiğiniz ve vurgulanan önerileri gördüğünüz yeşil masa.",
+    watchDemoVideo: "Demo videoyu izle",
+    watchDemoVideoHint: "Masada önerilerin nasıl göründüğünü kısa bir demoda görün.",
+    demoVideoDialogTitle: "Platform demosu",
+    demoVideoDialogDescription: "SpinStrategy'de numara girme ve strateji önerilerini takip etme.",
+    demoVideoUnsupported: "Tarayıcınız gömülü video oynatmayı desteklemiyor.",
     chooseStrategy: "Strateji seçin",
     chooseStrategyDesc:
       "Her biri her rulet sonucu için benzersiz numara önerileri sunan uzman stratejilerini keşfedin.",
@@ -325,9 +330,8 @@ const translation: TranslationKeys = {
     youWon: "Kazandınız!",
     sessionEnded: "Oturum bitti",
     congratsWinLimit: "Tebrikler! Bakiye kazanç limitine ulaştı.",
-    maxWinsCompleteTitle: "Maksimum galibiyet sayısına ulaşıldı",
-    maxWinsCompleteDescription:
-      "Bu strateji için izin verilen maksimum galibiyet sayısına ulaştınız. Oturum sona erdi ve strateji tamamlandı olarak işaretlendi.",
+    maxWinsCompleteTitle: "Strateji tamamlandı",
+    maxWinsCompleteDescription: "Başka bir stratejiye geçin.",
     maxWinsCompleteCta: "Stratejilere git",
     error: "Hata",
     winsProgressLabel: "Galibiyet",

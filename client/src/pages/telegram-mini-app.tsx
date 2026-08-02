@@ -13,7 +13,14 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { Loader2, Coins, PlayCircle, StopCircle, LogOut, TrendingUp, Undo2, RotateCcw, Wallet as WalletIcon, Target } from "lucide-react";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Loader2, Coins, PlayCircle, StopCircle, LogOut, TrendingUp, Undo2, RotateCcw, Wallet as WalletIcon, Target, Trophy } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import {
   coerceStrategyRecommendedCount,
@@ -94,6 +101,7 @@ export default function TelegramMiniAppPage() {
   const [sdkReady, setSdkReady] = useState(false);
   const [legalAccepted, setLegalAccepted] = useState(false);
   const [tab, setTab] = useState<TgTab>("play");
+  const [maxWinsCompleteOpen, setMaxWinsCompleteOpen] = useState(false);
 
   useEffect(() => {
     if (document.querySelector(`script[src="${TG_WEBAPP_SCRIPT}"]`)) {
@@ -223,9 +231,8 @@ export default function TelegramMiniAppPage() {
         queryClient.invalidateQueries({ queryKey: ["/api/purchases/playable"] });
         if (data.status === "WON" && data.endedByChipCap) {
           toast({ title: t.play.congratsWinLimit });
-        } else {
-          toast({ title: t.play.sessionEnded });
         }
+        setMaxWinsCompleteOpen(true);
       }
     },
     onError: (e: Error) => {
@@ -745,6 +752,38 @@ export default function TelegramMiniAppPage() {
         ) : null}
       </div>
       {bottomNav}
+      <Dialog open={maxWinsCompleteOpen} onOpenChange={setMaxWinsCompleteOpen}>
+        <DialogContent
+          className="z-[100] max-w-[420px] gap-0 border border-amber-500/35 bg-card p-0 pt-12 pb-6 shadow-[0_0_40px_rgba(245,158,11,0.15)] sm:rounded-2xl"
+          data-testid="dialog-strategy-max-wins-complete"
+        >
+          <DialogHeader className="space-y-4 px-6 text-center sm:text-center">
+            <div className="mx-auto flex h-14 w-14 shrink-0 items-center justify-center rounded-full border border-amber-400/50 bg-gradient-to-b from-amber-500/20 to-amber-950/25">
+              <Trophy className="h-7 w-7 text-amber-500" aria-hidden />
+            </div>
+            <DialogTitle className="font-display text-xl font-bold tracking-tight casino-gold-text">
+              {t.play.maxWinsCompleteTitle}
+            </DialogTitle>
+            <DialogDescription className="text-[15px] leading-relaxed text-muted-foreground">
+              {t.play.maxWinsCompleteDescription}
+            </DialogDescription>
+          </DialogHeader>
+          <div className="mt-6 px-6">
+            <Button
+              type="button"
+              size="lg"
+              className="w-full font-display shadow-md shadow-amber-900/20"
+              data-testid="button-max-wins-complete-to-strategies"
+              onClick={() => {
+                setMaxWinsCompleteOpen(false);
+                setTab("strategies");
+              }}
+            >
+              {t.play.maxWinsCompleteCta}
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

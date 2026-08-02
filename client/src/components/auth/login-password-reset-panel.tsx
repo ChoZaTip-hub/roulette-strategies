@@ -75,7 +75,17 @@ export function LoginPasswordResetPanel({
                 placeholder={undefined}
                 inputTestId="input-reset-contact-phone"
                 language={language}
-                defaultCountry={language === "ru" ? "RU" : language === "tr" ? "TR" : "US"}
+                defaultCountry={
+                  language === "ru"
+                    ? "RU"
+                    : language === "tr"
+                      ? "TR"
+                      : language === "th"
+                        ? "TH"
+                        : language === "vi"
+                          ? "VN"
+                          : "US"
+                }
                 className="w-full"
               />
             </TabsContent>

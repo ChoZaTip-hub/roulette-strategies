@@ -89,6 +89,22 @@ const FOOTER_TEXT: Record<string, { mainLines: string[]; ageNote: string }> = {
     ],
     ageNote: "Yalnızca 18+ ve bilinçli kullanım.",
   },
+  th: {
+    mainLines: [
+      "นี่ไม่ใช่เกมหรือผลิตภัณฑ์ทางการเงิน",
+      "ไม่ใช่การชวนให้เล่นพนันหรือไปคาสิโน",
+      "คำแนะนำมีไว้เพื่อให้ข้อมูลเท่านั้น",
+    ],
+    ageNote: "สำหรับผู้มีอายุ 18+ และต้องใช้อย่างมีสติ",
+  },
+  vi: {
+    mainLines: [
+      "Đây không phải trò chơi hay sản phẩm tài chính.",
+      "Không phải lời kêu gọi đặt cược hay đến sòng bạc.",
+      "Các gợi ý chỉ mang tính thông tin.",
+    ],
+    ageNote: "Chỉ dành cho người từ 18 tuổi trở lên và sử dụng có ý thức.",
+  },
 };
 
 const LEGAL_LINKS: Record<
@@ -157,6 +173,20 @@ const LEGAL_LINKS: Record<
     disclaimer: "Sorumluluk reddi",
     paymentRefunds: "Ödeme ve iadeler",
     contacts: "İletişim",
+  },
+  th: {
+    privacy: "นโยบายความเป็นส่วนตัว",
+    terms: "ข้อเสนอสาธารณะและเงื่อนไข",
+    disclaimer: "ข้อจำกัดความรับผิดชอบ",
+    paymentRefunds: "การชำระเงินและการคืนเงิน",
+    contacts: "ติดต่อ",
+  },
+  vi: {
+    privacy: "Chính sách bảo mật",
+    terms: "Điều khoản & điều kiện",
+    disclaimer: "Miễn trừ trách nhiệm",
+    paymentRefunds: "Thanh toán & hoàn tiền",
+    contacts: "Liên hệ",
   },
 };
 

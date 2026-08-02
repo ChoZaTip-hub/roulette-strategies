@@ -107,6 +107,11 @@ const translation: TranslationKeys = {
     howItWorksDescription: "Nuestra plataforma ofrece recomendaciones basadas en resultados reales de ruleta, ayudándote a tomar decisiones informadas con confianza.",
     howItWorksIllustrationCaption:
       "Ilustración: la mesa verde donde introduces los números ganadores y ves las recomendaciones resaltadas.",
+    watchDemoVideo: "Ver video demo",
+    watchDemoVideoHint: "Cómo aparecen las recomendaciones en la mesa — demo breve.",
+    demoVideoDialogTitle: "Demo de la plataforma",
+    demoVideoDialogDescription: "Cómo ingresar números y seguir las recomendaciones de estrategia en SpinStrategy.",
+    demoVideoUnsupported: "Su navegador no admite la reproducción de video integrada.",
     chooseStrategy: "Elige estrategia",
     chooseStrategyDesc: "Explora estrategias expertas, cada una con recomendaciones de números únicas adaptadas a cada resultado de ruleta.",
     enterNumbers: "Ingresa números",
@@ -319,9 +324,8 @@ const translation: TranslationKeys = {
     youWon: "¡Ganaste!",
     sessionEnded: "Sesión terminada",
     congratsWinLimit: "¡Felicitaciones! El balance alcanzó el límite de ganancia.",
-    maxWinsCompleteTitle: "Victorias máximas alcanzadas",
-    maxWinsCompleteDescription:
-      "Has alcanzado el número máximo de victorias para esta estrategia. La sesión ha terminado y la estrategia queda marcada como completada.",
+    maxWinsCompleteTitle: "Estrategia completada",
+    maxWinsCompleteDescription: "Pasa a otra estrategia.",
     maxWinsCompleteCta: "A las estrategias",
     error: "Error",
     winsProgressLabel: "Victorias",

@@ -215,6 +215,50 @@ const ID: ReferralPyramidStrings = {
   footer: "Reward multi-level berlaku hingga empat langkah di atas referrer langsung.",
 };
 
+const TH: ReferralPyramidStrings = {
+  title: "รางวัลแนะนำเพื่อนทำงานอย่างไร",
+  subtitle: "คำนวณจากการเติมหน่วยครั้งแรกที่ยืนยันแล้วของผู้ที่คุณเชิญ",
+  levelDirectTitle: "แนะนำโดยตรง (ลิงก์ของคุณ)",
+  levelDirectLadder: "2% → 3% → 5% → 10%",
+  levelDirectDesc:
+    "ระดับขึ้นอยู่กับจำนวนผู้ที่เชิญแล้วได้รางวัลจากการเติมครั้งแรก: 1–9 คน → 2%, ตั้งแต่คนที่ 10 → 3%, ตั้งแต่คนที่ 25 → 5%, ตั้งแต่คนที่ 50 → 10%",
+  levelDirectAdmin:
+    "ทีมอาจเพิ่มโปรโมชัน (± จุดเปอร์เซ็นต์) อัตรารวมจำกัดอยู่ระหว่าง 0% ถึง 100%",
+  level2Title: "เครือข่าย — ระดับ 2",
+  level2Percent: "0.75%",
+  level2Desc:
+    "เมื่อผู้ที่คุณเชิญพาผู้ใช้ใหม่มา คุณอาจได้รับส่วนแบ่งจากการเติมครั้งแรกของผู้นั้น",
+  level3Title: "ระดับ 3",
+  level3Percent: "0.4%",
+  level3Desc: "ขั้นถัดไปขึ้นไปในลำดับการเชิญ",
+  level4Title: "ระดับ 4",
+  level4Percent: "0.2%",
+  level4Desc: "ขั้นสูงสุดที่เราจ่ายเมื่อเติมครั้งแรก",
+  footer: "รางวัลหลายระดับใช้ได้สูงสุดสี่ขั้นเหนือผู้แนะนำโดยตรง",
+};
+
+const VI: ReferralPyramidStrings = {
+  title: "Phần thưởng giới thiệu hoạt động thế nào",
+  subtitle: "Tính từ lần nạp đơn vị đầu tiên được xác nhận của người bạn mời.",
+  levelDirectTitle: "Giới thiệu trực tiếp (liên kết của bạn)",
+  levelDirectLadder: "2% → 3% → 5% → 10%",
+  levelDirectDesc:
+    "Bậc phụ thuộc số người được mời đã có lần nạp đầu được thưởng: 1–9 → 2%, từ người thứ 10 → 3%, từ người thứ 25 → 5%, từ người thứ 50 → 10%.",
+  levelDirectAdmin:
+    "Đội ngũ có thể cộng thêm khuyến mãi (± điểm phần trăm). Tổng tỷ lệ giới hạn từ 0% đến 100%.",
+  level2Title: "Mạng lưới — cấp 2",
+  level2Percent: "0,75%",
+  level2Desc:
+    "Khi người bạn giới thiệu mang thêm người dùng mới, bạn có thể nhận phần từ lần nạp đầu của người đó.",
+  level3Title: "Cấp 3",
+  level3Percent: "0,4%",
+  level3Desc: "Bước tiếp theo lên trên chuỗi lời mời.",
+  level4Title: "Cấp 4",
+  level4Percent: "0,2%",
+  level4Desc: "Bậc cao nhất chúng tôi trả trên lần nạp đầu.",
+  footer: "Phần thưởng đa cấp áp dụng tối đa bốn bậc trên người giới thiệu trực tiếp.",
+};
+
 const MAP: Record<string, ReferralPyramidStrings> = {
   en: EN,
   ru: RU,
@@ -225,6 +269,8 @@ const MAP: Record<string, ReferralPyramidStrings> = {
   zh: ZH,
   tr: TR,
   id: ID,
+  th: TH,
+  vi: VI,
 };
 
 export function getReferralPyramidStrings(language: string): ReferralPyramidStrings {

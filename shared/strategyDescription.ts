@@ -25,6 +25,8 @@ export const STRATEGY_DESCRIPTION_LOCALES = [
   "zh",
   "id",
   "tr",
+  "th",
+  "vi",
 ] as const;
 
 export type StrategyDescriptionLocale = (typeof STRATEGY_DESCRIPTION_LOCALES)[number];

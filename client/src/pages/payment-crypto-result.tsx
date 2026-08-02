@@ -62,6 +62,28 @@ const PAYMENT_CRYPTO_RESULT: Record<
     backTopup: "Yüklemeye dön",
     backDashboard: "Panele git",
   },
+  th: {
+    title: "ผลการชำระเงินด้วยคริปโต",
+    successTitle: "ชำระเงินสำเร็จ",
+    failedTitle: "ชำระเงินไม่สำเร็จ",
+    cancelledTitle: "ยกเลิกการชำระเงิน",
+    successHint: "ยอดคงเหลือจะอัปเดตหลังจากยืนยันธุรกรรม",
+    failedHint: "โปรดลองอีกครั้งหรือเลือกวิธีชำระเงินอื่น",
+    cancelledHint: "คุณกลับมาจากหน้าชำระเงินโดยไม่ได้ทำการโอนให้เสร็จสิ้น",
+    backTopup: "กลับไปเติมเงิน",
+    backDashboard: "ไปที่แดชบอร์ด",
+  },
+  vi: {
+    title: "Kết quả thanh toán crypto",
+    successTitle: "Thanh toán đã được xử lý thành công",
+    failedTitle: "Thanh toán thất bại",
+    cancelledTitle: "Đã hủy thanh toán",
+    successHint: "Số dư sẽ được cập nhật sau khi giao dịch được xác nhận.",
+    failedHint: "Vui lòng thử lại hoặc chọn phương thức thanh toán khác.",
+    cancelledHint: "Bạn quay lại từ trang thanh toán mà chưa hoàn tất chuyển khoản.",
+    backTopup: "Quay lại nạp tiền",
+    backDashboard: "Đi tới bảng điều khiển",
+  },
 };
 
 export default function PaymentCryptoResultPage() {

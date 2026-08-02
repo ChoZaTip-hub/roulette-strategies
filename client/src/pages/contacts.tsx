@@ -145,6 +145,32 @@ const CONTACTS_I18N: Record<
     success: "Teşekkürler! Yakında size ulaşacağız.",
     sendFailed: "Gönderilemedi. Tekrar deneyin veya doğrudan e-posta gönderin.",
   },
+  th: {
+    title: "ติดต่อ",
+    subtitle: "ส่งข้อความถึงเรา เราจะตอบกลับโดยเร็ว",
+    socialNetworksTitle: "โซเชียลมีเดียของเรา",
+    name: "ชื่อ",
+    email: "อีเมล",
+    phone: "โทรศัพท์",
+    question: "ข้อความ",
+    questionPlaceholder: "คำถามของคุณ",
+    send: "ส่ง",
+    success: "ขอบคุณ! เราจะติดต่อกลับเร็วๆ นี้",
+    sendFailed: "ส่งไม่สำเร็จ ลองอีกครั้งหรือส่งอีเมลโดยตรง",
+  },
+  vi: {
+    title: "Liên hệ",
+    subtitle: "Gửi tin nhắn cho chúng tôi, chúng tôi sẽ phản hồi sớm.",
+    socialNetworksTitle: "Mạng xã hội của chúng tôi",
+    name: "Tên",
+    email: "Email",
+    phone: "Điện thoại",
+    question: "Tin nhắn",
+    questionPlaceholder: "Câu hỏi của bạn",
+    send: "Gửi",
+    success: "Cảm ơn! Chúng tôi sẽ liên hệ sớm.",
+    sendFailed: "Không gửi được. Thử lại hoặc gửi email trực tiếp.",
+  },
 };
 
 export default function ContactsPage() {

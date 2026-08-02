@@ -403,6 +403,88 @@ const DISCLAIMER: Record<string, DisclaimerLang> = {
     confirm:
       "Roulette Strat hizmetini kullanarak bu sorumluluk reddini okuduğunuzu, anladığınızı ve kabul ettiğinizi onaylarsınız.",
   },
+  th: {
+    title: "ข้อจำกัดความรับผิดชอบ",
+    lastUpdated: "อัปเดตล่าสุด: 15 มีนาคม 2025",
+    importantNotice: "⚠️ ประกาศสำคัญ",
+    importantNoticeIntro:
+      "Roulette Strat เป็นบริการให้ข้อมูลเท่านั้น ที่ให้คำแนะนำการเดิมพันรูเล็ต บริการนี้ไม่ใช่เกมพนัน ผู้ให้บริการการพนัน หรือผู้จัดกิจกรรมการพนัน",
+    notGameTitle: "🎰 นี่ไม่ใช่เกม",
+    notGameBody:
+      "Roulette Strat ไม่ได้จัดการพนันหรือรับเดิมพัน บริการให้ข้อมูลเท่านั้น — กลยุทธ์และคำแนะนำที่ผู้ใช้สามารถนำไปใช้ตามดุลยพินิจของตนเองบนแพลตฟอร์มของบุคคลที่สาม",
+    notCoercionTitle: "⚠️ นี่ไม่ใช่การบังคับ",
+    notCoercionBody:
+      "คำแนะนำทั้งหมดจากบริการมีไว้เพื่อให้ข้อมูลเท่านั้น บริการไม่บังคับ ไม่ส่งเสริม หรือชักชวนผู้ใช้ให้เข้าร่วมการพนัน การตัดสินใจใช้คำแนะนำเป็นของผู้ใช้โดยอิสระและสมัครใจ",
+    onlyRecommendationTitle: "📊 นี่เป็นเพียงคำแนะนำ",
+    onlyRecommendationBody:
+      "กลยุทธ์และหมายเลขที่บริการเสนอเป็นคำแนะนำที่อิงจากแบบจำลองทางคณิตศาสตร์ บริการไม่รับประกันผลกำไรและไม่รับผิดชอบต่อผลลัพธ์จากการใช้คำแนะนำที่ให้ไว้",
+    risksTitle: "💰 ความเสี่ยงจากการพนัน",
+    risksIntro: "การพนันมีความเสี่ยงทางการเงิน คุณควรทราบว่า:",
+    risksBullets: [
+      "เกมรูเล็ตใดๆ อาจนำไปสู่การสูญเสียทางการเงิน",
+      "ผลลัพธ์ในอดีตไม่รับประกันผลกำไรในอนาคต",
+      "ไม่มีกลยุทธ์ใดที่รับประกันการชนะ 100%",
+      "ควรเล่นด้วยเงินที่คุณสามารถยอมรับการสูญเสียได้เท่านั้น",
+    ],
+    ageTitle: "🔞 ข้อจำกัดด้านอายุ",
+    ageBody:
+      "บริการนี้มีไว้สำหรับผู้ที่บรรลุนิติภาวะแล้วเท่านั้น (18+ หรืออายุตามที่กฎหมายของประเทศคุณกำหนด) การใช้บริการถือว่าคุณยืนยันว่าคุณมีอายุตามที่กฎหมายกำหนด",
+    lawTitle: "⚖️ การปฏิบัติตามกฎหมาย",
+    lawBody:
+      "คุณมีหน้าที่รับผิดชอบแต่เพียงผู้เดียวในการปฏิบัติตามกฎหมายของประเทศคุณเกี่ยวกับการพนัน ในบางเขตอำนาจศาล การพนันออนไลน์อาจถูกห้ามหรือจำกัด",
+    responsibleTitle: "🆘 การเล่นอย่างมีความรับผิดชอบ",
+    responsibleIntro:
+      "หากคุณรู้สึกว่าการพนันกำลังกลายเป็นปัญหา โปรดขอความช่วยเหลือจากผู้เชี่ยวชาญ อาการของการติดการพนัน ได้แก่:",
+    responsibleBullets: [
+      "ไม่สามารถควบคุมเวลาและเงินที่ใช้ในการพนันได้",
+      "เล่นพนันจนกระทบต่อการทำงาน ครอบครัว หรือสุขภาพ",
+      "พยายามเอาคืนจากการขาดทุน",
+      "โกหกคนใกล้ชิดเกี่ยวกับขอบเขตของการพนัน",
+    ],
+    confirm:
+      "การใช้บริการ Roulette Strat ถือว่าคุณได้อ่าน เข้าใจ และยอมรับข้อจำกัดความรับผิดชอบนี้แล้ว",
+  },
+  vi: {
+    title: "Tuyên bố miễn trừ trách nhiệm",
+    lastUpdated: "Cập nhật lần cuối: 15 tháng 3 năm 2025",
+    importantNotice: "⚠️ THÔNG BÁO QUAN TRỌNG",
+    importantNoticeIntro:
+      "Roulette Strat là dịch vụ chỉ cung cấp thông tin về khuyến nghị đặt cược roulette. Dịch vụ này KHÔNG phải trò chơi may rủi, nhà vận hành cờ bạc hay tổ chức hoạt động cờ bạc.",
+    notGameTitle: "🎰 Đây KHÔNG phải trò chơi",
+    notGameBody:
+      "Roulette Strat không tổ chức cờ bạc hay nhận cược. Dịch vụ chỉ cung cấp thông tin — chiến lược và khuyến nghị mà người dùng có thể sử dụng theo quyết định của mình trên các nền tảng bên thứ ba.",
+    notCoercionTitle: "⚠️ Đây KHÔNG phải sự ép buộc",
+    notCoercionBody:
+      "Mọi khuyến nghị từ Dịch vụ chỉ mang tính tham khảo. Dịch vụ không ép buộc, khuyến khích hay dụ dỗ người dùng tham gia cờ bạc. Quyết định sử dụng khuyến nghị do người dùng tự đưa ra một cách độc lập và tự nguyện.",
+    onlyRecommendationTitle: "📊 Đây CHỈ là khuyến nghị",
+    onlyRecommendationBody:
+      "Các chiến lược và con số do Dịch vụ đưa ra là khuyến nghị dựa trên mô hình toán học. Dịch vụ KHÔNG đảm bảo thắng và không chịu trách nhiệm về kết quả khi sử dụng các khuyến nghị được cung cấp.",
+    risksTitle: "💰 Rủi ro cờ bạc",
+    risksIntro: "Cờ bạc liên quan đến rủi ro tài chính. Bạn cần biết rằng:",
+    risksBullets: [
+      "Bất kỳ ván roulette nào cũng có thể dẫn đến thua lỗ tài chính",
+      "Kết quả trong quá khứ không đảm bảo thắng trong tương lai",
+      "Không có chiến lược nào đảm bảo thắng 100%",
+      "Chỉ nên chơi bằng số tiền bạn có thể chấp nhận mất",
+    ],
+    ageTitle: "🔞 Giới hạn độ tuổi",
+    ageBody:
+      "Dịch vụ chỉ dành cho người đã đủ tuổi thành niên (18+ hoặc độ tuổi theo luật pháp quốc gia của bạn). Khi sử dụng Dịch vụ, bạn xác nhận đã đủ tuổi theo quy định pháp luật.",
+    lawTitle: "⚖️ Tuân thủ pháp luật",
+    lawBody:
+      "Bạn hoàn toàn chịu trách nhiệm tuân thủ luật pháp quốc gia về cờ bạc. Ở một số khu vực pháp lý, cờ bạc trực tuyến có thể bị cấm hoặc hạn chế.",
+    responsibleTitle: "🆘 Chơi có trách nhiệm",
+    responsibleIntro:
+      "Nếu bạn cảm thấy cờ bạc đang trở thành vấn đề, hãy tìm sự giúp đỡ từ chuyên gia. Dấu hiệu nghiện cờ bạc bao gồm:",
+    responsibleBullets: [
+      "Không kiểm soát được thời gian và tiền dành cho cờ bạc",
+      "Chơi cờ bạc ảnh hưởng xấu đến công việc, gia đình hoặc sức khỏe",
+      "Cố gắng gỡ gạc sau khi thua",
+      "Nói dối người thân về mức độ chơi cờ bạc",
+    ],
+    confirm:
+      "Khi sử dụng dịch vụ Roulette Strat, bạn xác nhận đã đọc, hiểu và đồng ý với tuyên bố miễn trừ trách nhiệm này.",
+  },
 };
 
 function DisclaimerSection({

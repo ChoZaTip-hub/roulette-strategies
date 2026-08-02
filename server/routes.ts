@@ -321,11 +321,13 @@ export async function registerRoutes(
     if (al.startsWith("zh")) return "zh";
     if (al.startsWith("id")) return "id";
     if (al.startsWith("tr")) return "tr";
+    if (al.startsWith("th")) return "th";
+    if (al.startsWith("vi")) return "vi";
     return "en";
   };
 
-  type UiLanguage = "en" | "ru" | "es" | "fr" | "de" | "pt" | "zh" | "id" | "tr";
-  const SUPPORTED_UI_LANGS = new Set<UiLanguage>(["en", "ru", "es", "fr", "de", "pt", "zh", "id", "tr"]);
+  type UiLanguage = "en" | "ru" | "es" | "fr" | "de" | "pt" | "zh" | "id" | "tr" | "th" | "vi";
+  const SUPPORTED_UI_LANGS = new Set<UiLanguage>(["en", "ru", "es", "fr", "de", "pt", "zh", "id", "tr", "th", "vi"]);
   const COUNTRY_TO_UI_LANG: Record<string, UiLanguage> = {
     RU: "ru",
     BY: "ru",
@@ -363,6 +365,8 @@ export async function registerRoutes(
     MO: "zh",
     ID: "id",
     TR: "tr",
+    TH: "th",
+    VN: "vi",
   };
   const extractCountryFromHeaders = (req: Request): string | null => {
     const candidates = [

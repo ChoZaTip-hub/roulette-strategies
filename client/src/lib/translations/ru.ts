@@ -107,6 +107,11 @@ const translation: TranslationKeys = {
     howItWorksDescription: "Наша платформа предоставляет рекомендации на основе реальных результатов рулетки, помогая принимать обоснованные решения с уверенностью.",
     howItWorksIllustrationCaption:
       "Иллюстрация: зелёный стол, где вы вводите выигрышные номера и видите подсвеченные рекомендации.",
+    watchDemoVideo: "Смотреть видео",
+    watchDemoVideoHint: "Как появляются рекомендации на столе — короткое демо.",
+    demoVideoDialogTitle: "Демо платформы",
+    demoVideoDialogDescription: "Как вводить номера и следовать рекомендациям стратегии в SpinStrategy.",
+    demoVideoUnsupported: "Ваш браузер не поддерживает воспроизведение видео.",
     chooseStrategy: "Выберите стратегию",
     chooseStrategyDesc: "Просматривайте экспертные стратегии, каждая из которых предлагает уникальные рекомендации номеров для каждого исхода рулетки.",
     enterNumbers: "Введите номера",
@@ -320,9 +325,8 @@ const translation: TranslationKeys = {
     youWon: "Вы выиграли!",
     sessionEnded: "Сессия завершена",
     congratsWinLimit: "Поздравляем! Баланс достиг лимита выигрыша.",
-    maxWinsCompleteTitle: "Достигнут лимит побед",
-    maxWinsCompleteDescription:
-      "Вы достигли максимального количества побед по этой стратегии. Сессия завершена, стратегия отмечена как сыгранная до конца.",
+    maxWinsCompleteTitle: "Стратегия завершена",
+    maxWinsCompleteDescription: "Перейдите к другой стратегии.",
     maxWinsCompleteCta: "К стратегиям",
     error: "Ошибка",
     winsProgressLabel: "Побед",

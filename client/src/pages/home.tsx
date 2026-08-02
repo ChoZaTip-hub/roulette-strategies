@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { CtaRouletteTableBackdropFitted } from "@/components/cta-roulette-table-backdrop";
 import { HowItWorksTableDemo } from "@/components/how-it-works-table-demo";
+import { HomeDemoVideo } from "@/components/home-demo-video";
 import { HomeUserReviewsSection } from "@/components/home-user-reviews";
 import { useAuth } from "@/lib/auth";
 import { useI18n } from "@/lib/i18n";
@@ -125,6 +126,14 @@ export default function Home() {
       line1: "Gerçek zamanlı öneriler.",
       line2: "Profesyoneller için stratejiler.",
     },
+    th: {
+      line1: "คำแนะนำแบบเรียลไทม์",
+      line2: "กลยุทธ์สำหรับมืออาชีพ",
+    },
+    vi: {
+      line1: "Gợi ý theo thời gian thực",
+      line2: "Chiến lược cho người chơi chuyên nghiệp",
+    },
   };
   const heroHeadline = heroHeadlineByLang[language] ?? heroHeadlineByLang.en;
   const profitLabelByLang: Record<string, string> = {
@@ -137,6 +146,8 @@ export default function Home() {
     zh: "盈利",
     id: "Keuntungan",
     tr: "Kâr",
+    th: "กำไร",
+    vi: "Lợi nhuận",
   };
   const usersLabelByLang: Record<string, string> = {
     en: "Users",
@@ -148,6 +159,8 @@ export default function Home() {
     zh: "用户",
     id: "Pengguna",
     tr: "Kullanıcı",
+    th: "ผู้ใช้",
+    vi: "Người dùng",
   };
   const profitLabel = profitLabelByLang[language] ?? profitLabelByLang.en;
   const usersLabel = usersLabelByLang[language] ?? usersLabelByLang.en;
@@ -334,6 +347,7 @@ export default function Home() {
             <p className="text-xs text-muted-foreground text-center font-description px-3 sm:px-4">
               {t.home.howItWorksIllustrationCaption}
             </p>
+            <HomeDemoVideo />
           </div>
         </div>
       </section>

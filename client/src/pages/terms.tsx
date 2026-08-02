@@ -105,6 +105,28 @@ const TERMS_TEXT: Record<
     responsibility:
       "Platformu kullanarak en az 18 yaşında olduğunuzu (veya yargı bölgenizde daha yüksek bir yaş gerekiyorsa buna uyduğunuzu), kumar risklerini anladığınızı ve sorumlu oynayacağınızı onaylarsınız. Hizmet ekibi, strateji veya önerilerin kullanımından doğan kayıplardan veya sonuçlardan sorumlu tutulamaz.",
   },
+  th: {
+    title: "ข้อเสนอสาธารณะและเงื่อนไขการใช้งาน",
+    intro:
+      "หน้านี้อธิบายข้อเสนอสาธารณะพื้นฐานและเงื่อนไขการใช้แพลตฟอร์ม SpinStrategy Premium",
+    nature:
+      "แพลตฟอร์มให้เครื่องมือวิเคราะห์และคำแนะนำกลยุทธ์รูเล็ตเพื่อการให้ข้อมูลและการศึกษาเท่านั้น ไม่ใช่ผู้ให้บริการพนัน นายหน้า หรือที่ปรึกษาการเงิน และไม่รับหรือประมวลผลเดิมพันหรือการชำระเงินจากผลการเล่น",
+    noGuarantee:
+      "กลยุทธ์ คำแนะนำ และผลลัพธ์ทั้งหมดไม่มีการรับประกันกำไรหรือการชนะ ผลในอดีตไม่ได้รับประกันผลในอนาคต คุณรับผิดชอบต่อการใช้ข้อมูลจากแพลตฟอร์มด้วยตนเอง",
+    responsibility:
+      "การใช้แพลตฟอร์มถือว่าคุณยืนยันว่ามีอายุอย่างน้อย 18 ปี (หรือมากกว่าตามกฎหมายในประเทศของคุณ) เข้าใจความเสี่ยงของการพนัน และยอมเล่นอย่างมีความรับผิดชอบ ทีมบริการไม่รับผิดชอบต่อความสูญเสียหรือผลที่ตามมาจากการใช้กลยุทธ์หรือคำแนะนำ",
+  },
+  vi: {
+    title: "Điều khoản sử dụng & điều kiện công khai",
+    intro:
+      "Trang này mô tả điều khoản công khai cơ bản và điều kiện sử dụng nền tảng SpinStrategy Premium.",
+    nature:
+      "Nền tảng cung cấp công cụ phân tích và gợi ý chiến lược roulette chỉ nhằm mục đích thông tin và giáo dục. Không phải nhà vận hành cờ bạc, môi giới hay cố vấn tài chính và không nhận hoặc xử lý cược hay thanh toán theo kết quả trò chơi.",
+    noGuarantee:
+      "Mọi chiến lược, gợi ý và kết quả được cung cấp không có bảo đảm thắng hay lợi nhuận. Kết quả trong quá khứ không đảm bảo kết quả tương lai. Bạn tự chịu trách nhiệm về cách sử dụng thông tin trên nền tảng.",
+    responsibility:
+      "Khi sử dụng nền tảng, bạn xác nhận đủ 18 tuổi (hoặc cao hơn nếu luật địa phương yêu cầu), hiểu rủi ro cờ bạc và đồng ý chơi có trách nhiệm. Đội ngũ dịch vụ không chịu trách nhiệm về thiệt hại hoặc hậu quả phát sinh từ việc sử dụng chiến lược hoặc gợi ý.",
+  },
 };
 
 export default function TermsPage() {

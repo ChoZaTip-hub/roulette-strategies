@@ -140,6 +140,34 @@ const PAYMENT_REFUNDS_I18N: Record<
     exchange:
       "Bir ürün veya bakiye türünü başka birine çevirme hizmeti sunmuyoruz. Satın alınan strateji erişimi ve harcanmış birimler dönüştürülemez veya takas edilemez.",
   },
+  th: {
+    title: "การชำระเงิน การคืนเงิน และการแลกเปลี่ยน",
+    intro:
+      "วิธีชำระเงินสำหรับหน่วยภายในใน SpinStrategy Premium เมื่อใดที่อาจคืนเงินได้ และนโยบายการแลกเปลี่ยนของเรา",
+    paymentTitle: "การชำระเงิน",
+    payment:
+      "การเติมเงินชำระในขั้นตอนชำระเงินด้วยวิธีที่มี (เช่น บัตรหรือคริปโต ตามความพร้อม) คุณได้รับหน่วยภายในที่เครดิตเข้ากระเป๋า หน่วยไม่ใช่เงินสดหรือยอดธนาคาร",
+    refundTitle: "การคืนเงิน",
+    refund:
+      "การคืนเงินสำหรับการเติมหน่วยอาจพิจารณเป็นรายกรณีเมื่อกฎหมายกำหนดหรือเมื่อเรายอมรับข้อผิดพลาดการเรียกเก็บหรือทางเทคนิคที่ชัดเจนจากฝ่ายเรา หน่วยที่ใช้ไปแล้วสำหรับการเข้าถึงกลยุทธ์มักไม่คืน ติดต่อฝ่ายสนับสนุนพร้อมรายละเอียดการชำระหากคิดว่ามีสิทธิ์คืนเงิน",
+    exchangeTitle: "การแลกเปลี่ยน",
+    exchange:
+      "เราไม่มีบริการแปลงผลิตภัณฑ์หรือประเภทยอดหนึ่งเป็นอีกประเภท การเข้าถึงกลยุทธ์ที่ซื้อและหน่วยที่ใช้แล้วแปลงหรือแลกไม่ได้",
+  },
+  vi: {
+    title: "Thanh toán, hoàn tiền & đổi",
+    intro:
+      "Cách bạn thanh toán đơn vị nội bộ trên SpinStrategy Premium, khi nào có thể hoàn tiền và chính sách đổi của chúng tôi.",
+    paymentTitle: "Thanh toán",
+    payment:
+      "Nạp tiền được thanh toán tại bước checkout bằng phương thức được cung cấp (ví dụ thẻ hoặc crypto tùy khả dụng). Bạn nhận đơn vị nội bộ vào ví; đơn vị không phải tiền mặt hay số dư ngân hàng.",
+    refundTitle: "Hoàn tiền",
+    refund:
+      "Hoàn tiền cho nạp đơn vị có thể xem xét từng trường hợp khi luật yêu cầu hoặc khi chúng tôi thừa nhận lỗi thanh toán hoặc kỹ thuật rõ ràng từ phía chúng tôi. Đơn vị đã dùng cho quyền truy cập chiến lược thường không hoàn. Liên hệ hỗ trợ kèm chi tiết thanh toán nếu bạn cho rằng được hoàn.",
+    exchangeTitle: "Đổi",
+    exchange:
+      "Chúng tôi không cung cấp đổi một sản phẩm hoặc loại số dư sang loại khác. Quyền truy cập chiến lược đã mua và đơn vị đã dùng không thể chuyển đổi hay trao đổi.",
+  },
 };
 
 export default function PaymentRefundsPage() {

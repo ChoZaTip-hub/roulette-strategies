@@ -1140,3 +1140,14 @@ iframe[id*="tidio"] {
   border: 1px solid #d4d4d4 !important;
   opacity: 1 !important;
 }
+
+/* Thai script: prefer Noto Sans Thai in UI stacks for readable glyphs on desktop and mobile */
+html[lang="th"] {
+  --font-sans: "Noto Sans Thai", Outfit, sans-serif;
+  --font-description: "Noto Sans Thai", Lora, "Playfair Display", Georgia, serif;
+}
+
+html[lang="th"] .font-description,
+html[lang="th"] .font-sans {
+  font-family: var(--font-sans);
+}

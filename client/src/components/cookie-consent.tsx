@@ -71,6 +71,20 @@ const COOKIE_TEXT: Record<string, { message: string; detail: string; privacy: st
     privacy: "Gizlilik politikası",
     accept: "Kabul et",
   },
+  th: {
+    message: "เว็บไซต์นี้ใช้คุกกี้และการจัดเก็บที่คล้ายกันเพื่อให้บริการทำงาน",
+    detail:
+      "คุกกี้เซสชัน (httpOnly) เมื่อเข้าสู่ระบบ; ที่เก็บในเบราว์เซอร์สำหรับภาษาและการเลือกนี้; คุกกี้ UI ตามต้องการ แชทสนับสนุนอาจใช้คุกกี้ของตนเอง",
+    privacy: "นโยบายความเป็นส่วนตัว",
+    accept: "ยอมรับ",
+  },
+  vi: {
+    message: "Trang web sử dụng cookie và lưu trữ tương tự để dịch vụ hoạt động.",
+    detail:
+      "Cookie phiên (httpOnly) khi đăng nhập; bộ nhớ cục bộ cho ngôn ngữ và lựa chọn này; cookie giao diện tùy chọn. Chat hỗ trợ có thể dùng cookie riêng.",
+    privacy: "Chính sách bảo mật",
+    accept: "Chấp nhận",
+  },
 };
 
 function hasAcceptedCookies(): boolean {

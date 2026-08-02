@@ -105,6 +105,28 @@ const PRIVACY_TEXT: Record<
     responsibility:
       "Platformu kullanarak açıklanan veri işlemeyi kabul edersiniz. Hesabınızın ve ilgili verilerin silinmesini destek ekibine başvurarak talep edebilirsiniz.",
   },
+  th: {
+    title: "นโยบายความเป็นส่วนตัว",
+    intro:
+      "หน้านี้อธิบายวิธีที่เราประมวลผลและปกป้องข้อมูลส่วนบุคคลเมื่อคุณใช้แพลตฟอร์ม SpinStrategy Premium",
+    data:
+      "เราประมวลผลเฉพาะข้อมูลที่จำเป็นในการสร้างและดูแลบัญชี ให้การเข้าถึงกลยุทธ์ที่ซื้อ และรักษาความปลอดภัยเซสชัน (เช่น อีเมลและบันทึกทางเทคนิค) เราไม่ขายหรือแชร์ข้อมูลส่วนบุคคลกับบุคคลที่สามเพื่อการตลาด",
+    cookies:
+      "แพลตฟอร์มอาจใช้คุกกี้ทางเทคนิคและเทคโนโลยีที่คล้ายกันเพื่อให้คุณเข้าสู่ระบบคงอยู่ จำการตั้งค่าภาษา และเพิ่มความปลอดภัย",
+    responsibility:
+      "การใช้แพลตฟอร์มถือว่าคุณยอมรับการประมวลผลข้อมูลตามที่อธิบาย คุณสามารถขอลบบัญชีและข้อมูลที่เกี่ยวข้องโดยติดต่อฝ่ายสนับสนุน",
+  },
+  vi: {
+    title: "Chính sách bảo mật",
+    intro:
+      "Trang này mô tả cách chúng tôi xử lý và bảo vệ dữ liệu cá nhân khi bạn sử dụng nền tảng SpinStrategy Premium.",
+    data:
+      "Chúng tôi chỉ xử lý dữ liệu cần thiết để tạo và duy trì tài khoản, cung cấp quyền truy cập chiến lược đã mua và bảo mật phiên (như email và nhật ký kỹ thuật). Chúng tôi không bán hay chia sẻ dữ liệu cá nhân cho bên thứ ba vì mục đích tiếp thị.",
+    cookies:
+      "Nền tảng có thể dùng cookie kỹ thuật và công nghệ tương tự để giữ đăng nhập, ghi nhớ ngôn ngữ và tăng cường bảo mật.",
+    responsibility:
+      "Khi sử dụng nền tảng, bạn đồng ý với việc xử lý dữ liệu như mô tả. Bạn có thể yêu cầu xóa tài khoản và dữ liệu liên quan bằng cách liên hệ hỗ trợ.",
+  },
 };
 
 export default function PrivacyPage() {

@@ -288,15 +288,10 @@ export default function PlayPage() {
         queryClient.invalidateQueries({ queryKey: ["/api/purchases"] });
         queryClient.invalidateQueries({ queryKey: ["/api/strategies/available"] });
 
-        if (data.status === "WON") {
-          if (data.endedByChipCap) {
-            toast({ title: t.play.congratsWinLimit });
-          } else {
-            setMaxWinsCompleteOpen(true);
-          }
-        } else {
-          toast({ title: t.play.sessionEnded });
+        if (data.status === "WON" && data.endedByChipCap) {
+          toast({ title: t.play.congratsWinLimit });
         }
+        setMaxWinsCompleteOpen(true);
       }
     },
     onError: (error: Error) => {

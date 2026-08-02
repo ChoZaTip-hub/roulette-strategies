@@ -401,7 +401,17 @@ function RegisterForm({
                       placeholder={undefined}
                       inputTestId="input-register-phone"
                       language={language}
-                      defaultCountry={language === "ru" ? "RU" : language === "tr" ? "TR" : "US"}
+                      defaultCountry={
+                        language === "ru"
+                          ? "RU"
+                          : language === "tr"
+                            ? "TR"
+                            : language === "th"
+                              ? "TH"
+                              : language === "vi"
+                                ? "VN"
+                                : "US"
+                      }
                       className="w-full"
                     />
                   </FormControl>

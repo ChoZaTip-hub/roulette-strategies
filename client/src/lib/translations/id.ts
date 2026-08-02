@@ -107,6 +107,11 @@ const translation: TranslationKeys = {
       "Platform kami memberikan rekomendasi berbasis strategi dari hasil roulette nyata, membantu Anda mengambil keputusan dengan percaya diri.",
     howItWorksIllustrationCaption:
       "Ilustrasi: meja hijau tempat Anda memasukkan nomor pemenang dan melihat rekomendasi yang disorot.",
+    watchDemoVideo: "Tonton video demo",
+    watchDemoVideoHint: "Lihat bagaimana rekomendasi muncul di meja — demo singkat.",
+    demoVideoDialogTitle: "Demo platform",
+    demoVideoDialogDescription: "Cara memasukkan nomor dan mengikuti rekomendasi strategi di SpinStrategy.",
+    demoVideoUnsupported: "Browser Anda tidak mendukung pemutaran video.",
     chooseStrategy: "Pilih strategi",
     chooseStrategyDesc:
       "Jelajahi strategi kurasi ahli, masing-masing menawarkan rekomendasi nomor unik untuk setiap hasil roulette.",
@@ -325,9 +330,8 @@ const translation: TranslationKeys = {
     youWon: "Anda menang!",
     sessionEnded: "Sesi berakhir",
     congratsWinLimit: "Selamat! Saldo mencapai batas menang.",
-    maxWinsCompleteTitle: "Kemenangan maksimum tercapai",
-    maxWinsCompleteDescription:
-      "Anda telah mencapai jumlah kemenangan maksimum untuk strategi ini. Sesi telah berakhir dan strategi ditandai selesai.",
+    maxWinsCompleteTitle: "Strategi selesai",
+    maxWinsCompleteDescription: "Beralih ke strategi lain.",
     maxWinsCompleteCta: "Ke strategi",
     error: "Kesalahan",
     winsProgressLabel: "Menang",

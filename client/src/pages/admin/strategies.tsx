@@ -250,6 +250,8 @@ function StrategyForm({
     zh: "已选表格",
     id: "Tabel terpilih",
     tr: "Seçilen tablolar",
+    th: "ตารางที่เลือก",
+    vi: "Bảng đã chọn",
   };
   const selectedTablesLabel = selectedTablesLabelByLang[language] ?? selectedTablesLabelByLang.en;
 
