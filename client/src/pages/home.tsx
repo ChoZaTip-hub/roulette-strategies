@@ -4,7 +4,6 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { CtaRouletteTableBackdropFitted } from "@/components/cta-roulette-table-backdrop";
 import { HowItWorksTableDemo } from "@/components/how-it-works-table-demo";
-import { HomeDemoVideo } from "@/components/home-demo-video";
 import { HomeUserReviewsSection } from "@/components/home-user-reviews";
 import { useAuth } from "@/lib/auth";
 import { useI18n } from "@/lib/i18n";
@@ -347,7 +346,6 @@ export default function Home() {
             <p className="text-xs text-muted-foreground text-center font-description px-3 sm:px-4">
               {t.home.howItWorksIllustrationCaption}
             </p>
-            <HomeDemoVideo />
           </div>
         </div>
       </section>
