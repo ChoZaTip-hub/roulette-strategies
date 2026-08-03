@@ -743,7 +743,7 @@ export async function registerRoutes(
     if (legacy === "doku") {
       methods.push({
         id: "legacy:doku",
-        label: "Debit card",
+        label: "DOKU",
         provider: "doku",
         currency: "USD/EUR/IDR",
       });
