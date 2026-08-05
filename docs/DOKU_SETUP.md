@@ -1,6 +1,6 @@
-# DOKU — PASARVILLA.COM merchant (spin-strategy.io)
+# DOKU — SAHIRA HOTEL PALEDANG (spin-strategy.io)
 
-Card payments use **DOKU Checkout** (hosted page). Merchant: **PASARVILLA.COM**.
+Card payments use **DOKU Checkout** (hosted page). Merchant: **SAHIRA HOTEL PALEDANG**.
 
 ## Server environment (Render / VPS)
 
@@ -9,8 +9,8 @@ Set on the **production** service:
 ```bash
 APP_PUBLIC_URL=https://spin-strategy.io
 
-DOKU_CLIENT_ID=BRN-0299-1779177753419
-DOKU_SECRET_KEY=SK-…          # Secret Key from the same DOKU API Keys row (not doku_key_…)
+DOKU_CLIENT_ID=BRN-…            # Client ID from DOKU Back Office → API Keys (SAHIRA HOTEL PALEDANG)
+DOKU_SECRET_KEY=SK-…            # Secret Key from the same API Keys row (not doku_key_…)
 DOKU_ENV=production
 
 DOKU_AMOUNT_MULTIPLIER=18200
@@ -23,9 +23,9 @@ Optional: `CARD_PAYMENT_PROVIDER=doku` if Esmartlink is also configured.
 
 ## DOKU Back Office
 
-1. **API Keys** — use Client ID `BRN-0299-1779177753419` and matching **Secret Key** (`SK-…`) in env vars above.
+1. **API Keys** — copy **Client ID** (`BRN-…`) and matching **Secret Key** (`SK-…`) for merchant **SAHIRA HOTEL PALEDANG** into env vars above.
 2. **Merchant Public Key** — upload the file  
-   [`docs/doku/pasarvilla-merchant-public.pem`](./doku/pasarvilla-merchant-public.pem)  
+   [`docs/doku/sahira-hotel-paledang-merchant-public.pem`](./doku/sahira-hotel-paledang-merchant-public.pem)  
    if the dashboard asks for a merchant RSA public key.
 3. **Notification URL** (webhook):  
    `https://spin-strategy.io/api/payments/doku/notification`
@@ -33,8 +33,8 @@ Optional: `CARD_PAYMENT_PROVIDER=doku` if Esmartlink is also configured.
 
 ## Health check (admin)
 
-After deploy, as admin: `GET /api/admin/billing/doku-health` — should show `configured: true`, `environment: production`, and `clientIdPreview: BRN-0299…`.
+After deploy, as admin: `GET /api/admin/billing/doku-health` — should show `configured: true`, `environment: production`, and the expected `clientIdPreview`.
 
 ## Local `.env`
 
-Copy from `.env.example` and fill `DOKU_SECRET_KEY` from the dashboard. Never commit real secrets.
+Copy from `.env.example` and fill `DOKU_CLIENT_ID` + `DOKU_SECRET_KEY` from the dashboard. Never commit real secrets.

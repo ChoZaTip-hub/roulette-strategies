@@ -133,7 +133,7 @@ Indonesian payment gateway (credit card, e-wallets, VA, etc.) via **DOKU Checkou
 
 | Variable | Purpose |
 |----------|---------|
-| `DOKU_CLIENT_ID` | **Client ID** from DOKU Dashboard → API Keys (PASARVILLA merchant: `BRN-0299-1779177753419`) |
+| `DOKU_CLIENT_ID` | **Client ID** (`BRN-…`) from DOKU Dashboard → API Keys for merchant **SAHIRA HOTEL PALEDANG** |
 | `DOKU_SECRET_KEY` | **Secret Key** (`SK-…`) used for HMAC signatures — **not** the `doku_key_…` API Key field |
 | `DOKU_ENV` | `sandbox` (default) or `production` |
 | `DOKU_BASE_URL` | Optional override (default `https://api-sandbox.doku.com` or `https://api.doku.com`) |
@@ -154,7 +154,7 @@ The create call sends `additional_info.doku_wallet_notify_url` = `{origin}/api/p
 
 **DOKU Public Key** in the dashboard is for optional merchant key upload; this integration only needs Client ID + Secret Key for signing.
 
-**Merchant Public Key** (PASARVILLA): see [`docs/doku/pasarvilla-merchant-public.pem`](docs/doku/pasarvilla-merchant-public.pem) and [`docs/DOKU_SETUP.md`](docs/DOKU_SETUP.md). Upload in DOKU Back Office if required; hosted checkout uses Client ID + Secret Key for HMAC.
+**Merchant Public Key** (SAHIRA HOTEL PALEDANG): see [`docs/doku/sahira-hotel-paledang-merchant-public.pem`](docs/doku/sahira-hotel-paledang-merchant-public.pem) and [`docs/DOKU_SETUP.md`](docs/DOKU_SETUP.md). Upload in DOKU Back Office if required; hosted checkout uses Client ID + Secret Key for HMAC.
 
 ### FreeFlow (RUB card / SBP / transfers)
 
