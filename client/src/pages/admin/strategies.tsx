@@ -254,9 +254,7 @@ function StrategyForm({
     vi: "Bảng đã chọn",
     km: "តារាងដែលបានជ្រើស",
     ms: "Jadual dipilih",
-    tl: "Mga napiling table",
-    ar: "الجداول المحددة",
-  };
+    tl: "Mga napiling table",  };
   const selectedTablesLabel = selectedTablesLabelByLang[language] ?? selectedTablesLabelByLang.en;
 
   return (

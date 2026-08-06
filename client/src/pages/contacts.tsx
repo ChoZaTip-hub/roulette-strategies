@@ -209,21 +209,7 @@ const CONTACTS_I18N: Record<
     send: "Ipadala",
     success: "Salamat! Makikipag-ugnayan kami sa lalong madaling panahon.",
     sendFailed: "Hindi maipadala. Subukang muli o mag-email nang direkta.",
-  },
-  ar: {
-    title: "جهات الاتصال",
-    subtitle: "أرسل لنا رسالة وسنرد عليك.",
-    socialNetworksTitle: "شبكاتنا الاجتماعية",
-    name: "الاسم",
-    email: "البريد الإلكتروني",
-    phone: "الهاتف",
-    question: "الرسالة",
-    questionPlaceholder: "سؤالك",
-    send: "إرسال",
-    success: "شكرًا! سنتواصل معك قريبًا.",
-    sendFailed: "تعذّر الإرسال. حاول مرة أخرى أو راسلنا مباشرة.",
-  },
-};
+  },};
 
 export default function ContactsPage() {
   const { language } = useI18n();

@@ -128,16 +128,7 @@ const FOOTER_TEXT: Record<string, { mainLines: string[]; ageNote: string }> = {
       "Mga rekomendasyon ay para sa impormasyon lamang.",
     ],
     ageNote: "Para sa 18+ lamang at dapat gamitin nang may kamalayan.",
-  },
-  ar: {
-    mainLines: [
-      "هذه ليست لعبة ولا منتجًا ماليًا.",
-      "ليست دعوة للمراهنة أو زيارة الكازينوهات.",
-      "التوصيات لأغراض إعلامية فقط.",
-    ],
-    ageNote: "لمن هم 18+ فقط ويجب استخدامها بوعي.",
-  },
-};
+  },};
 
 const LEGAL_LINKS: Record<
   string,
@@ -240,15 +231,7 @@ const LEGAL_LINKS: Record<
     disclaimer: "Disclaimer",
     paymentRefunds: "Bayad at refund",
     contacts: "Makipag-ugnayan",
-  },
-  ar: {
-    privacy: "سياسة الخصوصية",
-    terms: "العرض العام والشروط",
-    disclaimer: "إخلاء المسؤولية",
-    paymentRefunds: "الدفع والاسترداد",
-    contacts: "جهات الاتصال",
-  },
-};
+  },};
 
 export function SiteFooter() {
   const { language } = useI18n();

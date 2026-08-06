@@ -159,19 +159,7 @@ const PRIVACY_TEXT: Record<
       "Maaaring gumamit ang platform ng teknikal na cookies at katulad na teknolohiya upang panatilihin ang pag-sign in, tandaan ang wika, at pagbutihin ang seguridad.",
     responsibility:
       "Sa paggamit ng platform, sumasang-ayon ka sa pagproseso ng data na inilarawan. Maaari kang humiling ng pagbura ng account at kaugnay na data sa pamamagitan ng pakikipag-ugnayan sa support.",
-  },
-  ar: {
-    title: "سياسة الخصوصية",
-    intro:
-      "تشرح هذه الصفحة كيف نعالج ونحمي البيانات الشخصية عند استخدامك منصة SpinStrategy Premium.",
-    data:
-      "نعالج فقط البيانات اللازمة لإنشاء حسابك وصيانته، وتوفير الوصول إلى الاستراتيجيات المشتراة، وتأمين جلساتك (مثل البريد الإلكتروني والسجلات التقنية). لا نبيع أو نشارك بياناتك الشخصية مع أطراف ثالثة لأغراض تسويقية.",
-    cookies:
-      "قد تستخدم المنصة ملفات تعريف ارتباط تقنية وتقنيات مشابهة للحفاظ على تسجيل الدخول، وتذكر اللغة، وتعزيز الأمان.",
-    responsibility:
-      "باستخدام المنصة، توافق على معالجة البيانات الموضحة. يمكنك طلب حذف حسابك والبيانات المرتبطة بالتواصل مع الدعم.",
-  },
-};
+  },};
 
 export default function PrivacyPage() {
   const { language } = useI18n();

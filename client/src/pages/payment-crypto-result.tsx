@@ -116,19 +116,7 @@ const PAYMENT_CRYPTO_RESULT: Record<
     cancelledHint: "Bumalik ka mula sa pahina ng bayad nang hindi natapos ang transfer.",
     backTopup: "Bumalik sa top-up",
     backDashboard: "Pumunta sa dashboard",
-  },
-  ar: {
-    title: "نتيجة الدفع بالعملات المشفرة",
-    successTitle: "تمت معالجة الدفع بنجاح",
-    failedTitle: "فشل الدفع",
-    cancelledTitle: "تم إلغاء الدفع",
-    successHint: "سيُحدَّث الرصيد بعد تأكيد المعاملة.",
-    failedHint: "يرجى المحاولة مرة أخرى أو اختيار طريقة دفع أخرى.",
-    cancelledHint: "عدت من صفحة الدفع دون إكمال التحويل.",
-    backTopup: "العودة إلى الشحن",
-    backDashboard: "الذهاب إلى لوحة التحكم",
-  },
-};
+  },};
 
 export default function PaymentCryptoResultPage() {
   const { language } = useI18n();

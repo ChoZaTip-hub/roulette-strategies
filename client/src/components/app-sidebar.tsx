@@ -62,9 +62,7 @@ export function AppSidebar() {
     vi: { contacts: "Liên hệ", rules: "Quy tắc", howTo: "Cách sử dụng" },
     km: { contacts: "ទំនាក់ទំនង", rules: "ច្បាប់", howTo: "របៀបប្រើ" },
     ms: { contacts: "Hubungi", rules: "Peraturan", howTo: "Cara guna" },
-    tl: { contacts: "Makipag-ugnayan", rules: "Mga Panuntunan", howTo: "Paano gamitin" },
-    ar: { contacts: "جهات الاتصال", rules: "القواعد", howTo: "كيفية الاستخدام" },
-  };
+    tl: { contacts: "Makipag-ugnayan", rules: "Mga Panuntunan", howTo: "Paano gamitin" },  };
   const info = infoLabels[language ?? "en"] ?? infoLabels.en;
   const infoItems = [
     { title: info.howTo, url: "/how-to-play", icon: PlayCircle },

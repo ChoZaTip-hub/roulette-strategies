@@ -209,22 +209,7 @@ const PAYMENT_REFUNDS_I18N: Record<
     exchangeTitle: "Palitan",
     exchange:
       "Hindi kami nag-aalok ng palitan ng isang produkto o uri ng balanse sa iba. Ang biniling access sa estratehiya at nagamit na unit ay hindi ma-convert o ma-swap.",
-  },
-  ar: {
-    title: "الدفع والاسترداد والتبادل",
-    intro:
-      "كيف تدفع مقابل الوحدات الداخلية على SpinStrategy Premium، ومتى قد ينطبق الاسترداد، وسياسة التبادل لدينا.",
-    paymentTitle: "الدفع",
-    payment:
-      "تُدفع عمليات الشحن في مسار الدفع بالطرق المتاحة (مثل البطاقة أو العملات المشفرة). تتلقى وحدات داخلية في محفظتك؛ الوحدات ليست نقدًا أو رصيدًا بنكيًا.",
-    refundTitle: "الاسترداد",
-    refund:
-      "قد يُنظر في استرداد المبالغ المدفوعة لشحن الوحدات حسب الحالة عندما يقتضي القانون أو عندما نعترف بخطأ واضح في الفوترة أو تقنيًا. الوحدات المستخدمة للوصول إلى الاستراتيجيات عادة غير قابلة للاسترداد. تواصل مع الدعم مع تفاصيل الدفع.",
-    exchangeTitle: "التبادل",
-    exchange:
-      "لا نقدم تبادل منتج أو نوع رصيد بآخر. الوصول المشترى للاستراتيجيات والوحدات المستخدمة غير قابل للتحويل أو المبادلة.",
-  },
-};
+  },};
 
 export default function PaymentRefundsPage() {
   const { language } = useI18n();

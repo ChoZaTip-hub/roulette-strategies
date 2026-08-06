@@ -415,9 +415,7 @@ function RegisterForm({
                                   : language === "ms"
                                     ? "SG"
                                     : language === "tl"
-                                      ? "PH"
-                                      : language === "ar"
-                                        ? "SA"
+                                        ? "PH"
                                         : "US"
                       }
                       className="w-full"

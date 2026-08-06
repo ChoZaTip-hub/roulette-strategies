@@ -12,11 +12,9 @@ export type Language =
   | "vi"
   | "km"
   | "ms"
-  | "tl"
-  | "ar";
+  | "tl";
 
 export const LANGUAGES: { code: Language; name: string; nativeName: string }[] = [
-  { code: "ar", name: "Arabic", nativeName: "العربية" },
   { code: "zh", name: "Chinese", nativeName: "中文" },
   { code: "en", name: "English", nativeName: "English" },
   { code: "tl", name: "Filipino", nativeName: "Filipino" },

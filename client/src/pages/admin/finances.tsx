@@ -64,9 +64,7 @@ const LOCALE_BY_LANGUAGE: Record<Language, string> = {
   vi: "vi-VN",
   km: "km-KH",
   ms: "ms-MY",
-  tl: "fil-PH",
-  ar: "ar",
-};
+  tl: "fil-PH",};
 
 function formatMonthYearWords(ym: string, language: Language): string {
   const [y, m] = ym.split("-").map((x) => parseInt(x, 10));

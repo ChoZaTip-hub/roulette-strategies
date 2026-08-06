@@ -89,10 +89,8 @@ export function LoginPasswordResetPanel({
                             : language === "ms"
                               ? "SG"
                               : language === "tl"
-                                ? "PH"
-                                : language === "ar"
-                                  ? "SA"
-                                  : "US"
+                                        ? "PH"
+                                        : "US"
                 }
                 className="w-full"
               />

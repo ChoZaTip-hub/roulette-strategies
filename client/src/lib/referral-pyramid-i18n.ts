@@ -325,28 +325,6 @@ const TL: ReferralPyramidStrings = {
   footer: "Ang multi-level na bahagi ay umaabot hanggang apat na hakbang sa itaas ng direktang referrer.",
 };
 
-const AR: ReferralPyramidStrings = {
-  title: "كيف تعمل مكافآت الإحالة",
-  subtitle: "تُحسب من أول شحن وحدات مؤكد للمدعو.",
-  levelDirectTitle: "إحالات مباشرة (رابطك)",
-  levelDirectLadder: "2% → 3% → 5% → 10%",
-  levelDirectDesc:
-    "يعتمد المستوى على عدد المدعوين الذين حصلوا بالفعل على مكافأة أول شحن: 1–9 → 2%، من العاشر → 3%، من الخامس والعشرين → 5%، من الخمسين → 10%.",
-  levelDirectAdmin:
-    "قد تضيف الفريق عرضًا ترويجيًا (± نقاط مئوية). المعدل الإجمالي محدود بين 0% و100%.",
-  level2Title: "الشبكة — المستوى 2",
-  level2Percent: "0.75%",
-  level2Desc:
-    "عندما يجلب شخص أحلتَه مستخدمًا جديدًا، يمكنك الحصول على حصة من أول شحن له.",
-  level3Title: "المستوى 3",
-  level3Percent: "0.4%",
-  level3Desc: "الخطوة التالية صعودًا في سلسلة الدعوات.",
-  level4Title: "المستوى 4",
-  level4Percent: "0.2%",
-  level4Desc: "أعلى مستوى ندفع عليه عند أول شحن.",
-  footer: "تُطبَّق المكافآت متعددة المستويات حتى أربع خطوات فوق المُحيل المباشر.",
-};
-
 const MAP: Record<string, ReferralPyramidStrings> = {
   en: EN,
   ru: RU,
@@ -361,9 +339,7 @@ const MAP: Record<string, ReferralPyramidStrings> = {
   vi: VI,
   km: KM,
   ms: MS,
-  tl: TL,
-  ar: AR,
-};
+  tl: TL,};
 
 export function getReferralPyramidStrings(language: string): ReferralPyramidStrings {
   return MAP[language] ?? EN;

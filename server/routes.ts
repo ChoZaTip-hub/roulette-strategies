@@ -326,7 +326,6 @@ export async function registerRoutes(
     if (al.startsWith("km")) return "km";
     if (al.startsWith("ms")) return "ms";
     if (al.startsWith("fil") || al.startsWith("tl")) return "tl";
-    if (al.startsWith("ar")) return "ar";
     return "en";
   };
 
@@ -344,8 +343,7 @@ export async function registerRoutes(
     | "vi"
     | "km"
     | "ms"
-    | "tl"
-    | "ar";
+    | "tl";
   const SUPPORTED_UI_LANGS = new Set<UiLanguage>([
     "en",
     "ru",
@@ -361,7 +359,6 @@ export async function registerRoutes(
     "km",
     "ms",
     "tl",
-    "ar",
   ]);
   const COUNTRY_TO_UI_LANG: Record<string, UiLanguage> = {
     RU: "ru",
@@ -407,22 +404,6 @@ export async function registerRoutes(
     MY: "ms",
     BN: "ms",
     PH: "tl",
-    SA: "ar",
-    AE: "ar",
-    EG: "ar",
-    QA: "ar",
-    KW: "ar",
-    BH: "ar",
-    OM: "ar",
-    JO: "ar",
-    LB: "ar",
-    IQ: "ar",
-    MA: "ar",
-    DZ: "ar",
-    TN: "ar",
-    LY: "ar",
-    YE: "ar",
-    SD: "ar",
   };
   const extractCountryFromHeaders = (req: Request): string | null => {
     const candidates = [

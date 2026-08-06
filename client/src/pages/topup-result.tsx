@@ -127,15 +127,7 @@ export default function TopupResultPage({ status }: TopupResultPageProps) {
       successDesc: "Kung nagpadala na ang provider ng SUCCESS callback, lalabas ang mga unit sa balanse mo sa lalong madaling panahon.",
       failedDesc: "Subukang muli o gumamit ng ibang paraan ng pagbabayad.",
       statusLabel: "Status",
-    },
-    ar: {
-      successTitle: "تم استلام الدفع",
-      failedTitle: "لم يكتمل الدفع",
-      successDesc: "إذا أرسل المزود بالفعل callback SUCCESS، ستظهر الوحدات في رصيدك قريبًا.",
-      failedDesc: "يرجى المحاولة مرة أخرى أو استخدام طريقة دفع أخرى.",
-      statusLabel: "الحالة",
-    },
-  };
+    },  };
   const c = copyByLang[language] ?? copyByLang.en;
   const title = isSuccess ? c.successTitle : c.failedTitle;
   const desc = isSuccess

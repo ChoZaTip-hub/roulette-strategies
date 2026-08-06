@@ -262,27 +262,7 @@ const RULES_I18N: Record<
     reregisterTech:
       "Pagkatapos burahin ang account dahil sa mga dahilang iyon (o ayon sa patakaran), hindi na maaaring gamitin ang parehong email o numero ng telepono para mag-register muli — ipinapatupad ito ng platform sa sistema ng pagpaparehistro.",
     age: "Ang platform ay para sa mga nasa hustong gulang lamang (18+). Gamitin ang mga rekomendasyon nang responsable. Hindi ito payo sa pagsusugal o panawagang maglaro; para sa impormasyon at edukasyon lamang.",
-  },
-  ar: {
-    title: "القواعد",
-    intro: "قواعد ومبادئ موجزة لمنصة SpinStrategy Premium.",
-    strategiesTitle: "الاستراتيجيات",
-    strategies:
-      "الاستراتيجيات أنظمة تحليلية تقترح أرقامًا بناءً على آخر نتيجة للروليت. تشتري الوصول باستخدام وحدات داخلية؛ لكل استراتيجية سعر ثابت بالوحدات.",
-    unitsTitle: "الوحدات",
-    units:
-      "الوحدات هي العملة الداخلية للمنصة. تشحن محفظتك بالوحدات وتستخدمها لفتح الاستراتيجيات. الوحدات ليست نقودًا حقيقية ولا يمكن سحبها.",
-    sessionsTitle: "الجلسات",
-    sessions:
-      "عند اللعب، تبدأ جلسة لاستراتيجية واحدة مشتراة. تُدخل آخر رقم فائز وتتلقى الأرقام الموصى بها. للجلسة حدود ربح وإيقاف؛ فترة تهدئة 24 ساعة بعد كل جلسة.",
-    misconductTitle: "تحذير — الاحتيال وإساءة الاستخدام",
-    misconduct:
-      "في حالات الاحتيال أو إساءة الاستخدام أو محاولة التحايل على القواعد أو سلوك غير حسن النية، قد نحظر ونحذف الملف نهائيًا دون استرداد المبالغ المدفوعة أو تعويض الرصيد الداخلي أو الوصول المشترى.",
-    reregisterTech:
-      "بعد حذف الحساب لهذه الأسباب (أو وفق سياساتنا)، لا يمكن استخدام نفس البريد الإلكتروني أو رقم الهاتف للتسجيل مجددًا — تطبق المنصة هذا تقنيًا في نظام التسجيل.",
-    age: "المنصة للبالغين فقط (18+). استخدم التوصيات بمسؤولية. هذا ليس نصيحة قمار أو دعوة للعب؛ لأغراض إعلامية وتعليمية فقط.",
-  },
-};
+  },};
 
 export default function RulesPage() {
   const { language } = useI18n();

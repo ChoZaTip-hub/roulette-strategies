@@ -159,19 +159,7 @@ const TERMS_TEXT: Record<
       "Lahat ng estratehiya, rekomendasyon at resulta ay ibinibigay nang walang anumang garantiya ng panalo o kita. Ang mga nakaraang resulta ay hindi ginagarantiyahan ang hinaharap. Ikaw lamang ang responsable sa paggamit ng anumang impormasyon mula sa platform.",
     responsibility:
       "Sa paggamit ng platform, kinukumpirma mong hindi bababa sa 18 taong gulang ka (o mas matanda kung kinakailangan ng batas), nauunawaan mo ang mga panganib ng pagsusugal, at sumasang-ayon kang maglaro nang responsable. Hindi mananagot ang koponan ng serbisyo sa anumang pagkalugi o bunga mula sa paggamit ng mga estratehiya o rekomendasyon.",
-  },
-  ar: {
-    title: "العرض العام وشروط الاستخدام",
-    intro:
-      "تصف هذه الصفحة العرض العام الأساسي وشروط استخدام منصة SpinStrategy Premium.",
-    nature:
-      "توفر المنصة أدوات تحليلية وتوصيات استراتيجية للروليت لأغراض إعلامية وتعليمية فقط. ليست مشغّل قمار أو وسيطًا أو مستشارًا ماليًا ولا تقبل أو تعالج رهانات أو مدفوعات على نتائج اللعب.",
-    noGuarantee:
-      "تُقدَّم جميع الاستراتيجيات والتوصيات والنتائج دون أي ضمان للربح أو الأرباح. النتائج السابقة لا تضمن النتائج المستقبلية. أنت وحدك المسؤول عن كيفية استخدام أي معلومات من المنصة.",
-    responsibility:
-      "باستخدام المنصة، تؤكد أن عمرك 18 عامًا على الأقل (أو أكثر إذا تطلب القانون)، وتفهم مخاطر القمار، وتوافق على اللعب بمسؤولية. فريق الخدمة غير مسؤول عن أي خسائر أو عواقب ناتجة عن استخدام الاستراتيجيات أو التوصيات.",
-  },
-};
+  },};
 
 export default function TermsPage() {
   const { language } = useI18n();

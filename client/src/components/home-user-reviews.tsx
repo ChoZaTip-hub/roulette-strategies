@@ -255,23 +255,7 @@ const reviewsCopyByLang: Record<
     sendError: "Hindi maipadala ang review",
     brandReply: "SPIN STRATEGY",
     thanksPendingFeedback: "Salamat sa pag-rate sa aming trabaho!",
-  },
-  ar: {
-    title: "مراجعات المستخدمين",
-    subtitle: "ملاحظات حقيقية من مستخدمين يستخدمون المنصة بالفعل.",
-    yourReview: "مراجعتك",
-    ratingLabel: "التقييم",
-    commentLabel: "تعليق",
-    commentPlaceholder: "شارك تجربتك مع الموقع...",
-    submit: "إرسال المراجعة",
-    loginHint: "سجّل الدخول لترك مراجعة.",
-    noReviews: "لا توجد مراجعات بعد.",
-    sent: "تم إرسال مراجعتك",
-    sendError: "تعذّر إرسال المراجعة",
-    brandReply: "SPIN STRATEGY",
-    thanksPendingFeedback: "شكرًا لتقييم عملنا!",
-  },
-};
+  },};
 
 export function HomeUserReviewsSection() {
   const { isAuthenticated } = useAuth();

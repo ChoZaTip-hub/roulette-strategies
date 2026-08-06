@@ -105,15 +105,7 @@ const COOKIE_TEXT: Record<string, { message: string; detail: string; privacy: st
       "Session cookie (httpOnly) kapag nag-sign in; local storage para sa wika at pagpipiliang ito; opsyonal na UI cookie. Maaaring gumamit ng sariling cookies ang support chat.",
     privacy: "Patakaran sa Privacy",
     accept: "Tanggapin",
-  },
-  ar: {
-    message: "يستخدم هذا الموقع ملفات تعريف الارتباط وتخزينًا مشابهًا لتشغيل الخدمة.",
-    detail:
-      "ملف تعريف ارتباط للجلسة (httpOnly) عند تسجيل الدخول؛ تخزين محلي للغة وهذا الاختيار؛ ملف اختياري للواجهة. قد تستخدم دردشة الدعم ملفاتها الخاصة.",
-    privacy: "سياسة الخصوصية",
-    accept: "قبول",
-  },
-};
+  },};
 
 function hasAcceptedCookies(): boolean {
   try {

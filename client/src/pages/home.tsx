@@ -144,12 +144,7 @@ export default function Home() {
     tl: {
       line1: "Mga rekomendasyon sa real time.",
       line2: "Mga estratehiya para sa mga propesyonal.",
-    },
-    ar: {
-      line1: "توصيات في الوقت الفعلي.",
-      line2: "استراتيجيات للمحترفين.",
-    },
-  };
+    },  };
   const heroHeadline = heroHeadlineByLang[language] ?? heroHeadlineByLang.en;
   const profitLabelByLang: Record<string, string> = {
     en: "Profit",
@@ -165,9 +160,7 @@ export default function Home() {
     vi: "Lợi nhuận",
     km: "ប្រាក់ចំណេញ",
     ms: "Keuntungan",
-    tl: "Kita",
-    ar: "الربح",
-  };
+    tl: "Kita",  };
   const usersLabelByLang: Record<string, string> = {
     en: "Users",
     ru: "Пользователей",
@@ -182,9 +175,7 @@ export default function Home() {
     vi: "Người dùng",
     km: "អ្នកប្រើ",
     ms: "Pengguna",
-    tl: "Mga user",
-    ar: "المستخدمون",
-  };
+    tl: "Mga user",  };
   const profitLabel = profitLabelByLang[language] ?? profitLabelByLang.en;
   const usersLabel = usersLabelByLang[language] ?? usersLabelByLang.en;
 

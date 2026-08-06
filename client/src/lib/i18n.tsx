@@ -24,7 +24,6 @@ const SUPPORTED: Language[] = [
   "km",
   "ms",
   "tl",
-  "ar",
 ];
 
 function isLanguage(value: string | null | undefined): value is Language {
@@ -125,7 +124,6 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     document.documentElement.lang = language;
-    document.documentElement.dir = language === "ar" ? "rtl" : "ltr";
   }, [language]);
 
   return (

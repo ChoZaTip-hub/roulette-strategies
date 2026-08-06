@@ -332,11 +332,11 @@ export function getFreeflowConfig(): FreeflowConfig | null {
   };
 }
 
-type FreeflowUiLang = "en" | "ru" | "es" | "fr" | "de" | "pt" | "zh" | "id" | "tr" | "th" | "vi" | "km" | "ms" | "tl" | "ar";
+type FreeflowUiLang = "en" | "ru" | "es" | "fr" | "de" | "pt" | "zh" | "id" | "tr" | "th" | "vi" | "km" | "ms" | "tl";
 
 function normalizeFreeflowLang(lang: string): FreeflowUiLang {
   const l = lang.toLowerCase().slice(0, 2);
-  if (l === "ru" || l === "es" || l === "fr" || l === "de" || l === "pt" || l === "zh" || l === "id" || l === "tr" || l === "th" || l === "vi" || l === "km" || l === "ms" || l === "tl" || l === "ar") {
+  if (l === "ru" || l === "es" || l === "fr" || l === "de" || l === "pt" || l === "zh" || l === "id" || l === "tr" || l === "th" || l === "vi" || l === "km" || l === "ms" || l === "tl") {
     return l;
   }
   return "en";
