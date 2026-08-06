@@ -105,6 +105,38 @@ const FOOTER_TEXT: Record<string, { mainLines: string[]; ageNote: string }> = {
     ],
     ageNote: "Chỉ dành cho người từ 18 tuổi trở lên và sử dụng có ý thức.",
   },
+  km: {
+    mainLines: [
+      "នេះមិនមែនជាហ្គេម ឬផលិតផលហិរញ្ញវត្ថុទេ។",
+      "មិនមែនជាការអំពាវនាវឲ្យលេងភ្នាល់ ឬទៅកាស៊ីណូទេ។",
+      "ការណែនាំមានតែដើម្បីផ្តល់ព័ត៌មានប៉ុណ្ណោះ។",
+    ],
+    ageNote: "សម្រាប់អ្នកអាយុ 18+ តែប៉ុណ្ណោះ ហើយត្រូវប្រើប្រាស់ដោយមានស្មារតី។",
+  },
+  ms: {
+    mainLines: [
+      "Ini bukan permainan atau produk kewangan.",
+      "Bukan seruan untuk berjudi atau melawat kasino.",
+      "Cadangan adalah untuk maklumat sahaja.",
+    ],
+    ageNote: "Hanya 18+ dan mesti digunakan secara sedar.",
+  },
+  tl: {
+    mainLines: [
+      "Hindi ito laro o produktong pinansyal.",
+      "Hindi ito panawagan na magsugal o pumunta sa casino.",
+      "Mga rekomendasyon ay para sa impormasyon lamang.",
+    ],
+    ageNote: "Para sa 18+ lamang at dapat gamitin nang may kamalayan.",
+  },
+  ar: {
+    mainLines: [
+      "هذه ليست لعبة ولا منتجًا ماليًا.",
+      "ليست دعوة للمراهنة أو زيارة الكازينوهات.",
+      "التوصيات لأغراض إعلامية فقط.",
+    ],
+    ageNote: "لمن هم 18+ فقط ويجب استخدامها بوعي.",
+  },
 };
 
 const LEGAL_LINKS: Record<
@@ -187,6 +219,34 @@ const LEGAL_LINKS: Record<
     disclaimer: "Miễn trừ trách nhiệm",
     paymentRefunds: "Thanh toán & hoàn tiền",
     contacts: "Liên hệ",
+  },
+  km: {
+    privacy: "គោលការណ៍ភាពឯកជន",
+    terms: "លក្ខខណ្ឌ & ការផ្តល់ជូនសាធារណៈ",
+    disclaimer: "ការបដិសេធទទួលខុសត្រូវ",
+    paymentRefunds: "ការទូទាត់ & ការសងប្រាក់",
+    contacts: "ទំនាក់ទំនង",
+  },
+  ms: {
+    privacy: "Dasar Privasi",
+    terms: "Tawaran Awam & Terma",
+    disclaimer: "Penafian",
+    paymentRefunds: "Bayaran & bayaran balik",
+    contacts: "Hubungi",
+  },
+  tl: {
+    privacy: "Patakaran sa Privacy",
+    terms: "Pampublikong Alok at Mga Tuntunin",
+    disclaimer: "Disclaimer",
+    paymentRefunds: "Bayad at refund",
+    contacts: "Makipag-ugnayan",
+  },
+  ar: {
+    privacy: "سياسة الخصوصية",
+    terms: "العرض العام والشروط",
+    disclaimer: "إخلاء المسؤولية",
+    paymentRefunds: "الدفع والاسترداد",
+    contacts: "جهات الاتصال",
   },
 };
 

@@ -9,7 +9,23 @@ export { LANGUAGES, chipsWordRu } from "./i18n-types";
 
 primeTranslationCache("en", en);
 
-const SUPPORTED: Language[] = ["en", "ru", "es", "fr", "de", "pt", "zh", "id", "tr", "th", "vi"];
+const SUPPORTED: Language[] = [
+  "en",
+  "ru",
+  "es",
+  "fr",
+  "de",
+  "pt",
+  "zh",
+  "id",
+  "tr",
+  "th",
+  "vi",
+  "km",
+  "ms",
+  "tl",
+  "ar",
+];
 
 function isLanguage(value: string | null | undefined): value is Language {
   return value != null && (SUPPORTED as string[]).includes(value);
@@ -109,6 +125,7 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     document.documentElement.lang = language;
+    document.documentElement.dir = language === "ar" ? "rtl" : "ltr";
   }, [language]);
 
   return (

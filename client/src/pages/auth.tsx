@@ -410,7 +410,15 @@ function RegisterForm({
                               ? "TH"
                               : language === "vi"
                                 ? "VN"
-                                : "US"
+                                : language === "km"
+                                  ? "KH"
+                                  : language === "ms"
+                                    ? "SG"
+                                    : language === "tl"
+                                      ? "PH"
+                                      : language === "ar"
+                                        ? "SA"
+                                        : "US"
                       }
                       className="w-full"
                     />

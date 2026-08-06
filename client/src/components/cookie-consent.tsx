@@ -85,6 +85,34 @@ const COOKIE_TEXT: Record<string, { message: string; detail: string; privacy: st
     privacy: "Chính sách bảo mật",
     accept: "Chấp nhận",
   },
+  km: {
+    message: "គេហទំព័រនេះប្រើ cookies និងការផ្ទុកស្រដៀងគ្នា ដើម្បីឲ្យសេវាដំណើរការ។",
+    detail:
+      "Cookie សម័យ (httpOnly) នៅពេលចូល; ការផ្ទុកក្នុងមូលដ្ឋានសម្រាប់ភាសា និងការជ្រើសរើសនេះ; cookie UI ជម្រើស។ ជជែកជំនួយអាចប្រើ cookies ផ្ទាល់ខ្លួន។",
+    privacy: "គោលការណ៍ភាពឯកជន",
+    accept: "យល់ព្រម",
+  },
+  ms: {
+    message: "Laman ini menggunakan kuki dan storan serupa supaya perkhidmatan berfungsi.",
+    detail:
+      "Kuki sesi (httpOnly) apabila log masuk; storan tempatan untuk bahasa dan pilihan ini; kuki UI pilihan. Sembang sokongan mungkin menggunakan kuki sendiri.",
+    privacy: "Dasar Privasi",
+    accept: "Terima",
+  },
+  tl: {
+    message: "Gumagamit ang site na ito ng cookies at katulad na storage para gumana ang serbisyo.",
+    detail:
+      "Session cookie (httpOnly) kapag nag-sign in; local storage para sa wika at pagpipiliang ito; opsyonal na UI cookie. Maaaring gumamit ng sariling cookies ang support chat.",
+    privacy: "Patakaran sa Privacy",
+    accept: "Tanggapin",
+  },
+  ar: {
+    message: "يستخدم هذا الموقع ملفات تعريف الارتباط وتخزينًا مشابهًا لتشغيل الخدمة.",
+    detail:
+      "ملف تعريف ارتباط للجلسة (httpOnly) عند تسجيل الدخول؛ تخزين محلي للغة وهذا الاختيار؛ ملف اختياري للواجهة. قد تستخدم دردشة الدعم ملفاتها الخاصة.",
+    privacy: "سياسة الخصوصية",
+    accept: "قبول",
+  },
 };
 
 function hasAcceptedCookies(): boolean {

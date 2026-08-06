@@ -62,6 +62,10 @@ const LOCALE_BY_LANGUAGE: Record<Language, string> = {
   tr: "tr-TR",
   th: "th-TH",
   vi: "vi-VN",
+  km: "km-KH",
+  ms: "ms-MY",
+  tl: "fil-PH",
+  ar: "ar",
 };
 
 function formatMonthYearWords(ym: string, language: Language): string {

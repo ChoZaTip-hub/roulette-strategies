@@ -127,6 +127,50 @@ const PRIVACY_TEXT: Record<
     responsibility:
       "Khi sử dụng nền tảng, bạn đồng ý với việc xử lý dữ liệu như mô tả. Bạn có thể yêu cầu xóa tài khoản và dữ liệu liên quan bằng cách liên hệ hỗ trợ.",
   },
+  km: {
+    title: "គោលការណ៍ភាពឯកជន",
+    intro:
+      "ទំព័រនេះពន្យល់ពីរបៀបដែលយើងដំណើរការ និងការពារទិន្នន័យផ្ទាល់ខ្លួន នៅពេលអ្នកប្រើប្រាស់វេទិកា SpinStrategy Premium។",
+    data:
+      "យើងដំណើរការតែទិន្នន័យចាំបាច់សម្រាប់បង្កើត និងថែរក្សាគណនី ផ្តល់ការចូលប្រើយុទ្ធសាស្ត្រដែលបានទិញ និងធានាសុវត្ថិភាពសម័យ (ដូចជា អ៊ីមែល និងកំណត់ហេតុបច្ចេកទេស)។ យើងមិនលក់ ឬចែករំលែកទិន្នន័យផ្ទាល់ខ្លួនរបស់អ្នកទៅភាគីទីបីសម្រាប់ទីផ្សារទេ។",
+    cookies:
+      "វេទិកាអាចប្រើ cookies បច្ចេកទេស និងបច្ចេកវិទ្យាស្រដៀងគ្នា ដើម្បីរក្សាការចូល ចងចាំភាសា និងបង្កើនសុវត្ថិភាព។",
+    responsibility:
+      "ដោយប្រើវេទិកា អ្នកយល់ព្រមចំពោះការដំណើរការទិន្នន័យដូចដែលបានពិពណ៌នា។ អ្នកអាចស្នើលុបគណនី និងទិន្នន័យពាក់ព័ន្ធដោយទាក់ទងជំនួយ។",
+  },
+  ms: {
+    title: "Dasar Privasi",
+    intro:
+      "Halaman ini menerangkan cara kami memproses dan melindungi data peribadi apabila anda menggunakan platform SpinStrategy Premium.",
+    data:
+      "Kami hanya memproses data yang diperlukan untuk mencipta dan mengekalkan akaun, memberikan akses kepada strategi yang dibeli, dan melindungi sesi anda (seperti e-mel dan log teknikal). Kami tidak menjual atau berkongsi data peribadi anda dengan pihak ketiga untuk pemasaran.",
+    cookies:
+      "Platform mungkin menggunakan kuki teknikal dan teknologi serupa untuk mengekalkan log masuk, mengingati bahasa, dan meningkatkan keselamatan.",
+    responsibility:
+      "Dengan menggunakan platform, anda bersetuju dengan pemprosesan data yang diterangkan. Anda boleh meminta pemadaman akaun dan data berkaitan dengan menghubungi sokongan.",
+  },
+  tl: {
+    title: "Patakaran sa Privacy",
+    intro:
+      "Ipinapaliwanag ng pahinang ito kung paano namin pinoproseso at pinoprotektahan ang personal na data kapag ginagamit mo ang platform na SpinStrategy Premium.",
+    data:
+      "Pinoproseso lamang namin ang data na kinakailangan upang lumikha at mapanatili ang account, magbigay ng access sa biniling estratehiya, at protektahan ang iyong mga session (tulad ng email at teknikal na log). Hindi namin ibinebenta o ibinabahagi ang iyong personal na data sa third party para sa marketing.",
+    cookies:
+      "Maaaring gumamit ang platform ng teknikal na cookies at katulad na teknolohiya upang panatilihin ang pag-sign in, tandaan ang wika, at pagbutihin ang seguridad.",
+    responsibility:
+      "Sa paggamit ng platform, sumasang-ayon ka sa pagproseso ng data na inilarawan. Maaari kang humiling ng pagbura ng account at kaugnay na data sa pamamagitan ng pakikipag-ugnayan sa support.",
+  },
+  ar: {
+    title: "سياسة الخصوصية",
+    intro:
+      "تشرح هذه الصفحة كيف نعالج ونحمي البيانات الشخصية عند استخدامك منصة SpinStrategy Premium.",
+    data:
+      "نعالج فقط البيانات اللازمة لإنشاء حسابك وصيانته، وتوفير الوصول إلى الاستراتيجيات المشتراة، وتأمين جلساتك (مثل البريد الإلكتروني والسجلات التقنية). لا نبيع أو نشارك بياناتك الشخصية مع أطراف ثالثة لأغراض تسويقية.",
+    cookies:
+      "قد تستخدم المنصة ملفات تعريف ارتباط تقنية وتقنيات مشابهة للحفاظ على تسجيل الدخول، وتذكر اللغة، وتعزيز الأمان.",
+    responsibility:
+      "باستخدام المنصة، توافق على معالجة البيانات الموضحة. يمكنك طلب حذف حسابك والبيانات المرتبطة بالتواصل مع الدعم.",
+  },
 };
 
 export default function PrivacyPage() {

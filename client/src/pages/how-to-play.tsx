@@ -643,6 +643,226 @@ const HOW_TO_PLAY: Record<string, HowToPlayLang> = {
     tableImageCaption:
       "Minh họa: bàn xanh nơi bạn nhập số trúng và xem khuyến nghị được tô sáng.",
   },
+  km: {
+    title: "របៀបប្រើប្រាស់វេទិកា",
+    intro:
+      "ខាងក្រោមនេះគឺជាមគ្គុទ្ទេសកម្មជំហានម្តងមួយ៖ ពីការចុះឈ្មោះ បញ្ចូលលេខឈ្នះ រហូតដល់បញ្ចប់វគ្គយុទ្ធសាស្ត្រ។",
+    sections: [
+      {
+        title: "1. ចុះឈ្មោះ និងរៀបចំគណនី",
+        body: "ដំបូង បង្កើតគណនី និងរៀបចំឯកតាដើម្បីទិញយុទ្ធសាស្ត្រ។",
+        bullets: [
+          "ចូលទៅទំព័រចូល / ចុះឈ្មោះ ហើយបង្កើតគណនីដោយប្រើអ៊ីមែល និងពាក្យសម្ងាត់។",
+          "បន្ទាប់ពីចូល បើកផ្នែក «បញ្ចូលប្រាក់» — នៅទីនេះបង្ហាញសមតុល្យឯកតាបច្ចុប្បន្ន។",
+          "បញ្ចូលឯកតាដោយប្រើវិធីទូទាត់ដែលមាន (សម្រាប់សុវត្ថិភាព ទិន្នន័យកាតដំណើរការដោយអ្នកផ្តល់សេវាទូទាត់ មិនមែនវេទិកា)។",
+          "ចូលទៅផ្នែក «យុទ្ធសាស្ត្រ» ហើយទិញយុទ្ធសាស្ត្រដែលអ្នកចង់បានដោយប្រើឯកតា។",
+        ],
+      },
+      {
+        title: "2. ចាប់ផ្តើមវគ្គលេង",
+        body: "បន្ទាប់ពីទិញយុទ្ធសាស្ត្រ អ្នកអាចចាប់ផ្តើមវគ្គពីផ្នែក «ប្រើ»។",
+        bullets: [
+          "បើកផ្នែក «ប្រើ» ហើយជ្រើសយុទ្ធសាស្ត្រដែលបានទិញពីបញ្ជី។",
+          "នៅលើកាតយុទ្ធសាស្ត្រ អ្នកនឹងឃើញកំណត់ឈ្នះ និងតម្លៃជាឯកតា។",
+          "ចុច «ចាប់ផ្តើមវគ្គ»។ អេក្រង់លេងចម្បងជាមួយតុ roulette នឹងបើកឡើង។",
+          "នៅផ្នែកខាងលើអេក្រង់ បង្ហាញយុទ្ធសាស្ត្រដែលបានជ្រើស សមតុល្យវគ្គបច្ចុប្បន្ន និងកំណត់របស់អ្នក។",
+        ],
+      },
+      {
+        title: "3. បញ្ចូលលេខឈ្នះ និងអានការណែនាំ",
+        body:
+          "វេទិកាមិនបង្វិលកង់ដោយខ្លួនឯង — អ្នកលេងនៅលើវេទិកាផ្សេងដែលមាន roulette ហើយបញ្ចូលលេខឈ្នះពិត និងលេខដែលចេញក្នុងវគ្គនីមួយៗនៅទីនេះ ដើម្បីទទួលការណែនាំ។",
+        bullets: [
+          "បន្ទាប់ពីវគ្គនីមួយៗនៅលើវេទិកាដែលអ្នកលេង មើលលេខឈ្នះ ហើយស្វែងរកនៅលើតុបៃតងក្នុងផ្នែក «ប្រើ»។",
+          "ចុចប្រអប់ដែលត្រូវគ្នា — លេខនោះត្រូវបានកត់ត្រាជាលទ្ធផលឈ្នះសម្រាប់ជំហាននេះ។",
+          "ក្នុងប្លុក «លេខណែនាំ» អ្នកនឹងឃើញលេខដែលបានណែនាំសម្រាប់វគ្គបន្ទាប់។ ប្រអប់ដូចគ្នាត្រូវបានបន្លិចពណ៌មាសនៅលើតុ។",
+          "ក្រោមចំណងជើង បង្ហាញទំហំការភ្នាល់ជា chips ក្នុងមួយលេខ និងចំនួន chips សរុបសម្រាប់វគ្គ។",
+          "សម្រាប់វគ្គបន្ទាប់នៅលើវេទិការបស់អ្នក ធ្វើតាមការណែនាំទាំងនេះពេលដាក់ការភ្នាល់ (តាមរយៈការសម្រេចចិត្តរបស់អ្នក) រួចបញ្ចូលលេខឈ្នះពិតម្តងទៀត។",
+        ],
+      },
+      {
+        title: "4. ប្រវត្តិវគ្គ និងបញ្ចប់វគ្គ",
+        body:
+          "វេទិកាជួយតាមដានដំណើរការយុទ្ធសាស្ត្រក្នុងវគ្គមួយ និងជៀសវាងលើសកំណត់ដែលបានកំណត់។",
+        bullets: [
+          "នៅផ្នែកខាងក្រោមអេក្រង់ អ្នកនឹងឃើញ «ប្រវត្តិវគ្គ»៖ សម្រាប់ជំហាននីមួយៗ បង្ហាញលេខដែលបញ្ចូល ទំហំការភ្នាល់ ស្លាក «ឈ្នះ» ឬ «ចាញ់» និងការផ្លាស់ប្តូរសមតុល្យ។",
+          "ប្រសិនបើសមតុល្យឈានដល់កំណត់ឈ្នះ ឬកំណត់ផ្សេងទៀត វគ្គនឹងបញ្ចប់ដោយស្វ័យប្រវត្តិ ហើយរយៈពេលរង់ចាំ ២៤ ម៉ោងនឹងចាប់ផ្តើម។",
+          "អ្នកក៏អាចបញ្ឈប់វគ្គដោយដៃដោយប្រើប៊ូតុង «បញ្ឈប់វគ្គ» ប្រសិនបើចង់ផ្អាក ហើយបន្តក្រោយមក តាមការសម្រេចចិត្តរបស់អ្នក។ មិនមានកំណត់ពេលវេលាសម្រាប់យុទ្ធសាស្ត្រដែលបានទិញទេ។",
+          "សូមចងចាំថាការណែនាំទាំងអស់គ្រាន់តែជាការណែនាំប៉ុណ្ណោះ។ ការសម្រេចចិត្តចុងក្រោយអំពីការភ្នាល់គឺជារបស់អ្នកជានិច្ច។",
+        ],
+      },
+    ],
+    sessionImageAlt: "អេក្រង់យុទ្ធសាស្ត្រដែលមាន មុនចាប់ផ្តើមវគ្គ",
+    sessionImageCaption: "រូបភាពបង្ហាញ៖ ការជ្រើសយុទ្ធសាស្ត្រមុនចាប់ផ្តើមវគ្គ។",
+    tableImageAlt: "តុ roulette បៃតងជាមួយលេខណែនាំដែលបន្លិច",
+    tableImageCaption:
+      "រូបភាពបង្ហាញ៖ តុបៃតងដែលអ្នកបញ្ចូលលេខឈ្នះ និងមើលការណែនាំដែលបន្លិច។",
+  },
+  ms: {
+    title: "Cara menggunakan platform",
+    intro:
+      "Di bawah ialah panduan langkah demi langkah: dari pendaftaran, memasukkan nombor kemenangan, hingga menamatkan sesi strategi.",
+    sections: [
+      {
+        title: "1. Daftar dan sediakan akaun",
+        body: "Pertama, cipta akaun dan sediakan unit untuk membeli strategi.",
+        bullets: [
+          "Pergi ke halaman log masuk / pendaftaran dan cipta akaun dengan e-mel dan kata laluan.",
+          "Selepas log masuk, buka bahagian «Tambah Nilai» — ia memaparkan baki unit semasa anda.",
+          "Tambah unit menggunakan kaedah pembayaran pilihan anda (untuk keselamatan, data kad diproses oleh penyedia pembayaran, bukan platform).",
+          "Pergi ke bahagian «Strategi» dan beli strategi pilihan anda menggunakan unit.",
+        ],
+      },
+      {
+        title: "2. Mulakan sesi bermain",
+        body: "Selepas membeli strategi, anda boleh memulakan sesi dari bahagian «Guna».",
+        bullets: [
+          "Buka bahagian «Guna» dan pilih salah satu strategi yang dibeli dari senarai.",
+          "Pada kad strategi anda akan melihat had kemenangan dan harga dalam unit.",
+          "Klik «Mulakan Sesi». Skrin bermain utama dengan meja roulette akan dibuka.",
+          "Di bahagian atas skrin dipaparkan strategi yang dipilih, baki sesi semasa dan had anda.",
+        ],
+      },
+      {
+        title: "3. Masukkan nombor kemenangan dan baca cadangan",
+        body:
+          "Platform tidak memutar roda sendiri — anda bermain di platform berasingan yang menawarkan roulette, dan di sini anda memasukkan nombor kemenangan sebenar dan nombor yang keluar setiap pusingan untuk menerima cadangan.",
+        bullets: [
+          "Selepas setiap pusingan di platform tempat anda bermain, lihat nombor kemenangan dan cari di meja hijau dalam bahagian «Guna».",
+          "Klik petak yang sepadan — nombor itu akan direkodkan sebagai hasil kemenangan untuk langkah ini.",
+          "Dalam blok «Nombor Cadangan» anda akan melihat nombor yang dicadangkan untuk pusingan seterusnya. Petak yang sama disorot emas pada meja.",
+          "Di bawah tajuk dipaparkan saiz pertaruhan dalam cip setiap nombor dan jumlah cip untuk pusingan.",
+          "Untuk pusingan seterusnya di platform anda, ikut cadangan ini semasa meletakkan pertaruhan (mengikut budi bicara anda), kemudian masukkan semula nombor kemenangan sebenar.",
+        ],
+      },
+      {
+        title: "4. Sejarah pusingan dan menamatkan sesi",
+        body:
+          "Platform membantu anda menjejaki prestasi strategi dalam satu sesi dan mengelakkan melebihi had yang ditetapkan.",
+        bullets: [
+          "Di bahagian bawah skrin anda akan melihat «Sejarah Pusingan»: setiap langkah memaparkan nombor yang dimasukkan, saiz pertaruhan, label «Menang» atau «Miss», dan perubahan baki.",
+          "Jika baki mencapai had kemenangan atau had lain yang dikonfigurasi, sesi tamat secara automatik dan tempoh rehat 24 jam diaktifkan.",
+          "Anda juga boleh menghentikan sesi secara manual dengan butang «Hentikan Sesi» jika ingin berhenti seketika dan meneruskan kemudian, mengikut budi bicara anda. Tiada had masa untuk strategi yang dibeli.",
+          "Ingat bahawa semua cadangan hanyalah cadangan. Keputusan akhir tentang pertaruhan sentiasa milik anda.",
+        ],
+      },
+    ],
+    sessionImageAlt: "Skrin strategi tersedia sebelum memulakan sesi",
+    sessionImageCaption: "Ilustrasi: memilih strategi sebelum memulakan sesi.",
+    tableImageAlt: "Meja roulette hijau dengan nombor cadangan disorot",
+    tableImageCaption:
+      "Ilustrasi: meja hijau tempat anda memasukkan nombor kemenangan dan melihat cadangan disorot.",
+  },
+  tl: {
+    title: "Paano gamitin ang platform",
+    intro:
+      "Narito ang gabay na hakbang-hakbang: mula sa pagrehistro, pagpasok ng mga panalong numero, hanggang sa pagtatapos ng session ng strategy.",
+    sections: [
+      {
+        title: "1. Mag-sign up at ihanda ang account",
+        body: "Una, gumawa ng account at maghanda ng units para bumili ng mga strategy.",
+        bullets: [
+          "Pumunta sa sign-in / registration page at gumawa ng account gamit ang email at password.",
+          "Pagkatapos mag-log in, buksan ang seksyong «Top Up» — ipinapakita nito ang kasalukuyang unit balance mo.",
+          "Magdagdag ng units gamit ang preferred payment method mo (para sa seguridad, ang card data ay pinoproseso ng payment provider, hindi ng platform).",
+          "Pumunta sa seksyong «Strategies» at bilhin ang gustong strategy gamit ang units.",
+        ],
+      },
+      {
+        title: "2. Magsimula ng playing session",
+        body: "Kapag nabili mo na ang strategy, maaari kang magsimula ng session mula sa seksyong «Use».",
+        bullets: [
+          "Buksan ang seksyong «Use» at pumili ng isa sa mga biniling strategy mula sa listahan.",
+          "Sa bawat strategy card makikita mo ang win limit at presyo sa units.",
+          "I-click ang «Start Session». Bubukas ang main playing screen na may roulette table.",
+          "Sa itaas ng screen makikita mo ang napiling strategy, kasalukuyang session balance, at mga limit mo.",
+        ],
+      },
+      {
+        title: "3. Ilagay ang panalong numero at basahin ang mga rekomendasyon",
+        body:
+          "Hindi mismo umiikot ang platform ng gulong — naglalaro ka sa hiwalay na platform na may roulette, at dito ilalagay mo ang aktwal na panalong numero at mga lumabas na numero bawat round para makatanggap ng rekomendasyon.",
+        bullets: [
+          "Pagkatapos ng bawat spin sa platform kung saan ka naglalaro, tingnan ang panalong numero at hanapin ito sa berdeng table sa seksyong «Use».",
+          "I-click ang katumbas na square — mare-record ang numero bilang panalong resulta para sa hakbang na ito.",
+          "Sa block na «Recommended Numbers» makikita mo ang mga numerong iminungkahi para sa susunod na spin. Ang parehong cells ay naka-highlight na gold sa table.",
+          "Sa ilalim ng title makikita mo ang bet size sa chips bawat numero at kabuuang chips para sa round.",
+          "Para sa susunod na spin sa platform mo, sundin ang mga rekomendasyong ito kapag naglalagay ng taya (ayon sa pagpapasya mo), pagkatapos ilagay muli ang aktwal na panalong numero.",
+        ],
+      },
+      {
+        title: "4. Round history at pagtatapos ng session",
+        body:
+          "Tinutulungan ka ng platform na subaybayan ang performance ng strategy sa loob ng isang session at maiwasang lumampas sa mga limit mo.",
+        bullets: [
+          "Sa ibaba ng screen makikita mo ang «Round History»: bawat hakbang ay nagpapakita ng input na numero, bet size, label na «Win» o «Miss», at pagbabago ng balance.",
+          "Kung umabot ang balance sa win limit o ibang naka-configure na limit, awtomatikong matatapos ang session at mag-a-activate ang 24-oras na cooldown.",
+          "Maaari mo ring ihinto nang manual ang session gamit ang button na «Stop Session» kung gusto mong mag-pause at magpatuloy mamaya, ayon sa pagpapasya mo. Walang time limit para sa biniling strategy.",
+          "Tandaan na lahat ng rekomendasyon ay mungkahi lamang. Ang huling desisyon tungkol sa taya ay palaging sa iyo.",
+        ],
+      },
+    ],
+    sessionImageAlt: "Available strategies — pagpili ng strategy bago magsimula ng session",
+    sessionImageCaption: "Ilustrasyon: pagpili ng strategy bago magsimula ng session.",
+    tableImageAlt: "Berdeng roulette table na may naka-highlight na recommended numbers",
+    tableImageCaption:
+      "Ilustrasyon: berdeng table kung saan ilalagay mo ang panalong numero at makikita ang naka-highlight na rekomendasyon.",
+  },
+  ar: {
+    title: "كيفية استخدام المنصة",
+    intro:
+      "فيما يلي دليل خطوة بخطوة: من التسجيل إلى إدخال الأرقام الفائزة وإنهاء جلسة الاستراتيجية.",
+    sections: [
+      {
+        title: "1. التسجيل وإعداد الحساب",
+        body: "أولاً، أنشئ حساباً وجهّز الوحدات لشراء الاستراتيجيات.",
+        bullets: [
+          "انتقل إلى صفحة تسجيل الدخول / التسجيل وأنشئ حساباً باستخدام البريد الإلكتروني وكلمة المرور.",
+          "بعد تسجيل الدخول، افتح قسم «شحن الرصيد» — يعرض رصيد الوحدات الحالي.",
+          "أضف وحدات باستخدام طريقة الدفع المفضلة لديك (لأسباب أمنية، تُعالَج بيانات البطاقة بواسطة مزوّد الدفع، وليس المنصة).",
+          "انتقل إلى قسم «الاستراتيجيات» واشترِ الاستراتيجية التي تريدها باستخدام الوحدات.",
+        ],
+      },
+      {
+        title: "2. بدء جلسة اللعب",
+        body: "بعد شراء استراتيجية، يمكنك بدء جلسة من قسم «استخدام».",
+        bullets: [
+          "افتح قسم «استخدام» واختر إحدى الاستراتيجيات المشتراة من القائمة.",
+          "في بطاقة الاستراتيجية سترى حد الفوز والسعر بالوحدات.",
+          "اضغط «بدء الجلسة». ستُفتح شاشة اللعب الرئيسية مع طاولة الروليت.",
+          "في أعلى الشاشة يظهر الاستراتيجية المختارة ورصيد الجلسة الحالي وحدودك.",
+        ],
+      },
+      {
+        title: "3. إدخال الأرقام الفائزة وقراءة التوصيات",
+        body:
+          "المنصة لا تدير العجلة بنفسها — تلعب على منصة منفصلة تقدّم الروليت، وهنا تُدخل الأرقام الفائزة الفعلية والأرقام التي تظهر في كل جولة لتلقي التوصيات.",
+        bullets: [
+          "بعد كل دوران على المنصة التي تلعب عليها، انظر إلى الرقم الفائز وابحث عنه على الطاولة الخضراء في قسم «استخدام».",
+          "اضغط على المربع المطابق — يُسجَّل الرقم كنتيجة فوز لهذه الخطوة.",
+          "في كتلة «الأرقام الموصى بها» سترى الأرقام المقترحة للدورة التالية. تُميَّز نفس الخلايا بالذهبي على الطاولة.",
+          "أسفل العنوان يظهر حجم الرهان بالرقائق لكل رقم وإجمالي الرقائق للجولة.",
+          "في الدورة التالية على منصتك، اتبع هذه التوصيات عند وضع الرهانات (حسب تقديرك)، ثم أدخل الرقم الفائز الفعلي مرة أخرى.",
+        ],
+      },
+      {
+        title: "4. سجل الجولات وإنهاء الجلسة",
+        body:
+          "تساعدك المنصة على تتبّع أداء الاستراتيجية ضمن جلسة واحدة وتجنّب تجاوز الحدود المحددة.",
+        bullets: [
+          "في أسفل الشاشة سترى «سجل الجولات»: لكل خطوة يظهر الرقم المُدخل وحجم الرهان ووسم «فوز» أو «إخفاق» وتغيّر الرصيد.",
+          "إذا وصل الرصيد إلى حد الفوز أو حد آخر مُعدّ، تنتهي الجلسة تلقائياً ويُفعَّل فترة انتظار 24 ساعة.",
+          "يمكنك أيضاً إيقاف الجلسة يدوياً بزر «إيقاف الجلسة» إذا أردت التوقّف والمتابعة لاحقاً، حسب تقديرك. لا يوجد حد زمني للاستراتيجية المشتراة.",
+          "تذكّر أن جميع التوصيات مجرد اقتراحات. القرار النهائي بشأن الرهانات يعود إليك دائماً.",
+        ],
+      },
+    ],
+    sessionImageAlt: "شاشة الاستراتيجيات المتاحة قبل بدء الجلسة",
+    sessionImageCaption: "توضيح: اختيار استراتيجية قبل بدء الجلسة.",
+    tableImageAlt: "طاولة روليت خضراء مع تمييز الأرقام الموصى بها",
+    tableImageCaption:
+      "توضيح: الطاولة الخضراء حيث تُدخل الأرقام الفائزة وترى التوصيات المميّزة.",
+  },
 };
 
 function HowToSectionBlock({ section }: { section: HowToSection }) {

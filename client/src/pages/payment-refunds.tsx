@@ -37,7 +37,7 @@ const PAYMENT_REFUNDS_I18N: Record<
       "Пополнение выполняется в процессе оформления оплаты доступными способами (например, карта или криптовалюта — в зависимости от настроек). На кошелёк зачисляются внутренние единицы; это не наличные и не банковский остаток.",
     refundTitle: "Возврат",
     refund:
-      "Возврат денежных средств за пополнение единицами может рассматриваться в индивидуальном порядке, если это предусмотрено законом или если мы признаём явную ошибку списания или технический сбой с нашей стороны. Уже потраченные на доступ к стратегиям единицы - возврату не подлежат. Для уточнения обратитесь в поддержку с данными платежа.",
+      "Возврат денежных средств за пополнение единицами может рассматриваться в индивидуальном порядке, если это предусмотрено законом или если мы  ស្ពាន់កំហុស់ជាក់ём явную ошибку списания или технический сбой с нашей стороны. Уже потраченные на доступ к стратегиям единицы - возврату не подлежат. Для уточнения обратитесь в поддержку с данными платежа.",
     exchangeTitle: "Обмен",
     exchange:
       "Обмен одного вида продукта или баланса на другой не предусмотрен. Купленный доступ к стратегиям и потраченные единицы не конвертируются и не меняются.",
@@ -167,6 +167,62 @@ const PAYMENT_REFUNDS_I18N: Record<
     exchangeTitle: "Đổi",
     exchange:
       "Chúng tôi không cung cấp đổi một sản phẩm hoặc loại số dư sang loại khác. Quyền truy cập chiến lược đã mua và đơn vị đã dùng không thể chuyển đổi hay trao đổi.",
+  },
+  km: {
+    title: "ការទូទាត់ ការសងប្រាក់ & ការផ្លាស់ប្តូរ",
+    intro:
+      "របៀបទូទាត់ឯកតាផ្ទៃក្នុងលើ SpinStrategy Premium ពេលណាអាចសងប្រាក់ និងគោលការណ៍ផ្លាស់ប្តូររបស់យើង។",
+    paymentTitle: "ការទូទាត់",
+    payment:
+      "ការបញ្ចូលប្រាក់បង់ក្នុងដំណើរការ checkout ដោយវិធីដែលមាន (ឧ. កាត ឬ crypto)។ អ្នកទទួលឯកតាផ្ទៃក្នុងចូលកាបូប; ឯកតាមិនមែនសាច់ប្រាក់ ឬសមតុល្យធនាគារ។",
+    refundTitle: "ការសងប្រាក់",
+    refund:
+      "ការសងប្រាក់សម្រាប់ការបញ្ចូលឯកតាអាចពិចារណាតាមករណី នៅពេលច្បាប់តម្រូវ ឬពេលយើងទទួលយល់ព្រមថាមានកំហុសការទូទាត់ ឬបច្ចេកទេសច្បាស់ពីខាងយើង។ ឯកតាដែលបានប្រើសម្រាប់ការចូលប្រើយុទ្ធសាស្ត្រជាទូទៅមិនសង។ ទាក់ទងជំនួយជាមួយព័ត៌មានការទូទាត់ បើអ្នក គិតថាអ្នកមានសិទ្ធិសងប្រាក់។",
+    exchangeTitle: "ការផ្លាស់ប្តូរ",
+    exchange:
+      "យើងមិនផ្តល់សេវាផ្លាស់ប្តូរផលិតផល ឬប្រភេទសមតុល្យមួយទៅមួយទៀតទេ។ ការចូលប្រើយុទ្ធសាស្ត្រដែលបានទិញ និងឯកតាដែលបានប្រើមិនអាចបម្លែង ឬផ្លាស់ប្តូរបានទេ។",
+  },
+  ms: {
+    title: "Bayaran, bayaran balik & pertukaran",
+    intro:
+      "Cara anda membayar unit dalaman di SpinStrategy Premium, bila bayaran balik boleh terpakai, dan dasar pertukaran kami.",
+    paymentTitle: "Bayaran",
+    payment:
+      "Top-up dibayar dalam aliran checkout dengan kaedah yang ditawarkan (cth. kad atau kripto). Anda menerima unit dalaman ke dompet; unit bukan wang tunai atau baki bank.",
+    refundTitle: "Bayaran balik",
+    refund:
+      "Bayaran balik wang untuk top-up unit boleh dipertimbangkan kes demi kes jika dikehendaki undang-undang atau jika kami mengakui ralat bil atau teknikal. Unit yang sudah digunakan untuk akses strategi biasanya tidak dikembalikan. Hubungi sokongan dengan butiran bayaran.",
+    exchangeTitle: "Pertukaran",
+    exchange:
+      "Kami tidak menawarkan pertukaran satu produk atau jenis baki dengan yang lain. Akses strategi yang dibeli dan unit yang digunakan tidak boleh ditukar atau ditukar-ganti.",
+  },
+  tl: {
+    title: "Bayad, refund at palitan",
+    intro:
+      "Paano mo binabayaran ang internal na unit sa SpinStrategy Premium, kailan maaaring mag-refund, at aming patakaran sa palitan.",
+    paymentTitle: "Bayad",
+    payment:
+      "Ang top-up ay binabayaran sa checkout gamit ang mga available na paraan (hal. card o crypto). Makakatanggap ka ng internal na unit sa wallet; hindi pera o bank balance ang unit.",
+    refundTitle: "Refund",
+    refund:
+      "Ang refund para sa top-up ng unit ay maaaring suriin case-by-case kung kinakailangan ng batas o kung kinikilala namin ang malinaw na billing o teknikal na error. Ang unit na nagamit na para sa access sa estratehiya ay karaniwang hindi refundable. Makipag-ugnayan sa support kasama ang detalye ng bayad.",
+    exchangeTitle: "Palitan",
+    exchange:
+      "Hindi kami nag-aalok ng palitan ng isang produkto o uri ng balanse sa iba. Ang biniling access sa estratehiya at nagamit na unit ay hindi ma-convert o ma-swap.",
+  },
+  ar: {
+    title: "الدفع والاسترداد والتبادل",
+    intro:
+      "كيف تدفع مقابل الوحدات الداخلية على SpinStrategy Premium، ومتى قد ينطبق الاسترداد، وسياسة التبادل لدينا.",
+    paymentTitle: "الدفع",
+    payment:
+      "تُدفع عمليات الشحن في مسار الدفع بالطرق المتاحة (مثل البطاقة أو العملات المشفرة). تتلقى وحدات داخلية في محفظتك؛ الوحدات ليست نقدًا أو رصيدًا بنكيًا.",
+    refundTitle: "الاسترداد",
+    refund:
+      "قد يُنظر في استرداد المبالغ المدفوعة لشحن الوحدات حسب الحالة عندما يقتضي القانون أو عندما نعترف بخطأ واضح في الفوترة أو تقنيًا. الوحدات المستخدمة للوصول إلى الاستراتيجيات عادة غير قابلة للاسترداد. تواصل مع الدعم مع تفاصيل الدفع.",
+    exchangeTitle: "التبادل",
+    exchange:
+      "لا نقدم تبادل منتج أو نوع رصيد بآخر. الوصول المشترى للاستراتيجيات والوحدات المستخدمة غير قابل للتحويل أو المبادلة.",
   },
 };
 

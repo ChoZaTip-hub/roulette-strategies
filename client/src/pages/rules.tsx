@@ -206,6 +206,82 @@ const RULES_I18N: Record<
       "Sau khi tài khoản bị xóa vì các lý do đó (hoặc theo chính sách), không thể đăng ký lại bằng cùng email hoặc số điện thoại — nền tảng áp dụng hạn chế kỹ thuật trên hệ thống đăng ký.",
     age: "Nền tảng chỉ dành cho người lớn (18+). Dùng gợi ý có trách nhiệm. Đây không phải lời khuyên cờ bạc hay lời kêu gọi chơi; chỉ nhằm thông tin và giáo dục.",
   },
+  km: {
+    title: "ច្បាប់",
+    intro: "ច្បាប់ និងគោលការណ៍សង្ខេបរបស់វេទិកា SpinStrategy Premium។",
+    strategiesTitle: "យុទ្ធសាស្ត្រ",
+    strategies:
+      "យុទ្ធសាស្ត្រគឺជាប្រព័ន្ធវិភាគដែលណែនាំលេខផ្អែកលើលទ្ធផល roulette ចុងក្រោយ។ អ្នកទិញការចូលប្រើដោយឯកតា និងយុទ្ធសាស្ត្រនីមួយៗមានតម្លៃថេរជាឯកតា។",
+    unitsTitle: "ឯកតា",
+    units:
+      "ឯកតាគឺជារូបិយប័ណ្ណផ្ទៃក្នុងរបស់វេទិកា។ អ្នកបញ្ចូលកាបូបដោយឯកតា និងប្រើដើម្បីបើកយុទ្ធសាស្ត្រ។ ឯកតាមិនមែនជាប្រាក់ពិត និងមិនអាចដកបានទេ។",
+    sessionsTitle: "សម័យ",
+    sessions:
+      "នៅពេលលេង អ្នកចាប់ផ្តើមសម័យសម្រាប់យុទ្ធសាស្ត្រដែលបានទិញមួយ។ បញ្ចូលលេខឈ្នះចុងក្រោយ និងទទួលលេខណែនាំ។ សម័យមានដែនកំណត់ឈ្នះ និងឈប់; សម្រាក 24 ម៉ោងបន្ទាប់ពីសម័យ។",
+    misconductTitle: "ការព្រមាន — ការបោកបញ្ឆោត និងការរំលោភ",
+    misconduct:
+      "សម្រាប់ការបោកបញ្ឆោត ការរំលោភ ការព្យាយបំផ្លាញច្បាប់ ឬឥរិយាបថមិនស្មោះត្រង់ផ្សេងទៀត យើងអាចបិទ និងលុបគណនីជាអចិរម្តីដោយគ្មានសងប្រាក់ និងគ្មានសំណងសមតុល្យ ឬការចូលប្រើដែលបានទិញ។",
+    reregisterTech:
+      "បន្ទាប់ពីលុបគណនីដោយសיבាប់ទាំងនេះ (ឬតាមគោលការណ៍) មិនអាចចុះឈ្មោះឡើងវិញដោយអ៊ីមែល ឬលេខទូរស័ព្ទដូចគ្នា — វេទិកាអនុវត្តការកំណត់នេះបច្ចេកទេស។",
+    age: "វេទិកាសម្រាប់មនុស្សពេញវయះ (18+) តែប៉ុណ្ណោះ។ ប្រើការណែនាំដោយមានទំហឹង។ នេះមិនមែនជាការណែនាំលេងភ្នាល់ ឬការអំពាវនាវលេង; សម្រាប់ព័ត៌មាន និងការអប់រំប៉ុណ្ណោះ។",
+  },
+  ms: {
+    title: "Peraturan",
+    intro: "Peraturan dan prinsip ringkas platform SpinStrategy Premium.",
+    strategiesTitle: "Strategi",
+    strategies:
+      "Strategi ialah sistem analitik yang mencadangkan nombor berdasarkan keputusan roulette terakhir. Anda membeli akses dengan unit dalaman; setiap strategi mempunyai harga tetap dalam unit.",
+    unitsTitle: "Unit",
+    units:
+      "Unit ialah mata wang dalaman platform. Anda tambah dompet dengan unit dan gunakannya untuk membuka strategi. Unit bukan wang sebenar dan tidak boleh dikeluarkan.",
+    sessionsTitle: "Sesi",
+    sessions:
+      "Semasa bermain, anda memulakan sesi untuk satu strategi yang dibeli. Masukkan nombor menang terakhir dan terima nombor yang dicadangkan. Sesi mempunyai had menang dan berhenti; rehat 24 jam selepas setiap sesi.",
+    misconductTitle: "Amaran — penipuan dan penyalahgunaan",
+    misconduct:
+      "Untuk penipuan, penyalahgunaan, cubaan mengelak peraturan, atau tingkah laku tidak jujur lain, kami boleh sekatan dan padam profil secara kekal tanpa bayaran balik wang yang dibayar dan tanpa pampasan baki dalaman atau akses yang dibeli.",
+    reregisterTech:
+      "Selepas akaun dipadam atas sebab tersebut (atau mengikut dasar), e-mel atau nombor telefon yang sama tidak boleh digunakan untuk daftar semula — platform menegakkannya secara teknikal.",
+    age: "Platform hanya untuk dewasa (18+). Gunakan cadangan secara bertanggungjawab. Ini bukan nasihat perjudian atau seruan bermain; untuk maklumat dan pendidikan sahaja.",
+  },
+  tl: {
+    title: "Mga Panuntunan",
+    intro: "Maikling panuntunan at prinsipyo ng platform na SpinStrategy Premium.",
+    strategiesTitle: "Mga Estratehiya",
+    strategies:
+      "Ang mga estratehiya ay mga analytical system na nagmumungkahi ng numero batay sa huling resulta ng roulette. Binibili mo ang access gamit ang internal na unit; bawat estratehiya ay may fixed na presyo sa unit.",
+    unitsTitle: "Mga Unit",
+    units:
+      "Ang mga unit ay internal na pera ng platform. Nag-top up ka sa wallet gamit ang unit at ginagamit ang mga ito para i-unlock ang estratehiya. Hindi totoong pera ang unit at hindi maaaring i-withdraw.",
+    sessionsTitle: "Mga Session",
+    sessions:
+      "Kapag naglalaro, magsisimula ka ng session para sa isang biniling estratehiya. Ilagay ang huling panalong numero at tumanggap ng mga inirerekomendang numero. May win at stop limit ang session; 24-oras na cooldown pagkatapos ng bawat session.",
+    misconductTitle: "Babala — panloloko at pang-aabuso",
+    misconduct:
+      "Para sa panloloko, pang-aabuso, pagtatangkang iwasan ang mga panuntunan, o iba pang hindi tapat na pag-uugali, maaari naming i-block at permanenteng burahin ang profile nang walang refund ng binayad at walang kompensasyon sa internal balance o biniling access.",
+    reregisterTech:
+      "Pagkatapos burahin ang account dahil sa mga dahilang iyon (o ayon sa patakaran), hindi na maaaring gamitin ang parehong email o numero ng telepono para mag-register muli — ipinapatupad ito ng platform sa sistema ng pagpaparehistro.",
+    age: "Ang platform ay para sa mga nasa hustong gulang lamang (18+). Gamitin ang mga rekomendasyon nang responsable. Hindi ito payo sa pagsusugal o panawagang maglaro; para sa impormasyon at edukasyon lamang.",
+  },
+  ar: {
+    title: "القواعد",
+    intro: "قواعد ومبادئ موجزة لمنصة SpinStrategy Premium.",
+    strategiesTitle: "الاستراتيجيات",
+    strategies:
+      "الاستراتيجيات أنظمة تحليلية تقترح أرقامًا بناءً على آخر نتيجة للروليت. تشتري الوصول باستخدام وحدات داخلية؛ لكل استراتيجية سعر ثابت بالوحدات.",
+    unitsTitle: "الوحدات",
+    units:
+      "الوحدات هي العملة الداخلية للمنصة. تشحن محفظتك بالوحدات وتستخدمها لفتح الاستراتيجيات. الوحدات ليست نقودًا حقيقية ولا يمكن سحبها.",
+    sessionsTitle: "الجلسات",
+    sessions:
+      "عند اللعب، تبدأ جلسة لاستراتيجية واحدة مشتراة. تُدخل آخر رقم فائز وتتلقى الأرقام الموصى بها. للجلسة حدود ربح وإيقاف؛ فترة تهدئة 24 ساعة بعد كل جلسة.",
+    misconductTitle: "تحذير — الاحتيال وإساءة الاستخدام",
+    misconduct:
+      "في حالات الاحتيال أو إساءة الاستخدام أو محاولة التحايل على القواعد أو سلوك غير حسن النية، قد نحظر ونحذف الملف نهائيًا دون استرداد المبالغ المدفوعة أو تعويض الرصيد الداخلي أو الوصول المشترى.",
+    reregisterTech:
+      "بعد حذف الحساب لهذه الأسباب (أو وفق سياساتنا)، لا يمكن استخدام نفس البريد الإلكتروني أو رقم الهاتف للتسجيل مجددًا — تطبق المنصة هذا تقنيًا في نظام التسجيل.",
+    age: "المنصة للبالغين فقط (18+). استخدم التوصيات بمسؤولية. هذا ليس نصيحة قمار أو دعوة للعب؛ لأغراض إعلامية وتعليمية فقط.",
+  },
 };
 
 export default function RulesPage() {

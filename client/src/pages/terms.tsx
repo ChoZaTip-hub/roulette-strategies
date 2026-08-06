@@ -127,6 +127,50 @@ const TERMS_TEXT: Record<
     responsibility:
       "Khi sử dụng nền tảng, bạn xác nhận đủ 18 tuổi (hoặc cao hơn nếu luật địa phương yêu cầu), hiểu rủi ro cờ bạc và đồng ý chơi có trách nhiệm. Đội ngũ dịch vụ không chịu trách nhiệm về thiệt hại hoặc hậu quả phát sinh từ việc sử dụng chiến lược hoặc gợi ý.",
   },
+  km: {
+    title: "ការផ្តល់ជូនសាធារណៈ & លក្ខខណ្ឌប្រើប្រាស់",
+    intro:
+      "ទំព័រនេះពិពណ៌នាអំពីការផ្តល់ជូនសាធារណៈមូលដ្ឋាន និងលក្ខខណ្ឌសម្រាប់ប្រើប្រាស់វេទិកា SpinStrategy Premium។",
+    nature:
+      "វេទិកាផ្តល់ឧបករណ៍វិភាគ និងការណែនាំយុទ្ធសាស្ត្រ roulette សម្រាប់ព័ត៌មាន និងការអប់រំប៉ុណ្ណោះ។ វាមិនមែនជាអ្នកប្រតិបត្តិល្បែង ឈ្មួញ ឬទីប្រឹក្សាហិរញ្ញវត្ថុ ហើយមិនទទួល ឬដំណើរការភ្នាល់ ឬការទូទាត់តាមលទ្ធផលហ្គេមទេ។",
+    noGuarantee:
+      "យុទ្ធសាស្ត្រ ការណែនាំ និងលទ្ធផលទាំងអស់ត្រូវបានផ្តល់ដោយគ្មានការធានាប្រាក់ឈ្នះ ឬប្រាក់ចំណេញ។ លទ្ធផលមុនមិនធានាលទ្ធផលអនាគត។ អ្នកទទួលខុសត្រូវពេញលេញចំពោះការប្រើព័ត៌មានពីវេទិកា។",
+    responsibility:
+      "ដោយប្រើវេទិកា អ្នកបញ្ជាក់ថាអាយុយ៉ាងហោចណាស់ 18 ឆ្នាំ (ឬច្រើនជាង បើតម្រូវដោយច្បាប់) យល់ដឹងអំពីសក្ហិបនៃការលេងភ្នាល់ និងយល់ព្រមលេងដោយមានទំហឹង។ ក្រុមសេវាមិនទទួលខុសត្រូវចំពោះការខាតបង់ ឬផលវិបាកពីការប្រើយុទ្ធសាស្ត្រ ឬការណែនាំទេ។",
+  },
+  ms: {
+    title: "Tawaran Awam & Terma Penggunaan",
+    intro:
+      "Halaman ini menerangkan tawaran awam asas dan syarat penggunaan platform SpinStrategy Premium.",
+    nature:
+      "Platform menyediakan alat analitik dan cadangan strategi roulette hanya untuk maklumat dan pendidikan. Ia bukan pengendali perjudian, broker, atau penasihat kewangan dan tidak menerima atau memproses pertaruhan atau pembayaran ke atas hasil permainan.",
+    noGuarantee:
+      "Semua strategi, cadangan dan keputusan disediakan tanpa jaminan kemenangan atau keuntungan. Keputusan lalu tidak menjamin keputusan masa depan. Anda bertanggungjawab sepenuhnya terhadap cara menggunakan maklumat dari platform.",
+    responsibility:
+      "Dengan menggunakan platform, anda mengesahkan berumur sekurang-kurangnya 18 tahun (atau lebih jika dikehendaki undang-undang), memahami risiko perjudian, dan bersetuju bermain secara bertanggungjawab. Pasukan perkhidmatan tidak bertanggungjawab atas kerugian atau akibat daripada penggunaan strategi atau cadangan.",
+  },
+  tl: {
+    title: "Pampublikong Alok at Mga Tuntunin ng Paggamit",
+    intro:
+      "Inilalarawan ng pahinang ito ang pangunahing pampublikong alok at mga kondisyon sa paggamit ng platform na SpinStrategy Premium.",
+    nature:
+      "Ang platform ay nagbibigay ng mga tool sa pagsusuri at rekomendasyon sa estratehiya sa roulette para sa impormasyon at edukasyon lamang. Hindi ito operator ng pagsusugal, broker, o tagpayo sa pananalapi at hindi tumatanggap o nagpoproseso ng taya o bayad batay sa resulta ng laro.",
+    noGuarantee:
+      "Lahat ng estratehiya, rekomendasyon at resulta ay ibinibigay nang walang anumang garantiya ng panalo o kita. Ang mga nakaraang resulta ay hindi ginagarantiyahan ang hinaharap. Ikaw lamang ang responsable sa paggamit ng anumang impormasyon mula sa platform.",
+    responsibility:
+      "Sa paggamit ng platform, kinukumpirma mong hindi bababa sa 18 taong gulang ka (o mas matanda kung kinakailangan ng batas), nauunawaan mo ang mga panganib ng pagsusugal, at sumasang-ayon kang maglaro nang responsable. Hindi mananagot ang koponan ng serbisyo sa anumang pagkalugi o bunga mula sa paggamit ng mga estratehiya o rekomendasyon.",
+  },
+  ar: {
+    title: "العرض العام وشروط الاستخدام",
+    intro:
+      "تصف هذه الصفحة العرض العام الأساسي وشروط استخدام منصة SpinStrategy Premium.",
+    nature:
+      "توفر المنصة أدوات تحليلية وتوصيات استراتيجية للروليت لأغراض إعلامية وتعليمية فقط. ليست مشغّل قمار أو وسيطًا أو مستشارًا ماليًا ولا تقبل أو تعالج رهانات أو مدفوعات على نتائج اللعب.",
+    noGuarantee:
+      "تُقدَّم جميع الاستراتيجيات والتوصيات والنتائج دون أي ضمان للربح أو الأرباح. النتائج السابقة لا تضمن النتائج المستقبلية. أنت وحدك المسؤول عن كيفية استخدام أي معلومات من المنصة.",
+    responsibility:
+      "باستخدام المنصة، تؤكد أن عمرك 18 عامًا على الأقل (أو أكثر إذا تطلب القانون)، وتفهم مخاطر القمار، وتوافق على اللعب بمسؤولية. فريق الخدمة غير مسؤول عن أي خسائر أو عواقب ناتجة عن استخدام الاستراتيجيات أو التوصيات.",
+  },
 };
 
 export default function TermsPage() {

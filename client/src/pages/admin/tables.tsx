@@ -135,6 +135,31 @@ const TEXT: Record<string, LangText> = {
     rulePlaceholder: "vd. 1, 5, 12, 23, 34",
     error: "Lỗi",
   },
+  km: {
+    title: "តារាង",
+    subtitle: "បង្កើត និងថែរក្សាតារាងច្បាប់សម្រាប់យុទ្ធសាស្ត្រ។",
+    add: "បន្ថែមតារាង",
+    select: "ជ្រើសតារាង",
+    tableName: "ឈ្មោះតារាង",
+    tableDefault: "តារាង",
+    save: "រក្សាទុកតារាង",
+    saved: "បានរក្សាទុកតារាង",
+    deleted: "បានលុបតារាង",
+    delete: "លុបតារាង",
+    noTables: "មិនទាន់មានតារាងទេ។ បង្កើតតារាងដំបូង។",
+    rulesHelp: "ច្បាប់សម្រាប់លេខនីមួយៗ (0–36)",
+    rulePlaceholder: "ឧ. 1, 5, 12, 23, 34",
+    error: "កំហុស",
+  },
+  ms: {
+    title: "Jadual", subtitle: "Cipta dan urus jadual peraturan untuk strategi.", add: "Tambah jadual", select: "Pilih jadual", tableName: "Nama jadual", tableDefault: "Jadual", save: "Simpan jadual", saved: "Jadual disimpan", deleted: "Jadual dipadam", delete: "Padam jadual", noTables: "Belum ada jadual. Cipta yang pertama.", rulesHelp: "Peraturan setiap nombor (0–36)", rulePlaceholder: "cth. 1, 5, 12, 23, 34", error: "Ralat",
+  },
+  tl: {
+    title: "Mga Table", subtitle: "Gumawa at pamahalaan ang mga table ng panuntunan para sa estratehiya.", add: "Magdagdag ng table", select: "Pumili ng table", tableName: "Pangalan ng table", tableDefault: "Table", save: "I-save ang table", saved: "Na-save ang table", deleted: "Nabura ang table", delete: "Burahin ang table", noTables: "Wala pang table. Gumawa ng una.", rulesHelp: "Mga panuntunan bawat numero (0–36)", rulePlaceholder: "hal. 1, 5, 12, 23, 34", error: "Error",
+  },
+  ar: {
+    title: "الجداول", subtitle: "إنشاء جداول القواعد وصيانتها للاستراتيجيات.", add: "إضافة جدول", select: "اختر جدولًا", tableName: "اسم الجدول", tableDefault: "جدول", save: "حفظ الجدول", saved: "تم حفظ الجدول", deleted: "تم حذف الجدول", delete: "حذف الجدول", noTables: "لا توجد جداول بعد. أنشئ الأول.", rulesHelp: "قواعد لكل رقم (0–36)", rulePlaceholder: "مثل 1, 5, 12, 23, 34", error: "خطأ",
+  },
 };
 
 function emptyRulesRecord() {

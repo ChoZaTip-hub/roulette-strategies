@@ -1151,3 +1151,23 @@ html[lang="th"] .font-description,
 html[lang="th"] .font-sans {
   font-family: var(--font-sans);
 }
+
+html[lang="km"] {
+  --font-sans: "Noto Sans Khmer", Outfit, sans-serif;
+  --font-description: "Noto Sans Khmer", Lora, "Playfair Display", Georgia, serif;
+}
+
+html[lang="km"] .font-description,
+html[lang="km"] .font-sans {
+  font-family: var(--font-sans);
+}
+
+html[lang="ar"] {
+  --font-sans: "Noto Sans Arabic", Outfit, sans-serif;
+  --font-description: "Noto Sans Arabic", Lora, "Playfair Display", Georgia, serif;
+}
+
+html[lang="ar"] .font-description,
+html[lang="ar"] .font-sans {
+  font-family: var(--font-sans);
+}

@@ -76,7 +76,7 @@ export default function StrategiesPage() {
     const d = new Date(iso);
     if (Number.isNaN(d.getTime())) return null;
     return new Intl.DateTimeFormat(
-      language === "ru" ? "ru-RU" : language === "es" ? "es-ES" : language === "fr" ? "fr-FR" : language === "de" ? "de-DE" : language === "pt" ? "pt-PT" : language === "zh" ? "zh-CN" : language === "id" ? "id-ID" : language === "tr" ? "tr-TR" : language === "th" ? "th-TH" : language === "vi" ? "vi-VN" : "en-GB",
+      language === "ru" ? "ru-RU" : language === "es" ? "es-ES" : language === "fr" ? "fr-FR" : language === "de" ? "de-DE" : language === "pt" ? "pt-PT" : language === "zh" ? "zh-CN" : language === "id" ? "id-ID" : language === "tr" ? "tr-TR" : language === "th" ? "th-TH" : language === "vi" ? "vi-VN" : language === "km" ? "km-KH" : language === "ms" ? "ms-MY" : language === "tl" ? "fil-PH" : language === "ar" ? "ar" : "en-GB",
       { day: "2-digit", month: "2-digit", year: "numeric" },
     ).format(d);
   };
@@ -92,6 +92,10 @@ export default function StrategiesPage() {
     tr: "Tarih",
     th: "วันที่",
     vi: "Ngày",
+    km: "កាលបរិច្ឆេទ",
+    ms: "Tarikh",
+    tl: "Petsa",
+    ar: "التاريخ",
   };
   const playedOnLabel = playedOnLabelByLang[language] ?? playedOnLabelByLang.en;
 

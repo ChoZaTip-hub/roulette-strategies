@@ -17,6 +17,10 @@ export default function NotFound() {
     tr: "404 Sayfa bulunamadı",
     th: "404 ไม่พบหน้า",
     vi: "404 Không tìm thấy trang",
+    km: "404 រកមិនឃើញទំព័រ",
+    ms: "404 Halaman tidak dijumpai",
+    tl: "404 Hindi natagpuan ang pahina",
+    ar: "404 الصفحة غير موجودة",
   };
   const textByLang: Record<string, string> = {
     en: "This page does not exist.",
@@ -30,6 +34,10 @@ export default function NotFound() {
     tr: "Bu sayfa mevcut değil.",
     th: "ไม่มีหน้านี้อยู่",
     vi: "Trang này không tồn tại.",
+    km: "ទំព័រនេះមិនមានទេ។",
+    ms: "Halaman ini tidak wujud.",
+    tl: "Hindi umiiral ang pahinang ito.",
+    ar: "هذه الصفحة غير موجودة.",
   };
   const title = titleByLang[language] ?? titleByLang.en;
   const text = textByLang[language] ?? textByLang.en;

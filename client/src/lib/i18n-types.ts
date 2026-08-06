@@ -1,16 +1,35 @@
-export type Language = "en" | "ru" | "es" | "fr" | "de" | "pt" | "zh" | "id" | "tr" | "th" | "vi";
+export type Language =
+  | "en"
+  | "ru"
+  | "es"
+  | "fr"
+  | "de"
+  | "pt"
+  | "zh"
+  | "id"
+  | "tr"
+  | "th"
+  | "vi"
+  | "km"
+  | "ms"
+  | "tl"
+  | "ar";
 
 export const LANGUAGES: { code: Language; name: string; nativeName: string }[] = [
+  { code: "ar", name: "Arabic", nativeName: "العربية" },
+  { code: "zh", name: "Chinese", nativeName: "中文" },
   { code: "en", name: "English", nativeName: "English" },
-  { code: "ru", name: "Russian", nativeName: "Русский" },
-  { code: "es", name: "Spanish", nativeName: "Español" },
+  { code: "tl", name: "Filipino", nativeName: "Filipino" },
   { code: "fr", name: "French", nativeName: "Français" },
   { code: "de", name: "German", nativeName: "Deutsch" },
-  { code: "pt", name: "Portuguese", nativeName: "Português" },
-  { code: "zh", name: "Chinese", nativeName: "中文" },
   { code: "id", name: "Indonesian", nativeName: "Bahasa Indonesia" },
-  { code: "tr", name: "Turkish", nativeName: "Türkçe" },
+  { code: "km", name: "Khmer", nativeName: "ភាសាខ្មែរ" },
+  { code: "ms", name: "Malay", nativeName: "Bahasa Melayu" },
+  { code: "pt", name: "Portuguese", nativeName: "Português" },
+  { code: "ru", name: "Russian", nativeName: "Русский" },
+  { code: "es", name: "Spanish", nativeName: "Español" },
   { code: "th", name: "Thai", nativeName: "ไทย" },
+  { code: "tr", name: "Turkish", nativeName: "Türkçe" },
   { code: "vi", name: "Vietnamese", nativeName: "Tiếng Việt" },
 ];
 

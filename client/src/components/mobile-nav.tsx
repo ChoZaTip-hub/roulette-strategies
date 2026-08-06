@@ -29,6 +29,10 @@ export function MobileHamburgerMenu() {
     tr: { contacts: "İletişim", rules: "Kurallar", howTo: "Nasıl kullanılır" },
     th: { contacts: "ติดต่อ", rules: "กฎ", howTo: "วิธีใช้งาน" },
     vi: { contacts: "Liên hệ", rules: "Quy tắc", howTo: "Cách sử dụng" },
+    km: { contacts: "ទំនាក់ទំនង", rules: "ច្បាប់", howTo: "របៀបប្រើ" },
+    ms: { contacts: "Hubungi", rules: "Peraturan", howTo: "Cara guna" },
+    tl: { contacts: "Makipag-ugnayan", rules: "Mga Panuntunan", howTo: "Paano gamitin" },
+    ar: { contacts: "جهات الاتصال", rules: "القواعد", howTo: "كيفية الاستخدام" },
   };
   const info = infoLabels[language ?? "en"] ?? infoLabels.en;
   const menuLabelByLang: Record<string, string> = {
@@ -43,6 +47,10 @@ export function MobileHamburgerMenu() {
     tr: "Menü",
     th: "เมนู",
     vi: "Menu",
+    km: "ម៉ឺនុយ",
+    ms: "Menu",
+    tl: "Menu",
+    ar: "القائمة",
   };
   const openMenuByLang: Record<string, string> = {
     en: "Open menu",
@@ -56,6 +64,10 @@ export function MobileHamburgerMenu() {
     tr: "Menüyü aç",
     th: "เปิดเมนู",
     vi: "Mở menu",
+    km: "បើកម៉ឺនុយ",
+    ms: "Buka menu",
+    tl: "Buksan ang menu",
+    ar: "فتح القائمة",
   };
   const menuLabel = menuLabelByLang[language ?? "en"] ?? menuLabelByLang.en;
   const openMenuLabel = openMenuByLang[language ?? "en"] ?? openMenuByLang.en;

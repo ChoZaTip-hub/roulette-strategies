@@ -60,6 +60,10 @@ export function AppSidebar() {
     tr: { contacts: "İletişim", rules: "Kurallar", howTo: "Nasıl kullanılır" },
     th: { contacts: "ติดต่อ", rules: "กฎ", howTo: "วิธีใช้งาน" },
     vi: { contacts: "Liên hệ", rules: "Quy tắc", howTo: "Cách sử dụng" },
+    km: { contacts: "ទំនាក់ទំនង", rules: "ច្បាប់", howTo: "របៀបប្រើ" },
+    ms: { contacts: "Hubungi", rules: "Peraturan", howTo: "Cara guna" },
+    tl: { contacts: "Makipag-ugnayan", rules: "Mga Panuntunan", howTo: "Paano gamitin" },
+    ar: { contacts: "جهات الاتصال", rules: "القواعد", howTo: "كيفية الاستخدام" },
   };
   const info = infoLabels[language ?? "en"] ?? infoLabels.en;
   const infoItems = [

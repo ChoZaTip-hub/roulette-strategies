@@ -107,6 +107,34 @@ export default function TopupResultPage({ status }: TopupResultPageProps) {
       failedDesc: "Vui lòng thử lại hoặc dùng phương thức thanh toán khác.",
       statusLabel: "Trạng thái",
     },
+    km: {
+      successTitle: "បានទទួលការទូទាត់",
+      failedTitle: "ការទូទាត់មិនទាន់បញ្ចប់",
+      successDesc: "បើអ្នកផ្តល់សេវាបានផ្ញើ callback SUCCESS រួចហើយ ឯកតានឹងបង្ហាញក្នុងសមតុល្យឆាប់ៗ។",
+      failedDesc: "សូមព្យាយាមម្តងទៀត ឬប្រើវិធីទូទាត់ផ្សេង។",
+      statusLabel: "ស្ថានភាព",
+    },
+    ms: {
+      successTitle: "Bayaran diterima",
+      failedTitle: "Bayaran tidak selesai",
+      successDesc: "Jika pembekal sudah hantar callback SUCCESS, unit akan muncul dalam baki anda tidak lama lagi.",
+      failedDesc: "Sila cuba lagi atau gunakan kaedah bayaran lain.",
+      statusLabel: "Status",
+    },
+    tl: {
+      successTitle: "Natanggap ang bayad",
+      failedTitle: "Hindi natapos ang bayad",
+      successDesc: "Kung nagpadala na ang provider ng SUCCESS callback, lalabas ang mga unit sa balanse mo sa lalong madaling panahon.",
+      failedDesc: "Subukang muli o gumamit ng ibang paraan ng pagbabayad.",
+      statusLabel: "Status",
+    },
+    ar: {
+      successTitle: "تم استلام الدفع",
+      failedTitle: "لم يكتمل الدفع",
+      successDesc: "إذا أرسل المزود بالفعل callback SUCCESS، ستظهر الوحدات في رصيدك قريبًا.",
+      failedDesc: "يرجى المحاولة مرة أخرى أو استخدام طريقة دفع أخرى.",
+      statusLabel: "الحالة",
+    },
   };
   const c = copyByLang[language] ?? copyByLang.en;
   const title = isSuccess ? c.successTitle : c.failedTitle;

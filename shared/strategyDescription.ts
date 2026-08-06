@@ -27,6 +27,10 @@ export const STRATEGY_DESCRIPTION_LOCALES = [
   "tr",
   "th",
   "vi",
+  "km",
+  "ms",
+  "tl",
+  "ar",
 ] as const;
 
 export type StrategyDescriptionLocale = (typeof STRATEGY_DESCRIPTION_LOCALES)[number];

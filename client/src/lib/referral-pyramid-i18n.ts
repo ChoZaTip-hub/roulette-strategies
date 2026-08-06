@@ -259,6 +259,94 @@ const VI: ReferralPyramidStrings = {
   footer: "Phần thưởng đa cấp áp dụng tối đa bốn bậc trên người giới thiệu trực tiếp.",
 };
 
+const KM: ReferralPyramidStrings = {
+  title: "របៀបដែលរង្វាន់ណែនាំដំណើរការ",
+  subtitle: "គណនាពីការបញ្ចូលទឹកប្រាក់ដំបូងដែលបានបញ្ជាក់របស់អ្នកដែលអ្នកអញ្ជើញ។",
+  levelDirectTitle: "ការណែនាំផ្ទាល់ (តំណរបស់អ្នក)",
+  levelDirectLadder: "2% → 3% → 5% → 10%",
+  levelDirectDesc:
+    "កម្រិតអាស្ត្រមួយលើចំនួនអ្នកដែលអ្នកអញ្ជើញដែលមានការបញ្ចូលដំបូងដែលបានរង្វាន់រួច: 1–9 → 2%, ចាប់ពីអ្នកទី 10 → 3%, ចាប់ពីអ្នកទី 25 → 5%, ចាប់ពីអ្នកទី 50 → 10%.",
+  levelDirectAdmin:
+    "ក្រុមអាចបន្ថែមការផ្សព្វផ្សាយ (± ពិន្ទុភាគរយ)។ អត្រាសរុបកំណត់រវាង 0% និង 100%.",
+  level2Title: "បណ្តាញ — កម្រិត 2",
+  level2Percent: "0.75%",
+  level2Desc:
+    "នៅពេលអ្នកដែលអ្នកណែនាំនាំមកអ្នកប្រើថ្មី អ្នកអាចទទួលបានចំណែកពីការបញ្ចូលដំបូងរបស់គេ។",
+  level3Title: "កម្រិត 3",
+  level3Percent: "0.4%",
+  level3Desc: "ជំហានបន្ទាប់ឡើងលើខ្សែស្រឡាញ់ការអញ្ជើញ។",
+  level4Title: "កម្រិត 4",
+  level4Percent: "0.2%",
+  level4Desc: "កម្រិតខ្ពស់បំផុតដែលយើងបង់នៅការបញ្ចូលដំបូង។",
+  footer: "រង្វាន់ច្រើនកម្រិតអនុវត្តរហូតដល់បួនជំហានលើអ្នកណែនាំផ្ទាល់។",
+};
+
+const MS: ReferralPyramidStrings = {
+  title: "Cara ganjaran rujukan berfungsi",
+  subtitle: "Dikira daripada top-up unit pertama yang disahkan oleh jemputan anda.",
+  levelDirectTitle: "Rujukan langsung (pautan anda)",
+  levelDirectLadder: "2% → 3% → 5% → 10%",
+  levelDirectDesc:
+    "Peringkat bergantung pada berapa jemputan anda yang sudah ada top-up pertama yang diberi ganjaran: 1–9 → 2%, dari ke-10 → 3%, dari ke-25 → 5%, dari ke-50 → 10%.",
+  levelDirectAdmin:
+    "Pasukan boleh menambah promosi (± mata peratus). Kadar jumlah dihadkan antara 0% dan 100%.",
+  level2Title: "Rangkaian — tahap 2",
+  level2Percent: "0.75%",
+  level2Desc:
+    "Apabila rujukan anda membawa pengguna baharu, anda boleh mendapat bahagian daripada top-up pertama orang itu.",
+  level3Title: "Tahap 3",
+  level3Percent: "0.4%",
+  level3Desc: "Langkah seterusnya ke atas rantaian jemputan.",
+  level4Title: "Tahap 4",
+  level4Percent: "0.2%",
+  level4Desc: "Tahap tertinggi yang kami bayar pada top-up pertama.",
+  footer: "Ganjaran berbilang peringkat terpakai sehingga empat langkah di atas perujuk langsung.",
+};
+
+const TL: ReferralPyramidStrings = {
+  title: "Paano gumagana ang mga reward sa referral",
+  subtitle: "Kinakalkula mula sa unang kumpirmadong top-up ng unit ng inimbitahan mo.",
+  levelDirectTitle: "Direktang referral (iyong link)",
+  levelDirectLadder: "2% → 3% → 5% → 10%",
+  levelDirectDesc:
+    "Ang antas ay depende sa kung ilan sa mga inimbitahan mo ang may rewarded na unang top-up: 1–9 → 2%, mula sa ika-10 → 3%, mula sa ika-25 → 5%, mula sa ika-50 → 10%.",
+  levelDirectAdmin:
+    "Maaaring magdagdag ang koponan ng promo (± puntos ng porsyento). Ang kabuuang rate ay limitado sa pagitan ng 0% at 100%.",
+  level2Title: "Network — antas 2",
+  level2Percent: "0.75%",
+  level2Desc:
+    "Kapag ang referral mo ay nagdala ng bagong user, maaari kang makatanggap ng bahagi mula sa unang top-up ng taong iyon.",
+  level3Title: "Antas 3",
+  level3Percent: "0.4%",
+  level3Desc: "Susunod na hakbang pataas sa chain ng imbitasyon.",
+  level4Title: "Antas 4",
+  level4Percent: "0.2%",
+  level4Desc: "Pinakamataas na antas na binabayaran namin sa unang top-up.",
+  footer: "Ang multi-level na bahagi ay umaabot hanggang apat na hakbang sa itaas ng direktang referrer.",
+};
+
+const AR: ReferralPyramidStrings = {
+  title: "كيف تعمل مكافآت الإحالة",
+  subtitle: "تُحسب من أول شحن وحدات مؤكد للمدعو.",
+  levelDirectTitle: "إحالات مباشرة (رابطك)",
+  levelDirectLadder: "2% → 3% → 5% → 10%",
+  levelDirectDesc:
+    "يعتمد المستوى على عدد المدعوين الذين حصلوا بالفعل على مكافأة أول شحن: 1–9 → 2%، من العاشر → 3%، من الخامس والعشرين → 5%، من الخمسين → 10%.",
+  levelDirectAdmin:
+    "قد تضيف الفريق عرضًا ترويجيًا (± نقاط مئوية). المعدل الإجمالي محدود بين 0% و100%.",
+  level2Title: "الشبكة — المستوى 2",
+  level2Percent: "0.75%",
+  level2Desc:
+    "عندما يجلب شخص أحلتَه مستخدمًا جديدًا، يمكنك الحصول على حصة من أول شحن له.",
+  level3Title: "المستوى 3",
+  level3Percent: "0.4%",
+  level3Desc: "الخطوة التالية صعودًا في سلسلة الدعوات.",
+  level4Title: "المستوى 4",
+  level4Percent: "0.2%",
+  level4Desc: "أعلى مستوى ندفع عليه عند أول شحن.",
+  footer: "تُطبَّق المكافآت متعددة المستويات حتى أربع خطوات فوق المُحيل المباشر.",
+};
+
 const MAP: Record<string, ReferralPyramidStrings> = {
   en: EN,
   ru: RU,
@@ -271,6 +359,10 @@ const MAP: Record<string, ReferralPyramidStrings> = {
   id: ID,
   th: TH,
   vi: VI,
+  km: KM,
+  ms: MS,
+  tl: TL,
+  ar: AR,
 };
 
 export function getReferralPyramidStrings(language: string): ReferralPyramidStrings {
