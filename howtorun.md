@@ -13,17 +13,17 @@
 sudo apt update && sudo apt upgrade -y
 ```
 
-## Step 2: Install Node.js 20
+## Step 2: Install Node.js 22
 
 ```bash
-curl -fsSL https://deb.nodesource.com/setup_20.x | sudo -E bash -
+curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash -
 sudo apt install -y nodejs
 ```
 
 Verify installation:
 
 ```bash
-node --version   # Should show v20.x.x
+node --version   # Should show v22.x.x
 npm --version    # Should show 10.x.x
 ```
 
